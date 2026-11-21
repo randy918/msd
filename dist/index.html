@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>1b MSD</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/m2-QRSr-vIH.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="module" crossorigin src="./assets/main-C9D8W57H.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-C96eZa2G.css">
+</head>
+
+<body>
+
+  <main class="msd-main">
+    <!-- ═══════════════ 4-ACROSS (d) / 2-WIDE (m) 100% VW MODULE GRID ═══════════════ -->
+    <div id="msdGrid" class="msd-grid">
+
+      <!-- MODULE 1: PASSIVE VERSION NUMBER -->
+      <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
+        <div class="msd-version-stack">
+          <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
+          <span id="msdVersionValue" class="msd-version-value">1b</span>
+        </div>
+      </section>
+
+      <!-- MODULE 2: DOPPLER-STYLE DATE ("Nov 21 Sat") -->
+      <section id="msdModuleDate" class="msd-module msd-module-date" aria-label="Current Date">
+        <div id="msdDopplerDate" class="msd-doppler-date-row">
+          <span id="msdDateMonth" class="msd-date-month">Nov</span>
+          <span id="msdDateDay" class="msd-date-day">21</span>
+          <span id="msdDateWeekday" class="msd-date-weekday">Sat</span>
+        </div>
+      </section>
+
+      <!-- MODULE 3: DOPPLER-STYLE DIGITAL TIME ("1:48:25p") -->
+      <section id="msdModuleTime" class="msd-module msd-module-time" aria-label="Current Time">
+        <div id="msdDopplerTime" class="msd-doppler-time-row">
+          <span id="msdTimeHm" class="msd-time-hm">1:48</span>
+          <span id="msdTimeColon" class="msd-time-colon">:</span>
+          <span id="msdTimeSec" class="msd-time-sec">00</span>
+          <span id="msdTimeAmpm" class="msd-time-ampm">p</span>
+        </div>
+      </section>
+
+      <!-- MODULE 4: BLANK SPACE RESERVED FOR 4TH MODULE (e.g. BLOWGLOW) -->
+      <section id="msdModuleSlot4" class="msd-module is-empty-slot" aria-hidden="true"></section>
+
+    </div>
+  </main>
+
+</body>
+
+</html>

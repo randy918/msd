@@ -1,0 +1,15 @@
+{
+  "name": "msd",
+  "version": "1.0.0",
+  "description": "Misc Services Dashboard (MSD) — 100% vw JCV Modular Vite Dashboard",
+  "main": "js/msd.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "rm -rf dist && vite build && mkdir -p dist/img && cp -R img/ dist/img/",
+    "preview": "vite preview",
+    "clean": "pkill -f vite || true"
+  },
+  "devDependencies": {
+    "vite": "^8.0.14"
+  }
+}

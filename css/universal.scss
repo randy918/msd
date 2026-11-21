@@ -1,0 +1,113 @@
+// =============================================================================
+// 🎨 UNIVERSAL.SCSS - Global Font Faces & Base Viewport Rules for MSD
+// =============================================================================
+
+@font-face {
+  font-family: "bold";
+  src: url("../fonts/FiraSans-Black.ttf");
+}
+
+@font-face {
+  font-family: "medium";
+  src: url("../fonts/FiraSans-Regular.ttf");
+}
+
+@font-face {
+  font-family: "light";
+  src: url("../fonts/FiraSans-Light.ttf");
+}
+
+@font-face {
+  font-family: "ital";
+  src: url("../fonts/FiraSans-Italic.ttf");
+}
+
+@font-face {
+  font-family: "boldcond";
+  src: url("../fonts/FiraSansCondensed-Black.ttf");
+}
+
+@font-face {
+  font-family: "tall";
+  src: url("../fonts/FiraSans-Bold.ttf");
+}
+
+@font-face {
+  font-family: "very-light";
+  src: url("../fonts/IBMPlexMono-Thin.otf");
+}
+
+@font-face {
+  font-family: "mono";
+  src: url("../fonts/GT-Pressura-Mono-Light-Web-(15).ttf");
+}
+
+@font-face {
+  font-family: "anton";
+  src: url("../fonts/Anton-Regular.ttf");
+}
+
+@font-face {
+  font-family: "ratings";
+  src: url("../fonts/ClarendonLTStd-Light.otf");
+}
+
+@font-face {
+  font-family: "movie";
+  src: url("../fonts/UniversLTStdThinUltraCn.otf");
+}
+
+@font-face {
+  font-family: "wide-medium";
+  src: url("../fonts/ZalandoSans_Expanded-Regular.ttf");
+}
+
+@font-face {
+  font-family: "wide-light";
+  src: url("../fonts/ZalandoSans_Expanded-ExtraLight.ttf");
+}
+
+@font-face {
+  font-family: "euro";
+  src: url("../fonts/EurostileExtended.ttf");
+}
+
+@font-face {
+  font-family: "euro-light";
+  src: url("../fonts/EurostileExtended.ttf");
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: "euro-bold";
+  src: url("../fonts/EurostileExtendedBlack.ttf");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Hide scrollbars globally on all devices while preserving scroll functionality */
+::-webkit-scrollbar {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+  background-color: var(--msd-bg-color-bottom, #0e0314);
+  background-image: var(--msd-bg-gradient, linear-gradient(180deg, #2d0931 0vw, #0e0314 100vw));
+  background-attachment: fixed;
+  color: #ffffff;
+}
