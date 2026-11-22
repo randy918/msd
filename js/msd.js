@@ -231,6 +231,24 @@ const MOBILE_TIME_CLOCK_RING_WIDTH   = '4';                              // EDIT
 const MOBILE_TIME_CLOCK_HAND_WIDTH   = '4.5';                            // EDITABLE (m): Hour & minute hand stem width (100x100 SVG units)
 const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDITABLE (m): Second hand stem width (100x100 SVG units)
 
+// 7. Module #4: Tulsa Temperature Odometer Cell ("°66°" Visual Centering at ~80% Height) (JCV)
+const MSD_TEMP_FONT_STYLE            = 'bold';                           // EDITABLE: Very bold temperature font ('bold' = FiraSans-Black)
+const MSD_TEMP_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature color
+const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_TEMP_ODOMETER_DURATION_MS  = 700;                              // EDITABLE: Odometer digit roll duration (ms)
+const MSD_TEMP_ODOMETER_STAGGER_MS   = 140;                              // EDITABLE: Stagger between odometer digits (ms)
+const MSD_TEMP_ODOMETER_EASING       = 'cubic-bezier(0.35, 0.05, 0.25, 1)'; // EDITABLE: Smooth mechanical roll easing
+
+const DESKTOP_TEMP_FONT_SIZE         = '10.4vw';                         // EDITABLE (d): ~80% cell height bold temperature on desktop
+const DESKTOP_TEMP_KERNING           = '-0.35vw';                        // EDITABLE (d): Horizontal spacing between odometer digits on desktop
+const DESKTOP_TEMP_DEG_SIZE          = '7.2vw';                          // EDITABLE (d): Degree symbol (°) size on desktop
+const DESKTOP_TEMP_DEG_OFFSET_Y      = '-0.12em';                        // EDITABLE (d): Vertical alignment of ° symbol on desktop
+
+const MOBILE_TEMP_FONT_SIZE          = '21.5vw';                         // EDITABLE (m): ~80% cell height bold temperature on mobile
+const MOBILE_TEMP_KERNING            = '-0.70vw';                        // EDITABLE (m): Horizontal spacing between odometer digits on mobile
+const MOBILE_TEMP_DEG_SIZE           = '14.5vw';                         // EDITABLE (m): Degree symbol (°) size on mobile
+const MOBILE_TEMP_DEG_OFFSET_Y       = '-0.12em';                        // EDITABLE (m): Vertical alignment of ° symbol on mobile
+
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
 function applyMsdJcvVariables() {
@@ -405,6 +423,22 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-time-clock-ring-width',  MOBILE_TIME_CLOCK_RING_WIDTH);
   root.setProperty('--mobile-time-clock-hand-width',  MOBILE_TIME_CLOCK_HAND_WIDTH);
   root.setProperty('--mobile-time-clock-sec-width',   MOBILE_TIME_CLOCK_SEC_WIDTH);
+
+  // Module 4: Tulsa Temperature Odometer Cell
+  root.setProperty('--msd-temp-font-style',           MSD_TEMP_FONT_STYLE);
+  root.setProperty('--msd-temp-color',                MSD_TEMP_COLOR);
+  root.setProperty('--msd-temp-stroke-color',         MSD_TEMP_STROKE_COLOR);
+  root.setProperty('--msd-temp-odometer-easing',      MSD_TEMP_ODOMETER_EASING);
+
+  root.setProperty('--desktop-temp-font-size',        DESKTOP_TEMP_FONT_SIZE);
+  root.setProperty('--desktop-temp-kerning',          DESKTOP_TEMP_KERNING);
+  root.setProperty('--desktop-temp-deg-size',         DESKTOP_TEMP_DEG_SIZE);
+  root.setProperty('--desktop-temp-deg-offset-y',     DESKTOP_TEMP_DEG_OFFSET_Y);
+
+  root.setProperty('--mobile-temp-font-size',         MOBILE_TEMP_FONT_SIZE);
+  root.setProperty('--mobile-temp-kerning',           MOBILE_TEMP_KERNING);
+  root.setProperty('--mobile-temp-deg-size',          MOBILE_TEMP_DEG_SIZE);
+  root.setProperty('--mobile-temp-deg-offset-y',      MOBILE_TEMP_DEG_OFFSET_Y);
 }
 
 applyMsdJcvVariables();
@@ -475,27 +509,67 @@ function getCurrentMoonPhaseFraction(date = new Date()) {
   return phase / synodicMonthDays; // 0..1 (0 = New, 0.25 = First Qtr, 0.5 = Full, 0.75 = Last Qtr)
 }
 
+let latestTulsaMoonData = { moonPhase: null, moonrise: null, moonset: null };
+
+function getMoonPhaseName(phase) {
+  if (typeof phase !== 'number' || Number.isNaN(phase)) return 'Moon Phase';
+  const NEW_MOON_THRESHOLD  = 0.05;
+  const FULL_MOON_THRESHOLD = 0.05;
+  if (phase <= NEW_MOON_THRESHOLD || phase >= (1 - NEW_MOON_THRESHOLD)) return 'New Moon';
+  if (phase > NEW_MOON_THRESHOLD && phase < 0.21) return 'Waxing Crescent';
+  if (phase >= 0.21 && phase <= 0.29) return 'First Quarter';
+  if (phase > 0.29 && phase < (0.5 - FULL_MOON_THRESHOLD)) return 'Waxing Gibbous';
+  if (phase >= (0.5 - FULL_MOON_THRESHOLD) && phase <= (0.5 + FULL_MOON_THRESHOLD)) return 'Full Moon';
+  if (phase > (0.5 + FULL_MOON_THRESHOLD) && phase < 0.71) return 'Waning Gibbous';
+  if (phase >= 0.71 && phase <= 0.79) return 'Last Quarter';
+  if (phase > 0.79 && phase < (1 - NEW_MOON_THRESHOLD)) return 'Waning Crescent';
+  return 'Moon Phase';
+}
+
+function isMoonCurrentlyRisen(moonrise, moonset, nowSec = Math.floor(Date.now() / 1000)) {
+  if (typeof moonrise !== 'number' || typeof moonset !== 'number') return false;
+  if (moonrise < moonset) {
+    return nowSec >= moonrise && nowSec < moonset;
+  }
+  return nowSec >= moonrise || nowSec < moonset;
+}
+
 function updateDateMoonPhase(date = new Date()) {
   const frameEl = document.getElementById('msdDateMoonFrame');
-  const imgEl   = document.getElementById('msdDateMoonImg');
-  if (!frameEl || !imgEl) return;
+  const maskEl  = document.getElementById('msdDateMoonMask');
+  const titleEl = document.getElementById('msdDateTitle');
+  if (!frameEl || !maskEl) return;
 
-  const moonPhase = getCurrentMoonPhaseFraction(date);
-  const rawIndex  = Math.round(moonPhase * 30);
-  let imgIndex    = ((rawIndex + MSD_DATE_MOON_IMAGE_OFFSET) % 30) + 1;
+  const moonPhase =
+    typeof latestTulsaMoonData.moonPhase === 'number'
+      ? latestTulsaMoonData.moonPhase
+      : getCurrentMoonPhaseFraction(date);
+
+  const rawIndex = Math.round(moonPhase * 30);
+  let imgIndex   = ((rawIndex + MSD_DATE_MOON_IMAGE_OFFSET) % 30) + 1;
   if (imgIndex < 1)  imgIndex += 30;
   if (imgIndex > 30) imgIndex -= 30;
 
   const imgIndexStr = String(imgIndex).padStart(2, '0');
   const nextSrc     = `img/moon/2moon${imgIndexStr}.png`;
+  const maskUrl     = `url(${nextSrc})`;
 
-  if (imgEl.getAttribute('src') !== nextSrc) {
-    imgEl.onload = () => frameEl.classList.add('is-loaded');
-    imgEl.src = nextSrc;
-    if (imgEl.complete) {
-      frameEl.classList.add('is-loaded');
-    }
-    console.log(`🌙 MSD Moon Phase: ${moonPhase.toFixed(3)} -> ${nextSrc}`);
+  if (maskEl.dataset.moonSrc !== nextSrc) {
+    maskEl.dataset.moonSrc = nextSrc;
+    maskEl.style.webkitMaskImage = maskUrl;
+    maskEl.style.maskImage = maskUrl;
+    frameEl.classList.add('is-loaded');
+    console.log(`🌙 MSD Moon Phase: ${moonPhase.toFixed(3)} (${getMoonPhaseName(moonPhase)}) -> ${nextSrc}`);
+  }
+
+  // White when risen, live Tulsa temperature color when set
+  const isRisen = isMoonCurrentlyRisen(latestTulsaMoonData.moonrise, latestTulsaMoonData.moonset);
+  maskEl.classList.toggle('is-risen', isRisen);
+  maskEl.classList.toggle('is-set', !isRisen);
+
+  // Date cell referential title = exact Weather App moon phase name
+  if (titleEl) {
+    titleEl.textContent = getMoonPhaseName(moonPhase);
   }
 }
 
@@ -527,22 +601,26 @@ function updateDateModule() {
 
 function updateTimeModule() {
   const now        = new Date();
-  let hours        = now.getHours();
+  const rawHours   = now.getHours();
+  let hours        = rawHours;
   const minutes    = now.getMinutes();
   const seconds    = now.getSeconds();
-  const ampm       = hours >= 12 ? 'p' : 'a';
+  const ampm       = rawHours >= 12 ? 'p' : 'a';
   hours            = hours % 12 || 12;
 
   const minutesStr = minutes < 10 ? `0${minutes}` : String(minutes);
   const secondsStr = seconds < 10 ? `0${seconds}` : String(seconds);
+  const milHours   = rawHours < 10 ? `0${rawHours}` : String(rawHours);
 
-  const hmEl   = document.getElementById('msdTimeHm');
-  const secEl  = document.getElementById('msdTimeSec');
-  const ampmEl = document.getElementById('msdTimeAmpm');
+  const hmEl        = document.getElementById('msdTimeHm');
+  const secEl       = document.getElementById('msdTimeSec');
+  const ampmEl      = document.getElementById('msdTimeAmpm');
+  const timeTitleEl = document.getElementById('msdTimeTitle');
 
-  if (hmEl)   hmEl.textContent   = `${hours}:${minutesStr}`;
-  if (secEl)  secEl.textContent  = secondsStr;
-  if (ampmEl) ampmEl.textContent = ampm;
+  if (hmEl)        hmEl.textContent        = `${hours}:${minutesStr}`;
+  if (secEl)       secEl.textContent       = secondsStr;
+  if (ampmEl)      ampmEl.textContent      = ampm;
+  if (timeTitleEl) timeTitleEl.textContent = `${milHours}:${minutesStr}`;
 
   // Update analog circle clock hands behind digital time
   const hourHandEl = document.getElementById('msdClockHourHand');
@@ -626,9 +704,101 @@ function dismissStartupLoader() {
   }
 }
 
+let lastDisplayedTempStr = null;
+let hasRolledTempOnStartup = false;
+
+function updateTempOdometer(tempValue, { animateFromZero = false } = {}) {
+  const container = document.getElementById('msdTempOdometer');
+  if (!container || typeof tempValue !== 'number' || Number.isNaN(tempValue)) return;
+
+  const targetStr = String(Math.round(tempValue));
+  if (targetStr === lastDisplayedTempStr && !animateFromZero) return;
+  lastDisplayedTempStr = targetStr;
+
+  const chars = targetStr.split('');
+  const existingSlots = Array.from(container.children);
+  const needsRebuild =
+    existingSlots.length !== chars.length ||
+    chars.some((ch, idx) => {
+      const slot = existingSlots[idx];
+      const isDigit = ch >= '0' && ch <= '9';
+      return !slot || slot.dataset.type !== (isDigit ? 'digit' : 'static') || (!isDigit && slot.textContent !== ch);
+    });
+
+  if (needsRebuild) {
+    container.innerHTML = '';
+    chars.forEach((ch) => {
+      const isDigit = ch >= '0' && ch <= '9';
+      if (!isDigit) {
+        const staticEl = document.createElement('span');
+        staticEl.className = 'msd-odo-static';
+        staticEl.dataset.type = 'static';
+        staticEl.textContent = ch;
+        container.appendChild(staticEl);
+        return;
+      }
+
+      const slot = document.createElement('span');
+      slot.className = 'msd-odo-slot';
+      slot.dataset.type = 'digit';
+
+      const reel = document.createElement('span');
+      reel.className = 'msd-odo-reel';
+      for (let d = 0; d <= 9; d++) {
+        const num = document.createElement('span');
+        num.className = 'msd-odo-digit';
+        num.textContent = String(d);
+        reel.appendChild(num);
+      }
+      reel.style.transform = 'translateY(0%)';
+      slot.appendChild(reel);
+      container.appendChild(slot);
+    });
+  }
+
+  // Trigger smooth staggered mechanical roll
+  const slots = Array.from(container.children);
+  requestAnimationFrame(() => {
+    let digitOrder = 0;
+    chars.forEach((ch, idx) => {
+      if (ch < '0' || ch > '9') return;
+      const reel = slots[idx]?.querySelector('.msd-odo-reel');
+      if (!reel) return;
+      const targetDigit = parseInt(ch, 10);
+      const delayMs = digitOrder * MSD_TEMP_ODOMETER_STAGGER_MS;
+      reel.style.transition = `transform ${MSD_TEMP_ODOMETER_DURATION_MS}ms ${MSD_TEMP_ODOMETER_EASING} ${delayMs}ms`;
+      reel.style.transform = `translateY(-${targetDigit * 10}%)`;
+      digitOrder++;
+    });
+  });
+}
+
+function handleTulsaWeatherUpdate(weather) {
+  if (!weather) return;
+  latestTulsaMoonData = {
+    moonPhase: weather.moonPhase,
+    moonrise: weather.moonrise,
+    moonset: weather.moonset
+  };
+  updateDateMoonPhase(new Date());
+
+  if (typeof weather.temp === 'number') {
+    if (!hasRolledTempOnStartup) {
+      hasRolledTempOnStartup = true;
+      // Wait briefly for the startup logo fade so the odometer roll is visible
+      setTimeout(() => updateTempOdometer(weather.temp, { animateFromZero: true }), MSD_STARTUP_HOLD_MS + 150);
+    } else {
+      updateTempOdometer(weather.temp);
+    }
+  }
+}
+
 function initMsdDashboard() {
   applyFixedWeatherBackground();
-  initTulsaTempHighlight({ fallbackColor: MSD_HIGHLIGHT_FALLBACK_COLOR });
+  initTulsaTempHighlight({
+    fallbackColor: MSD_HIGHLIGHT_FALLBACK_COLOR,
+    onUpdate: handleTulsaWeatherUpdate
+  });
   initCurrentCellSelection();
   updateVersionModule();
   updateDateModule();
@@ -637,11 +807,16 @@ function initMsdDashboard() {
   // Hold the pulsating logo briefly, then fade it out cleanly into the dashboard
   setTimeout(dismissStartupLoader, MSD_STARTUP_HOLD_MS);
 
-  // Keep Doppler-style Time ticking smoothly every second and Date rolling over at midnight
+  // Keep Doppler-style Time ticking smoothly every second and Date / Moon rolling over
   setInterval(() => {
     updateTimeModule();
     updateDateModule();
   }, 250);
+
+  // Re-evaluate moonrise/moonset state every minute
+  setInterval(() => {
+    updateDateMoonPhase(new Date());
+  }, 60000);
 }
 
 if (document.readyState === 'loading') {

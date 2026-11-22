@@ -1,5 +1,5 @@
 // =============================================================================
-// 🌡️ TULSA-TEMP.JS - Tulsa Current Temperature & 10° Curated Color Buckets (MSD)
+// 🌡️ TULSA-TEMP.JS - Tulsa Current Temperature, Moon Rise/Set & 10° Color Buckets
 // Ported from Weather App (weather_4_0) — Tulsa, OK ONLY
 // =============================================================================
 
@@ -7,7 +7,7 @@ const TULSA_LAT = 36.10336;
 const TULSA_LON = -95.92734;
 const OPENWEATHER_API_KEY = 'd1a7fcdb2d6f38c6b216b37322444de9';
 
-const CACHE_KEY = 'msd_tulsa_temp_cache_v1';
+const CACHE_KEY = 'msd_tulsa_weather_cache_v2';
 const DEFAULT_REFRESH_MS = 10 * 60 * 1000; // 10 minutes
 
 // Curated 10° temperature degree range colors (exact Weather App palette)
@@ -36,17 +36,23 @@ export function tempToColor(temp) {
   return bucket ? bucket.color : TEMP_COLORS[TEMP_COLORS.length - 1].color;
 }
 
-function applyHighlightColorToRoot(temp, color) {
+function applyHighlightColorToRoot(payload, color) {
   if (!color) return;
   const root = document.documentElement.style;
   root.setProperty('--msd-tulsa-temp-color', color);
   root.setProperty('--msd-highlight-color', color);
   if (typeof window !== 'undefined') {
-    window.__MSD_TULSA_TEMP__ = { temp: Math.round(temp), color };
+    window.__MSD_TULSA_TEMP__ = {
+      temp: typeof payload?.temp === 'number' ? Math.round(payload.temp) : null,
+      color,
+      moonPhase: payload?.moonPhase ?? null,
+      moonrise: payload?.moonrise ?? null,
+      moonset: payload?.moonset ?? null
+    };
   }
 }
 
-function readCachedTulsaTemp() {
+function readCachedTulsaWeather() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
@@ -60,20 +66,20 @@ function readCachedTulsaTemp() {
   return null;
 }
 
-function writeCachedTulsaTemp(temp) {
+function writeCachedTulsaWeather(payload) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ temp, ts: Date.now() }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ...payload, ts: Date.now() }));
   } catch {
     // Ignore storage errors
   }
 }
 
-export async function fetchTulsaCurrentTemp() {
+export async function fetchTulsaWeather() {
   const url =
     `https://api.openweathermap.org/data/3.0/onecall` +
     `?lat=${TULSA_LAT}&lon=${TULSA_LON}` +
     `&appid=${OPENWEATHER_API_KEY}&units=imperial` +
-    `&exclude=minutely,hourly,daily,alerts`;
+    `&exclude=minutely,hourly,alerts`;
 
   const res = await fetch(url);
   if (!res.ok) {
@@ -84,38 +90,51 @@ export async function fetchTulsaCurrentTemp() {
   if (typeof temp !== 'number' || Number.isNaN(temp)) {
     throw new Error('OpenWeather response missing current.temp');
   }
-  return temp;
+  const today = data?.daily?.[0] || {};
+  return {
+    temp,
+    moonPhase: typeof today.moon_phase === 'number' ? today.moon_phase : null,
+    moonrise: typeof today.moonrise === 'number' ? today.moonrise : null,
+    moonset: typeof today.moonset === 'number' ? today.moonset : null
+  };
 }
 
 export function initTulsaTempHighlight({
   fallbackColor = '#0f62fe',
-  refreshIntervalMs = DEFAULT_REFRESH_MS
+  refreshIntervalMs = DEFAULT_REFRESH_MS,
+  onUpdate = null
 } = {}) {
   // 1. Paint immediately from cache (or fallback) so there is zero color flash
-  const cached = readCachedTulsaTemp();
+  const cached = readCachedTulsaWeather();
   if (cached) {
     const cachedColor = tempToColor(cached.temp) || fallbackColor;
-    applyHighlightColorToRoot(cached.temp, cachedColor);
-    console.log(`🌡️ MSD Tulsa Temp (cached): ${Math.round(cached.temp)}°F → ${cachedColor}`);
+    applyHighlightColorToRoot(cached, cachedColor);
+    if (typeof onUpdate === 'function') {
+      onUpdate({ ...cached, color: cachedColor, source: 'cache' });
+    }
+    console.log(`🌡️ MSD Tulsa Weather (cached): ${Math.round(cached.temp)}°F → ${cachedColor}`);
   } else {
     document.documentElement.style.setProperty('--msd-highlight-color', fallbackColor);
     document.documentElement.style.setProperty('--msd-tulsa-temp-color', fallbackColor);
   }
 
-  // 2. Refresh live Tulsa temperature if cache is stale or missing
+  // 2. Refresh live Tulsa weather if cache is stale or missing
   const refresh = async (force = false) => {
-    const currentCache = readCachedTulsaTemp();
+    const currentCache = readCachedTulsaWeather();
     if (!force && currentCache && Date.now() - currentCache.ts < refreshIntervalMs) {
       return;
     }
     try {
-      const temp = await fetchTulsaCurrentTemp();
-      const color = tempToColor(temp) || fallbackColor;
-      writeCachedTulsaTemp(temp);
-      applyHighlightColorToRoot(temp, color);
-      console.log(`🌡️ MSD Tulsa Temp (live): ${Math.round(temp)}°F → ${color}`);
+      const weather = await fetchTulsaWeather();
+      const color = tempToColor(weather.temp) || fallbackColor;
+      writeCachedTulsaWeather(weather);
+      applyHighlightColorToRoot(weather, color);
+      if (typeof onUpdate === 'function') {
+        onUpdate({ ...weather, color, source: 'live' });
+      }
+      console.log(`🌡️ MSD Tulsa Weather (live): ${Math.round(weather.temp)}°F → ${color}`);
     } catch (err) {
-      console.warn('[MSD Tulsa Temp] Could not refresh live temperature:', err.message);
+      console.warn('[MSD Tulsa Weather] Could not refresh live data:', err.message);
     }
   };
 

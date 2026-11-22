@@ -55,6 +55,12 @@
   --msd-time-clock-ring-width: var(--mobile-time-clock-ring-width, 4);
   --msd-time-clock-hand-width: var(--mobile-time-clock-hand-width, 4.5);
   --msd-time-clock-sec-width: var(--mobile-time-clock-sec-width, 2);
+
+  /* Module 4: Tulsa Temperature Odometer Cell (m) */
+  --msd-temp-font-size: var(--mobile-temp-font-size, 21.5vw);
+  --msd-temp-kerning: var(--mobile-temp-kerning, -0.7vw);
+  --msd-temp-deg-size: var(--mobile-temp-deg-size, 14.5vw);
+  --msd-temp-deg-offset-y: var(--mobile-temp-deg-offset-y, -0.12em);
 }
 
 @media (min-width: 1024px) {
@@ -111,6 +117,12 @@
     --msd-time-clock-ring-width: var(--desktop-time-clock-ring-width, 4);
     --msd-time-clock-hand-width: var(--desktop-time-clock-hand-width, 4.5);
     --msd-time-clock-sec-width: var(--desktop-time-clock-sec-width, 2);
+
+    /* Module 4: Tulsa Temperature Odometer Cell (d) */
+    --msd-temp-font-size: var(--desktop-temp-font-size, 10.4vw);
+    --msd-temp-kerning: var(--desktop-temp-kerning, -0.35vw);
+    --msd-temp-deg-size: var(--desktop-temp-deg-size, 7.2vw);
+    --msd-temp-deg-offset-y: var(--desktop-temp-deg-offset-y, -0.12em);
   }
 }
 
@@ -294,11 +306,25 @@
   opacity: var(--msd-date-moon-opacity, 0.8);
 }
 
-.msd-date-moon-img {
+.msd-date-moon-mask {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  display: block;
+  background-color: var(--msd-highlight-color, #0f62fe);
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: background-color 0.45s ease;
+}
+
+.msd-date-moon-mask.is-risen {
+  background-color: #ffffff;
+}
+
+.msd-date-moon-mask.is-set {
+  background-color: var(--msd-highlight-color, #0f62fe);
 }
 
 .msd-doppler-date-row {
@@ -424,4 +450,78 @@
   letter-spacing: var(--msd-time-ampm-kerning);
   margin-left: var(--msd-time-ampm-sp-left);
   color: var(--msd-time-ampm-color, inherit);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 4: TULSA TEMPERATURE ODOMETER CELL ("°66°" VISUAL CENTERING)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-temp {
+  border-color: var(--msd-temp-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+.msd-temp-display {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: var(--msd-temp-font-style, "bold"), sans-serif;
+  font-size: var(--msd-temp-font-size, 10.4vw);
+  color: var(--msd-temp-color, var(--msd-highlight-color, #0f62fe));
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.45s ease;
+}
+
+.msd-temp-deg {
+  font-size: var(--msd-temp-deg-size, 7.2vw);
+  line-height: 1;
+  transform: translateY(var(--msd-temp-deg-offset-y, -0.12em));
+  display: inline-block;
+}
+
+.msd-temp-deg-ghost {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.msd-temp-odometer {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  line-height: 1;
+}
+
+.msd-odo-slot {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.msd-odo-slot + .msd-odo-slot,
+.msd-odo-static + .msd-odo-slot {
+  margin-left: var(--msd-temp-kerning, -0.35vw);
+}
+
+.msd-odo-reel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+.msd-odo-digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1em;
+  line-height: 1;
+}
+
+.msd-odo-static {
+  display: inline-flex;
+  align-items: center;
+  height: 1em;
+  line-height: 1;
 }

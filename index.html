@@ -121,7 +121,7 @@
       <div class="msd-cell">
         <section id="msdModuleDate" class="msd-module msd-module-date" aria-label="Current Date">
           <div id="msdDateMoonFrame" class="msd-date-moon-frame" aria-hidden="true">
-            <img id="msdDateMoonImg" class="msd-date-moon-img" src="" alt="">
+            <div id="msdDateMoonMask" class="msd-date-moon-mask"></div>
           </div>
           <div id="msdDopplerDate" class="msd-doppler-date-row">
             <span id="msdDateMonth" class="msd-date-month">Nov</span>
@@ -129,7 +129,7 @@
             <span id="msdDateWeekday" class="msd-date-weekday">Sat</span>
           </div>
         </section>
-        <div class="msd-cell-title">Date</div>
+        <div id="msdDateTitle" class="msd-cell-title">Moon Phase</div>
       </div>
 
       <!-- MODULE 3: DOPPLER-STYLE DIGITAL TIME ("1:48:25p") -->
@@ -150,12 +150,19 @@
             <span id="msdTimeAmpm" class="msd-time-ampm">p</span>
           </div>
         </section>
-        <div class="msd-cell-title">Time</div>
+        <div id="msdTimeTitle" class="msd-cell-title">00:00</div>
       </div>
 
-      <!-- MODULE 4: BLANK SPACE RESERVED FOR 4TH MODULE (e.g. BLOWGLOW) -->
-      <div class="msd-cell is-empty-cell" aria-hidden="true">
-        <section id="msdModuleSlot4" class="msd-module is-empty-slot"></section>
+      <!-- MODULE 4: TULSA CURRENT TEMPERATURE ODOMETER (°66° VISUAL CENTERING) -->
+      <div class="msd-cell">
+        <section id="msdModuleTemp" class="msd-module msd-module-temp" aria-label="Tulsa Temperature">
+          <div id="msdTempDisplay" class="msd-temp-display">
+            <span class="msd-temp-deg msd-temp-deg-ghost" aria-hidden="true">°</span>
+            <span id="msdTempOdometer" class="msd-temp-odometer">--</span>
+            <span class="msd-temp-deg" aria-hidden="true">°</span>
+          </div>
+        </section>
+        <div id="msdTempTitle" class="msd-cell-title">Tulsa</div>
       </div>
 
     </div>
