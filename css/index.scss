@@ -141,6 +141,12 @@
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   white-space: nowrap;
+  transition: color 0.35s ease, opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-cell-title.is-today {
+  opacity: 1;
+  color: var(--msd-highlight-color, #0f62fe);
 }
 
 .msd-module {

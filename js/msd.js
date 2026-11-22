@@ -8,8 +8,8 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
-// Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2.a same-day rollover)
-const VERSION_NUMBER = '2m';
+// Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
+const VERSION_NUMBER = '2w';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -54,12 +54,15 @@ const {
   gradient: MSD_BG_GRADIENT
 } = getWeatherStyleRandomDarkGradient();
 
-// 1b. Pulsating Startup Screen & Layered Shadows (JCV)
+// 1b. Pulsating Startup Screen, Gradual Opacity (o) Fades & Layered Shadows (JCV)
+const MSD_FADE_DURATION              = '0.65s';                          // EDITABLE: Default gradual opacity (o) fade duration across UI
 const DESKTOP_STARTUP_LOGO_SIZE      = '20vw';                           // EDITABLE (d): Startup logo box size on desktop
 const MOBILE_STARTUP_LOGO_SIZE       = '38vw';                           // EDITABLE (m): Startup logo box size on mobile
 const MSD_STARTUP_PULSE_DURATION     = '1.5s';                           // EDITABLE: Pulse cycle duration
+const MSD_STARTUP_FADE_IN_MS         = 600;                              // EDITABLE: Startup logo gradual fade-in duration (ms)
 const MSD_STARTUP_HOLD_MS            = 1200;                             // EDITABLE: Time (ms) logo stays pulsing before fade-out
-const MSD_STARTUP_FADE_MS            = 900;                              // EDITABLE: Fade-out duration (ms)
+const MSD_STARTUP_FADE_MS            = 900;                              // EDITABLE: Startup logo gradual fade-out duration (ms)
+const MSD_DASHBOARD_FADE_IN_MS       = 800;                              // EDITABLE: Dashboard gradual fade-in duration (ms)
 
 const SHADOW_1_OFFSET_X              = '20vw';                           // EDITABLE: Startup shadow 1 X offset (Sharp/Close)
 const SHADOW_1_OFFSET_Y              = '20vw';                           // EDITABLE: Startup shadow 1 Y offset
@@ -120,18 +123,18 @@ const MSD_EMPTY_SLOT_STROKE_COLOR    = 'transparent';                    // EDIT
 // 3b. Cell Referential Titles (Paired Underneath Each Dashboard Cell) (JCV)
 const MSD_CELL_TITLE_FONT_STYLE      = 'wide';                           // EDITABLE: Font style ('wide', 'wide-light', 'wide-medium', 'euro', 'light')
 const MSD_CELL_TITLE_COLOR           = '#ffffff';                        // EDITABLE: Cell title text color
-const MSD_CELL_TITLE_OPACITY         = '0.45';                           // EDITABLE: Cell title opacity (o) (0.0 - 1.0)
+const MSD_CELL_TITLE_OPACITY         = '0.35';                           // EDITABLE: Cell title opacity (o) (0.0 - 1.0)
 const MSD_CELL_TITLE_ALIGN           = 'center';                         // EDITABLE: Text alignment ('center', 'left', 'right')
 const MSD_CELL_TITLE_TRANSFORM       = 'uppercase';                      // EDITABLE: Text transform ('uppercase', 'none', 'capitalize')
 
-const DESKTOP_CELL_TITLE_SIZE        = '1.33vw';                         // EDITABLE (d): Referential title font size on desktop
+const DESKTOP_CELL_TITLE_SIZE        = '1vw';                         // EDITABLE (d): Referential title font size on desktop
 const DESKTOP_CELL_TITLE_KERNING     = '1vw';                         // EDITABLE (d): Referential title letter-spacing on desktop
-const DESKTOP_CELL_TITLE_SP_ABOVE    = '2vw';                         // EDITABLE (d): Exact sp above title (between cell card & title) on desktop
+const DESKTOP_CELL_TITLE_SP_ABOVE    = '1.5vw';                         // EDITABLE (d): Exact sp above title (between cell card & title) on desktop
 const DESKTOP_CELL_TITLE_SP_BELOW    = '1.80vw';                         // EDITABLE (d): Exact sp below title (before next row) on desktop
 
 const MOBILE_CELL_TITLE_SIZE         = '1.33vw';                         // EDITABLE (m): Referential title font size on mobile
-const MOBILE_CELL_TITLE_KERNING      = '1vw';                         // EDITABLE (m): Referential title letter-spacing on mobile
-const MOBILE_CELL_TITLE_SP_ABOVE     = '1.70vw';                         // EDITABLE (m): Exact sp above title (between cell card & title) on mobile
+const MOBILE_CELL_TITLE_KERNING      = '.75vw';                         // EDITABLE (m): Referential title letter-spacing on mobile
+const MOBILE_CELL_TITLE_SP_ABOVE     = '2vw';                         // EDITABLE (m): Exact sp above title (between cell card & title) on mobile
 const MOBILE_CELL_TITLE_SP_BELOW     = '3.60vw';                         // EDITABLE (m): Exact sp below title (before next row) on mobile
 
 // 4. Module #1: Version Number Module (JCV)
@@ -148,13 +151,13 @@ const MSD_VERSION_STROKE_COLOR       = 'rgba(255, 255, 255, 0.22)';      // EDIT
 
 const DESKTOP_VERSION_LABEL_SIZE     = '1.15vw';                         // EDITABLE (d): Version label size on desktop
 const DESKTOP_VERSION_NUM_SIZE       = '8.50vw';                         // EDITABLE (d): Version number size on desktop
-const DESKTOP_VERSION_NUM_KERNING    = '-1vw';                        // EDITABLE (d): Kerning between version # characters on desktop
+const DESKTOP_VERSION_NUM_KERNING    = '-.5vw';                        // EDITABLE (d): Kerning between version # characters on desktop
 const DESKTOP_VERSION_SP_BETWEEN     = '1vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const DESKTOP_VERSION_STACK_OFFSET_Y = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 const MOBILE_VERSION_LABEL_SIZE      = '2.40vw';                         // EDITABLE (m): Version label size on mobile
 const MOBILE_VERSION_NUM_SIZE        = '18.00vw';                        // EDITABLE (m): Version number size on mobile
-const MOBILE_VERSION_NUM_KERNING     = '-1.10vw';                        // EDITABLE (m): Kerning between version # characters on mobile
+const MOBILE_VERSION_NUM_KERNING     = '-.5vw';                        // EDITABLE (m): Kerning between version # characters on mobile
 const MOBILE_VERSION_SP_BETWEEN      = '2vw';                         // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const MOBILE_VERSION_STACK_OFFSET_Y  = '0vw';                            // EDITABLE (m): Optional fine-tune Y nudge (0vw = mathematically centered)
 
@@ -210,10 +213,13 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-bg-gradient',                MSD_BG_GRADIENT);
   root.setProperty('--gradient',                       MSD_BG_GRADIENT);
 
-  // Startup Screen & Layered Shadows
+  // Startup Screen, Gradual Fades & Layered Shadows
+  root.setProperty('--msd-fade-duration',              MSD_FADE_DURATION);
   root.setProperty('--desktop-startup-logo-size',      DESKTOP_STARTUP_LOGO_SIZE);
   root.setProperty('--mobile-startup-logo-size',       MOBILE_STARTUP_LOGO_SIZE);
   root.setProperty('--msd-startup-pulse-duration',     MSD_STARTUP_PULSE_DURATION);
+  root.setProperty('--msd-startup-fade-in',            `${MSD_STARTUP_FADE_IN_MS}ms`);
+  root.setProperty('--msd-dashboard-fade-in',          `${MSD_DASHBOARD_FADE_IN_MS}ms`);
   root.setProperty('--startup-logo-shadow-1-offset-x', SHADOW_1_OFFSET_X);
   root.setProperty('--startup-logo-shadow-1-offset-y', SHADOW_1_OFFSET_Y);
   root.setProperty('--startup-logo-shadow-1-blur',     SHADOW_1_BLUR);
@@ -348,11 +354,53 @@ applyMsdJcvVariables();
 
 //>  ████████████████████████████████████  MODULE CONTROLLERS (VERSION, DATE, TIME)
 
+function formatCleanDecimal(value, decimals = 1) {
+  return Number(value.toFixed(decimals)).toString();
+}
+
+function formatVersionUpdateAge(versionDateStr) {
+  const parts = String(versionDateStr || '').split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) {
+    return { text: 'TODAY', isToday: true };
+  }
+
+  const [y, m, d] = parts;
+  const now = new Date();
+  const updatedMidnight = new Date(y, m - 1, d);
+  const todayMidnight   = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.max(0, Math.round((todayMidnight - updatedMidnight) / 86400000));
+
+  if (diffDays === 0) {
+    return { text: 'TODAY', isToday: true };
+  }
+  if (diffDays <= 30) {
+    const unit = diffDays === 1 ? 'DAY' : 'DAYS';
+    return { text: `${diffDays} ${unit} AGO`, isToday: false };
+  }
+  if (diffDays <= 365) {
+    const months = formatCleanDecimal(diffDays / 30.4375, 1);
+    const unit = months === '1' ? 'MONTH' : 'MONTHS';
+    return { text: `${months} ${unit} AGO`, isToday: false };
+  }
+  const years = formatCleanDecimal(diffDays / 365.25, 1);
+  const unit = years === '1' ? 'YEAR' : 'YEARS';
+  return { text: `${years} ${unit} AGO`, isToday: false };
+}
+
+function updateVersionTitle() {
+  const titleEl = document.getElementById('msdVersionTitle');
+  if (!titleEl) return;
+  const { text, isToday } = formatVersionUpdateAge(VERSION_DATE);
+  titleEl.textContent = text;
+  titleEl.classList.toggle('is-today', isToday);
+}
+
 function updateVersionModule() {
   const labelEl = document.getElementById('msdVersionLabel');
   const valEl   = document.getElementById('msdVersionValue');
   if (labelEl) labelEl.textContent = MSD_VERSION_LABEL_TEXT;
   if (valEl)   valEl.textContent   = VERSION_NUMBER;
+  updateVersionTitle();
   if (typeof document !== 'undefined') {
     document.title = `${VERSION_NUMBER} MSD`;
   }
@@ -380,6 +428,7 @@ function updateDateModule() {
   if (monthEl)   monthEl.textContent   = month;
   if (dayEl)     dayEl.textContent     = String(day);
   if (weekdayEl) weekdayEl.textContent = dayOfWeek;
+  updateVersionTitle();
 }
 
 function updateTimeModule() {
@@ -459,7 +508,9 @@ function dismissStartupLoader() {
   }
 
   if (loader && loader.style.display !== 'none') {
-    void loader.offsetWidth; // Force reflow before opacity transition
+    loader.style.setProperty('animation', 'none', 'important');
+    loader.style.setProperty('opacity', '1', 'important');
+    void loader.offsetWidth; // Force reflow before gradual opacity fade-out
     loader.style.setProperty('transition', `opacity ${MSD_STARTUP_FADE_MS}ms ease-in-out`, 'important');
     loader.style.setProperty('opacity', '0', 'important');
     setTimeout(() => {

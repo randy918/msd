@@ -20,3 +20,19 @@ These rules establish the core architecture and JCV conventions for all cells an
 - All sizing, spacing, kerning, radii, strokes, and colors live as editable JCV constants at the top of `js/msd.js` and are applied to `:root` via `applyMsdJcvVariables()`.
 - Keep `MOBILE_*` (`< 1024px`, 2-wide) and `DESKTOP_*` (`>= 1024px`, 4-wide) variables strictly isolated with no crosstalk.
 - Always keep `.scss` and `.css` pairs (`css/index.scss` & `css/index.css`, `css/universal.scss` & `css/universal.css`) in sync since `index.html` loads the `.css` files directly.
+
+## 5. Gradual Opacity (`o`) Fade-In / Fade-Out Rule
+- In general, UI elements, startup screens, cells, overlays, and state reveals should **fade gradually** using CSS **`opacity` (`o`)** transitions when appearing and disappearing—never popping or snapping abruptly in/out.
+- Drive fade durations via JCV (`--msd-fade-duration`, `--msd-startup-fade-in`, `--msd-dashboard-fade-in`, etc.) with smooth `ease-in-out` timing.
+
+## 6. Passive Versioning Rollover Protocol (`-` Instead of `.`)
+- Same-day builds increment `1a` → `1b` → … → `1z`. When rolling past `z` on the same calendar day, use a **hyphen (`-`)** instead of a period (`1z` → `2-a` → `2-b`) so generated files like `Version_2-a.txt` never contain multiple periods.
+- A new calendar day resets to the next number without a hyphen (`1k` → `2a`, or `2-c` → `3a`).
+
+## 7. Human-Friendly English & Clean Number Formatting Rule
+- Always present user-facing copy, labels, and metrics in natural, friendly, plain English—never robotic or over-teched.
+- Always enforce proper singular/plural grammar based on the **final displayed number** (`1 DAY AGO` / `2 DAYS AGO`, `1 MONTH AGO` / `1.2 MONTHS AGO`, `1 YEAR AGO` / `1.5 YEARS AGO`)—never broken English like `1 DAYS AGO` or `1 MONTHS AGO`.
+- Never display pointless trailing `.0` decimals (`1.0` → `1`, `2.0` → `2`) or raw floating-point noise (`.047778`); round sensibly and strip trailing zeros.
+
+
+

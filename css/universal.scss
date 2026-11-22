@@ -132,3 +132,8 @@ body {
   pointer-events: none;
   background-image: var(--msd-bg-gradient, var(--gradient, linear-gradient(180deg, hsl(270, 40%, 16%), hsl(270, 40%, 6%))));
 }
+
+/* Global gradual opacity (o) fade utility */
+.msd-fade {
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}

@@ -5,16 +5,103 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>2m MSD</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/m2-QRSr-vIH.svg">
+  <meta name="apple-mobile-web-app-title" content="MSD">
+  <title>2w MSD</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
+  <link rel="shortcut icon" href="./favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script type="module" crossorigin src="./assets/main-BooYB18v.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-2oHkzxpx.css">
+
+  <!-- Pre-load startup screen styles to prevent flash of unstyled content (FOUC) -->
+  <style>
+    #startup-loader {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      pointer-events: none;
+      opacity: 0;
+      animation: startup-fade-in var(--msd-startup-fade-in, 600ms) ease-in-out forwards;
+    }
+    @keyframes startup-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes startup-pulse-simple {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .startup-logo-wrap {
+      position: relative;
+      width: var(--msd-startup-logo-size, 25vw);
+      height: var(--msd-startup-logo-size, 25vw);
+      animation: startup-pulse-simple var(--msd-startup-pulse-duration, 1.5s) ease-in-out infinite alternate !important;
+    }
+    .startup-logo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .startup-logo-shadow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    .startup-logo-shadow.shadow-1 {
+      filter: brightness(0) blur(var(--startup-logo-shadow-1-blur, 3vw));
+      opacity: var(--startup-logo-shadow-1-opacity, 0.6);
+      transform: translate(var(--startup-logo-shadow-1-offset-x, 20vw), var(--startup-logo-shadow-1-offset-y, 20vw)) scale(var(--startup-logo-shadow-1-scale, 3));
+    }
+    .startup-logo-shadow.shadow-2 {
+      filter: brightness(0) blur(var(--startup-logo-shadow-2-blur, 5vw));
+      opacity: var(--startup-logo-shadow-2-opacity, 0.6);
+      transform: translate(var(--startup-logo-shadow-2-offset-x, 10vw), var(--startup-logo-shadow-2-offset-y, 10vw)) scale(var(--startup-logo-shadow-2-scale, 0.9));
+    }
+    .startup-logo-shadow.shadow-3 {
+      filter: brightness(0) blur(var(--startup-logo-shadow-3-blur, 8vw));
+      opacity: var(--startup-logo-shadow-3-opacity, 0.6);
+      transform: translate(var(--startup-logo-shadow-3-offset-x, 30vw), var(--startup-logo-shadow-3-offset-y, 30vw)) scale(var(--startup-logo-shadow-3-scale, 1.1));
+    }
+    .msd-main {
+      opacity: 0;
+      transition: opacity var(--msd-dashboard-fade-in, 800ms) ease-in-out;
+    }
+    .msd-main.is-ready {
+      opacity: 1;
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/main-C5aNQQw4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-D1HGBpjH.css">
 </head>
 
 <body>
 
-  <main class="msd-main">
+  <!-- Pulsating Startup Screen (MSD d-logo.svg) -->
+  <div id="startup-loader">
+    <div class="startup-logo-wrap">
+      <img class="startup-logo-shadow shadow-1" src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20id='Layer_1'%20xmlns='http://www.w3.org/2000/svg'%20version='1.1'%20viewBox='0%200%2080.95%2070.4'%3e%3c!--%20Generator:%20Adobe%20Illustrator%2031.0.0,%20SVG%20Export%20Plug-In%20.%20SVG%20Version:%202.1.5%20Build%2084)%20--%3e%3cdefs%3e%3cstyle%3e%20.st0%20{%20fill:%20%238f46ce;%20}%20.st1%20{%20fill:%20%230f62fe;%20}%20%3c/style%3e%3c/defs%3e%3cg%20id='jYUWT6'%3e%3cg%3e%3cpath%20class='st1'%20d='M67.72.01c5.21.13,9.18,2.65,11.47,7.02,1.71,3.26,2.44,7.18.94,10.86l-18.32,44.74c-1.97,4.83-6.51,7.44-11.45,7.73-4.94.29-9.02-1.73-11.83-5.62-2.63-3.63-3.63-8.17-1.81-12.56L55.22,7.64C57.34,2.53,62.18-.13,67.72.01Z'/%3e%3cpath%20class='st0'%20d='M67.72.01c-5.54-.14-10.38,2.52-12.5,7.63l-18.5,44.54c-1.82,4.39-.82,8.93,1.81,12.56,2.81,3.89,6.95,5.91,11.83,5.62,4.88-.29,9.48-2.9,11.46-7.74l18.31-44.74c1.51-3.68.77-7.6-.94-10.86-2.29-4.37-6.26-6.89-11.47-7.02h0Z'/%3e%3cpath%20class='st0'%20d='M33.6,28.87c-2.69-4.75-7.16-7.16-12.5-6.79-4.92.34-9.44,2.94-11.26,7.74L.69,53.1c-1.5,3.98-.39,8.13,1.87,11.47,2.88,4.26,7.3,6.22,12.39,5.77,4.67-.41,8.86-2.75,10.75-7.25l9.19-22.06c1.69-4.01.86-8.35-1.3-12.16H33.6Z'/%3e%3c/g%3e%3c/g%3e%3c/svg%3e" alt="" aria-hidden="true">
+      <img class="startup-logo-shadow shadow-2" src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20id='Layer_1'%20xmlns='http://www.w3.org/2000/svg'%20version='1.1'%20viewBox='0%200%2080.95%2070.4'%3e%3c!--%20Generator:%20Adobe%20Illustrator%2031.0.0,%20SVG%20Export%20Plug-In%20.%20SVG%20Version:%202.1.5%20Build%2084)%20--%3e%3cdefs%3e%3cstyle%3e%20.st0%20{%20fill:%20%238f46ce;%20}%20.st1%20{%20fill:%20%230f62fe;%20}%20%3c/style%3e%3c/defs%3e%3cg%20id='jYUWT6'%3e%3cg%3e%3cpath%20class='st1'%20d='M67.72.01c5.21.13,9.18,2.65,11.47,7.02,1.71,3.26,2.44,7.18.94,10.86l-18.32,44.74c-1.97,4.83-6.51,7.44-11.45,7.73-4.94.29-9.02-1.73-11.83-5.62-2.63-3.63-3.63-8.17-1.81-12.56L55.22,7.64C57.34,2.53,62.18-.13,67.72.01Z'/%3e%3cpath%20class='st0'%20d='M67.72.01c-5.54-.14-10.38,2.52-12.5,7.63l-18.5,44.54c-1.82,4.39-.82,8.93,1.81,12.56,2.81,3.89,6.95,5.91,11.83,5.62,4.88-.29,9.48-2.9,11.46-7.74l18.31-44.74c1.51-3.68.77-7.6-.94-10.86-2.29-4.37-6.26-6.89-11.47-7.02h0Z'/%3e%3cpath%20class='st0'%20d='M33.6,28.87c-2.69-4.75-7.16-7.16-12.5-6.79-4.92.34-9.44,2.94-11.26,7.74L.69,53.1c-1.5,3.98-.39,8.13,1.87,11.47,2.88,4.26,7.3,6.22,12.39,5.77,4.67-.41,8.86-2.75,10.75-7.25l9.19-22.06c1.69-4.01.86-8.35-1.3-12.16H33.6Z'/%3e%3c/g%3e%3c/g%3e%3c/svg%3e" alt="" aria-hidden="true">
+      <img class="startup-logo-shadow shadow-3" src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20id='Layer_1'%20xmlns='http://www.w3.org/2000/svg'%20version='1.1'%20viewBox='0%200%2080.95%2070.4'%3e%3c!--%20Generator:%20Adobe%20Illustrator%2031.0.0,%20SVG%20Export%20Plug-In%20.%20SVG%20Version:%202.1.5%20Build%2084)%20--%3e%3cdefs%3e%3cstyle%3e%20.st0%20{%20fill:%20%238f46ce;%20}%20.st1%20{%20fill:%20%230f62fe;%20}%20%3c/style%3e%3c/defs%3e%3cg%20id='jYUWT6'%3e%3cg%3e%3cpath%20class='st1'%20d='M67.72.01c5.21.13,9.18,2.65,11.47,7.02,1.71,3.26,2.44,7.18.94,10.86l-18.32,44.74c-1.97,4.83-6.51,7.44-11.45,7.73-4.94.29-9.02-1.73-11.83-5.62-2.63-3.63-3.63-8.17-1.81-12.56L55.22,7.64C57.34,2.53,62.18-.13,67.72.01Z'/%3e%3cpath%20class='st0'%20d='M67.72.01c-5.54-.14-10.38,2.52-12.5,7.63l-18.5,44.54c-1.82,4.39-.82,8.93,1.81,12.56,2.81,3.89,6.95,5.91,11.83,5.62,4.88-.29,9.48-2.9,11.46-7.74l18.31-44.74c1.51-3.68.77-7.6-.94-10.86-2.29-4.37-6.26-6.89-11.47-7.02h0Z'/%3e%3cpath%20class='st0'%20d='M33.6,28.87c-2.69-4.75-7.16-7.16-12.5-6.79-4.92.34-9.44,2.94-11.26,7.74L.69,53.1c-1.5,3.98-.39,8.13,1.87,11.47,2.88,4.26,7.3,6.22,12.39,5.77,4.67-.41,8.86-2.75,10.75-7.25l9.19-22.06c1.69-4.01.86-8.35-1.3-12.16H33.6Z'/%3e%3c/g%3e%3c/g%3e%3c/svg%3e" alt="" aria-hidden="true">
+      <img class="startup-logo" src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20id='Layer_1'%20xmlns='http://www.w3.org/2000/svg'%20version='1.1'%20viewBox='0%200%2080.95%2070.4'%3e%3c!--%20Generator:%20Adobe%20Illustrator%2031.0.0,%20SVG%20Export%20Plug-In%20.%20SVG%20Version:%202.1.5%20Build%2084)%20--%3e%3cdefs%3e%3cstyle%3e%20.st0%20{%20fill:%20%238f46ce;%20}%20.st1%20{%20fill:%20%230f62fe;%20}%20%3c/style%3e%3c/defs%3e%3cg%20id='jYUWT6'%3e%3cg%3e%3cpath%20class='st1'%20d='M67.72.01c5.21.13,9.18,2.65,11.47,7.02,1.71,3.26,2.44,7.18.94,10.86l-18.32,44.74c-1.97,4.83-6.51,7.44-11.45,7.73-4.94.29-9.02-1.73-11.83-5.62-2.63-3.63-3.63-8.17-1.81-12.56L55.22,7.64C57.34,2.53,62.18-.13,67.72.01Z'/%3e%3cpath%20class='st0'%20d='M67.72.01c-5.54-.14-10.38,2.52-12.5,7.63l-18.5,44.54c-1.82,4.39-.82,8.93,1.81,12.56,2.81,3.89,6.95,5.91,11.83,5.62,4.88-.29,9.48-2.9,11.46-7.74l18.31-44.74c1.51-3.68.77-7.6-.94-10.86-2.29-4.37-6.26-6.89-11.47-7.02h0Z'/%3e%3cpath%20class='st0'%20d='M33.6,28.87c-2.69-4.75-7.16-7.16-12.5-6.79-4.92.34-9.44,2.94-11.26,7.74L.69,53.1c-1.5,3.98-.39,8.13,1.87,11.47,2.88,4.26,7.3,6.22,12.39,5.77,4.67-.41,8.86-2.75,10.75-7.25l9.19-22.06c1.69-4.01.86-8.35-1.3-12.16H33.6Z'/%3e%3c/g%3e%3c/g%3e%3c/svg%3e" alt="MSD Startup Logo">
+    </div>
+  </div>
+
+  <main id="msdMain" class="msd-main">
     <!-- ═══════════════ 4-ACROSS (d) / 2-WIDE (m) 100% VW MODULE GRID ═══════════════ -->
     <div id="msdGrid" class="msd-grid">
 
@@ -23,10 +110,10 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">2m</span>
+            <span id="msdVersionValue" class="msd-version-value">2w</span>
           </div>
         </section>
-        <div class="msd-cell-title">Version</div>
+        <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
       </div>
 
       <!-- MODULE 2: DOPPLER-STYLE DATE ("Nov 21 Sat") -->

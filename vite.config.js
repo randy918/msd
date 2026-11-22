@@ -38,22 +38,22 @@ function getLocalTodayString() {
 }
 
 // Helper to step version:
-// - Same calendar day: 1a -> 1b -> ... -> 1z -> 2.a -> 2.b ... (dot denotes same-day rollover past z)
-// - New calendar day (regardless of how many days passed): 1k -> 2a, or 2.c -> 3a
+// - Same calendar day: 1a -> 1b -> ... -> 1z -> 2-a -> 2-b ... (hyphen denotes same-day rollover past z, avoiding multiple periods in filenames)
+// - New calendar day (regardless of how many days passed): 1k -> 2a, or 2-c -> 3a
 function getNextAlphanumericVersion(verStr, isNewDay = false) {
-  const match = String(verStr).match(/^(\d+)(\.?)([a-z])$/i);
+  const match = String(verStr).match(/^(\d+)([-]?|\.)([a-z])$/i);
   if (!match) return '1a';
   const num = parseInt(match[1], 10);
-  const dot = match[2]; // '.' if already in a same-day rollover group, '' otherwise
+  const sep = match[2] ? '-' : ''; // '-' if already in a same-day rollover group, '' otherwise
   const letter = match[3].toLowerCase();
   if (isNewDay) {
     return `${num + 1}a`;
   }
   if (letter === 'z') {
-    return `${num + 1}.a`;
+    return `${num + 1}-a`;
   }
   const nextLetter = String.fromCharCode(letter.charCodeAt(0) + 1);
-  return `${num}${dot}${nextLetter}`;
+  return `${num}${sep}${nextLetter}`;
 }
 
 // Helper function to increment version number in js/msd.js and index.html
@@ -65,7 +65,7 @@ function incrementVersionNumber(context = 'build') {
 
   // 1. Read and update js/msd.js
   let msdContent = fs.readFileSync(msdJsPath, 'utf8');
-  const versionRegex = /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+\.?[a-z]?)(['"]\s*;)/i;
+  const versionRegex = /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+[-.]?[a-z]?)(['"]\s*;)/i;
   const dateRegex = /(const\s+VERSION_DATE\s*=\s*['"])([^'"]*)(['"]\s*;)/;
   const match = msdContent.match(versionRegex);
 
