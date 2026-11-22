@@ -58,6 +58,11 @@
 }
 
 @font-face {
+  font-family: "wide";
+  src: url("../fonts/ZalandoSans_Expanded-Regular.ttf");
+}
+
+@font-face {
   font-family: "wide-medium";
   src: url("../fonts/ZalandoSans_Expanded-Regular.ttf");
 }
@@ -106,8 +111,24 @@ body {
   overflow-x: hidden;
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
-  background-color: var(--msd-bg-color-bottom, #0e0314);
-  background-image: var(--msd-bg-gradient, linear-gradient(180deg, #2d0931 0vw, #0e0314 100vw));
-  background-attachment: fixed;
+  color-scheme: dark;
   color: #ffffff;
+}
+
+html {
+  background-color: #000000;
+}
+
+body {
+  background-color: transparent;
+  background-image: none;
+  background-attachment: scroll;
+}
+
+#fixed-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -9999;
+  pointer-events: none;
+  background-image: var(--msd-bg-gradient, var(--gradient, linear-gradient(180deg, hsl(270, 40%, 16%), hsl(270, 40%, 6%))));
 }

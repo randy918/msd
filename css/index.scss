@@ -17,10 +17,18 @@
   --msd-module-stroke-width: var(--mobile-module-stroke-width, 0.5vw);
   --msd-module-pad: var(--mobile-module-pad, 2.5vw);
 
+  /* Cell Referential Titles (m) */
+  --msd-cell-title-size: var(--mobile-cell-title-size, 2vw);
+  --msd-cell-title-kerning: var(--mobile-cell-title-kerning, 0.28vw);
+  --msd-cell-title-sp-above: var(--mobile-cell-title-sp-above, 1.7vw);
+  --msd-cell-title-sp-below: var(--mobile-cell-title-sp-below, 3.6vw);
+
   /* Module 1: Version Display (m) */
-  --msd-version-label-size: var(--mobile-version-label-size, 2.6vw);
-  --msd-version-num-size: var(--mobile-version-num-size, 9.5vw);
-  --msd-version-sp-between: var(--mobile-version-sp-between, 0.8vw);
+  --msd-version-label-size: var(--mobile-version-label-size, 2.4vw);
+  --msd-version-num-size: var(--mobile-version-num-size, 19vw);
+  --msd-version-num-kerning: var(--mobile-version-num-kerning, -1.1vw);
+  --msd-version-sp-between: var(--mobile-version-sp-between, 1.8vw);
+  --msd-version-stack-offset-y: var(--mobile-version-stack-offset-y, 0vw);
 
   /* Module 2: Doppler-Style Date Display (m) */
   --msd-date-font-size: var(--mobile-date-font-size, 6.4vw);
@@ -53,10 +61,18 @@
     --msd-module-stroke-width: var(--desktop-module-stroke-width, 0.25vw);
     --msd-module-pad: var(--desktop-module-pad, 1.4vw);
 
+    /* Cell Referential Titles (d) */
+    --msd-cell-title-size: var(--desktop-cell-title-size, 0.95vw);
+    --msd-cell-title-kerning: var(--desktop-cell-title-kerning, 0.14vw);
+    --msd-cell-title-sp-above: var(--desktop-cell-title-sp-above, 0.85vw);
+    --msd-cell-title-sp-below: var(--desktop-cell-title-sp-below, 1.8vw);
+
     /* Module 1: Version Display (d) */
-    --msd-version-label-size: var(--desktop-version-label-size, 1.25vw);
-    --msd-version-num-size: var(--desktop-version-num-size, 4.8vw);
-    --msd-version-sp-between: var(--desktop-version-sp-between, 0.4vw);
+    --msd-version-label-size: var(--desktop-version-label-size, 1.15vw);
+    --msd-version-num-size: var(--desktop-version-num-size, 9.6vw);
+    --msd-version-num-kerning: var(--desktop-version-num-kerning, -0.55vw);
+    --msd-version-sp-between: var(--desktop-version-sp-between, 0.9vw);
+    --msd-version-stack-offset-y: var(--desktop-version-stack-offset-y, 0vw);
 
     /* Module 2: Doppler-Style Date Display (d) */
     --msd-date-font-size: var(--desktop-date-font-size, 3.3vw);
@@ -90,6 +106,30 @@
   row-gap: var(--msd-grid-row-gap);
   width: 100%;
   box-sizing: border-box;
+}
+
+.msd-cell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.msd-cell-title {
+  width: 100%;
+  margin-top: var(--msd-cell-title-sp-above, 0.85vw);
+  margin-bottom: var(--msd-cell-title-sp-below, 1.8vw);
+  font-family: var(--msd-cell-title-font-style, "wide"), sans-serif;
+  font-size: var(--msd-cell-title-size, 0.95vw);
+  letter-spacing: var(--msd-cell-title-kerning, 0.14vw);
+  color: var(--msd-cell-title-color, #ffffff);
+  opacity: var(--msd-cell-title-opacity, 0.65);
+  text-align: var(--msd-cell-title-align, center);
+  text-transform: var(--msd-cell-title-transform, uppercase);
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  white-space: nowrap;
 }
 
 .msd-module {
@@ -134,6 +174,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--msd-version-sp-between);
+  transform: translateY(var(--msd-version-stack-offset-y, 0));
   line-height: 1;
 }
 
@@ -144,14 +185,36 @@
   letter-spacing: var(--msd-version-label-kerning, 0.12vw);
   text-transform: var(--msd-version-label-transform, uppercase);
   line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
 .msd-version-value {
-  font-family: var(--msd-version-num-font-style, "bold"), sans-serif;
+  font-family: var(--msd-version-num-font-style, "light"), sans-serif;
   font-size: var(--msd-version-num-size);
   color: var(--msd-version-num-color, #ffffff);
-  letter-spacing: var(--msd-version-num-kerning, -0.08vw);
-  line-height: 1;
+  letter-spacing: var(--msd-version-num-kerning, -0.55vw);
+  margin-right: calc(var(--msd-version-num-kerning, -0.55vw) * -1);
+  line-height: var(--msd-version-num-line-height, 1);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+/* Fallback ink-trim for browsers without CSS text-box-trim (keeps gap/size edits centered in cell) */
+@supports not (text-box-trim: trim-both) {
+  .msd-version-label::before,
+  .msd-version-value::before {
+    content: "";
+    display: table;
+    margin-bottom: -0.14em;
+  }
+
+  .msd-version-label::after,
+  .msd-version-value::after {
+    content: "";
+    display: table;
+    margin-top: -0.17em;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════

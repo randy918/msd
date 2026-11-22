@@ -7,15 +7,50 @@
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2.a same-day rollover)
-const VERSION_NUMBER = '1b';
+const VERSION_NUMBER = '1k';
 const VERSION_DATE   = '2026-11-21';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
-// 1. Page Background & Ambient Gradient (JCV)
-const MSD_BG_COLOR_TOP               = '#2d0931';                        // EDITABLE: Top background gradient color
-const MSD_BG_COLOR_BOTTOM            = '#0e0314';                        // EDITABLE: Bottom background gradient color
-const MSD_BG_GRADIENT                = `linear-gradient(180deg, ${MSD_BG_COLOR_TOP} 0vw, ${MSD_BG_COLOR_BOTTOM} 100vw)`;
+// 1. Page Background & Curated Random Dark Gradient (Weather App Palette) (JCV)
+const MSD_BG_HUE_MIN                 = 240;                              // EDITABLE: Min hue (240 = Blue -> Violet -> Magenta -> Red -> Red-Orange)
+const MSD_BG_HUE_MAX                 = 370;                              // EDITABLE: Max hue (modulo 360 -> 370 wraps to 10° Red-Orange)
+const MSD_BG_SAT_TOP_MIN             = 30;                               // EDITABLE: Top stop min saturation (%)
+const MSD_BG_SAT_TOP_RANGE           = 20;                               // EDITABLE: Top stop saturation random span (30-50%)
+const MSD_BG_LIGHT_TOP_MIN           = 12;                               // EDITABLE: Top stop min lightness (%) (lighter of pair)
+const MSD_BG_LIGHT_TOP_RANGE         = 8;                                // EDITABLE: Top stop lightness random span (12-20%)
+const MSD_BG_SAT_BOTTOM_MIN          = 30;                               // EDITABLE: Bottom stop min saturation (%)
+const MSD_BG_SAT_BOTTOM_RANGE        = 20;                               // EDITABLE: Bottom stop saturation random span (30-50%)
+const MSD_BG_LIGHT_BOTTOM_MIN        = 3;                                // EDITABLE: Bottom stop min lightness (%) (darker of pair)
+const MSD_BG_LIGHT_BOTTOM_RANGE      = 6;                                // EDITABLE: Bottom stop lightness random span (3-9%)
+const MSD_BG_OVERSCROLL_COLOR        = 'black';                          // EDITABLE: iOS Safari overscroll & status-bar theme color
+
+function getWeatherStyleRandomDarkGradient() {
+  // Random hue in the red-purple-blue range (240 to 370 modulo 360)
+  // Spans from Blue (240) -> Violet -> Magenta -> Red -> Red-Orange (10)
+  const hue = (MSD_BG_HUE_MIN + Math.floor(Math.random() * (MSD_BG_HUE_MAX - MSD_BG_HUE_MIN + 1))) % 360;
+
+  // Similar saturation and lightness ranges to maintain dark aesthetic
+  const saturation1 = MSD_BG_SAT_TOP_MIN + Math.floor(Math.random() * MSD_BG_SAT_TOP_RANGE);       // 30-50%
+  const lightness1  = MSD_BG_LIGHT_TOP_MIN + Math.floor(Math.random() * MSD_BG_LIGHT_TOP_RANGE);   // 12-20% (lighter of pair)
+
+  const saturation2 = MSD_BG_SAT_BOTTOM_MIN + Math.floor(Math.random() * MSD_BG_SAT_BOTTOM_RANGE); // 30-50%
+  const lightness2  = MSD_BG_LIGHT_BOTTOM_MIN + Math.floor(Math.random() * MSD_BG_LIGHT_BOTTOM_RANGE); // 3-9% (darker of pair)
+
+  const color1   = `hsl(${hue}, ${saturation1}%, ${lightness1}%)`;
+  const color2   = `hsl(${hue}, ${saturation2}%, ${lightness2}%)`;
+  const gradient = `linear-gradient(180deg, ${color1}, ${color2})`;
+
+  console.log(`🎨 MSD Body Gradient: Hue=${hue}° | Color1=${color1} | Color2=${color2}`);
+
+  return { color1, color2, gradient };
+}
+
+const {
+  color1: MSD_BG_COLOR_TOP,
+  color2: MSD_BG_COLOR_BOTTOM,
+  gradient: MSD_BG_GRADIENT
+} = getWeatherStyleRandomDarkGradient();
 
 // 2. Grid Columns & Page Spacing (sp) — 4 across on Desktop (d), 2 across on Mobile (m) (100% vw) (JCV)
 const DESKTOP_GRID_COLS              = '4';                              // EDITABLE (d): 4 modules across on desktop
@@ -25,13 +60,13 @@ const DESKTOP_PAGE_PAD_TOP           = '3.5vw';                          // EDIT
 const DESKTOP_PAGE_PAD_SIDE          = '4.0vw';                          // EDITABLE (d): Left/right outer margin sp on desktop
 const DESKTOP_PAGE_PAD_BOTTOM        = '4.0vw';                          // EDITABLE (d): sp below grid on desktop
 const DESKTOP_GRID_COL_GAP           = '2.0vw';                          // EDITABLE (d): Horizontal sp between modules on desktop
-const DESKTOP_GRID_ROW_GAP           = '2.0vw';                          // EDITABLE (d): Vertical sp between module rows on desktop
+const DESKTOP_GRID_ROW_GAP           = '0vw';                            // EDITABLE (d): Extra vertical row gap (cell vertical sp is controlled by DESKTOP_CELL_TITLE_SP_BELOW)
 
 const MOBILE_PAGE_PAD_TOP            = '5.0vw';                          // EDITABLE (m): sp above grid on mobile
 const MOBILE_PAGE_PAD_SIDE           = '5.0vw';                          // EDITABLE (m): Left/right outer margin sp on mobile
 const MOBILE_PAGE_PAD_BOTTOM         = '6.0vw';                          // EDITABLE (m): sp below grid on mobile
 const MOBILE_GRID_COL_GAP            = '4.0vw';                          // EDITABLE (m): Horizontal sp between modules on mobile
-const MOBILE_GRID_ROW_GAP            = '4.0vw';                          // EDITABLE (m): Vertical sp between module rows on mobile
+const MOBILE_GRID_ROW_GAP            = '0vw';                            // EDITABLE (m): Extra vertical row gap (cell vertical sp is controlled by MOBILE_CELL_TITLE_SP_BELOW)
 
 // 3. Module Card Frame & Geometry (100% vw) (JCV)
 const DESKTOP_MODULE_ASPECT_RATIO    = '16 / 10';                        // EDITABLE (d): Module card aspect ratio on desktop
@@ -52,24 +87,46 @@ const MSD_MODULE_BACKDROP_FILTER     = 'blur(10px)';                     // EDIT
 const MSD_EMPTY_SLOT_BG              = 'transparent';                    // EDITABLE: Set to 'rgba(255,255,255,0.015)' to preview faint ghost slot, or 'transparent' for pure blank space
 const MSD_EMPTY_SLOT_STROKE_COLOR    = 'transparent';                    // EDITABLE: Set to 'rgba(255,255,255,0.08)' to outline blank slot, or 'transparent' for pure blank space
 
+// 3b. Cell Referential Titles (Paired Underneath Each Dashboard Cell) (JCV)
+const MSD_CELL_TITLE_FONT_STYLE      = 'wide';                           // EDITABLE: Font style ('wide', 'wide-light', 'wide-medium', 'euro', 'light')
+const MSD_CELL_TITLE_COLOR           = '#ffffff';                        // EDITABLE: Cell title text color
+const MSD_CELL_TITLE_OPACITY         = '0.65';                           // EDITABLE: Cell title opacity (o) (0.0 - 1.0)
+const MSD_CELL_TITLE_ALIGN           = 'center';                         // EDITABLE: Text alignment ('center', 'left', 'right')
+const MSD_CELL_TITLE_TRANSFORM       = 'uppercase';                      // EDITABLE: Text transform ('uppercase', 'none', 'capitalize')
+
+const DESKTOP_CELL_TITLE_SIZE        = '0.95vw';                         // EDITABLE (d): Referential title font size on desktop
+const DESKTOP_CELL_TITLE_KERNING     = '0.14vw';                         // EDITABLE (d): Referential title letter-spacing on desktop
+const DESKTOP_CELL_TITLE_SP_ABOVE    = '0.85vw';                         // EDITABLE (d): Exact sp above title (between cell card & title) on desktop
+const DESKTOP_CELL_TITLE_SP_BELOW    = '1.80vw';                         // EDITABLE (d): Exact sp below title (before next row) on desktop
+
+const MOBILE_CELL_TITLE_SIZE         = '2.00vw';                         // EDITABLE (m): Referential title font size on mobile
+const MOBILE_CELL_TITLE_KERNING      = '0.28vw';                         // EDITABLE (m): Referential title letter-spacing on mobile
+const MOBILE_CELL_TITLE_SP_ABOVE     = '1.70vw';                         // EDITABLE (m): Exact sp above title (between cell card & title) on mobile
+const MOBILE_CELL_TITLE_SP_BELOW     = '3.60vw';                         // EDITABLE (m): Exact sp below title (before next row) on mobile
+
 // 4. Module #1: Version Number Module (JCV)
+// CELL RULE: Text boxes are ink-trimmed (cap-to-baseline) so resizing fonts or Y-gaps stays centered in the cell as a whole
 const MSD_VERSION_LABEL_TEXT         = 'MSD VERSION';                    // EDITABLE: Top label inside Version module
 const MSD_VERSION_LABEL_FONT_STYLE   = 'light';                          // EDITABLE: Font style for version label ('light', 'euro-light', 'medium')
 const MSD_VERSION_LABEL_COLOR        = 'rgba(255, 255, 255, 0.55)';      // EDITABLE: Color / o for version label
 const MSD_VERSION_LABEL_KERNING      = '0.14vw';                         // EDITABLE: Letter-spacing for version label
 const MSD_VERSION_LABEL_TRANSFORM    = 'uppercase';                      // EDITABLE: Text transform for version label
-const MSD_VERSION_NUM_FONT_STYLE     = 'bold';                           // EDITABLE: Font style for version number ('bold', 'euro-bold', 'medium')
+const MSD_VERSION_NUM_FONT_STYLE     = 'light';                          // EDITABLE: Font style for version number ('light', 'bold', 'euro-bold', 'medium')
 const MSD_VERSION_NUM_COLOR          = '#0f62fe';                        // EDITABLE: Version number color (Logo Blue #0f62fe or #ffffff)
-const MSD_VERSION_NUM_KERNING        = '-0.06vw';                        // EDITABLE: Letter-spacing for version number
+const MSD_VERSION_NUM_LINE_HEIGHT    = '1';                              // EDITABLE: Base line-height (ink-trimmed automatically via CSS text-box-trim)
 const MSD_VERSION_STROKE_COLOR       = 'rgba(15, 98, 254, 0.45)';        // EDITABLE: Module 1 border stroke accent
 
 const DESKTOP_VERSION_LABEL_SIZE     = '1.15vw';                         // EDITABLE (d): Version label size on desktop
-const DESKTOP_VERSION_NUM_SIZE       = '4.80vw';                         // EDITABLE (d): Version number size on desktop
-const DESKTOP_VERSION_SP_BETWEEN     = '0.45vw';                         // EDITABLE (d): Vertical sp between label and version # on desktop
+const DESKTOP_VERSION_NUM_SIZE       = '9.60vw';                         // EDITABLE (d): Version number size on desktop
+const DESKTOP_VERSION_NUM_KERNING    = '-0.55vw';                        // EDITABLE (d): Kerning between version # characters on desktop
+const DESKTOP_VERSION_SP_BETWEEN     = '1.25vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const DESKTOP_VERSION_STACK_OFFSET_Y = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 const MOBILE_VERSION_LABEL_SIZE      = '2.40vw';                         // EDITABLE (m): Version label size on mobile
-const MOBILE_VERSION_NUM_SIZE        = '9.50vw';                         // EDITABLE (m): Version number size on mobile
-const MOBILE_VERSION_SP_BETWEEN      = '0.80vw';                         // EDITABLE (m): Vertical sp between label and version # on mobile
+const MOBILE_VERSION_NUM_SIZE        = '19.00vw';                        // EDITABLE (m): Version number size on mobile
+const MOBILE_VERSION_NUM_KERNING     = '-1.10vw';                        // EDITABLE (m): Kerning between version # characters on mobile
+const MOBILE_VERSION_SP_BETWEEN      = '2.50vw';                         // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const MOBILE_VERSION_STACK_OFFSET_Y  = '0vw';                            // EDITABLE (m): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 // 5. Module #2: Date Module — Weather App Doppler Date Style ("Nov 21 Sat") (JCV)
 const MSD_DATE_MONTH_FONT_STYLE      = 'light';                          // EDITABLE: Font style for 3-letter Month ('light')
@@ -121,6 +178,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-bg-color-top',            MSD_BG_COLOR_TOP);
   root.setProperty('--msd-bg-color-bottom',         MSD_BG_COLOR_BOTTOM);
   root.setProperty('--msd-bg-gradient',             MSD_BG_GRADIENT);
+  root.setProperty('--gradient',                    MSD_BG_GRADIENT);
 
   // Grid & Page Spacing (d & m)
   root.setProperty('--desktop-grid-cols',           DESKTOP_GRID_COLS);
@@ -154,22 +212,43 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-empty-slot-bg',           MSD_EMPTY_SLOT_BG);
   root.setProperty('--msd-empty-slot-stroke-color', MSD_EMPTY_SLOT_STROKE_COLOR);
 
-  // Module 1: Version
-  root.setProperty('--msd-version-label-font-style',MSD_VERSION_LABEL_FONT_STYLE);
-  root.setProperty('--msd-version-label-color',     MSD_VERSION_LABEL_COLOR);
-  root.setProperty('--msd-version-label-kerning',   MSD_VERSION_LABEL_KERNING);
-  root.setProperty('--msd-version-label-transform', MSD_VERSION_LABEL_TRANSFORM);
-  root.setProperty('--msd-version-num-font-style',  MSD_VERSION_NUM_FONT_STYLE);
-  root.setProperty('--msd-version-num-color',       MSD_VERSION_NUM_COLOR);
-  root.setProperty('--msd-version-num-kerning',     MSD_VERSION_NUM_KERNING);
-  root.setProperty('--msd-version-stroke-color',    MSD_VERSION_STROKE_COLOR);
+  // Cell Referential Titles (Underneath Each Cell)
+  root.setProperty('--msd-cell-title-font-style',   MSD_CELL_TITLE_FONT_STYLE);
+  root.setProperty('--msd-cell-title-color',        MSD_CELL_TITLE_COLOR);
+  root.setProperty('--msd-cell-title-opacity',      MSD_CELL_TITLE_OPACITY);
+  root.setProperty('--msd-cell-title-align',        MSD_CELL_TITLE_ALIGN);
+  root.setProperty('--msd-cell-title-transform',    MSD_CELL_TITLE_TRANSFORM);
 
-  root.setProperty('--desktop-version-label-size',  DESKTOP_VERSION_LABEL_SIZE);
-  root.setProperty('--desktop-version-num-size',    DESKTOP_VERSION_NUM_SIZE);
-  root.setProperty('--desktop-version-sp-between',  DESKTOP_VERSION_SP_BETWEEN);
-  root.setProperty('--mobile-version-label-size',   MOBILE_VERSION_LABEL_SIZE);
-  root.setProperty('--mobile-version-num-size',     MOBILE_VERSION_NUM_SIZE);
-  root.setProperty('--mobile-version-sp-between',   MOBILE_VERSION_SP_BETWEEN);
+  root.setProperty('--desktop-cell-title-size',     DESKTOP_CELL_TITLE_SIZE);
+  root.setProperty('--desktop-cell-title-kerning',  DESKTOP_CELL_TITLE_KERNING);
+  root.setProperty('--desktop-cell-title-sp-above', DESKTOP_CELL_TITLE_SP_ABOVE);
+  root.setProperty('--desktop-cell-title-sp-below', DESKTOP_CELL_TITLE_SP_BELOW);
+
+  root.setProperty('--mobile-cell-title-size',      MOBILE_CELL_TITLE_SIZE);
+  root.setProperty('--mobile-cell-title-kerning',   MOBILE_CELL_TITLE_KERNING);
+  root.setProperty('--mobile-cell-title-sp-above',  MOBILE_CELL_TITLE_SP_ABOVE);
+  root.setProperty('--mobile-cell-title-sp-below',  MOBILE_CELL_TITLE_SP_BELOW);
+
+  // Module 1: Version
+  root.setProperty('--msd-version-label-font-style',  MSD_VERSION_LABEL_FONT_STYLE);
+  root.setProperty('--msd-version-label-color',       MSD_VERSION_LABEL_COLOR);
+  root.setProperty('--msd-version-label-kerning',     MSD_VERSION_LABEL_KERNING);
+  root.setProperty('--msd-version-label-transform',   MSD_VERSION_LABEL_TRANSFORM);
+  root.setProperty('--msd-version-num-font-style',    MSD_VERSION_NUM_FONT_STYLE);
+  root.setProperty('--msd-version-num-color',         MSD_VERSION_NUM_COLOR);
+  root.setProperty('--msd-version-num-line-height',   MSD_VERSION_NUM_LINE_HEIGHT);
+  root.setProperty('--msd-version-stroke-color',      MSD_VERSION_STROKE_COLOR);
+
+  root.setProperty('--desktop-version-label-size',    DESKTOP_VERSION_LABEL_SIZE);
+  root.setProperty('--desktop-version-num-size',      DESKTOP_VERSION_NUM_SIZE);
+  root.setProperty('--desktop-version-num-kerning',   DESKTOP_VERSION_NUM_KERNING);
+  root.setProperty('--desktop-version-sp-between',    DESKTOP_VERSION_SP_BETWEEN);
+  root.setProperty('--desktop-version-stack-offset-y',DESKTOP_VERSION_STACK_OFFSET_Y);
+  root.setProperty('--mobile-version-label-size',     MOBILE_VERSION_LABEL_SIZE);
+  root.setProperty('--mobile-version-num-size',       MOBILE_VERSION_NUM_SIZE);
+  root.setProperty('--mobile-version-num-kerning',    MOBILE_VERSION_NUM_KERNING);
+  root.setProperty('--mobile-version-sp-between',     MOBILE_VERSION_SP_BETWEEN);
+  root.setProperty('--mobile-version-stack-offset-y', MOBILE_VERSION_STACK_OFFSET_Y);
 
   // Module 2: Doppler-Style Date
   root.setProperty('--msd-date-month-font-style',   MSD_DATE_MONTH_FONT_STYLE);
@@ -270,7 +349,43 @@ function updateTimeModule() {
   if (ampmEl) ampmEl.textContent = ampm;
 }
 
+function applyFixedWeatherBackground() {
+  // Use a dedicated fixed background layer to prevent iOS Safari black-screen bounce glitches
+  let bg = document.getElementById('fixed-bg');
+  if (!bg) {
+    bg = document.createElement('div');
+    bg.id = 'fixed-bg';
+    bg.style.position = 'fixed';
+    bg.style.top = '0';
+    bg.style.left = '0';
+    bg.style.right = '0';
+    bg.style.bottom = '0';
+    bg.style.zIndex = '-9999';
+    bg.style.pointerEvents = 'none';
+    document.body.insertBefore(bg, document.body.firstChild);
+  }
+  bg.style.backgroundImage = MSD_BG_GRADIENT;
+
+  // Remove fixed attachment from body so iOS Safari renders overscrolls cleanly
+  document.body.style.backgroundImage = 'none';
+  document.body.style.backgroundAttachment = 'scroll';
+
+  // Keep iOS overscroll (bounce) areas permanent black while gradient stays visible
+  document.documentElement.style.backgroundColor = MSD_BG_OVERSCROLL_COLOR;
+  document.body.style.backgroundColor = 'transparent';
+
+  // Apply overscroll color to iOS Safari status bar (safe area)
+  let metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (!metaTheme) {
+    metaTheme = document.createElement('meta');
+    metaTheme.name = 'theme-color';
+    document.head.appendChild(metaTheme);
+  }
+  metaTheme.content = MSD_BG_OVERSCROLL_COLOR;
+}
+
 function initMsdDashboard() {
+  applyFixedWeatherBackground();
   updateVersionModule();
   updateDateModule();
   updateTimeModule();
