@@ -173,7 +173,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--msd-version-sp-between);
+  gap: 0;
   transform: translateY(var(--msd-version-stack-offset-y, 0));
   line-height: 1;
 }
@@ -190,6 +190,7 @@
 }
 
 .msd-version-value {
+  margin-top: var(--msd-version-sp-between, 0vw);
   font-family: var(--msd-version-num-font-style, "light"), sans-serif;
   font-size: var(--msd-version-num-size);
   color: var(--msd-version-num-color, #ffffff);

@@ -7,7 +7,7 @@
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2.a same-day rollover)
-const VERSION_NUMBER = '1k';
+const VERSION_NUMBER = '1p';
 const VERSION_DATE   = '2026-11-21';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -117,15 +117,15 @@ const MSD_VERSION_NUM_LINE_HEIGHT    = '1';                              // EDIT
 const MSD_VERSION_STROKE_COLOR       = 'rgba(15, 98, 254, 0.45)';        // EDITABLE: Module 1 border stroke accent
 
 const DESKTOP_VERSION_LABEL_SIZE     = '1.15vw';                         // EDITABLE (d): Version label size on desktop
-const DESKTOP_VERSION_NUM_SIZE       = '9.60vw';                         // EDITABLE (d): Version number size on desktop
+const DESKTOP_VERSION_NUM_SIZE       = '10.50vw';                         // EDITABLE (d): Version number size on desktop
 const DESKTOP_VERSION_NUM_KERNING    = '-0.55vw';                        // EDITABLE (d): Kerning between version # characters on desktop
-const DESKTOP_VERSION_SP_BETWEEN     = '1.25vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const DESKTOP_VERSION_SP_BETWEEN     = '-.5vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const DESKTOP_VERSION_STACK_OFFSET_Y = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 const MOBILE_VERSION_LABEL_SIZE      = '2.40vw';                         // EDITABLE (m): Version label size on mobile
-const MOBILE_VERSION_NUM_SIZE        = '19.00vw';                        // EDITABLE (m): Version number size on mobile
+const MOBILE_VERSION_NUM_SIZE        = '21.00vw';                        // EDITABLE (m): Version number size on mobile
 const MOBILE_VERSION_NUM_KERNING     = '-1.10vw';                        // EDITABLE (m): Kerning between version # characters on mobile
-const MOBILE_VERSION_SP_BETWEEN      = '2.50vw';                         // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const MOBILE_VERSION_SP_BETWEEN      = '1vw';                         // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const MOBILE_VERSION_STACK_OFFSET_Y  = '0vw';                            // EDITABLE (m): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 // 5. Module #2: Date Module — Weather App Doppler Date Style ("Nov 21 Sat") (JCV)
