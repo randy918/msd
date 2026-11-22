@@ -58,7 +58,8 @@
 
   /* Module 4: Tulsa Temperature Odometer Cell (m) */
   --msd-temp-font-size: var(--mobile-temp-font-size, 21.5vw);
-  --msd-temp-kerning: var(--mobile-temp-kerning, -0.7vw);
+  --msd-temp-kerning: var(--mobile-temp-kerning, -1.5vw);
+  --msd-temp-deg-kerning: var(--mobile-temp-deg-kerning, -1.1vw);
   --msd-temp-deg-size: var(--mobile-temp-deg-size, 14.5vw);
   --msd-temp-deg-offset-y: var(--mobile-temp-deg-offset-y, -0.12em);
 }
@@ -120,7 +121,8 @@
 
     /* Module 4: Tulsa Temperature Odometer Cell (d) */
     --msd-temp-font-size: var(--desktop-temp-font-size, 10.4vw);
-    --msd-temp-kerning: var(--desktop-temp-kerning, -0.35vw);
+    --msd-temp-kerning: var(--desktop-temp-kerning, -0.75vw);
+    --msd-temp-deg-kerning: var(--desktop-temp-deg-kerning, -0.55vw);
     --msd-temp-deg-size: var(--desktop-temp-deg-size, 7.2vw);
     --msd-temp-deg-offset-y: var(--desktop-temp-deg-offset-y, -0.12em);
   }
@@ -477,12 +479,15 @@
   line-height: 1;
   transform: translateY(var(--msd-temp-deg-offset-y, -0.12em));
   display: inline-block;
+  margin-left: var(--msd-temp-deg-kerning, -0.55vw);
 }
 
 .msd-temp-deg-ghost {
   opacity: 0;
   pointer-events: none;
   user-select: none;
+  margin-left: 0;
+  margin-right: var(--msd-temp-deg-kerning, -0.55vw);
 }
 
 .msd-temp-odometer {
@@ -493,7 +498,8 @@
 }
 
 .msd-odo-slot {
-  display: inline-flex;
+  display: inline-block;
+  vertical-align: top;
   height: 1em;
   overflow: hidden;
   line-height: 1;
@@ -508,6 +514,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  height: 30em;
   will-change: transform;
 }
 
@@ -515,6 +522,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 1em;
   height: 1em;
   line-height: 1;
 }

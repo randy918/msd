@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '3-g';
+const VERSION_NUMBER = '3-j';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -235,17 +235,20 @@ const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDIT
 const MSD_TEMP_FONT_STYLE            = 'bold';                           // EDITABLE: Very bold temperature font ('bold' = FiraSans-Black)
 const MSD_TEMP_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature color
 const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
-const MSD_TEMP_ODOMETER_DURATION_MS  = 700;                              // EDITABLE: Odometer digit roll duration (ms)
+const MSD_TEMP_ODOMETER_STEP_MS      = 280;                              // EDITABLE: Milliseconds per digit step (e.g. 0->5 takes 5 * 280ms = 1400ms)
+const MSD_TEMP_ODOMETER_MIN_MS       = 500;                              // EDITABLE: Minimum roll duration (ms) for 1-step moves (e.g. 0->1)
 const MSD_TEMP_ODOMETER_STAGGER_MS   = 140;                              // EDITABLE: Stagger between odometer digits (ms)
 const MSD_TEMP_ODOMETER_EASING       = 'cubic-bezier(0.35, 0.05, 0.25, 1)'; // EDITABLE: Smooth mechanical roll easing
 
 const DESKTOP_TEMP_FONT_SIZE         = '10.4vw';                         // EDITABLE (d): ~80% cell height bold temperature on desktop
-const DESKTOP_TEMP_KERNING           = '-0.35vw';                        // EDITABLE (d): Horizontal spacing between odometer digits on desktop
+const DESKTOP_TEMP_KERNING           = '-0.75vw';                        // EDITABLE (d): Horizontal sp between odometer digits on desktop (+/-)
+const DESKTOP_TEMP_DEG_KERNING       = '-0.55vw';                        // EDITABLE (d): Horizontal sp between ° symbols and digits on desktop (+/-)
 const DESKTOP_TEMP_DEG_SIZE          = '7.2vw';                          // EDITABLE (d): Degree symbol (°) size on desktop
 const DESKTOP_TEMP_DEG_OFFSET_Y      = '-0.12em';                        // EDITABLE (d): Vertical alignment of ° symbol on desktop
 
 const MOBILE_TEMP_FONT_SIZE          = '21.5vw';                         // EDITABLE (m): ~80% cell height bold temperature on mobile
-const MOBILE_TEMP_KERNING            = '-0.70vw';                        // EDITABLE (m): Horizontal spacing between odometer digits on mobile
+const MOBILE_TEMP_KERNING            = '-1.50vw';                        // EDITABLE (m): Horizontal sp between odometer digits on mobile (+/-)
+const MOBILE_TEMP_DEG_KERNING        = '-1.10vw';                        // EDITABLE (m): Horizontal sp between ° symbols and digits on mobile (+/-)
 const MOBILE_TEMP_DEG_SIZE           = '14.5vw';                         // EDITABLE (m): Degree symbol (°) size on mobile
 const MOBILE_TEMP_DEG_OFFSET_Y       = '-0.12em';                        // EDITABLE (m): Vertical alignment of ° symbol on mobile
 
@@ -432,11 +435,13 @@ function applyMsdJcvVariables() {
 
   root.setProperty('--desktop-temp-font-size',        DESKTOP_TEMP_FONT_SIZE);
   root.setProperty('--desktop-temp-kerning',          DESKTOP_TEMP_KERNING);
+  root.setProperty('--desktop-temp-deg-kerning',      DESKTOP_TEMP_DEG_KERNING);
   root.setProperty('--desktop-temp-deg-size',         DESKTOP_TEMP_DEG_SIZE);
   root.setProperty('--desktop-temp-deg-offset-y',     DESKTOP_TEMP_DEG_OFFSET_Y);
 
   root.setProperty('--mobile-temp-font-size',         MOBILE_TEMP_FONT_SIZE);
   root.setProperty('--mobile-temp-kerning',           MOBILE_TEMP_KERNING);
+  root.setProperty('--mobile-temp-deg-kerning',       MOBILE_TEMP_DEG_KERNING);
   root.setProperty('--mobile-temp-deg-size',          MOBILE_TEMP_DEG_SIZE);
   root.setProperty('--mobile-temp-deg-offset-y',      MOBILE_TEMP_DEG_OFFSET_Y);
 }
@@ -704,15 +709,103 @@ function dismissStartupLoader() {
   }
 }
 
-let lastDisplayedTempStr = null;
+let lastDisplayedTempStr   = null;
+let pendingStartupTemp     = null;
+let startupOdoTimerId      = null;
 let hasRolledTempOnStartup = false;
 
-function updateTempOdometer(tempValue, { animateFromZero = false } = {}) {
+function buildOdometerSlots(container, chars) {
+  container.innerHTML = '';
+  chars.forEach((ch) => {
+    const isDigit = ch >= '0' && ch <= '9';
+    if (!isDigit) {
+      const staticEl = document.createElement('span');
+      staticEl.className = 'msd-odo-static';
+      staticEl.dataset.type = 'static';
+      staticEl.textContent = ch;
+      container.appendChild(staticEl);
+      return;
+    }
+
+    const slot = document.createElement('span');
+    slot.className = 'msd-odo-slot';
+    slot.dataset.type = 'digit';
+
+    // 30-digit triple-cycle strip (0..9 x 3) parked at middle cycle index 10 ('0')
+    // so digits can smoothly roll both UP and DOWN via shortest path
+    const reel = document.createElement('span');
+    reel.className = 'msd-odo-reel';
+    reel.dataset.digit = '10';
+    for (let cycle = 0; cycle < 3; cycle++) {
+      for (let d = 0; d <= 9; d++) {
+        const num = document.createElement('span');
+        num.className = 'msd-odo-digit';
+        num.textContent = String(d);
+        reel.appendChild(num);
+      }
+    }
+    reel.style.transition = 'none';
+    reel.style.transform = 'translateY(-10em)';
+    slot.appendChild(reel);
+    container.appendChild(slot);
+  });
+  // Commit initial parked 0-state layout before any transition runs
+  void container.offsetHeight;
+}
+
+function rollOdometerReel(reel, targetDigit, delayMs = 0) {
+  if (!reel) return;
+  const currentIndex = parseInt(reel.dataset.digit || '10', 10);
+  const currentVal   = ((currentIndex % 10) + 10) % 10;
+  const targetVal    = ((targetDigit % 10) + 10) % 10;
+
+  const upSteps   = (targetVal - currentVal + 10) % 10;
+  const downSteps = (currentVal - targetVal + 10) % 10;
+  const steps     = upSteps <= downSteps ? upSteps : -downSteps;
+
+  if (steps === 0) return;
+
+  const durationMs      = Math.max(MSD_TEMP_ODOMETER_MIN_MS, Math.abs(steps) * MSD_TEMP_ODOMETER_STEP_MS);
+  const targetIndex     = currentIndex + steps;
+  const normalizedIndex = 10 + targetVal;
+
+  if (reel._activeAnim) {
+    reel._activeAnim.cancel();
+    reel._activeAnim = null;
+  }
+
+  const fromTransform = `translateY(-${currentIndex}em)`;
+  const toTransform   = `translateY(-${targetIndex}em)`;
+  reel.dataset.digit  = String(normalizedIndex);
+
+  // Use Web Animations API so the roll is never skipped by CSS transition batching
+  if (typeof reel.animate === 'function') {
+    const anim = reel.animate(
+      [{ transform: fromTransform }, { transform: toTransform }],
+      {
+        duration: durationMs,
+        delay: delayMs,
+        easing: MSD_TEMP_ODOMETER_EASING,
+        fill: 'forwards'
+      }
+    );
+    reel._activeAnim = anim;
+    anim.onfinish = () => {
+      reel.style.transform = `translateY(-${normalizedIndex}em)`;
+      anim.cancel();
+      if (reel._activeAnim === anim) reel._activeAnim = null;
+    };
+  } else {
+    reel.style.transform = `translateY(-${normalizedIndex}em)`;
+  }
+}
+
+function updateTempOdometer(tempValue) {
   const container = document.getElementById('msdTempOdometer');
   if (!container || typeof tempValue !== 'number' || Number.isNaN(tempValue)) return;
 
   const targetStr = String(Math.round(tempValue));
-  if (targetStr === lastDisplayedTempStr && !animateFromZero) return;
+  if (targetStr === lastDisplayedTempStr) return;
   lastDisplayedTempStr = targetStr;
 
   const chars = targetStr.split('');
@@ -726,50 +819,17 @@ function updateTempOdometer(tempValue, { animateFromZero = false } = {}) {
     });
 
   if (needsRebuild) {
-    container.innerHTML = '';
-    chars.forEach((ch) => {
-      const isDigit = ch >= '0' && ch <= '9';
-      if (!isDigit) {
-        const staticEl = document.createElement('span');
-        staticEl.className = 'msd-odo-static';
-        staticEl.dataset.type = 'static';
-        staticEl.textContent = ch;
-        container.appendChild(staticEl);
-        return;
-      }
-
-      const slot = document.createElement('span');
-      slot.className = 'msd-odo-slot';
-      slot.dataset.type = 'digit';
-
-      const reel = document.createElement('span');
-      reel.className = 'msd-odo-reel';
-      for (let d = 0; d <= 9; d++) {
-        const num = document.createElement('span');
-        num.className = 'msd-odo-digit';
-        num.textContent = String(d);
-        reel.appendChild(num);
-      }
-      reel.style.transform = 'translateY(0%)';
-      slot.appendChild(reel);
-      container.appendChild(slot);
-    });
+    buildOdometerSlots(container, chars);
   }
 
-  // Trigger smooth staggered mechanical roll
   const slots = Array.from(container.children);
-  requestAnimationFrame(() => {
-    let digitOrder = 0;
-    chars.forEach((ch, idx) => {
-      if (ch < '0' || ch > '9') return;
-      const reel = slots[idx]?.querySelector('.msd-odo-reel');
-      if (!reel) return;
-      const targetDigit = parseInt(ch, 10);
-      const delayMs = digitOrder * MSD_TEMP_ODOMETER_STAGGER_MS;
-      reel.style.transition = `transform ${MSD_TEMP_ODOMETER_DURATION_MS}ms ${MSD_TEMP_ODOMETER_EASING} ${delayMs}ms`;
-      reel.style.transform = `translateY(-${targetDigit * 10}%)`;
-      digitOrder++;
-    });
+  let digitOrder = 0;
+  chars.forEach((ch, idx) => {
+    if (ch < '0' || ch > '9') return;
+    const reel = slots[idx]?.querySelector('.msd-odo-reel');
+    if (!reel) return;
+    rollOdometerReel(reel, parseInt(ch, 10), digitOrder * MSD_TEMP_ODOMETER_STAGGER_MS);
+    digitOrder++;
   });
 }
 
@@ -784,9 +844,18 @@ function handleTulsaWeatherUpdate(weather) {
 
   if (typeof weather.temp === 'number') {
     if (!hasRolledTempOnStartup) {
-      hasRolledTempOnStartup = true;
-      // Wait briefly for the startup logo fade so the odometer roll is visible
-      setTimeout(() => updateTempOdometer(weather.temp, { animateFromZero: true }), MSD_STARTUP_HOLD_MS + 150);
+      pendingStartupTemp = weather.temp;
+      // Pre-mount parked '00' slots so the browser paints them cleanly before the startup roll
+      const container = document.getElementById('msdTempOdometer');
+      if (container && container.children.length === 0) {
+        buildOdometerSlots(container, String(Math.round(weather.temp)).split(''));
+      }
+      if (!startupOdoTimerId) {
+        startupOdoTimerId = setTimeout(() => {
+          hasRolledTempOnStartup = true;
+          updateTempOdometer(pendingStartupTemp);
+        }, MSD_STARTUP_HOLD_MS + 200);
+      }
     } else {
       updateTempOdometer(weather.temp);
     }
