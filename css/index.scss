@@ -44,12 +44,13 @@
 
   /* Module 3: Doppler-Style Live Digital Time Display (m) */
   --msd-time-hm-size: var(--mobile-time-hm-size, 6.8vw);
-  --msd-time-sec-size: var(--mobile-time-sec-size, 6.6vw);
-  --msd-time-ampm-size: var(--mobile-time-ampm-size, 4.5vw);
+  --msd-time-sec-size: var(--mobile-time-sec-size, 4.29vw);
+  --msd-time-ampm-size: var(--mobile-time-ampm-size, 2.93vw);
   --msd-time-hm-kerning: var(--mobile-time-hm-kerning, -0.14vw);
-  --msd-time-sec-kerning: var(--mobile-time-sec-kerning, -0.38vw);
-  --msd-time-ampm-kerning: var(--mobile-time-ampm-kerning, -0.2vw);
-  --msd-time-ampm-sp-left: var(--mobile-time-ampm-sp-left, 0.15vw);
+  --msd-time-sec-kerning: var(--mobile-time-sec-kerning, -0.25vw);
+  --msd-time-ampm-kerning: var(--mobile-time-ampm-kerning, -0.13vw);
+  --msd-time-sec-sp-left: var(--mobile-time-sec-sp-left, 0.4vw);
+  --msd-time-ampm-sp-left: var(--mobile-time-ampm-sp-left, 0.08vw);
   --msd-time-clock-height: var(--mobile-time-clock-height, 80%);
   --msd-time-clock-scale: var(--mobile-time-clock-scale, 1);
   --msd-time-clock-ring-width: var(--mobile-time-clock-ring-width, 4);
@@ -107,12 +108,13 @@
 
     /* Module 3: Doppler-Style Live Digital Time Display (d) */
     --msd-time-hm-size: var(--desktop-time-hm-size, 3.5vw);
-    --msd-time-sec-size: var(--desktop-time-sec-size, 3.4vw);
-    --msd-time-ampm-size: var(--desktop-time-ampm-size, 2.35vw);
+    --msd-time-sec-size: var(--desktop-time-sec-size, 2.21vw);
+    --msd-time-ampm-size: var(--desktop-time-ampm-size, 1.53vw);
     --msd-time-hm-kerning: var(--desktop-time-hm-kerning, -0.07vw);
-    --msd-time-sec-kerning: var(--desktop-time-sec-kerning, -0.2vw);
-    --msd-time-ampm-kerning: var(--desktop-time-ampm-kerning, -0.1vw);
-    --msd-time-ampm-sp-left: var(--desktop-time-ampm-sp-left, 0.08vw);
+    --msd-time-sec-kerning: var(--desktop-time-sec-kerning, -0.13vw);
+    --msd-time-ampm-kerning: var(--desktop-time-ampm-kerning, -0.07vw);
+    --msd-time-sec-sp-left: var(--desktop-time-sec-sp-left, 0.2vw);
+    --msd-time-ampm-sp-left: var(--desktop-time-ampm-sp-left, 0.04vw);
     --msd-time-clock-height: var(--desktop-time-clock-height, 80%);
     --msd-time-clock-scale: var(--desktop-time-clock-scale, 1);
     --msd-time-clock-ring-width: var(--desktop-time-clock-ring-width, 4);
@@ -392,25 +394,25 @@
 .msd-time-clock-track {
   fill: none;
   stroke: var(--msd-time-clock-track-color, rgba(255, 255, 255, 0.2));
-  stroke-width: var(--msd-time-clock-ring-width, 4);
+  stroke-width: calc(var(--msd-time-clock-ring-width, 4) / var(--msd-time-clock-scale, 1));
 }
 
 .msd-time-clock-second-hand {
   stroke: var(--msd-time-clock-track-color, rgba(255, 255, 255, 0.2));
-  stroke-width: var(--msd-time-clock-sec-width, 2);
+  stroke-width: calc(var(--msd-time-clock-sec-width, 2) / var(--msd-time-clock-scale, 1));
   stroke-linecap: round;
 }
 
 .msd-time-clock-minute-hand {
   stroke: var(--msd-time-clock-hands-color, var(--msd-highlight-color, #0f62fe));
-  stroke-width: var(--msd-time-clock-hand-width, 4.5);
+  stroke-width: calc(var(--msd-time-clock-hand-width, 4.5) / var(--msd-time-clock-scale, 1));
   stroke-linecap: round;
   transition: stroke 0.4s ease;
 }
 
 .msd-time-clock-hour-hand {
   stroke: var(--msd-time-clock-hands-color, var(--msd-highlight-color, #0f62fe));
-  stroke-width: var(--msd-time-clock-hand-width, 4.5);
+  stroke-width: calc(var(--msd-time-clock-hand-width, 4.5) / var(--msd-time-clock-scale, 1));
   stroke-linecap: round;
   transition: stroke 0.4s ease;
 }
@@ -444,6 +446,7 @@
   font-family: var(--msd-time-sec-font-style, "mono"), monospace;
   font-size: var(--msd-time-sec-size);
   letter-spacing: var(--msd-time-sec-kerning);
+  margin-left: var(--msd-time-sec-sp-left, 0.2vw);
 }
 
 .msd-time-ampm {

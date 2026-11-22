@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '3-n';
+const VERSION_NUMBER = '3-s';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -199,20 +199,22 @@ const MSD_TIME_AMPM_COLOR            = 'rgba(255, 255, 255, 0.80)';      // EDIT
 const MSD_TIME_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Module 3 border stroke color
 
 const DESKTOP_TIME_HM_SIZE           = '3.50vw';                         // EDITABLE (d): Hours:Minutes font size on desktop
-const DESKTOP_TIME_SEC_SIZE          = '3.40vw';                         // EDITABLE (d): Seconds font size on desktop
-const DESKTOP_TIME_AMPM_SIZE         = '2.35vw';                         // EDITABLE (d): 'a'/'p' font size on desktop
+const DESKTOP_TIME_SEC_SIZE          = '2.21vw';                         // EDITABLE (d): Seconds font size on desktop (65% of original)
+const DESKTOP_TIME_AMPM_SIZE         = '1.53vw';                         // EDITABLE (d): 'a'/'p' font size on desktop (65% of original)
 const DESKTOP_TIME_HM_KERNING        = '-0.07vw';                        // EDITABLE (d): Hours:Minutes letter-spacing on desktop
-const DESKTOP_TIME_SEC_KERNING       = '-0.20vw';                        // EDITABLE (d): Monospace seconds letter-spacing on desktop
-const DESKTOP_TIME_AMPM_KERNING      = '-0.10vw';                        // EDITABLE (d): 'a'/'p' letter-spacing on desktop
-const DESKTOP_TIME_AMPM_SP_LEFT      = '0.06vw';                         // EDITABLE (d): sp before 'a'/'p' on desktop
+const DESKTOP_TIME_SEC_KERNING       = '-0.13vw';                        // EDITABLE (d): Monospace seconds letter-spacing on desktop
+const DESKTOP_TIME_AMPM_KERNING      = '-0.07vw';                        // EDITABLE (d): 'a'/'p' letter-spacing on desktop
+const DESKTOP_TIME_SEC_SP_LEFT       = '0.20vw';                         // EDITABLE (d): sp before seconds ('54p') on desktop (+/-)
+const DESKTOP_TIME_AMPM_SP_LEFT      = '0.04vw';                         // EDITABLE (d): sp before 'a'/'p' on desktop (+/-)
 
 const MOBILE_TIME_HM_SIZE            = '6.80vw';                         // EDITABLE (m): Hours:Minutes font size on mobile
-const MOBILE_TIME_SEC_SIZE           = '6.60vw';                         // EDITABLE (m): Seconds font size on mobile
-const MOBILE_TIME_AMPM_SIZE          = '4.50vw';                         // EDITABLE (m): 'a'/'p' font size on mobile
+const MOBILE_TIME_SEC_SIZE           = '4.29vw';                         // EDITABLE (m): Seconds font size on mobile (65% of original)
+const MOBILE_TIME_AMPM_SIZE          = '2.93vw';                         // EDITABLE (m): 'a'/'p' font size on mobile (65% of original)
 const MOBILE_TIME_HM_KERNING         = '-0.14vw';                        // EDITABLE (m): Hours:Minutes letter-spacing on mobile
-const MOBILE_TIME_SEC_KERNING        = '-0.38vw';                        // EDITABLE (m): Monospace seconds letter-spacing on mobile
-const MOBILE_TIME_AMPM_KERNING       = '-0.20vw';                        // EDITABLE (m): 'a'/'p' letter-spacing on mobile
-const MOBILE_TIME_AMPM_SP_LEFT       = '0.12vw';                         // EDITABLE (m): sp before 'a'/'p' on mobile
+const MOBILE_TIME_SEC_KERNING        = '-0.25vw';                        // EDITABLE (m): Monospace seconds letter-spacing on mobile
+const MOBILE_TIME_AMPM_KERNING       = '-0.13vw';                        // EDITABLE (m): 'a'/'p' letter-spacing on mobile
+const MOBILE_TIME_SEC_SP_LEFT        = '0.40vw';                         // EDITABLE (m): sp before seconds ('54p') on mobile (+/-)
+const MOBILE_TIME_AMPM_SP_LEFT       = '0.08vw';                         // EDITABLE (m): sp before 'a'/'p' on mobile (+/-)
 
 // 6b. Time Cell Analog Circle Clock Backdrop (Centered Behind Digital Time, Clipped Inside Cell Stroke) (JCV)
 const MSD_TIME_CLOCK_OPACITY         = '0.80';                           // EDITABLE: General clock opacity (o) as a unit to balance contrast behind white time text
@@ -220,13 +222,13 @@ const MSD_TIME_CLOCK_TRACK_COLOR     = 'rgba(255, 255, 255, 0.2)';       // EDIT
 const MSD_TIME_CLOCK_HANDS_COLOR     = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Hour & minute hands (live Tulsa current temp color)
 
 const DESKTOP_TIME_CLOCK_HEIGHT      = '80%';                            // EDITABLE (d): Base centered circle clock height (% of Time cell, matches Moon)
-const DESKTOP_TIME_CLOCK_SCALE       = '1';                              // EDITABLE (d): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
+const DESKTOP_TIME_CLOCK_SCALE       = '2';                              // EDITABLE (d): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
 const DESKTOP_TIME_CLOCK_RING_WIDTH  = '4';                              // EDITABLE (d): Outer circle ring stroke width (100x100 SVG units)
 const DESKTOP_TIME_CLOCK_HAND_WIDTH  = '4.5';                            // EDITABLE (d): Hour & minute hand stem width (100x100 SVG units)
 const DESKTOP_TIME_CLOCK_SEC_WIDTH   = '2';                              // EDITABLE (d): Second hand stem width (100x100 SVG units)
 
 const MOBILE_TIME_CLOCK_HEIGHT       = '80%';                            // EDITABLE (m): Base centered circle clock height (% of Time cell, matches Moon)
-const MOBILE_TIME_CLOCK_SCALE        = '1';                              // EDITABLE (m): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
+const MOBILE_TIME_CLOCK_SCALE        = '2';                              // EDITABLE (m): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
 const MOBILE_TIME_CLOCK_RING_WIDTH   = '4';                              // EDITABLE (m): Outer circle ring stroke width (100x100 SVG units)
 const MOBILE_TIME_CLOCK_HAND_WIDTH   = '4.5';                            // EDITABLE (m): Hour & minute hand stem width (100x100 SVG units)
 const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDITABLE (m): Second hand stem width (100x100 SVG units)
@@ -401,6 +403,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-time-hm-kerning',     DESKTOP_TIME_HM_KERNING);
   root.setProperty('--desktop-time-sec-kerning',    DESKTOP_TIME_SEC_KERNING);
   root.setProperty('--desktop-time-ampm-kerning',   DESKTOP_TIME_AMPM_KERNING);
+  root.setProperty('--desktop-time-sec-sp-left',    DESKTOP_TIME_SEC_SP_LEFT);
   root.setProperty('--desktop-time-ampm-sp-left',   DESKTOP_TIME_AMPM_SP_LEFT);
 
   root.setProperty('--mobile-time-hm-size',         MOBILE_TIME_HM_SIZE);
@@ -409,6 +412,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-time-hm-kerning',      MOBILE_TIME_HM_KERNING);
   root.setProperty('--mobile-time-sec-kerning',     MOBILE_TIME_SEC_KERNING);
   root.setProperty('--mobile-time-ampm-kerning',    MOBILE_TIME_AMPM_KERNING);
+  root.setProperty('--mobile-time-sec-sp-left',     MOBILE_TIME_SEC_SP_LEFT);
   root.setProperty('--mobile-time-ampm-sp-left',    MOBILE_TIME_AMPM_SP_LEFT);
 
   // Module 3b: Time Cell Analog Circle Clock Backdrop
@@ -813,12 +817,12 @@ function rollOdometerReel(reel, targetDigit, delayMs = 0, forcedDir = 0) {
   }
 }
 
-function updateTempOdometer(tempValue) {
+function updateTempOdometer(tempValue, { flashy = false } = {}) {
   const container = document.getElementById('msdTempOdometer');
   if (!container || typeof tempValue !== 'number' || Number.isNaN(tempValue)) return;
 
   const targetStr = String(Math.round(tempValue));
-  if (targetStr === lastDisplayedTempStr) return;
+  if (!flashy && targetStr === lastDisplayedTempStr) return;
   lastDisplayedTempStr = targetStr;
 
   const chars = targetStr.split('');
@@ -849,12 +853,12 @@ function updateTempOdometer(tempValue) {
     digitEntries.push({ reel, targetVal, upSteps, downSteps });
   });
 
-  // When 2+ digits are moving, alternate opposite vertical directions (+1 / -1)
-  // and pick whichever alternating assignment produces the LONGER total physical journey
+  // Initial startup reveal: alternate opposite vertical directions (+1 / -1)
+  // picking the longer physical journey. In-app updates: boringly incremental shortest path.
   const movingCount = digitEntries.filter((e) => e.upSteps !== 0).length;
   let dirs = digitEntries.map(() => 0);
 
-  if (movingCount >= 2) {
+  if (flashy && movingCount >= 2) {
     const dirsA = digitEntries.map((_, i) => (i % 2 === 0 ? 1 : -1));
     const dirsB = digitEntries.map((_, i) => (i % 2 === 0 ? -1 : 1));
     const distA = digitEntries.reduce((sum, e, i) => sum + (dirsA[i] > 0 ? e.upSteps : e.downSteps), 0);
@@ -863,7 +867,8 @@ function updateTempOdometer(tempValue) {
   }
 
   digitEntries.forEach((entry, i) => {
-    rollOdometerReel(entry.reel, entry.targetVal, i * MSD_TEMP_ODOMETER_STAGGER_MS, dirs[i]);
+    const delay = flashy ? i * MSD_TEMP_ODOMETER_STAGGER_MS : 0;
+    rollOdometerReel(entry.reel, entry.targetVal, delay, dirs[i]);
   });
 }
 
@@ -875,6 +880,8 @@ function pulseTempRefreshCue() {
   displayEl.classList.add('is-refreshing');
 }
 
+let latestTulsaTemp = null;
+
 function handleTulsaWeatherUpdate(weather) {
   if (!weather) return;
   latestTulsaMoonData = {
@@ -885,6 +892,7 @@ function handleTulsaWeatherUpdate(weather) {
   updateDateMoonPhase(new Date());
 
   if (typeof weather.temp === 'number') {
+    latestTulsaTemp = weather.temp;
     if (!hasRolledTempOnStartup) {
       pendingStartupTemp = weather.temp;
       // Pre-mount parked '00' slots so the browser paints them cleanly before the startup roll
@@ -895,11 +903,11 @@ function handleTulsaWeatherUpdate(weather) {
       if (!startupOdoTimerId) {
         startupOdoTimerId = setTimeout(() => {
           hasRolledTempOnStartup = true;
-          updateTempOdometer(pendingStartupTemp);
+          updateTempOdometer(pendingStartupTemp, { flashy: true });
         }, MSD_STARTUP_HOLD_MS + 200);
       }
     } else {
-      updateTempOdometer(weather.temp);
+      updateTempOdometer(weather.temp, { flashy: false });
       if (weather.source === 'manual' || weather.source === 'live') {
         pulseTempRefreshCue();
       }
@@ -916,13 +924,13 @@ function initMsdDashboard() {
   });
   initCurrentCellSelection();
 
-  // Clicking the Temperature cell also triggers a live Tulsa refresh with a gentle opacity pulse
+  // Clicking the Temperature cell refreshes live Tulsa temp quietly (incremental roll only if temp changed)
   const tempModuleEl = document.getElementById('msdModuleTemp');
   let lastManualRefreshMs = 0;
   if (tempModuleEl && tulsaWeatherController?.refreshNow) {
     tempModuleEl.addEventListener('click', () => {
       const nowMs = Date.now();
-      if (nowMs - lastManualRefreshMs < 3000) return;
+      if (nowMs - lastManualRefreshMs < 1500) return;
       lastManualRefreshMs = nowMs;
       pulseTempRefreshCue();
       tulsaWeatherController.refreshNow();
