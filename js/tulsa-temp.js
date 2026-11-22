@@ -5,6 +5,7 @@
 
 const TULSA_LAT = 36.10336;
 const TULSA_LON = -95.92734;
+const ONECALL_PROXY_URL = 'https://randaymillerportfolio.com/api/onecall-proxy.php';
 const OPENWEATHER_API_KEY = 'd1a7fcdb2d6f38c6b216b37322444de9';
 
 const CACHE_KEY = 'msd_tulsa_weather_cache_v2';
@@ -75,17 +76,45 @@ function writeCachedTulsaWeather(payload) {
 }
 
 export async function fetchTulsaWeather() {
-  const url =
+  const proxyUrl =
+    `${ONECALL_PROXY_URL}?lat=${TULSA_LAT}&lon=${TULSA_LON}&units=imperial`;
+  const directUrl =
     `https://api.openweathermap.org/data/3.0/onecall` +
     `?lat=${TULSA_LAT}&lon=${TULSA_LON}` +
     `&appid=${OPENWEATHER_API_KEY}&units=imperial` +
     `&exclude=minutely,hourly,alerts`;
 
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`OpenWeather Tulsa request failed (${res.status})`);
+  let data = null;
+
+  // 1. Try shared GoDaddy Sub-API cache first (shares 5-min buffer with Weather app)
+  try {
+    const proxyRes = await fetch(proxyUrl, { cache: 'no-store' });
+    if (proxyRes.ok) {
+      const proxyJson = await proxyRes.json();
+      if (typeof proxyJson?.current?.temp === 'number') {
+        data = proxyJson;
+        if (proxyJson._proxy) {
+          const p = proxyJson._proxy;
+          console.log(
+            `☁️ MSD GoDaddy Sub-API: ${p.cache_status} (age ${p.cache_age_seconds}s) | ` +
+            `Calls today: ${p.calls_today}/${p.daily_limit} (${p.calls_remaining} left)`
+          );
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[MSD Tulsa Weather] GoDaddy Sub-API unreachable, falling back to direct OpenWeather:', err.message);
   }
-  const data = await res.json();
+
+  // 2. Automatic direct OpenWeather fallback if proxy is unavailable
+  if (!data) {
+    const res = await fetch(directUrl, { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(`OpenWeather Tulsa request failed (${res.status})`);
+    }
+    data = await res.json();
+  }
+
   const temp = data?.current?.temp;
   if (typeof temp !== 'number' || Number.isNaN(temp)) {
     throw new Error('OpenWeather response missing current.temp');
@@ -95,7 +124,8 @@ export async function fetchTulsaWeather() {
     temp,
     moonPhase: typeof today.moon_phase === 'number' ? today.moon_phase : null,
     moonrise: typeof today.moonrise === 'number' ? today.moonrise : null,
-    moonset: typeof today.moonset === 'number' ? today.moonset : null
+    moonset: typeof today.moonset === 'number' ? today.moonset : null,
+    proxy: data?._proxy || null
   };
 }
 
