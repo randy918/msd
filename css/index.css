@@ -30,7 +30,8 @@
   /* Module 1: Version Display (m) */
   --msd-version-label-size: var(--mobile-version-label-size, 2.4vw);
   --msd-version-num-size: var(--mobile-version-num-size, 19vw);
-  --msd-version-num-kerning: var(--mobile-version-num-kerning, -1.1vw);
+  --msd-version-num-kerning: var(--mobile-version-num-kerning, -0.5vw);
+  --msd-version-num-kerning-hyphen: var(--mobile-version-num-kerning-hyphen, -1.38vw);
   --msd-version-sp-between: var(--mobile-version-sp-between, 1.8vw);
   --msd-version-stack-offset-y: var(--mobile-version-stack-offset-y, 0vw);
 
@@ -49,6 +50,11 @@
   --msd-time-sec-kerning: var(--mobile-time-sec-kerning, -0.38vw);
   --msd-time-ampm-kerning: var(--mobile-time-ampm-kerning, -0.2vw);
   --msd-time-ampm-sp-left: var(--mobile-time-ampm-sp-left, 0.15vw);
+  --msd-time-clock-height: var(--mobile-time-clock-height, 80%);
+  --msd-time-clock-scale: var(--mobile-time-clock-scale, 1);
+  --msd-time-clock-ring-width: var(--mobile-time-clock-ring-width, 4);
+  --msd-time-clock-hand-width: var(--mobile-time-clock-hand-width, 4.5);
+  --msd-time-clock-sec-width: var(--mobile-time-clock-sec-width, 2);
 }
 
 @media (min-width: 1024px) {
@@ -80,7 +86,8 @@
     /* Module 1: Version Display (d) */
     --msd-version-label-size: var(--desktop-version-label-size, 1.15vw);
     --msd-version-num-size: var(--desktop-version-num-size, 9.6vw);
-    --msd-version-num-kerning: var(--desktop-version-num-kerning, -0.55vw);
+    --msd-version-num-kerning: var(--desktop-version-num-kerning, -0.25vw);
+    --msd-version-num-kerning-hyphen: var(--desktop-version-num-kerning-hyphen, -0.65vw);
     --msd-version-sp-between: var(--desktop-version-sp-between, 0.9vw);
     --msd-version-stack-offset-y: var(--desktop-version-stack-offset-y, 0vw);
 
@@ -99,6 +106,11 @@
     --msd-time-sec-kerning: var(--desktop-time-sec-kerning, -0.2vw);
     --msd-time-ampm-kerning: var(--desktop-time-ampm-kerning, -0.1vw);
     --msd-time-ampm-sp-left: var(--desktop-time-ampm-sp-left, 0.08vw);
+    --msd-time-clock-height: var(--desktop-time-clock-height, 80%);
+    --msd-time-clock-scale: var(--desktop-time-clock-scale, 1);
+    --msd-time-clock-ring-width: var(--desktop-time-clock-ring-width, 4);
+    --msd-time-clock-hand-width: var(--desktop-time-clock-hand-width, 4.5);
+    --msd-time-clock-sec-width: var(--desktop-time-clock-sec-width, 2);
   }
 }
 
@@ -225,11 +237,16 @@
   font-family: var(--msd-version-num-font-style, "light"), sans-serif;
   font-size: var(--msd-version-num-size);
   color: var(--msd-version-num-color, #ffffff);
-  letter-spacing: var(--msd-version-num-kerning, -0.55vw);
-  margin-right: calc(var(--msd-version-num-kerning, -0.55vw) * -1);
+  letter-spacing: var(--msd-version-num-kerning, -0.25vw);
+  margin-right: calc(var(--msd-version-num-kerning, -0.25vw) * -1);
   line-height: var(--msd-version-num-line-height, 1);
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
+}
+
+.msd-version-value.has-hyphen {
+  letter-spacing: var(--msd-version-num-kerning-hyphen, -0.65vw);
+  margin-right: calc(var(--msd-version-num-kerning-hyphen, -0.65vw) * -1);
 }
 
 /* Fallback ink-trim for browsers without CSS text-box-trim (keeps gap/size edits centered in cell) */
@@ -323,7 +340,56 @@
   border-color: var(--msd-time-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
 }
 
+.msd-time-clock-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--msd-time-clock-scale, 1));
+  transform-origin: center center;
+  height: var(--msd-time-clock-height, 80%);
+  aspect-ratio: 1 / 1;
+  opacity: var(--msd-time-clock-opacity, 0.8);
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out, transform 0.25s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.msd-time-clock-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.msd-time-clock-track {
+  fill: none;
+  stroke: var(--msd-time-clock-track-color, rgba(255, 255, 255, 0.2));
+  stroke-width: var(--msd-time-clock-ring-width, 4);
+}
+
+.msd-time-clock-second-hand {
+  stroke: var(--msd-time-clock-track-color, rgba(255, 255, 255, 0.2));
+  stroke-width: var(--msd-time-clock-sec-width, 2);
+  stroke-linecap: round;
+}
+
+.msd-time-clock-minute-hand {
+  stroke: var(--msd-time-clock-hands-color, var(--msd-highlight-color, #0f62fe));
+  stroke-width: var(--msd-time-clock-hand-width, 4.5);
+  stroke-linecap: round;
+  transition: stroke 0.4s ease;
+}
+
+.msd-time-clock-hour-hand {
+  stroke: var(--msd-time-clock-hands-color, var(--msd-highlight-color, #0f62fe));
+  stroke-width: var(--msd-time-clock-hand-width, 4.5);
+  stroke-linecap: round;
+  transition: stroke 0.4s ease;
+}
+
 .msd-doppler-time-row {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: row;
   align-items: baseline;

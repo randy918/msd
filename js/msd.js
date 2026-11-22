@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '2z';
+const VERSION_NUMBER = '3-g';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -149,17 +149,19 @@ const MSD_VERSION_NUM_COLOR          = 'var(--msd-highlight-color, #0f62fe)'; //
 const MSD_VERSION_NUM_LINE_HEIGHT    = '1';                              // EDITABLE: Base line-height (ink-trimmed automatically via CSS text-box-trim)
 const MSD_VERSION_STROKE_COLOR       = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Module 1 resting border color (highlights in Tulsa temp color on hover/click)
 
-const DESKTOP_VERSION_LABEL_SIZE     = '1.15vw';                         // EDITABLE (d): Version label size on desktop
-const DESKTOP_VERSION_NUM_SIZE       = '8.50vw';                         // EDITABLE (d): Version number size on desktop
-const DESKTOP_VERSION_NUM_KERNING    = '-.25vw';                        // EDITABLE (d): Kerning between version # characters on desktop
-const DESKTOP_VERSION_SP_BETWEEN     = '1vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
-const DESKTOP_VERSION_STACK_OFFSET_Y = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
+const DESKTOP_VERSION_LABEL_SIZE         = '1.15vw';                         // EDITABLE (d): Version label size on desktop
+const DESKTOP_VERSION_NUM_SIZE           = '8.50vw';                         // EDITABLE (d): Version number size on desktop
+const DESKTOP_VERSION_NUM_KERNING        = '-.25vw';                         // EDITABLE (d): Kerning between version # characters on desktop
+const DESKTOP_VERSION_NUM_KERNING_HYPHEN = '-.8vw';                        // EDITABLE (d): Kerning when version # contains '-' (e.g. 3-a) on desktop
+const DESKTOP_VERSION_SP_BETWEEN         = '1vw';                            // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const DESKTOP_VERSION_STACK_OFFSET_Y     = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
 
-const MOBILE_VERSION_LABEL_SIZE      = '2.40vw';                         // EDITABLE (m): Version label size on mobile
-const MOBILE_VERSION_NUM_SIZE        = '18.00vw';                        // EDITABLE (m): Version number size on mobile
-const MOBILE_VERSION_NUM_KERNING     = '-.5vw';                        // EDITABLE (m): Kerning between version # characters on mobile
-const MOBILE_VERSION_SP_BETWEEN      = '2vw';                         // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
-const MOBILE_VERSION_STACK_OFFSET_Y  = '0vw';                            // EDITABLE (m): Optional fine-tune Y nudge (0vw = mathematically centered)
+const MOBILE_VERSION_LABEL_SIZE          = '2.40vw';                         // EDITABLE (m): Version label size on mobile
+const MOBILE_VERSION_NUM_SIZE            = '18.00vw';                        // EDITABLE (m): Version number size on mobile
+const MOBILE_VERSION_NUM_KERNING         = '-.5vw';                          // EDITABLE (m): Kerning between version # characters on mobile
+const MOBILE_VERSION_NUM_KERNING_HYPHEN  = '-1.88vw';                        // EDITABLE (m): Kerning when version # contains '-' (e.g. 3-a) on mobile
+const MOBILE_VERSION_SP_BETWEEN          = '2vw';                            // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const MOBILE_VERSION_STACK_OFFSET_Y      = '0vw';                            // EDITABLE (m): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 // 5. Module #2: Date Module — Weather App Doppler Date Style ("Nov 21 Sat") (JCV)
 const MSD_DATE_MONTH_FONT_STYLE      = 'light';                          // EDITABLE: Font style for 3-letter Month ('light')
@@ -211,6 +213,23 @@ const MOBILE_TIME_HM_KERNING         = '-0.14vw';                        // EDIT
 const MOBILE_TIME_SEC_KERNING        = '-0.38vw';                        // EDITABLE (m): Monospace seconds letter-spacing on mobile
 const MOBILE_TIME_AMPM_KERNING       = '-0.20vw';                        // EDITABLE (m): 'a'/'p' letter-spacing on mobile
 const MOBILE_TIME_AMPM_SP_LEFT       = '0.12vw';                         // EDITABLE (m): sp before 'a'/'p' on mobile
+
+// 6b. Time Cell Analog Circle Clock Backdrop (Centered Behind Digital Time, Clipped Inside Cell Stroke) (JCV)
+const MSD_TIME_CLOCK_OPACITY         = '0.80';                           // EDITABLE: General clock opacity (o) as a unit to balance contrast behind white time text
+const MSD_TIME_CLOCK_TRACK_COLOR     = 'rgba(255, 255, 255, 0.2)';       // EDITABLE: Weather-app gray track ring & second-hand color
+const MSD_TIME_CLOCK_HANDS_COLOR     = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Hour & minute hands (live Tulsa current temp color)
+
+const DESKTOP_TIME_CLOCK_HEIGHT      = '80%';                            // EDITABLE (d): Base centered circle clock height (% of Time cell, matches Moon)
+const DESKTOP_TIME_CLOCK_SCALE       = '1';                              // EDITABLE (d): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
+const DESKTOP_TIME_CLOCK_RING_WIDTH  = '4';                              // EDITABLE (d): Outer circle ring stroke width (100x100 SVG units)
+const DESKTOP_TIME_CLOCK_HAND_WIDTH  = '4.5';                            // EDITABLE (d): Hour & minute hand stem width (100x100 SVG units)
+const DESKTOP_TIME_CLOCK_SEC_WIDTH   = '2';                              // EDITABLE (d): Second hand stem width (100x100 SVG units)
+
+const MOBILE_TIME_CLOCK_HEIGHT       = '80%';                            // EDITABLE (m): Base centered circle clock height (% of Time cell, matches Moon)
+const MOBILE_TIME_CLOCK_SCALE        = '1';                              // EDITABLE (m): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
+const MOBILE_TIME_CLOCK_RING_WIDTH   = '4';                              // EDITABLE (m): Outer circle ring stroke width (100x100 SVG units)
+const MOBILE_TIME_CLOCK_HAND_WIDTH   = '4.5';                            // EDITABLE (m): Hour & minute hand stem width (100x100 SVG units)
+const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDITABLE (m): Second hand stem width (100x100 SVG units)
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -308,16 +327,18 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-version-num-line-height',   MSD_VERSION_NUM_LINE_HEIGHT);
   root.setProperty('--msd-version-stroke-color',      MSD_VERSION_STROKE_COLOR);
 
-  root.setProperty('--desktop-version-label-size',    DESKTOP_VERSION_LABEL_SIZE);
-  root.setProperty('--desktop-version-num-size',      DESKTOP_VERSION_NUM_SIZE);
-  root.setProperty('--desktop-version-num-kerning',   DESKTOP_VERSION_NUM_KERNING);
-  root.setProperty('--desktop-version-sp-between',    DESKTOP_VERSION_SP_BETWEEN);
-  root.setProperty('--desktop-version-stack-offset-y',DESKTOP_VERSION_STACK_OFFSET_Y);
-  root.setProperty('--mobile-version-label-size',     MOBILE_VERSION_LABEL_SIZE);
-  root.setProperty('--mobile-version-num-size',       MOBILE_VERSION_NUM_SIZE);
-  root.setProperty('--mobile-version-num-kerning',    MOBILE_VERSION_NUM_KERNING);
-  root.setProperty('--mobile-version-sp-between',     MOBILE_VERSION_SP_BETWEEN);
-  root.setProperty('--mobile-version-stack-offset-y', MOBILE_VERSION_STACK_OFFSET_Y);
+  root.setProperty('--desktop-version-label-size',         DESKTOP_VERSION_LABEL_SIZE);
+  root.setProperty('--desktop-version-num-size',           DESKTOP_VERSION_NUM_SIZE);
+  root.setProperty('--desktop-version-num-kerning',        DESKTOP_VERSION_NUM_KERNING);
+  root.setProperty('--desktop-version-num-kerning-hyphen', DESKTOP_VERSION_NUM_KERNING_HYPHEN);
+  root.setProperty('--desktop-version-sp-between',         DESKTOP_VERSION_SP_BETWEEN);
+  root.setProperty('--desktop-version-stack-offset-y',     DESKTOP_VERSION_STACK_OFFSET_Y);
+  root.setProperty('--mobile-version-label-size',          MOBILE_VERSION_LABEL_SIZE);
+  root.setProperty('--mobile-version-num-size',            MOBILE_VERSION_NUM_SIZE);
+  root.setProperty('--mobile-version-num-kerning',         MOBILE_VERSION_NUM_KERNING);
+  root.setProperty('--mobile-version-num-kerning-hyphen',  MOBILE_VERSION_NUM_KERNING_HYPHEN);
+  root.setProperty('--mobile-version-sp-between',          MOBILE_VERSION_SP_BETWEEN);
+  root.setProperty('--mobile-version-stack-offset-y',      MOBILE_VERSION_STACK_OFFSET_Y);
 
   // Module 2: Doppler-Style Date
   root.setProperty('--msd-date-month-font-style',   MSD_DATE_MONTH_FONT_STYLE);
@@ -367,6 +388,23 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-time-sec-kerning',     MOBILE_TIME_SEC_KERNING);
   root.setProperty('--mobile-time-ampm-kerning',    MOBILE_TIME_AMPM_KERNING);
   root.setProperty('--mobile-time-ampm-sp-left',    MOBILE_TIME_AMPM_SP_LEFT);
+
+  // Module 3b: Time Cell Analog Circle Clock Backdrop
+  root.setProperty('--msd-time-clock-opacity',        MSD_TIME_CLOCK_OPACITY);
+  root.setProperty('--msd-time-clock-track-color',    MSD_TIME_CLOCK_TRACK_COLOR);
+  root.setProperty('--msd-time-clock-hands-color',    MSD_TIME_CLOCK_HANDS_COLOR);
+
+  root.setProperty('--desktop-time-clock-height',     DESKTOP_TIME_CLOCK_HEIGHT);
+  root.setProperty('--desktop-time-clock-scale',      DESKTOP_TIME_CLOCK_SCALE);
+  root.setProperty('--desktop-time-clock-ring-width', DESKTOP_TIME_CLOCK_RING_WIDTH);
+  root.setProperty('--desktop-time-clock-hand-width', DESKTOP_TIME_CLOCK_HAND_WIDTH);
+  root.setProperty('--desktop-time-clock-sec-width',  DESKTOP_TIME_CLOCK_SEC_WIDTH);
+
+  root.setProperty('--mobile-time-clock-height',      MOBILE_TIME_CLOCK_HEIGHT);
+  root.setProperty('--mobile-time-clock-scale',       MOBILE_TIME_CLOCK_SCALE);
+  root.setProperty('--mobile-time-clock-ring-width',  MOBILE_TIME_CLOCK_RING_WIDTH);
+  root.setProperty('--mobile-time-clock-hand-width',  MOBILE_TIME_CLOCK_HAND_WIDTH);
+  root.setProperty('--mobile-time-clock-sec-width',   MOBILE_TIME_CLOCK_SEC_WIDTH);
 }
 
 applyMsdJcvVariables();
@@ -418,7 +456,10 @@ function updateVersionModule() {
   const labelEl = document.getElementById('msdVersionLabel');
   const valEl   = document.getElementById('msdVersionValue');
   if (labelEl) labelEl.textContent = MSD_VERSION_LABEL_TEXT;
-  if (valEl)   valEl.textContent   = VERSION_NUMBER;
+  if (valEl) {
+    valEl.textContent = VERSION_NUMBER;
+    valEl.classList.toggle('has-hyphen', String(VERSION_NUMBER).includes('-'));
+  }
   updateVersionTitle();
   if (typeof document !== 'undefined') {
     document.title = `${VERSION_NUMBER} MSD`;
@@ -502,6 +543,19 @@ function updateTimeModule() {
   if (hmEl)   hmEl.textContent   = `${hours}:${minutesStr}`;
   if (secEl)  secEl.textContent  = secondsStr;
   if (ampmEl) ampmEl.textContent = ampm;
+
+  // Update analog circle clock hands behind digital time
+  const hourHandEl = document.getElementById('msdClockHourHand');
+  const minHandEl  = document.getElementById('msdClockMinHand');
+  const secHandEl  = document.getElementById('msdClockSecHand');
+
+  const hourDeg = ((hours % 12) + minutes / 60 + seconds / 3600) * 30;
+  const minDeg  = (minutes + seconds / 60) * 6;
+  const secDeg  = seconds * 6;
+
+  if (hourHandEl) hourHandEl.setAttribute('transform', `rotate(${hourDeg} 50 50)`);
+  if (minHandEl)  minHandEl.setAttribute('transform', `rotate(${minDeg} 50 50)`);
+  if (secHandEl)  secHandEl.setAttribute('transform', `rotate(${secDeg} 50 50)`);
 }
 
 function applyFixedWeatherBackground() {
