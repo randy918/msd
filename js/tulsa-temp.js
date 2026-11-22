@@ -5,7 +5,7 @@
 
 const TULSA_LAT = 36.10336;
 const TULSA_LON = -95.92734;
-const ONECALL_PROXY_URL = 'https://randaymillerportfolio.com/api/onecall-proxy.php';
+const ONECALL_PROXY_URL = 'https://randymillerportfolio.com/api/onecall-proxy.php';
 const OPENWEATHER_API_KEY = 'd1a7fcdb2d6f38c6b216b37322444de9';
 
 const CACHE_KEY = 'msd_tulsa_weather_cache_v2';
@@ -39,13 +39,18 @@ export function tempToColor(temp) {
 
 function applyHighlightColorToRoot(payload, color) {
   if (!color) return;
+  const plus10Color =
+    (typeof payload?.temp === 'number' ? tempToColor(payload.temp + 10) : null) || color;
   const root = document.documentElement.style;
   root.setProperty('--msd-tulsa-temp-color', color);
   root.setProperty('--msd-highlight-color', color);
+  root.setProperty('--msd-tulsa-temp-color-plus10', plus10Color);
+  root.setProperty('--msd-highlight-color-plus10', plus10Color);
   if (typeof window !== 'undefined') {
     window.__MSD_TULSA_TEMP__ = {
       temp: typeof payload?.temp === 'number' ? Math.round(payload.temp) : null,
       color,
+      colorPlus10: plus10Color,
       moonPhase: payload?.moonPhase ?? null,
       moonrise: payload?.moonrise ?? null,
       moonset: payload?.moonset ?? null
@@ -120,11 +125,15 @@ export async function fetchTulsaWeather() {
     throw new Error('OpenWeather response missing current.temp');
   }
   const today = data?.daily?.[0] || {};
+  const curr  = data?.current || {};
   return {
     temp,
     moonPhase: typeof today.moon_phase === 'number' ? today.moon_phase : null,
     moonrise: typeof today.moonrise === 'number' ? today.moonrise : null,
     moonset: typeof today.moonset === 'number' ? today.moonset : null,
+    windSpeed: typeof curr.wind_speed === 'number' ? curr.wind_speed : null,
+    windGust: typeof curr.wind_gust === 'number' ? curr.wind_gust : null,
+    windDeg: typeof curr.wind_deg === 'number' ? curr.wind_deg : null,
     proxy: data?._proxy || null
   };
 }

@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '3-t';
+const VERSION_NUMBER = '3-z';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -255,6 +255,26 @@ const MOBILE_TEMP_DEG_KERNING        = '-1.10vw';                        // EDIT
 const MOBILE_TEMP_DEG_SIZE           = '14.5vw';                         // EDITABLE (m): Degree symbol (°) size on mobile
 const MOBILE_TEMP_DEG_OFFSET_Y       = '-0.12em';                        // EDITABLE (m): Vertical alignment of ° symbol on mobile
 
+// 8. Spontaneous Popup Cell: High Wind (>= 25 mph) — Joins Slot #1 & Shifts Other Cells Down (JCV)
+const MSD_WIND_POPUP_THRESHOLD_MPH   = 25;                               // EDITABLE: Wind mph threshold to spontaneously pop up cell
+const MSD_WIND_GUST_DELTA_MPH        = 5;                                // EDITABLE: Gusts >= (wind + 5) switches title from 'mph' to 'XX mph Gusts'
+const MSD_WIND_TEST_MODE             = false;                             // EDITABLE: Set true to preview Wind popup now; false for live Tulsa wind only
+const MSD_WIND_TEST_SPEED            = 28;                               // EDITABLE: Simulated wind mph when MSD_WIND_TEST_MODE = true
+const MSD_WIND_TEST_GUST             = 45;                               // EDITABLE: Simulated gust mph (try 45 for '45 mph Gusts', or 30 for 'mph')
+const MSD_WIND_TEST_DEG              = 215;                              // EDITABLE: Simulated 360° wind stem direction (0=N, 90=E, 180=S, 270=W)
+
+const MSD_WIND_FONT_STYLE            = 'bold';                           // EDITABLE: Matches Temperature cell very bold font
+const MSD_WIND_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Matches Temperature cell live Tulsa color
+const MSD_WIND_STEM_COLOR            = 'var(--msd-highlight-color-plus10, #0f62fe)'; // EDITABLE: 360° off-camera wind stem (live Tulsa temp + 10° color)
+const MSD_WIND_STEM_OPACITY          = '1';                              // EDITABLE: Wind stem opacity (o) (1 = 100o)
+const MSD_WIND_STEM_FADE_STOP        = '20%';                            // EDITABLE: Distance from center (0o) to full opacity along wind stem
+const DESKTOP_WIND_FONT_SIZE         = '10.4vw';                         // EDITABLE (d): Matches Temperature cell big bold mph digits
+const DESKTOP_WIND_KERNING           = '-0.55vw';                        // EDITABLE (d): Kerning between mph digits on desktop
+const DESKTOP_WIND_STEM_WIDTH        = '0.55vw';                         // EDITABLE (d): Wind direction stem thickness on desktop
+const MOBILE_WIND_FONT_SIZE          = '21.5vw';                         // EDITABLE (m): Matches Temperature cell big bold mph digits
+const MOBILE_WIND_KERNING            = '-1.10vw';                        // EDITABLE (m): Kerning between mph digits on mobile
+const MOBILE_WIND_STEM_WIDTH         = '1.10vw';                         // EDITABLE (m): Wind direction stem thickness on mobile
+
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
 function applyMsdJcvVariables() {
@@ -449,6 +469,19 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-temp-deg-kerning',       MOBILE_TEMP_DEG_KERNING);
   root.setProperty('--mobile-temp-deg-size',          MOBILE_TEMP_DEG_SIZE);
   root.setProperty('--mobile-temp-deg-offset-y',      MOBILE_TEMP_DEG_OFFSET_Y);
+
+  // Spontaneous Popup Cell: High Wind
+  root.setProperty('--msd-wind-font-style',           MSD_WIND_FONT_STYLE);
+  root.setProperty('--msd-wind-color',                MSD_WIND_COLOR);
+  root.setProperty('--msd-wind-stem-color',           MSD_WIND_STEM_COLOR);
+  root.setProperty('--msd-wind-stem-opacity',         MSD_WIND_STEM_OPACITY);
+  root.setProperty('--msd-wind-stem-fade-stop',       MSD_WIND_STEM_FADE_STOP);
+  root.setProperty('--desktop-wind-font-size',        DESKTOP_WIND_FONT_SIZE);
+  root.setProperty('--desktop-wind-kerning',          DESKTOP_WIND_KERNING);
+  root.setProperty('--desktop-wind-stem-width',       DESKTOP_WIND_STEM_WIDTH);
+  root.setProperty('--mobile-wind-font-size',         MOBILE_WIND_FONT_SIZE);
+  root.setProperty('--mobile-wind-kerning',           MOBILE_WIND_KERNING);
+  root.setProperty('--mobile-wind-stem-width',        MOBILE_WIND_STEM_WIDTH);
 }
 
 applyMsdJcvVariables();
@@ -817,13 +850,12 @@ function rollOdometerReel(reel, targetDigit, delayMs = 0, forcedDir = 0) {
   }
 }
 
-function updateTempOdometer(tempValue, { flashy = false } = {}) {
-  const container = document.getElementById('msdTempOdometer');
-  if (!container || typeof tempValue !== 'number' || Number.isNaN(tempValue)) return;
+function updateOdometerContainer(container, numericValue, { flashy = false } = {}) {
+  if (!container || typeof numericValue !== 'number' || Number.isNaN(numericValue)) return;
 
-  const targetStr = String(Math.round(tempValue));
-  if (!flashy && targetStr === lastDisplayedTempStr) return;
-  lastDisplayedTempStr = targetStr;
+  const targetStr = String(Math.round(numericValue));
+  if (!flashy && targetStr === container.dataset.lastValue) return;
+  container.dataset.lastValue = targetStr;
 
   const chars = targetStr.split('');
   const existingSlots = Array.from(container.children);
@@ -853,8 +885,8 @@ function updateTempOdometer(tempValue, { flashy = false } = {}) {
     digitEntries.push({ reel, targetVal, upSteps, downSteps });
   });
 
-  // Initial startup reveal: alternate opposite vertical directions (+1 / -1)
-  // picking the longer physical journey. In-app updates: boringly incremental shortest path.
+  // Initial reveal: alternate opposite vertical directions (+1 / -1) picking the longer
+  // physical journey. In-app updates: boringly incremental shortest path.
   const movingCount = digitEntries.filter((e) => e.upSteps !== 0).length;
   let dirs = digitEntries.map(() => 0);
 
@@ -872,12 +904,172 @@ function updateTempOdometer(tempValue, { flashy = false } = {}) {
   });
 }
 
+function updateTempOdometer(tempValue, { flashy = false } = {}) {
+  const container = document.getElementById('msdTempOdometer');
+  if (!container) return;
+  lastDisplayedTempStr = String(Math.round(tempValue));
+  updateOdometerContainer(container, tempValue, { flashy });
+}
+
 function pulseTempRefreshCue() {
   const displayEl = document.getElementById('msdTempDisplay');
   if (!displayEl) return;
   displayEl.classList.remove('is-refreshing');
   void displayEl.offsetWidth;
   displayEl.classList.add('is-refreshing');
+}
+
+let windHideTimerId        = null;
+let windStartupRollTimerId = null;
+let hasRolledWindOnStartup = false;
+let pendingStartupWindMph  = null;
+let pendingStartupWindDeg  = 0;
+let currentWindStemDeg     = 0;
+
+function animateWindStemTo(stemEl, targetDeg, { fromZero = false, durationMs = 1100 } = {}) {
+  if (!stemEl) return;
+  const cleanTarget = ((targetDeg % 360) + 360) % 360;
+  let startDeg = fromZero ? 0 : currentWindStemDeg;
+  let endDeg   = cleanTarget;
+
+  if (!fromZero) {
+    // Shortest-arc rotation for live in-app direction updates
+    let delta = ((cleanTarget - (startDeg % 360)) + 540) % 360 - 180;
+    endDeg = startDeg + delta;
+  } else if (cleanTarget === 0) {
+    // Full 360° sweep if the target itself happens to be due North (0°)
+    endDeg = 360;
+  }
+
+  currentWindStemDeg = endDeg;
+
+  if (stemEl._stemAnim) {
+    stemEl._stemAnim.cancel();
+    stemEl._stemAnim = null;
+  }
+
+  const fromT = `translateX(-50%) rotate(${startDeg}deg)`;
+  const toT   = `translateX(-50%) rotate(${endDeg}deg)`;
+
+  if (typeof stemEl.animate === 'function') {
+    const anim = stemEl.animate(
+      [{ transform: fromT }, { transform: toT }],
+      {
+        duration: durationMs,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      }
+    );
+    stemEl._stemAnim = anim;
+    anim.onfinish = () => {
+      stemEl.style.transform = `translateX(-50%) rotate(${cleanTarget}deg)`;
+      currentWindStemDeg = cleanTarget;
+      anim.cancel();
+      if (stemEl._stemAnim === anim) stemEl._stemAnim = null;
+    };
+  } else {
+    stemEl.style.transform = `translateX(-50%) rotate(${cleanTarget}deg)`;
+    currentWindStemDeg = cleanTarget;
+  }
+}
+
+function updateWindPopupCell(windSpeed, windGust = null, windDeg = 0) {
+  const cellEl  = document.getElementById('msdCellWind');
+  const valEl   = document.getElementById('msdWindValue');
+  const stemEl  = document.getElementById('msdWindStem');
+  const titleEl = document.getElementById('msdWindTitle');
+  if (!cellEl) return;
+
+  const hasValidSpeed = typeof windSpeed === 'number' && !Number.isNaN(windSpeed);
+  const roundedSpeed  = hasValidSpeed ? Math.round(windSpeed) : 0;
+  const shouldShow    = hasValidSpeed && roundedSpeed >= MSD_WIND_POPUP_THRESHOLD_MPH;
+  const cleanDeg      = typeof windDeg === 'number' && !Number.isNaN(windDeg) ? windDeg : 0;
+
+  if (shouldShow) {
+    if (windHideTimerId) {
+      clearTimeout(windHideTimerId);
+      windHideTimerId = null;
+    }
+
+    const wasHidden = cellEl.classList.contains('is-hidden');
+
+    // Title is 'mph' unless gusts are >= 5 mph higher than sustained wind -> 'XX mph Gusts'
+    if (titleEl) {
+      const hasGust = typeof windGust === 'number' && !Number.isNaN(windGust);
+      const roundedGust = hasGust ? Math.round(windGust) : 0;
+      if (hasGust && (roundedGust - roundedSpeed) >= MSD_WIND_GUST_DELTA_MPH) {
+        titleEl.textContent = `${roundedGust} mph Gusts`;
+      } else {
+        titleEl.textContent = 'mph';
+      }
+    }
+
+    if (wasHidden) {
+      cellEl.classList.remove('is-hidden');
+      cellEl.setAttribute('aria-hidden', 'false');
+      void cellEl.offsetWidth; // Force reflow so opacity fades gradually 0 -> 1
+      cellEl.classList.add('is-visible');
+    } else {
+      cellEl.classList.add('is-visible');
+    }
+
+    // Odometer roll + 360° wind stem sweep: synced on startup / popup reveal, incremental thereafter
+    if (valEl) {
+      if (!hasRolledWindOnStartup) {
+        pendingStartupWindMph = roundedSpeed;
+        pendingStartupWindDeg = cleanDeg;
+        if (valEl.children.length === 0) {
+          buildOdometerSlots(valEl, String(roundedSpeed).split(''));
+        }
+        if (stemEl) {
+          stemEl.style.transform = 'translateX(-50%) rotate(0deg)';
+          currentWindStemDeg = 0;
+        }
+        if (!windStartupRollTimerId) {
+          const delayMs = hasRolledTempOnStartup ? 120 : MSD_STARTUP_HOLD_MS + 200;
+          windStartupRollTimerId = setTimeout(() => {
+            hasRolledWindOnStartup = true;
+            windStartupRollTimerId = null;
+            updateOdometerContainer(valEl, pendingStartupWindMph, { flashy: true });
+            animateWindStemTo(stemEl, pendingStartupWindDeg, { fromZero: true, durationMs: 1200 });
+          }, delayMs);
+        }
+      } else if (wasHidden) {
+        // Re-appearing spontaneously mid-session: fresh flashy roll from 00 + stem sweep from 0°
+        buildOdometerSlots(valEl, String(roundedSpeed).split(''));
+        valEl.dataset.lastValue = '';
+        if (stemEl) {
+          stemEl.style.transform = 'translateX(-50%) rotate(0deg)';
+          currentWindStemDeg = 0;
+        }
+        setTimeout(() => {
+          updateOdometerContainer(valEl, roundedSpeed, { flashy: true });
+          animateWindStemTo(stemEl, cleanDeg, { fromZero: true, durationMs: 1200 });
+        }, 120);
+      } else {
+        updateOdometerContainer(valEl, roundedSpeed, { flashy: false });
+        animateWindStemTo(stemEl, cleanDeg, { fromZero: false, durationMs: 800 });
+      }
+    }
+  } else {
+    if (!cellEl.classList.contains('is-hidden')) {
+      cellEl.classList.remove('is-visible');
+      cellEl.setAttribute('aria-hidden', 'true');
+      if (windHideTimerId) clearTimeout(windHideTimerId);
+      windHideTimerId = setTimeout(() => {
+        cellEl.classList.add('is-hidden');
+        windHideTimerId = null;
+      }, 680);
+    }
+  }
+}
+
+// Console helper for live popup testing: e.g. testWindPopup(28, 45, 215) or testWindPopup(10) to dismiss
+if (typeof window !== 'undefined') {
+  window.testWindPopup = (speed, gust = null, deg = 215) => {
+    updateWindPopupCell(speed, gust, deg);
+    console.log(`💨 MSD Wind Popup Test: speed=${speed} mph, gust=${gust}, deg=${deg}°`);
+  };
 }
 
 let latestTulsaTemp = null;
@@ -890,6 +1082,13 @@ function handleTulsaWeatherUpdate(weather) {
     moonset: weather.moonset
   };
   updateDateMoonPhase(new Date());
+
+  // Update spontaneous Wind popup cell (live Tulsa data unless MSD_WIND_TEST_MODE is active)
+  if (MSD_WIND_TEST_MODE) {
+    updateWindPopupCell(MSD_WIND_TEST_SPEED, MSD_WIND_TEST_GUST, MSD_WIND_TEST_DEG);
+  } else {
+    updateWindPopupCell(weather.windSpeed, weather.windGust, weather.windDeg);
+  }
 
   if (typeof weather.temp === 'number') {
     latestTulsaTemp = weather.temp;
@@ -940,6 +1139,10 @@ function initMsdDashboard() {
   updateVersionModule();
   updateDateModule();
   updateTimeModule();
+
+  if (MSD_WIND_TEST_MODE) {
+    updateWindPopupCell(MSD_WIND_TEST_SPEED, MSD_WIND_TEST_GUST, MSD_WIND_TEST_DEG);
+  }
 
   // Hold the pulsating logo briefly, then fade it out cleanly into the dashboard
   setTimeout(dismissStartupLoader, MSD_STARTUP_HOLD_MS);

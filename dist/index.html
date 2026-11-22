@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>3-t MSD</title>
+  <title>3-z MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,8 +85,8 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-BuKcveMC.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-CP5k-rle.css">
+  <script type="module" crossorigin src="./assets/main-CeoqYK-g.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-CuIFi_FC.css">
 </head>
 
 <body>
@@ -105,12 +105,23 @@
     <!-- ═══════════════ 4-ACROSS (d) / 2-WIDE (m) 100% VW MODULE GRID ═══════════════ -->
     <div id="msdGrid" class="msd-grid">
 
+      <!-- SPONTANEOUS POPUP MODULE: HIGH WIND (>= 25 MPH) — JOINS AT SLOT 1, SHIFTING ALL OTHERS DOWN -->
+      <div id="msdCellWind" class="msd-cell msd-cell-popup is-hidden" aria-hidden="true">
+        <section id="msdModuleWind" class="msd-module msd-module-wind" aria-label="High Wind Alert">
+          <div id="msdWindStemWrap" class="msd-wind-stem-wrap" aria-hidden="true">
+            <div id="msdWindStem" class="msd-wind-stem"></div>
+          </div>
+          <div id="msdWindValue" class="msd-wind-value">28</div>
+        </section>
+        <div id="msdWindTitle" class="msd-cell-title">mph</div>
+      </div>
+
       <!-- MODULE 1: PASSIVE VERSION NUMBER -->
       <div class="msd-cell">
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">3-t</span>
+            <span id="msdVersionValue" class="msd-version-value">3-z</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
