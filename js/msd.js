@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '2w';
+const VERSION_NUMBER = '2z';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -151,7 +151,7 @@ const MSD_VERSION_STROKE_COLOR       = 'rgba(255, 255, 255, 0.22)';      // EDIT
 
 const DESKTOP_VERSION_LABEL_SIZE     = '1.15vw';                         // EDITABLE (d): Version label size on desktop
 const DESKTOP_VERSION_NUM_SIZE       = '8.50vw';                         // EDITABLE (d): Version number size on desktop
-const DESKTOP_VERSION_NUM_KERNING    = '-.5vw';                        // EDITABLE (d): Kerning between version # characters on desktop
+const DESKTOP_VERSION_NUM_KERNING    = '-.25vw';                        // EDITABLE (d): Kerning between version # characters on desktop
 const DESKTOP_VERSION_SP_BETWEEN     = '1vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const DESKTOP_VERSION_STACK_OFFSET_Y = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
 
@@ -176,6 +176,16 @@ const DESKTOP_DATE_WORD_SP           = '0.60vw';                         // EDIT
 const MOBILE_DATE_FONT_SIZE          = '6.40vw';                         // EDITABLE (m): Date font size on mobile (fits 2-wide module)
 const MOBILE_DATE_KERNING            = '-0.31vw';                        // EDITABLE (m): Date letter-spacing on mobile
 const MOBILE_DATE_WORD_SP            = '1.10vw';                         // EDITABLE (m): Horizontal sp between Month, Day, and Weekday on mobile
+
+// 5b. Date Cell Moon Phase Backdrop (Circle-Framed, Lighten-Only, Centered Behind Date) (JCV)
+const DESKTOP_DATE_MOON_HEIGHT       = '80%';                            // EDITABLE (d): Centered moon circle height (% of Date cell)
+const MOBILE_DATE_MOON_HEIGHT        = '80%';                            // EDITABLE (m): Centered moon circle height (% of Date cell)
+const MSD_DATE_MOON_OPACITY          = '0.80';                           // EDITABLE: General moon phase opacity (o) (0.0 - 1.0, starts at 80%)
+const MSD_DATE_MOON_BLEND_MODE       = 'lighten';                        // EDITABLE: Blend mode ('lighten' = lighten-only)
+const MSD_DATE_MOON_RING_COLOR       = 'rgba(255, 255, 255, 0.14)';      // EDITABLE: Circle frame ring color around moon phase
+const DESKTOP_DATE_MOON_RING_WIDTH   = '0.10vw';                         // EDITABLE (d): Circle frame ring thickness on desktop
+const MOBILE_DATE_MOON_RING_WIDTH    = '0.20vw';                         // EDITABLE (m): Circle frame ring thickness on mobile
+const MSD_DATE_MOON_IMAGE_OFFSET     = 0;                                // EDITABLE: Calibration offset for 2moon01..2moon30.png (0 = exact astronomical phase)
 
 // 6. Module #3: Time Module — Weather App Doppler Time Style ("1:48:25p") (JCV)
 const MSD_TIME_HM_FONT_STYLE         = 'bold';                           // EDITABLE: Font style for Hours:Minutes ('bold')
@@ -324,6 +334,15 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-date-kerning',         MOBILE_DATE_KERNING);
   root.setProperty('--mobile-date-word-sp',         MOBILE_DATE_WORD_SP);
 
+  // Module 2b: Date Cell Moon Phase Backdrop
+  root.setProperty('--desktop-date-moon-height',     DESKTOP_DATE_MOON_HEIGHT);
+  root.setProperty('--mobile-date-moon-height',      MOBILE_DATE_MOON_HEIGHT);
+  root.setProperty('--msd-date-moon-opacity',        MSD_DATE_MOON_OPACITY);
+  root.setProperty('--msd-date-moon-blend-mode',     MSD_DATE_MOON_BLEND_MODE);
+  root.setProperty('--msd-date-moon-ring-color',     MSD_DATE_MOON_RING_COLOR);
+  root.setProperty('--desktop-date-moon-ring-width', DESKTOP_DATE_MOON_RING_WIDTH);
+  root.setProperty('--mobile-date-moon-ring-width',  MOBILE_DATE_MOON_RING_WIDTH);
+
   // Module 3: Doppler-Style Time
   root.setProperty('--msd-time-hm-font-style',      MSD_TIME_HM_FONT_STYLE);
   root.setProperty('--msd-time-colon-font-style',   MSD_TIME_COLON_FONT_STYLE);
@@ -406,6 +425,39 @@ function updateVersionModule() {
   }
 }
 
+function getCurrentMoonPhaseFraction(date = new Date()) {
+  // Known astronomical New Moon epoch: Jan 6, 2000 18:14:00 UTC
+  const synodicMonthDays = 29.53058867;
+  const knownNewMoonMs   = Date.UTC(2000, 0, 6, 18, 14, 0);
+  const elapsedDays      = (date.getTime() - knownNewMoonMs) / 86400000;
+  const phase            = ((elapsedDays % synodicMonthDays) + synodicMonthDays) % synodicMonthDays;
+  return phase / synodicMonthDays; // 0..1 (0 = New, 0.25 = First Qtr, 0.5 = Full, 0.75 = Last Qtr)
+}
+
+function updateDateMoonPhase(date = new Date()) {
+  const frameEl = document.getElementById('msdDateMoonFrame');
+  const imgEl   = document.getElementById('msdDateMoonImg');
+  if (!frameEl || !imgEl) return;
+
+  const moonPhase = getCurrentMoonPhaseFraction(date);
+  const rawIndex  = Math.round(moonPhase * 30);
+  let imgIndex    = ((rawIndex + MSD_DATE_MOON_IMAGE_OFFSET) % 30) + 1;
+  if (imgIndex < 1)  imgIndex += 30;
+  if (imgIndex > 30) imgIndex -= 30;
+
+  const imgIndexStr = String(imgIndex).padStart(2, '0');
+  const nextSrc     = `img/moon/2moon${imgIndexStr}.png`;
+
+  if (imgEl.getAttribute('src') !== nextSrc) {
+    imgEl.onload = () => frameEl.classList.add('is-loaded');
+    imgEl.src = nextSrc;
+    if (imgEl.complete) {
+      frameEl.classList.add('is-loaded');
+    }
+    console.log(`🌙 MSD Moon Phase: ${moonPhase.toFixed(3)} -> ${nextSrc}`);
+  }
+}
+
 let lastDateSignature = '';
 
 function updateDateModule() {
@@ -428,6 +480,7 @@ function updateDateModule() {
   if (monthEl)   monthEl.textContent   = month;
   if (dayEl)     dayEl.textContent     = String(day);
   if (weekdayEl) weekdayEl.textContent = dayOfWeek;
+  updateDateMoonPhase(now);
   updateVersionTitle();
 }
 

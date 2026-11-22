@@ -38,6 +38,8 @@
   --msd-date-font-size: var(--mobile-date-font-size, 6.4vw);
   --msd-date-kerning: var(--mobile-date-kerning, -0.31vw);
   --msd-date-word-sp: var(--mobile-date-word-sp, 1.1vw);
+  --msd-date-moon-height: var(--mobile-date-moon-height, 80%);
+  --msd-date-moon-ring-width: var(--mobile-date-moon-ring-width, 0.2vw);
 
   /* Module 3: Doppler-Style Live Digital Time Display (m) */
   --msd-time-hm-size: var(--mobile-time-hm-size, 6.8vw);
@@ -86,6 +88,8 @@
     --msd-date-font-size: var(--desktop-date-font-size, 3.3vw);
     --msd-date-kerning: var(--desktop-date-kerning, -0.18vw);
     --msd-date-word-sp: var(--desktop-date-word-sp, 0.6vw);
+    --msd-date-moon-height: var(--desktop-date-moon-height, 80%);
+    --msd-date-moon-ring-width: var(--desktop-date-moon-ring-width, 0.1vw);
 
     /* Module 3: Doppler-Style Live Digital Time Display (d) */
     --msd-time-hm-size: var(--desktop-time-hm-size, 3.5vw);
@@ -252,7 +256,37 @@
   border-color: var(--msd-date-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
 }
 
+.msd-date-moon-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: var(--msd-date-moon-height, 80%);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: var(--msd-date-moon-ring-width, 0.1vw) solid var(--msd-date-moon-ring-color, rgba(255, 255, 255, 0.14));
+  mix-blend-mode: var(--msd-date-moon-blend-mode, lighten);
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.msd-date-moon-frame.is-loaded {
+  opacity: var(--msd-date-moon-opacity, 0.8);
+}
+
+.msd-date-moon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .msd-doppler-date-row {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: row;
   align-items: baseline;
