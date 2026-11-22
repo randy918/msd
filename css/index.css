@@ -3,12 +3,15 @@
    ============================================================================= */
 
 :root {
+  /* Startup Screen (m) */
+  --msd-startup-logo-size: var(--mobile-startup-logo-size, 38vw);
+
   /* Mobile (m) defaults — 100% vw units for complete window-resize resilience */
   --msd-grid-cols: var(--mobile-grid-cols, 2);
   --msd-page-pad-top: var(--mobile-page-pad-top, 5vw);
   --msd-page-pad-side: var(--mobile-page-pad-side, 5vw);
   --msd-page-pad-bottom: var(--mobile-page-pad-bottom, 6vw);
-  --msd-grid-col-gap: var(--mobile-grid-col-gap, 4vw);
+  --msd-grid-col-gap: var(--mobile-grid-col-gap, 6vw);
   --msd-grid-row-gap: var(--mobile-grid-row-gap, 4vw);
 
   /* Module Card Geometry (m) */
@@ -48,12 +51,15 @@
 
 @media (min-width: 1024px) {
   :root {
+    /* Startup Screen (d) */
+    --msd-startup-logo-size: var(--desktop-startup-logo-size, 20vw);
+
     /* Desktop (d) overrides — 4 modules across, 100% vw units */
     --msd-grid-cols: var(--desktop-grid-cols, 4);
     --msd-page-pad-top: var(--desktop-page-pad-top, 3.5vw);
     --msd-page-pad-side: var(--desktop-page-pad-side, 4vw);
     --msd-page-pad-bottom: var(--desktop-page-pad-bottom, 4vw);
-    --msd-grid-col-gap: var(--desktop-grid-col-gap, 2vw);
+    --msd-grid-col-gap: var(--desktop-grid-col-gap, 3vw);
     --msd-grid-row-gap: var(--desktop-grid-row-gap, 2vw);
 
     /* Module Card Geometry (d) */

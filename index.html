@@ -5,17 +5,98 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>2c MSD</title>
-  <link rel="icon" type="image/svg+xml" href="img/m2.svg">
+  <meta name="apple-mobile-web-app-title" content="MSD">
+  <title>2m MSD</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
+  <link rel="shortcut icon" href="./favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/universal.css">
   <link rel="stylesheet" href="css/index.css">
+
+  <!-- Pre-load startup screen styles to prevent flash of unstyled content (FOUC) -->
+  <style>
+    #startup-loader {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 99999;
+      pointer-events: none;
+    }
+    @keyframes startup-pulse-simple {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .startup-logo-wrap {
+      position: relative;
+      width: var(--msd-startup-logo-size, 25vw);
+      height: var(--msd-startup-logo-size, 25vw);
+      animation: startup-pulse-simple var(--msd-startup-pulse-duration, 1.5s) ease-in-out infinite alternate !important;
+    }
+    .startup-logo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .startup-logo-shadow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+    .startup-logo-shadow.shadow-1 {
+      filter: brightness(0) blur(var(--startup-logo-shadow-1-blur, 3vw));
+      opacity: var(--startup-logo-shadow-1-opacity, 0.6);
+      transform: translate(var(--startup-logo-shadow-1-offset-x, 20vw), var(--startup-logo-shadow-1-offset-y, 20vw)) scale(var(--startup-logo-shadow-1-scale, 3));
+    }
+    .startup-logo-shadow.shadow-2 {
+      filter: brightness(0) blur(var(--startup-logo-shadow-2-blur, 5vw));
+      opacity: var(--startup-logo-shadow-2-opacity, 0.6);
+      transform: translate(var(--startup-logo-shadow-2-offset-x, 10vw), var(--startup-logo-shadow-2-offset-y, 10vw)) scale(var(--startup-logo-shadow-2-scale, 0.9));
+    }
+    .startup-logo-shadow.shadow-3 {
+      filter: brightness(0) blur(var(--startup-logo-shadow-3-blur, 8vw));
+      opacity: var(--startup-logo-shadow-3-opacity, 0.6);
+      transform: translate(var(--startup-logo-shadow-3-offset-x, 30vw), var(--startup-logo-shadow-3-offset-y, 30vw)) scale(var(--startup-logo-shadow-3-scale, 1.1));
+    }
+    .msd-main {
+      opacity: 0;
+      transition: opacity 0.65s ease-in-out;
+    }
+    .msd-main.is-ready {
+      opacity: 1;
+    }
+  </style>
 </head>
 
 <body>
 
-  <main class="msd-main">
+  <!-- Pulsating Startup Screen (MSD d-logo.svg) -->
+  <div id="startup-loader">
+    <div class="startup-logo-wrap">
+      <img class="startup-logo-shadow shadow-1" src="img/d-logo.svg" alt="" aria-hidden="true">
+      <img class="startup-logo-shadow shadow-2" src="img/d-logo.svg" alt="" aria-hidden="true">
+      <img class="startup-logo-shadow shadow-3" src="img/d-logo.svg" alt="" aria-hidden="true">
+      <img class="startup-logo" src="img/d-logo.svg" alt="MSD Startup Logo">
+    </div>
+  </div>
+
+  <main id="msdMain" class="msd-main">
     <!-- ═══════════════ 4-ACROSS (d) / 2-WIDE (m) 100% VW MODULE GRID ═══════════════ -->
     <div id="msdGrid" class="msd-grid">
 
@@ -24,7 +105,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">2c</span>
+            <span id="msdVersionValue" class="msd-version-value">2m</span>
           </div>
         </section>
         <div class="msd-cell-title">Version</div>

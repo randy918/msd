@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2.a same-day rollover)
-const VERSION_NUMBER = '2c';
+const VERSION_NUMBER = '2m';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -54,6 +54,31 @@ const {
   gradient: MSD_BG_GRADIENT
 } = getWeatherStyleRandomDarkGradient();
 
+// 1b. Pulsating Startup Screen & Layered Shadows (JCV)
+const DESKTOP_STARTUP_LOGO_SIZE      = '20vw';                           // EDITABLE (d): Startup logo box size on desktop
+const MOBILE_STARTUP_LOGO_SIZE       = '38vw';                           // EDITABLE (m): Startup logo box size on mobile
+const MSD_STARTUP_PULSE_DURATION     = '1.5s';                           // EDITABLE: Pulse cycle duration
+const MSD_STARTUP_HOLD_MS            = 1200;                             // EDITABLE: Time (ms) logo stays pulsing before fade-out
+const MSD_STARTUP_FADE_MS            = 900;                              // EDITABLE: Fade-out duration (ms)
+
+const SHADOW_1_OFFSET_X              = '20vw';                           // EDITABLE: Startup shadow 1 X offset (Sharp/Close)
+const SHADOW_1_OFFSET_Y              = '20vw';                           // EDITABLE: Startup shadow 1 Y offset
+const SHADOW_1_BLUR                  = '3vw';                            // EDITABLE: Startup shadow 1 blur
+const SHADOW_1_OPACITY               = '0.6';                            // EDITABLE: Startup shadow 1 opacity
+const SHADOW_1_SCALE                 = '3';                              // EDITABLE: Startup shadow 1 scale
+
+const SHADOW_2_OFFSET_X              = '10vw';                           // EDITABLE: Startup shadow 2 X offset (Medium/Softer)
+const SHADOW_2_OFFSET_Y              = '10vw';                           // EDITABLE: Startup shadow 2 Y offset
+const SHADOW_2_BLUR                  = '5vw';                            // EDITABLE: Startup shadow 2 blur
+const SHADOW_2_OPACITY               = '0.6';                            // EDITABLE: Startup shadow 2 opacity
+const SHADOW_2_SCALE                 = '0.9';                            // EDITABLE: Startup shadow 2 scale
+
+const SHADOW_3_OFFSET_X              = '30vw';                           // EDITABLE: Startup shadow 3 X offset (Deep/Softest)
+const SHADOW_3_OFFSET_Y              = '30vw';                           // EDITABLE: Startup shadow 3 Y offset
+const SHADOW_3_BLUR                  = '8vw';                            // EDITABLE: Startup shadow 3 blur
+const SHADOW_3_OPACITY               = '0.6';                            // EDITABLE: Startup shadow 3 opacity
+const SHADOW_3_SCALE                 = '1.1';                            // EDITABLE: Startup shadow 3 scale
+
 // 2. Grid Columns & Page Spacing (sp) — 4 across on Desktop (d), 2 across on Mobile (m) (100% vw) (JCV)
 const DESKTOP_GRID_COLS              = '4';                              // EDITABLE (d): 4 modules across on desktop
 const MOBILE_GRID_COLS               = '2';                              // EDITABLE (m): 2 modules wide on mobile
@@ -61,13 +86,13 @@ const MOBILE_GRID_COLS               = '2';                              // EDIT
 const DESKTOP_PAGE_PAD_TOP           = '3.5vw';                          // EDITABLE (d): sp above grid on desktop
 const DESKTOP_PAGE_PAD_SIDE          = '4.0vw';                          // EDITABLE (d): Left/right outer margin sp on desktop
 const DESKTOP_PAGE_PAD_BOTTOM        = '4.0vw';                          // EDITABLE (d): sp below grid on desktop
-const DESKTOP_GRID_COL_GAP           = '2.0vw';                          // EDITABLE (d): Horizontal sp between modules on desktop
+const DESKTOP_GRID_COL_GAP           = '3.0vw';                          // EDITABLE (d): Horizontal sp between modules on desktop
 const DESKTOP_GRID_ROW_GAP           = '0vw';                            // EDITABLE (d): Extra vertical row gap (cell vertical sp is controlled by DESKTOP_CELL_TITLE_SP_BELOW)
 
 const MOBILE_PAGE_PAD_TOP            = '5.0vw';                          // EDITABLE (m): sp above grid on mobile
 const MOBILE_PAGE_PAD_SIDE           = '5.0vw';                          // EDITABLE (m): Left/right outer margin sp on mobile
 const MOBILE_PAGE_PAD_BOTTOM         = '6.0vw';                          // EDITABLE (m): sp below grid on mobile
-const MOBILE_GRID_COL_GAP            = '4.0vw';                          // EDITABLE (m): Horizontal sp between modules on mobile
+const MOBILE_GRID_COL_GAP            = '6.0vw';                          // EDITABLE (m): Horizontal sp between modules on mobile
 const MOBILE_GRID_ROW_GAP            = '0vw';                            // EDITABLE (m): Extra vertical row gap (cell vertical sp is controlled by MOBILE_CELL_TITLE_SP_BELOW)
 
 // 3. Module Card Frame & Geometry (100% vw) (JCV)
@@ -95,17 +120,17 @@ const MSD_EMPTY_SLOT_STROKE_COLOR    = 'transparent';                    // EDIT
 // 3b. Cell Referential Titles (Paired Underneath Each Dashboard Cell) (JCV)
 const MSD_CELL_TITLE_FONT_STYLE      = 'wide';                           // EDITABLE: Font style ('wide', 'wide-light', 'wide-medium', 'euro', 'light')
 const MSD_CELL_TITLE_COLOR           = '#ffffff';                        // EDITABLE: Cell title text color
-const MSD_CELL_TITLE_OPACITY         = '0.65';                           // EDITABLE: Cell title opacity (o) (0.0 - 1.0)
+const MSD_CELL_TITLE_OPACITY         = '0.45';                           // EDITABLE: Cell title opacity (o) (0.0 - 1.0)
 const MSD_CELL_TITLE_ALIGN           = 'center';                         // EDITABLE: Text alignment ('center', 'left', 'right')
 const MSD_CELL_TITLE_TRANSFORM       = 'uppercase';                      // EDITABLE: Text transform ('uppercase', 'none', 'capitalize')
 
-const DESKTOP_CELL_TITLE_SIZE        = '1.5vw';                         // EDITABLE (d): Referential title font size on desktop
-const DESKTOP_CELL_TITLE_KERNING     = '2vw';                         // EDITABLE (d): Referential title letter-spacing on desktop
+const DESKTOP_CELL_TITLE_SIZE        = '1.33vw';                         // EDITABLE (d): Referential title font size on desktop
+const DESKTOP_CELL_TITLE_KERNING     = '1vw';                         // EDITABLE (d): Referential title letter-spacing on desktop
 const DESKTOP_CELL_TITLE_SP_ABOVE    = '2vw';                         // EDITABLE (d): Exact sp above title (between cell card & title) on desktop
 const DESKTOP_CELL_TITLE_SP_BELOW    = '1.80vw';                         // EDITABLE (d): Exact sp below title (before next row) on desktop
 
-const MOBILE_CELL_TITLE_SIZE         = '2.00vw';                         // EDITABLE (m): Referential title font size on mobile
-const MOBILE_CELL_TITLE_KERNING      = '0.28vw';                         // EDITABLE (m): Referential title letter-spacing on mobile
+const MOBILE_CELL_TITLE_SIZE         = '1.33vw';                         // EDITABLE (m): Referential title font size on mobile
+const MOBILE_CELL_TITLE_KERNING      = '1vw';                         // EDITABLE (m): Referential title letter-spacing on mobile
 const MOBILE_CELL_TITLE_SP_ABOVE     = '1.70vw';                         // EDITABLE (m): Exact sp above title (between cell card & title) on mobile
 const MOBILE_CELL_TITLE_SP_BELOW     = '3.60vw';                         // EDITABLE (m): Exact sp below title (before next row) on mobile
 
@@ -122,15 +147,15 @@ const MSD_VERSION_NUM_LINE_HEIGHT    = '1';                              // EDIT
 const MSD_VERSION_STROKE_COLOR       = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Module 1 resting border color (highlights in Tulsa temp color on hover/click)
 
 const DESKTOP_VERSION_LABEL_SIZE     = '1.15vw';                         // EDITABLE (d): Version label size on desktop
-const DESKTOP_VERSION_NUM_SIZE       = '10.50vw';                         // EDITABLE (d): Version number size on desktop
+const DESKTOP_VERSION_NUM_SIZE       = '8.50vw';                         // EDITABLE (d): Version number size on desktop
 const DESKTOP_VERSION_NUM_KERNING    = '-1vw';                        // EDITABLE (d): Kerning between version # characters on desktop
 const DESKTOP_VERSION_SP_BETWEEN     = '1vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const DESKTOP_VERSION_STACK_OFFSET_Y = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 const MOBILE_VERSION_LABEL_SIZE      = '2.40vw';                         // EDITABLE (m): Version label size on mobile
-const MOBILE_VERSION_NUM_SIZE        = '21.00vw';                        // EDITABLE (m): Version number size on mobile
+const MOBILE_VERSION_NUM_SIZE        = '18.00vw';                        // EDITABLE (m): Version number size on mobile
 const MOBILE_VERSION_NUM_KERNING     = '-1.10vw';                        // EDITABLE (m): Kerning between version # characters on mobile
-const MOBILE_VERSION_SP_BETWEEN      = '1vw';                         // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const MOBILE_VERSION_SP_BETWEEN      = '2vw';                         // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const MOBILE_VERSION_STACK_OFFSET_Y  = '0vw';                            // EDITABLE (m): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 // 5. Module #2: Date Module — Weather App Doppler Date Style ("Nov 21 Sat") (JCV)
@@ -180,10 +205,30 @@ function applyMsdJcvVariables() {
   const root = document.documentElement.style;
 
   // Background
-  root.setProperty('--msd-bg-color-top',            MSD_BG_COLOR_TOP);
-  root.setProperty('--msd-bg-color-bottom',         MSD_BG_COLOR_BOTTOM);
-  root.setProperty('--msd-bg-gradient',             MSD_BG_GRADIENT);
-  root.setProperty('--gradient',                    MSD_BG_GRADIENT);
+  root.setProperty('--msd-bg-color-top',               MSD_BG_COLOR_TOP);
+  root.setProperty('--msd-bg-color-bottom',            MSD_BG_COLOR_BOTTOM);
+  root.setProperty('--msd-bg-gradient',                MSD_BG_GRADIENT);
+  root.setProperty('--gradient',                       MSD_BG_GRADIENT);
+
+  // Startup Screen & Layered Shadows
+  root.setProperty('--desktop-startup-logo-size',      DESKTOP_STARTUP_LOGO_SIZE);
+  root.setProperty('--mobile-startup-logo-size',       MOBILE_STARTUP_LOGO_SIZE);
+  root.setProperty('--msd-startup-pulse-duration',     MSD_STARTUP_PULSE_DURATION);
+  root.setProperty('--startup-logo-shadow-1-offset-x', SHADOW_1_OFFSET_X);
+  root.setProperty('--startup-logo-shadow-1-offset-y', SHADOW_1_OFFSET_Y);
+  root.setProperty('--startup-logo-shadow-1-blur',     SHADOW_1_BLUR);
+  root.setProperty('--startup-logo-shadow-1-opacity',  SHADOW_1_OPACITY);
+  root.setProperty('--startup-logo-shadow-1-scale',    SHADOW_1_SCALE);
+  root.setProperty('--startup-logo-shadow-2-offset-x', SHADOW_2_OFFSET_X);
+  root.setProperty('--startup-logo-shadow-2-offset-y', SHADOW_2_OFFSET_Y);
+  root.setProperty('--startup-logo-shadow-2-blur',     SHADOW_2_BLUR);
+  root.setProperty('--startup-logo-shadow-2-opacity',  SHADOW_2_OPACITY);
+  root.setProperty('--startup-logo-shadow-2-scale',    SHADOW_2_SCALE);
+  root.setProperty('--startup-logo-shadow-3-offset-x', SHADOW_3_OFFSET_X);
+  root.setProperty('--startup-logo-shadow-3-offset-y', SHADOW_3_OFFSET_Y);
+  root.setProperty('--startup-logo-shadow-3-blur',     SHADOW_3_BLUR);
+  root.setProperty('--startup-logo-shadow-3-opacity',  SHADOW_3_OPACITY);
+  root.setProperty('--startup-logo-shadow-3-scale',    SHADOW_3_SCALE);
 
   // Grid & Page Spacing (d & m)
   root.setProperty('--desktop-grid-cols',           DESKTOP_GRID_COLS);
@@ -405,6 +450,24 @@ function initCurrentCellSelection() {
   });
 }
 
+function dismissStartupLoader() {
+  const loader = document.getElementById('startup-loader');
+  const mainEl = document.getElementById('msdMain');
+
+  if (mainEl) {
+    mainEl.classList.add('is-ready');
+  }
+
+  if (loader && loader.style.display !== 'none') {
+    void loader.offsetWidth; // Force reflow before opacity transition
+    loader.style.setProperty('transition', `opacity ${MSD_STARTUP_FADE_MS}ms ease-in-out`, 'important');
+    loader.style.setProperty('opacity', '0', 'important');
+    setTimeout(() => {
+      loader.style.setProperty('display', 'none', 'important');
+    }, MSD_STARTUP_FADE_MS);
+  }
+}
+
 function initMsdDashboard() {
   applyFixedWeatherBackground();
   initTulsaTempHighlight({ fallbackColor: MSD_HIGHLIGHT_FALLBACK_COLOR });
@@ -412,6 +475,9 @@ function initMsdDashboard() {
   updateVersionModule();
   updateDateModule();
   updateTimeModule();
+
+  // Hold the pulsating logo briefly, then fade it out cleanly into the dashboard
+  setTimeout(dismissStartupLoader, MSD_STARTUP_HOLD_MS);
 
   // Keep Doppler-style Time ticking smoothly every second and Date rolling over at midnight
   setInterval(() => {
