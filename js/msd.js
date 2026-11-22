@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2.a same-day rollover)
-const VERSION_NUMBER = '2b';
+const VERSION_NUMBER = '2c';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -77,8 +77,8 @@ const DESKTOP_MODULE_RADIUS              = '1.2vw';                          // 
 const MOBILE_MODULE_RADIUS               = '2.4vw';                          // EDITABLE (m): Module corner radius on mobile
 const DESKTOP_MODULE_STROKE_WIDTH        = '0.8vw';                          // EDITABLE (d): Resting border thickness (matches Cast Results shows/movies)
 const MOBILE_MODULE_STROKE_WIDTH         = '1.2vw';                          // EDITABLE (m): Resting border thickness (matches Cast Results shows/movies)
-const DESKTOP_MODULE_STROKE_WIDTH_ACTIVE = '1.25vw';                         // EDITABLE (d): Thickened border on hover / clicked current cell
-const MOBILE_MODULE_STROKE_WIDTH_ACTIVE  = '1.80vw';                         // EDITABLE (m): Thickened border on hover / clicked current cell
+const DESKTOP_MODULE_STROKE_WIDTH_ACTIVE = '0.94vw';                         // EDITABLE (d): Total outward-grown border thickness on hover / current cell
+const MOBILE_MODULE_STROKE_WIDTH_ACTIVE  = '1.35vw';                         // EDITABLE (m): Total outward-grown border thickness on hover / current cell
 const DESKTOP_MODULE_PAD                 = '1.4vw';                          // EDITABLE (d): Inner padding sp inside each module on desktop
 const MOBILE_MODULE_PAD                  = '2.5vw';                          // EDITABLE (m): Inner padding sp inside each module on mobile
 

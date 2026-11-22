@@ -15,7 +15,7 @@
   --msd-module-aspect-ratio: var(--mobile-module-aspect-ratio, 16 / 10);
   --msd-module-radius: var(--mobile-module-radius, 2.4vw);
   --msd-module-stroke-width: var(--mobile-module-stroke-width, 1.2vw);
-  --msd-module-stroke-width-active: var(--mobile-module-stroke-width-active, 1.8vw);
+  --msd-module-stroke-width-active: var(--mobile-module-stroke-width-active, 1.35vw);
   --msd-module-pad: var(--mobile-module-pad, 2.5vw);
 
   /* Cell Referential Titles (m) */
@@ -60,7 +60,7 @@
     --msd-module-aspect-ratio: var(--desktop-module-aspect-ratio, 16 / 10);
     --msd-module-radius: var(--desktop-module-radius, 1.2vw);
     --msd-module-stroke-width: var(--desktop-module-stroke-width, 0.8vw);
-    --msd-module-stroke-width-active: var(--desktop-module-stroke-width-active, 1.25vw);
+    --msd-module-stroke-width-active: var(--desktop-module-stroke-width-active, 0.94vw);
     --msd-module-pad: var(--desktop-module-pad, 1.4vw);
 
     /* Cell Referential Titles (d) */
@@ -118,9 +118,12 @@
 }
 
 .msd-cell-title {
+  display: flex;
+  justify-content: center;
   width: 100%;
   margin-top: var(--msd-cell-title-sp-above, 0.85vw);
   margin-bottom: var(--msd-cell-title-sp-below, 1.8vw);
+  padding-left: var(--msd-cell-title-kerning, 0.14vw);
   font-family: var(--msd-cell-title-font-style, "wide"), sans-serif;
   font-size: var(--msd-cell-title-size, 0.95vw);
   letter-spacing: var(--msd-cell-title-kerning, 0.14vw);
@@ -141,7 +144,7 @@
   border-radius: var(--msd-module-radius);
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
   border: var(--msd-module-stroke-width) solid var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22));
-  box-shadow: var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
+  box-shadow: 0 0 0 0vw transparent, var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
   backdrop-filter: var(--msd-module-backdrop-filter, blur(10px));
   -webkit-backdrop-filter: var(--msd-module-backdrop-filter, blur(10px));
   padding: var(--msd-module-pad);
@@ -151,13 +154,16 @@
   justify-content: center;
   overflow: hidden;
   cursor: pointer;
-  transition: border-width 0.18s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.18s ease;
 }
 
 .msd-module:not(.is-empty-slot):hover,
 .msd-module:not(.is-empty-slot).is-current-cell {
-  border-width: var(--msd-module-stroke-width-active);
+  z-index: 2;
   border-color: var(--msd-highlight-color, #0f62fe);
+  box-shadow:
+    0 0 0 max(0vw, calc(var(--msd-module-stroke-width-active) - var(--msd-module-stroke-width))) var(--msd-highlight-color, #0f62fe),
+    var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
 }
 
 /* Reserved empty slot for the future 4th module (and future modules) */
