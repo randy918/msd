@@ -4,11 +4,13 @@
 // Last Updated: 2026-11-21 01:50 pm
 // =============================================================================
 
+import { initTulsaTempHighlight } from './tulsa-temp.js';
+
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2.a same-day rollover)
-const VERSION_NUMBER = '1p';
-const VERSION_DATE   = '2026-11-21';
+const VERSION_NUMBER = '2b';
+const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -69,19 +71,22 @@ const MOBILE_GRID_COL_GAP            = '4.0vw';                          // EDIT
 const MOBILE_GRID_ROW_GAP            = '0vw';                            // EDITABLE (m): Extra vertical row gap (cell vertical sp is controlled by MOBILE_CELL_TITLE_SP_BELOW)
 
 // 3. Module Card Frame & Geometry (100% vw) (JCV)
-const DESKTOP_MODULE_ASPECT_RATIO    = '16 / 10';                        // EDITABLE (d): Module card aspect ratio on desktop
-const MOBILE_MODULE_ASPECT_RATIO     = '16 / 10';                        // EDITABLE (m): Module card aspect ratio on mobile
-const DESKTOP_MODULE_RADIUS          = '1.2vw';                          // EDITABLE (d): Module corner radius on desktop
-const MOBILE_MODULE_RADIUS           = '2.4vw';                          // EDITABLE (m): Module corner radius on mobile
-const DESKTOP_MODULE_STROKE_WIDTH    = '0.25vw';                         // EDITABLE (d): Module border stroke thickness on desktop
-const MOBILE_MODULE_STROKE_WIDTH     = '0.50vw';                         // EDITABLE (m): Module border stroke thickness on mobile
-const DESKTOP_MODULE_PAD             = '1.4vw';                          // EDITABLE (d): Inner padding sp inside each module on desktop
-const MOBILE_MODULE_PAD              = '2.5vw';                          // EDITABLE (m): Inner padding sp inside each module on mobile
+const DESKTOP_MODULE_ASPECT_RATIO        = '16 / 10';                        // EDITABLE (d): Module card aspect ratio on desktop
+const MOBILE_MODULE_ASPECT_RATIO         = '16 / 10';                        // EDITABLE (m): Module card aspect ratio on mobile
+const DESKTOP_MODULE_RADIUS              = '1.2vw';                          // EDITABLE (d): Module corner radius on desktop
+const MOBILE_MODULE_RADIUS               = '2.4vw';                          // EDITABLE (m): Module corner radius on mobile
+const DESKTOP_MODULE_STROKE_WIDTH        = '0.8vw';                          // EDITABLE (d): Resting border thickness (matches Cast Results shows/movies)
+const MOBILE_MODULE_STROKE_WIDTH         = '1.2vw';                          // EDITABLE (m): Resting border thickness (matches Cast Results shows/movies)
+const DESKTOP_MODULE_STROKE_WIDTH_ACTIVE = '1.25vw';                         // EDITABLE (d): Thickened border on hover / clicked current cell
+const MOBILE_MODULE_STROKE_WIDTH_ACTIVE  = '1.80vw';                         // EDITABLE (m): Thickened border on hover / clicked current cell
+const DESKTOP_MODULE_PAD                 = '1.4vw';                          // EDITABLE (d): Inner padding sp inside each module on desktop
+const MOBILE_MODULE_PAD                  = '2.5vw';                          // EDITABLE (m): Inner padding sp inside each module on mobile
 
-const MSD_MODULE_BG                  = 'rgba(255, 255, 255, 0.04)';      // EDITABLE: Module card interior fill
-const MSD_MODULE_STROKE_COLOR        = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Default module border stroke color
-const MSD_MODULE_SHADOW              = '0 0.8vw 2.4vw rgba(0, 0, 0, 0.45)'; // EDITABLE: Module drop shadow
-const MSD_MODULE_BACKDROP_FILTER     = 'blur(10px)';                     // EDITABLE: Frosted glass blur
+const MSD_MODULE_BG                      = 'rgba(255, 255, 255, 0.04)';      // EDITABLE: Module card interior fill
+const MSD_MODULE_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting module border stroke color (all cells)
+const MSD_HIGHLIGHT_FALLBACK_COLOR       = '#0f62fe';                        // EDITABLE: Fallback highlight before live Tulsa temp loads
+const MSD_MODULE_SHADOW                  = '0 0.8vw 2.4vw rgba(0, 0, 0, 0.45)'; // EDITABLE: Module drop shadow
+const MSD_MODULE_BACKDROP_FILTER         = 'blur(10px)';                     // EDITABLE: Frosted glass blur
 
 // 4th Module Empty Slot (Leaves blank space where the 4th module will eventually show up) (JCV)
 const MSD_EMPTY_SLOT_BG              = 'transparent';                    // EDITABLE: Set to 'rgba(255,255,255,0.015)' to preview faint ghost slot, or 'transparent' for pure blank space
@@ -94,9 +99,9 @@ const MSD_CELL_TITLE_OPACITY         = '0.65';                           // EDIT
 const MSD_CELL_TITLE_ALIGN           = 'center';                         // EDITABLE: Text alignment ('center', 'left', 'right')
 const MSD_CELL_TITLE_TRANSFORM       = 'uppercase';                      // EDITABLE: Text transform ('uppercase', 'none', 'capitalize')
 
-const DESKTOP_CELL_TITLE_SIZE        = '0.95vw';                         // EDITABLE (d): Referential title font size on desktop
-const DESKTOP_CELL_TITLE_KERNING     = '0.14vw';                         // EDITABLE (d): Referential title letter-spacing on desktop
-const DESKTOP_CELL_TITLE_SP_ABOVE    = '0.85vw';                         // EDITABLE (d): Exact sp above title (between cell card & title) on desktop
+const DESKTOP_CELL_TITLE_SIZE        = '1.5vw';                         // EDITABLE (d): Referential title font size on desktop
+const DESKTOP_CELL_TITLE_KERNING     = '2vw';                         // EDITABLE (d): Referential title letter-spacing on desktop
+const DESKTOP_CELL_TITLE_SP_ABOVE    = '2vw';                         // EDITABLE (d): Exact sp above title (between cell card & title) on desktop
 const DESKTOP_CELL_TITLE_SP_BELOW    = '1.80vw';                         // EDITABLE (d): Exact sp below title (before next row) on desktop
 
 const MOBILE_CELL_TITLE_SIZE         = '2.00vw';                         // EDITABLE (m): Referential title font size on mobile
@@ -112,14 +117,14 @@ const MSD_VERSION_LABEL_COLOR        = 'rgba(255, 255, 255, 0.55)';      // EDIT
 const MSD_VERSION_LABEL_KERNING      = '0.14vw';                         // EDITABLE: Letter-spacing for version label
 const MSD_VERSION_LABEL_TRANSFORM    = 'uppercase';                      // EDITABLE: Text transform for version label
 const MSD_VERSION_NUM_FONT_STYLE     = 'light';                          // EDITABLE: Font style for version number ('light', 'bold', 'euro-bold', 'medium')
-const MSD_VERSION_NUM_COLOR          = '#0f62fe';                        // EDITABLE: Version number color (Logo Blue #0f62fe or #ffffff)
+const MSD_VERSION_NUM_COLOR          = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature highlight color
 const MSD_VERSION_NUM_LINE_HEIGHT    = '1';                              // EDITABLE: Base line-height (ink-trimmed automatically via CSS text-box-trim)
-const MSD_VERSION_STROKE_COLOR       = 'rgba(15, 98, 254, 0.45)';        // EDITABLE: Module 1 border stroke accent
+const MSD_VERSION_STROKE_COLOR       = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Module 1 resting border color (highlights in Tulsa temp color on hover/click)
 
 const DESKTOP_VERSION_LABEL_SIZE     = '1.15vw';                         // EDITABLE (d): Version label size on desktop
 const DESKTOP_VERSION_NUM_SIZE       = '10.50vw';                         // EDITABLE (d): Version number size on desktop
-const DESKTOP_VERSION_NUM_KERNING    = '-0.55vw';                        // EDITABLE (d): Kerning between version # characters on desktop
-const DESKTOP_VERSION_SP_BETWEEN     = '-.5vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const DESKTOP_VERSION_NUM_KERNING    = '-1vw';                        // EDITABLE (d): Kerning between version # characters on desktop
+const DESKTOP_VERSION_SP_BETWEEN     = '1vw';                         // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
 const DESKTOP_VERSION_STACK_OFFSET_Y = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
 
 const MOBILE_VERSION_LABEL_SIZE      = '2.40vw';                         // EDITABLE (m): Version label size on mobile
@@ -196,19 +201,22 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-grid-row-gap',         MOBILE_GRID_ROW_GAP);
 
   // Module Card Geometry
-  root.setProperty('--desktop-module-aspect-ratio', DESKTOP_MODULE_ASPECT_RATIO);
-  root.setProperty('--mobile-module-aspect-ratio',  MOBILE_MODULE_ASPECT_RATIO);
-  root.setProperty('--desktop-module-radius',       DESKTOP_MODULE_RADIUS);
-  root.setProperty('--mobile-module-radius',        MOBILE_MODULE_RADIUS);
-  root.setProperty('--desktop-module-stroke-width', DESKTOP_MODULE_STROKE_WIDTH);
-  root.setProperty('--mobile-module-stroke-width',  MOBILE_MODULE_STROKE_WIDTH);
-  root.setProperty('--desktop-module-pad',          DESKTOP_MODULE_PAD);
-  root.setProperty('--mobile-module-pad',           MOBILE_MODULE_PAD);
+  root.setProperty('--desktop-module-aspect-ratio',        DESKTOP_MODULE_ASPECT_RATIO);
+  root.setProperty('--mobile-module-aspect-ratio',         MOBILE_MODULE_ASPECT_RATIO);
+  root.setProperty('--desktop-module-radius',              DESKTOP_MODULE_RADIUS);
+  root.setProperty('--mobile-module-radius',               MOBILE_MODULE_RADIUS);
+  root.setProperty('--desktop-module-stroke-width',        DESKTOP_MODULE_STROKE_WIDTH);
+  root.setProperty('--mobile-module-stroke-width',         MOBILE_MODULE_STROKE_WIDTH);
+  root.setProperty('--desktop-module-stroke-width-active', DESKTOP_MODULE_STROKE_WIDTH_ACTIVE);
+  root.setProperty('--mobile-module-stroke-width-active',  MOBILE_MODULE_STROKE_WIDTH_ACTIVE);
+  root.setProperty('--desktop-module-pad',                 DESKTOP_MODULE_PAD);
+  root.setProperty('--mobile-module-pad',                  MOBILE_MODULE_PAD);
 
-  root.setProperty('--msd-module-bg',               MSD_MODULE_BG);
-  root.setProperty('--msd-module-stroke-color',     MSD_MODULE_STROKE_COLOR);
-  root.setProperty('--msd-module-shadow',           MSD_MODULE_SHADOW);
-  root.setProperty('--msd-module-backdrop-filter',  MSD_MODULE_BACKDROP_FILTER);
+  root.setProperty('--msd-module-bg',                      MSD_MODULE_BG);
+  root.setProperty('--msd-module-stroke-color',            MSD_MODULE_STROKE_COLOR);
+  root.setProperty('--msd-highlight-color',                MSD_HIGHLIGHT_FALLBACK_COLOR);
+  root.setProperty('--msd-module-shadow',                  MSD_MODULE_SHADOW);
+  root.setProperty('--msd-module-backdrop-filter',         MSD_MODULE_BACKDROP_FILTER);
   root.setProperty('--msd-empty-slot-bg',           MSD_EMPTY_SLOT_BG);
   root.setProperty('--msd-empty-slot-stroke-color', MSD_EMPTY_SLOT_STROKE_COLOR);
 
@@ -384,8 +392,23 @@ function applyFixedWeatherBackground() {
   metaTheme.content = MSD_BG_OVERSCROLL_COLOR;
 }
 
+function initCurrentCellSelection() {
+  const modules = document.querySelectorAll('.msd-module:not(.is-empty-slot)');
+  modules.forEach((mod) => {
+    mod.addEventListener('click', () => {
+      const wasCurrent = mod.classList.contains('is-current-cell');
+      modules.forEach((m) => m.classList.remove('is-current-cell'));
+      if (!wasCurrent) {
+        mod.classList.add('is-current-cell');
+      }
+    });
+  });
+}
+
 function initMsdDashboard() {
   applyFixedWeatherBackground();
+  initTulsaTempHighlight({ fallbackColor: MSD_HIGHLIGHT_FALLBACK_COLOR });
+  initCurrentCellSelection();
   updateVersionModule();
   updateDateModule();
   updateTimeModule();

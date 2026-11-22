@@ -14,7 +14,8 @@
   /* Module Card Geometry (m) */
   --msd-module-aspect-ratio: var(--mobile-module-aspect-ratio, 16 / 10);
   --msd-module-radius: var(--mobile-module-radius, 2.4vw);
-  --msd-module-stroke-width: var(--mobile-module-stroke-width, 0.5vw);
+  --msd-module-stroke-width: var(--mobile-module-stroke-width, 1.2vw);
+  --msd-module-stroke-width-active: var(--mobile-module-stroke-width-active, 1.8vw);
   --msd-module-pad: var(--mobile-module-pad, 2.5vw);
 
   /* Cell Referential Titles (m) */
@@ -58,7 +59,8 @@
     /* Module Card Geometry (d) */
     --msd-module-aspect-ratio: var(--desktop-module-aspect-ratio, 16 / 10);
     --msd-module-radius: var(--desktop-module-radius, 1.2vw);
-    --msd-module-stroke-width: var(--desktop-module-stroke-width, 0.25vw);
+    --msd-module-stroke-width: var(--desktop-module-stroke-width, 0.8vw);
+    --msd-module-stroke-width-active: var(--desktop-module-stroke-width-active, 1.25vw);
     --msd-module-pad: var(--desktop-module-pad, 1.4vw);
 
     /* Cell Referential Titles (d) */
@@ -148,7 +150,14 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+  cursor: pointer;
+  transition: border-width 0.18s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.msd-module:not(.is-empty-slot):hover,
+.msd-module:not(.is-empty-slot).is-current-cell {
+  border-width: var(--msd-module-stroke-width-active);
+  border-color: var(--msd-highlight-color, #0f62fe);
 }
 
 /* Reserved empty slot for the future 4th module (and future modules) */
