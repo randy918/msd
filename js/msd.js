@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '3-j';
+const VERSION_NUMBER = '3-n';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -232,6 +232,7 @@ const MOBILE_TIME_CLOCK_HAND_WIDTH   = '4.5';                            // EDIT
 const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDITABLE (m): Second hand stem width (100x100 SVG units)
 
 // 7. Module #4: Tulsa Temperature Odometer Cell ("°66°" Visual Centering at ~80% Height) (JCV)
+const MSD_TULSA_REFRESH_MIN          = 5;                                // EDITABLE: Auto-refresh interval for live Tulsa temp & moon data (minutes)
 const MSD_TEMP_FONT_STYLE            = 'bold';                           // EDITABLE: Very bold temperature font ('bold' = FiraSans-Black)
 const MSD_TEMP_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature color
 const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
@@ -469,9 +470,11 @@ function formatVersionUpdateAge(versionDateStr) {
   if (diffDays === 0) {
     return { text: 'TODAY', isToday: true };
   }
+  if (diffDays === 1) {
+    return { text: 'YESTERDAY', isToday: false };
+  }
   if (diffDays <= 30) {
-    const unit = diffDays === 1 ? 'DAY' : 'DAYS';
-    return { text: `${diffDays} ${unit} AGO`, isToday: false };
+    return { text: `${diffDays} DAYS AGO`, isToday: false };
   }
   if (diffDays <= 365) {
     const months = formatCleanDecimal(diffDays / 30.4375, 1);
@@ -753,7 +756,7 @@ function buildOdometerSlots(container, chars) {
   void container.offsetHeight;
 }
 
-function rollOdometerReel(reel, targetDigit, delayMs = 0) {
+function rollOdometerReel(reel, targetDigit, delayMs = 0, forcedDir = 0) {
   if (!reel) return;
   const currentIndex = parseInt(reel.dataset.digit || '10', 10);
   const currentVal   = ((currentIndex % 10) + 10) % 10;
@@ -761,7 +764,17 @@ function rollOdometerReel(reel, targetDigit, delayMs = 0) {
 
   const upSteps   = (targetVal - currentVal + 10) % 10;
   const downSteps = (currentVal - targetVal + 10) % 10;
-  const steps     = upSteps <= downSteps ? upSteps : -downSteps;
+
+  let steps = 0;
+  if (upSteps === 0 && downSteps === 0) {
+    return;
+  } else if (forcedDir > 0) {
+    steps = upSteps;
+  } else if (forcedDir < 0) {
+    steps = -downSteps;
+  } else {
+    steps = upSteps <= downSteps ? upSteps : -downSteps;
+  }
 
   if (steps === 0) return;
 
@@ -823,14 +836,43 @@ function updateTempOdometer(tempValue) {
   }
 
   const slots = Array.from(container.children);
-  let digitOrder = 0;
+  const digitEntries = [];
   chars.forEach((ch, idx) => {
     if (ch < '0' || ch > '9') return;
     const reel = slots[idx]?.querySelector('.msd-odo-reel');
     if (!reel) return;
-    rollOdometerReel(reel, parseInt(ch, 10), digitOrder * MSD_TEMP_ODOMETER_STAGGER_MS);
-    digitOrder++;
+    const currentIndex = parseInt(reel.dataset.digit || '10', 10);
+    const currentVal   = ((currentIndex % 10) + 10) % 10;
+    const targetVal    = parseInt(ch, 10);
+    const upSteps      = (targetVal - currentVal + 10) % 10;
+    const downSteps    = (currentVal - targetVal + 10) % 10;
+    digitEntries.push({ reel, targetVal, upSteps, downSteps });
   });
+
+  // When 2+ digits are moving, alternate opposite vertical directions (+1 / -1)
+  // and pick whichever alternating assignment produces the LONGER total physical journey
+  const movingCount = digitEntries.filter((e) => e.upSteps !== 0).length;
+  let dirs = digitEntries.map(() => 0);
+
+  if (movingCount >= 2) {
+    const dirsA = digitEntries.map((_, i) => (i % 2 === 0 ? 1 : -1));
+    const dirsB = digitEntries.map((_, i) => (i % 2 === 0 ? -1 : 1));
+    const distA = digitEntries.reduce((sum, e, i) => sum + (dirsA[i] > 0 ? e.upSteps : e.downSteps), 0);
+    const distB = digitEntries.reduce((sum, e, i) => sum + (dirsB[i] > 0 ? e.upSteps : e.downSteps), 0);
+    dirs = distB > distA ? dirsB : dirsA;
+  }
+
+  digitEntries.forEach((entry, i) => {
+    rollOdometerReel(entry.reel, entry.targetVal, i * MSD_TEMP_ODOMETER_STAGGER_MS, dirs[i]);
+  });
+}
+
+function pulseTempRefreshCue() {
+  const displayEl = document.getElementById('msdTempDisplay');
+  if (!displayEl) return;
+  displayEl.classList.remove('is-refreshing');
+  void displayEl.offsetWidth;
+  displayEl.classList.add('is-refreshing');
 }
 
 function handleTulsaWeatherUpdate(weather) {
@@ -858,17 +900,35 @@ function handleTulsaWeatherUpdate(weather) {
       }
     } else {
       updateTempOdometer(weather.temp);
+      if (weather.source === 'manual' || weather.source === 'live') {
+        pulseTempRefreshCue();
+      }
     }
   }
 }
 
 function initMsdDashboard() {
   applyFixedWeatherBackground();
-  initTulsaTempHighlight({
+  const tulsaWeatherController = initTulsaTempHighlight({
     fallbackColor: MSD_HIGHLIGHT_FALLBACK_COLOR,
+    refreshIntervalMs: MSD_TULSA_REFRESH_MIN * 60 * 1000,
     onUpdate: handleTulsaWeatherUpdate
   });
   initCurrentCellSelection();
+
+  // Clicking the Temperature cell also triggers a live Tulsa refresh with a gentle opacity pulse
+  const tempModuleEl = document.getElementById('msdModuleTemp');
+  let lastManualRefreshMs = 0;
+  if (tempModuleEl && tulsaWeatherController?.refreshNow) {
+    tempModuleEl.addEventListener('click', () => {
+      const nowMs = Date.now();
+      if (nowMs - lastManualRefreshMs < 3000) return;
+      lastManualRefreshMs = nowMs;
+      pulseTempRefreshCue();
+      tulsaWeatherController.refreshNow();
+    });
+  }
+
   updateVersionModule();
   updateDateModule();
   updateTimeModule();

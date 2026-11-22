@@ -471,7 +471,17 @@
   color: var(--msd-temp-color, var(--msd-highlight-color, #0f62fe));
   line-height: 1;
   white-space: nowrap;
-  transition: color 0.45s ease;
+  transition: color 0.45s ease, opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+@keyframes msd-temp-refresh-pulse {
+  0% { opacity: 1; }
+  45% { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+
+.msd-temp-display.is-refreshing {
+  animation: msd-temp-refresh-pulse var(--msd-fade-duration, 0.65s) ease-in-out;
 }
 
 .msd-temp-deg {

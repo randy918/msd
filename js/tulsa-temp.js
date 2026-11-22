@@ -8,7 +8,7 @@ const TULSA_LON = -95.92734;
 const OPENWEATHER_API_KEY = 'd1a7fcdb2d6f38c6b216b37322444de9';
 
 const CACHE_KEY = 'msd_tulsa_weather_cache_v2';
-const DEFAULT_REFRESH_MS = 10 * 60 * 1000; // 10 minutes
+const DEFAULT_REFRESH_MS = 5 * 60 * 1000; // 5 minutes
 
 // Curated 10° temperature degree range colors (exact Weather App palette)
 export const TEMP_COLORS = [
@@ -119,25 +119,45 @@ export function initTulsaTempHighlight({
   }
 
   // 2. Refresh live Tulsa weather if cache is stale or missing
+  let inFlight = false;
   const refresh = async (force = false) => {
+    if (inFlight) return false;
     const currentCache = readCachedTulsaWeather();
     if (!force && currentCache && Date.now() - currentCache.ts < refreshIntervalMs) {
-      return;
+      return false;
     }
+    inFlight = true;
     try {
       const weather = await fetchTulsaWeather();
       const color = tempToColor(weather.temp) || fallbackColor;
       writeCachedTulsaWeather(weather);
       applyHighlightColorToRoot(weather, color);
       if (typeof onUpdate === 'function') {
-        onUpdate({ ...weather, color, source: 'live' });
+        onUpdate({ ...weather, color, source: force ? 'manual' : 'live' });
       }
-      console.log(`🌡️ MSD Tulsa Weather (live): ${Math.round(weather.temp)}°F → ${color}`);
+      console.log(`🌡️ MSD Tulsa Weather (${force ? 'refresh' : 'live'}): ${Math.round(weather.temp)}°F → ${color}`);
+      return true;
     } catch (err) {
       console.warn('[MSD Tulsa Weather] Could not refresh live data:', err.message);
+      return false;
+    } finally {
+      inFlight = false;
     }
   };
 
   refresh(false);
   setInterval(() => refresh(true), refreshIntervalMs);
+
+  // 3. Auto-refresh when returning to the tab/app after sleeping past the refresh interval
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refresh(false);
+      }
+    });
+  }
+
+  return {
+    refreshNow: () => refresh(true)
+  };
 }
