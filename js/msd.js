@@ -9,7 +9,7 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '3-z';
+const VERSION_NUMBER = '4-f';
 const VERSION_DATE   = '2026-11-22';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -220,6 +220,7 @@ const MOBILE_TIME_AMPM_SP_LEFT       = '0.08vw';                         // EDIT
 const MSD_TIME_CLOCK_OPACITY         = '0.80';                           // EDITABLE: General clock opacity (o) as a unit to balance contrast behind white time text
 const MSD_TIME_CLOCK_TRACK_COLOR     = 'rgba(255, 255, 255, 0.2)';       // EDITABLE: Weather-app gray track ring & second-hand color
 const MSD_TIME_CLOCK_HANDS_COLOR     = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Hour & minute hands (live Tulsa current temp color)
+const MSD_TIME_CLOCK_STEM_FADE_STOP  = '20%';                            // EDITABLE: Fade from 0o at clock center to 100o over first 20% of radius
 
 const DESKTOP_TIME_CLOCK_HEIGHT      = '80%';                            // EDITABLE (d): Base centered circle clock height (% of Time cell, matches Moon)
 const DESKTOP_TIME_CLOCK_SCALE       = '2';                              // EDITABLE (d): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
@@ -439,6 +440,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-time-clock-opacity',        MSD_TIME_CLOCK_OPACITY);
   root.setProperty('--msd-time-clock-track-color',    MSD_TIME_CLOCK_TRACK_COLOR);
   root.setProperty('--msd-time-clock-hands-color',    MSD_TIME_CLOCK_HANDS_COLOR);
+  root.setProperty('--msd-time-clock-stem-fade-stop', MSD_TIME_CLOCK_STEM_FADE_STOP);
 
   root.setProperty('--desktop-time-clock-height',     DESKTOP_TIME_CLOCK_HEIGHT);
   root.setProperty('--desktop-time-clock-scale',      DESKTOP_TIME_CLOCK_SCALE);
@@ -754,6 +756,32 @@ let pendingStartupTemp     = null;
 let startupOdoTimerId      = null;
 let hasRolledTempOnStartup = false;
 
+function setReelRestingDigit(reel, digitVal) {
+  const cleanVal = ((digitVal % 10) + 10) % 10;
+  reel.innerHTML = '';
+  const num = document.createElement('span');
+  num.className = 'msd-odo-digit';
+  num.textContent = String(cleanVal);
+  reel.appendChild(num);
+  reel.classList.remove('is-rolling');
+  reel.style.transition = 'none';
+  reel.style.transform  = 'translateY(0)';
+  reel.dataset.val      = String(cleanVal);
+}
+
+function mountReelRollStrip(reel) {
+  reel.innerHTML = '';
+  for (let cycle = 0; cycle < 3; cycle++) {
+    for (let d = 0; d <= 9; d++) {
+      const num = document.createElement('span');
+      num.className = 'msd-odo-digit';
+      num.textContent = String(d);
+      reel.appendChild(num);
+    }
+  }
+  reel.classList.add('is-rolling');
+}
+
 function buildOdometerSlots(container, chars) {
   container.innerHTML = '';
   chars.forEach((ch) => {
@@ -771,33 +799,20 @@ function buildOdometerSlots(container, chars) {
     slot.className = 'msd-odo-slot';
     slot.dataset.type = 'digit';
 
-    // 30-digit triple-cycle strip (0..9 x 3) parked at middle cycle index 10 ('0')
-    // so digits can smoothly roll both UP and DOWN via shortest path
+    // Park at a single resting '0' at translateY(0) so window resizes NEVER jiggle
     const reel = document.createElement('span');
     reel.className = 'msd-odo-reel';
-    reel.dataset.digit = '10';
-    for (let cycle = 0; cycle < 3; cycle++) {
-      for (let d = 0; d <= 9; d++) {
-        const num = document.createElement('span');
-        num.className = 'msd-odo-digit';
-        num.textContent = String(d);
-        reel.appendChild(num);
-      }
-    }
-    reel.style.transition = 'none';
-    reel.style.transform = 'translateY(-10em)';
+    setReelRestingDigit(reel, 0);
     slot.appendChild(reel);
     container.appendChild(slot);
   });
-  // Commit initial parked 0-state layout before any transition runs
   void container.offsetHeight;
 }
 
 function rollOdometerReel(reel, targetDigit, delayMs = 0, forcedDir = 0) {
   if (!reel) return;
-  const currentIndex = parseInt(reel.dataset.digit || '10', 10);
-  const currentVal   = ((currentIndex % 10) + 10) % 10;
-  const targetVal    = ((targetDigit % 10) + 10) % 10;
+  const currentVal = parseInt(reel.dataset.val || '0', 10) % 10;
+  const targetVal  = ((targetDigit % 10) + 10) % 10;
 
   const upSteps   = (targetVal - currentVal + 10) % 10;
   const downSteps = (currentVal - targetVal + 10) % 10;
@@ -815,20 +830,22 @@ function rollOdometerReel(reel, targetDigit, delayMs = 0, forcedDir = 0) {
 
   if (steps === 0) return;
 
-  const durationMs      = Math.max(MSD_TEMP_ODOMETER_MIN_MS, Math.abs(steps) * MSD_TEMP_ODOMETER_STEP_MS);
-  const targetIndex     = currentIndex + steps;
-  const normalizedIndex = 10 + targetVal;
+  const durationMs  = Math.max(MSD_TEMP_ODOMETER_MIN_MS, Math.abs(steps) * MSD_TEMP_ODOMETER_STEP_MS);
+  const startIndex  = 10 + currentVal;
+  const targetIndex = startIndex + steps;
 
   if (reel._activeAnim) {
     reel._activeAnim.cancel();
     reel._activeAnim = null;
   }
 
-  const fromTransform = `translateY(-${currentIndex}em)`;
+  // Mount the 30-digit triple-cycle strip ONLY for the active roll
+  mountReelRollStrip(reel);
+  const fromTransform = `translateY(-${startIndex}em)`;
   const toTransform   = `translateY(-${targetIndex}em)`;
-  reel.dataset.digit  = String(normalizedIndex);
+  reel.style.transform = fromTransform;
+  reel.dataset.val = String(targetVal);
 
-  // Use Web Animations API so the roll is never skipped by CSS transition batching
   if (typeof reel.animate === 'function') {
     const anim = reel.animate(
       [{ transform: fromTransform }, { transform: toTransform }],
@@ -841,12 +858,13 @@ function rollOdometerReel(reel, targetDigit, delayMs = 0, forcedDir = 0) {
     );
     reel._activeAnim = anim;
     anim.onfinish = () => {
-      reel.style.transform = `translateY(-${normalizedIndex}em)`;
       anim.cancel();
       if (reel._activeAnim === anim) reel._activeAnim = null;
+      // Collapse back to a single resting digit at translateY(0) -> zero resize jiggle!
+      setReelRestingDigit(reel, targetVal);
     };
   } else {
-    reel.style.transform = `translateY(-${normalizedIndex}em)`;
+    setReelRestingDigit(reel, targetVal);
   }
 }
 
@@ -877,11 +895,10 @@ function updateOdometerContainer(container, numericValue, { flashy = false } = {
     if (ch < '0' || ch > '9') return;
     const reel = slots[idx]?.querySelector('.msd-odo-reel');
     if (!reel) return;
-    const currentIndex = parseInt(reel.dataset.digit || '10', 10);
-    const currentVal   = ((currentIndex % 10) + 10) % 10;
-    const targetVal    = parseInt(ch, 10);
-    const upSteps      = (targetVal - currentVal + 10) % 10;
-    const downSteps    = (currentVal - targetVal + 10) % 10;
+    const currentVal = parseInt(reel.dataset.val || '0', 10) % 10;
+    const targetVal  = parseInt(ch, 10);
+    const upSteps    = (targetVal - currentVal + 10) % 10;
+    const downSteps  = (currentVal - targetVal + 10) % 10;
     digitEntries.push({ reel, targetVal, upSteps, downSteps });
   });
 
