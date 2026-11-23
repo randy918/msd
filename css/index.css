@@ -62,7 +62,7 @@
   --msd-temp-kerning: var(--mobile-temp-kerning, -1.5vw);
   --msd-temp-deg-kerning: var(--mobile-temp-deg-kerning, -1.1vw);
   --msd-temp-deg-size: var(--mobile-temp-deg-size, 14.5vw);
-  --msd-temp-deg-offset-y: var(--mobile-temp-deg-offset-y, -0.12em);
+  --msd-temp-deg-offset-y: var(--mobile-temp-deg-offset-y, -1.74vw);
 
   /* Spontaneous Popup Cell: High Wind (m) */
   --msd-wind-font-size: var(--mobile-wind-font-size, 21.5vw);
@@ -131,7 +131,7 @@
     --msd-temp-kerning: var(--desktop-temp-kerning, -0.75vw);
     --msd-temp-deg-kerning: var(--desktop-temp-deg-kerning, -0.55vw);
     --msd-temp-deg-size: var(--desktop-temp-deg-size, 7.2vw);
-    --msd-temp-deg-offset-y: var(--desktop-temp-deg-offset-y, -0.12em);
+    --msd-temp-deg-offset-y: var(--desktop-temp-deg-offset-y, -0.86vw);
 
     /* Spontaneous Popup Cell: High Wind (d) */
     --msd-wind-font-size: var(--desktop-wind-font-size, 10.4vw);
@@ -200,8 +200,8 @@
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
   border: var(--msd-module-stroke-width) solid var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22));
   box-shadow: 0 0 0 0vw transparent, var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
-  backdrop-filter: var(--msd-module-backdrop-filter, blur(10px));
-  -webkit-backdrop-filter: var(--msd-module-backdrop-filter, blur(10px));
+  backdrop-filter: var(--msd-module-backdrop-filter, blur(0.75vw));
+  -webkit-backdrop-filter: var(--msd-module-backdrop-filter, blur(0.75vw));
   padding: var(--msd-module-pad);
   display: flex;
   flex-direction: column;
@@ -508,7 +508,7 @@
 .msd-temp-deg {
   font-size: var(--msd-temp-deg-size, 7.2vw);
   line-height: 1;
-  transform: translateY(var(--msd-temp-deg-offset-y, -0.12em));
+  transform: translateY(var(--msd-temp-deg-offset-y, -0.86vw));
   display: inline-block;
   margin-left: var(--msd-temp-deg-kerning, -0.55vw);
 }
@@ -602,7 +602,7 @@
   background-color: var(--msd-wind-stem-color, var(--msd-highlight-color-plus10, #0f62fe));
   -webkit-mask-image: linear-gradient(to top, transparent 0%, black var(--msd-wind-stem-fade-stop, 20%));
   mask-image: linear-gradient(to top, transparent 0%, black var(--msd-wind-stem-fade-stop, 20%));
-  border-radius: 999px;
+  border-radius: 99vw;
   transform-origin: bottom center;
   transform: translateX(-50%) rotate(0deg);
   transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.45s ease;

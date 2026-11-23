@@ -114,7 +114,7 @@ const MSD_MODULE_BG                      = 'rgba(255, 255, 255, 0.04)';      // 
 const MSD_MODULE_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting module border stroke color (all cells)
 const MSD_HIGHLIGHT_FALLBACK_COLOR       = '#0f62fe';                        // EDITABLE: Fallback highlight before live Tulsa temp loads
 const MSD_MODULE_SHADOW                  = '0 0.8vw 2.4vw rgba(0, 0, 0, 0.45)'; // EDITABLE: Module drop shadow
-const MSD_MODULE_BACKDROP_FILTER         = 'blur(10px)';                     // EDITABLE: Frosted glass blur
+const MSD_MODULE_BACKDROP_FILTER         = 'blur(0.75vw)';                   // EDITABLE: Frosted glass blur (vw)
 
 // 4th Module Empty Slot (Leaves blank space where the 4th module will eventually show up) (JCV)
 const MSD_EMPTY_SLOT_BG              = 'transparent';                    // EDITABLE: Set to 'rgba(255,255,255,0.015)' to preview faint ghost slot, or 'transparent' for pure blank space
@@ -248,13 +248,13 @@ const DESKTOP_TEMP_FONT_SIZE         = '10.4vw';                         // EDIT
 const DESKTOP_TEMP_KERNING           = '-0.75vw';                        // EDITABLE (d): Horizontal sp between odometer digits on desktop (+/-)
 const DESKTOP_TEMP_DEG_KERNING       = '-0.55vw';                        // EDITABLE (d): Horizontal sp between ° symbols and digits on desktop (+/-)
 const DESKTOP_TEMP_DEG_SIZE          = '7.2vw';                          // EDITABLE (d): Degree symbol (°) size on desktop
-const DESKTOP_TEMP_DEG_OFFSET_Y      = '-0.12em';                        // EDITABLE (d): Vertical alignment of ° symbol on desktop
+const DESKTOP_TEMP_DEG_OFFSET_Y      = '-0.86vw';                        // EDITABLE (d): Vertical alignment of ° symbol on desktop (vw)
 
 const MOBILE_TEMP_FONT_SIZE          = '21.5vw';                         // EDITABLE (m): ~80% cell height bold temperature on mobile
 const MOBILE_TEMP_KERNING            = '-1.50vw';                        // EDITABLE (m): Horizontal sp between odometer digits on mobile (+/-)
 const MOBILE_TEMP_DEG_KERNING        = '-1.10vw';                        // EDITABLE (m): Horizontal sp between ° symbols and digits on mobile (+/-)
 const MOBILE_TEMP_DEG_SIZE           = '14.5vw';                         // EDITABLE (m): Degree symbol (°) size on mobile
-const MOBILE_TEMP_DEG_OFFSET_Y       = '-0.12em';                        // EDITABLE (m): Vertical alignment of ° symbol on mobile
+const MOBILE_TEMP_DEG_OFFSET_Y       = '-1.74vw';                        // EDITABLE (m): Vertical alignment of ° symbol on mobile (vw)
 
 // 8. Spontaneous Popup Cell: High Wind (>= 25 mph) — Joins Slot #1 & Shifts Other Cells Down (JCV)
 const MSD_WIND_POPUP_THRESHOLD_MPH   = 25;                               // EDITABLE: Wind mph threshold to spontaneously pop up cell
