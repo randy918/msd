@@ -80,6 +80,7 @@
   /* Module 6: Comic Cover of the Day (m) */
   --msd-comic-glow-blur: var(--mobile-comic-glow-blur, 4.5vw);
   --msd-comic-glow-opacity: var(--mobile-comic-glow-opacity, 0.85);
+  --msd-comic-title-line-height: var(--mobile-comic-title-line-height, 1.6);
 
   /* Module 7: Comic Controller Cell (m) */
   --msd-ctrl-label-size: var(--mobile-ctrl-label-size, 2vw);
@@ -171,6 +172,7 @@
     /* Module 6: Comic Cover of the Day (d) */
     --msd-comic-glow-blur: var(--desktop-comic-glow-blur, 3vw);
     --msd-comic-glow-opacity: var(--desktop-comic-glow-opacity, 0.85);
+    --msd-comic-title-line-height: var(--desktop-comic-title-line-height, 1.6);
 
     /* Module 7: Comic Controller Cell (d) */
     --msd-ctrl-label-size: var(--desktop-ctrl-label-size, 0.95vw);
@@ -829,6 +831,12 @@
   display: none;
 }
 
+.msd-cell-comic .msd-cell-title {
+  white-space: pre-line;
+  text-align: center;
+  line-height: var(--msd-comic-title-line-height, 1.6);
+}
+
 .msd-comic-stage {
   position: relative;
   width: 100%;
@@ -957,7 +965,7 @@
   cursor: pointer;
 }
 
-.msd-ctrl-row + .msd-ctrl-row {
+.msd-ctrl-row ~ .msd-ctrl-row {
   margin-top: var(--msd-ctrl-row-sp, 0.78vw);
 }
 

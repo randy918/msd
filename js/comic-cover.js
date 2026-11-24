@@ -78,14 +78,17 @@ function drawFromWeightedPool(pool, ticketFloat) {
     if (target < b.offset + b.bucketWeight) {
       const localWeight = target - b.offset;
       const issueIdx = Math.min(b.count - 1, Math.floor(localWeight / b.perIssueWeight));
+      const num = b.start + issueIdx;
+      const prefix = b.series.issuePrefix ? String(b.series.issuePrefix) : '';
       return {
         series: b.series,
-        issueNumber: b.start + issueIdx
+        issueNumber: prefix ? `${prefix}${num}` : num
       };
     }
   }
   const last = pool.buckets[pool.buckets.length - 1];
-  return { series: last.series, issueNumber: last.start };
+  const lastPrefix = last.series.issuePrefix ? String(last.series.issuePrefix) : '';
+  return { series: last.series, issueNumber: lastPrefix ? `${lastPrefix}${last.start}` : last.start };
 }
 
 /**
@@ -353,7 +356,7 @@ export function initComicCoverModule(config = {}) {
     }
 
     if (titleEl && titleText) {
-      titleEl.textContent = titleText;
+      titleEl.textContent = String(titleText).replace(/\s*·\s*/g, '\n');
     }
 
     // Initial reveal: smooth gradual opacity fade-in for both cover & external BlowGlow
@@ -483,6 +486,9 @@ export function initComicCoverModule(config = {}) {
     if (copyBtn) {
       copyBtn.disabled = !isHeroVisible || !current || !current.imageUrl;
       syncCopiedCheckmarkForCurrent();
+      if (current && current.imageUrl) {
+        warmCoverPngCache(current.imageUrl);
+      }
     }
     if (whitelistBtn) {
       whitelistBtn.disabled = !isHeroVisible || !current;
@@ -673,11 +679,11 @@ export function initComicCoverModule(config = {}) {
       if (liveData) {
         const datePart = formatCoverDate(liveData.coverDate);
         label = datePart
-          ? `${liveData.title} #${liveData.issueNumber} · ${datePart}`
+          ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
           : `${liveData.title} #${liveData.issueNumber}`;
         imageUrl = liveData.imageUrl;
         entryKey = chosen?.key || makeCoverKey(liveData.title, liveData.issueNumber);
-        console.log(`🦸 MSD Comic Cover: ${label} (${liveData.cached ? 'cached' : 'live'})`);
+        console.log(`🦸 MSD Comic Cover: ${label.replace(/\n/g, ' · ')} (${liveData.cached ? 'cached' : 'live'})`);
       } else if (chosen) {
         imageUrl = buildPreviewCoverDataUrl(
           chosen.series.title,
@@ -785,14 +791,36 @@ export function initComicCoverModule(config = {}) {
     if (document.hidden) clearCopiedCheckmark();
   });
 
-  async function buildCurrentCoverPngBlob(imageUrl) {
-    const fetchUrl = imageUrl.startsWith('data:')
-      ? imageUrl
-      : `${proxyUrl}?imageProxy=${encodeURIComponent(imageUrl)}`;
+  let cachedCoverPng = { url: '', blob: null };
 
-    const res = await fetch(fetchUrl, { mode: 'cors' });
-    if (!res.ok) throw new Error(`Image proxy HTTP ${res.status}`);
-    const rawBlob = await res.blob();
+  async function fetchRawCoverBlob(imageUrl) {
+    if (imageUrl.startsWith('data:')) {
+      const r = await fetch(imageUrl);
+      return r.blob();
+    }
+    // 1) Try GoDaddy CORS-safe imageProxy first
+    try {
+      const proxyRes = await fetch(`${proxyUrl}?imageProxy=${encodeURIComponent(imageUrl)}`, { mode: 'cors' });
+      if (proxyRes.ok) {
+        const ct = proxyRes.headers.get('content-type') || '';
+        if (ct.startsWith('image/')) {
+          return await proxyRes.blob();
+        }
+      }
+    } catch (_) {}
+
+    // 2) Fallback: try direct CORS fetch from CDN
+    const directRes = await fetch(imageUrl, { mode: 'cors' });
+    if (!directRes.ok) throw new Error(`Cover image fetch HTTP ${directRes.status}`);
+    return await directRes.blob();
+  }
+
+  async function buildCurrentCoverPngBlob(imageUrl) {
+    if (cachedCoverPng.url === imageUrl && cachedCoverPng.blob) {
+      return cachedCoverPng.blob;
+    }
+
+    const rawBlob = await fetchRawCoverBlob(imageUrl);
 
     // Decode at full original natural resolution and encode as lossless PNG for clipboard
     const bmpUrl = URL.createObjectURL(rawBlob);
@@ -811,10 +839,16 @@ export function initComicCoverModule(config = {}) {
       const pngBlob = await new Promise((resolve, reject) => {
         canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG encode failed'))), 'image/png');
       });
+      cachedCoverPng = { url: imageUrl, blob: pngBlob };
       return pngBlob;
     } finally {
       URL.revokeObjectURL(bmpUrl);
     }
+  }
+
+  function warmCoverPngCache(imageUrl) {
+    if (!imageUrl || cachedCoverPng.url === imageUrl) return;
+    buildCurrentCoverPngBlob(imageUrl).catch(() => {});
   }
 
   async function copyCurrentCoverToClipboard() {
@@ -833,21 +867,24 @@ export function initComicCoverModule(config = {}) {
         throw new Error('Image clipboard API unavailable in this browser context');
       }
 
-      // Call navigator.clipboard.write SYNCHRONOUSLY inside the click gesture with a
-      // Promise<Blob> so Safari & Chrome never expire the user gesture during fetch!
-      const pngBlobPromise = buildCurrentCoverPngBlob(current.imageUrl);
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlobPromise })]);
+      // If pre-warmed in memory, write synchronously in 0ms; otherwise pass Promise<Blob>
+      // synchronously inside the click gesture so Safari & Chrome never expire permissions.
+      const itemSource =
+        cachedCoverPng.url === current.imageUrl && cachedCoverPng.blob
+          ? cachedCoverPng.blob
+          : buildCurrentCoverPngBlob(current.imageUrl);
+
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': itemSource })]);
       console.log(`📋 Copied full-res comic cover image data to clipboard: ${current.label}`);
       markCopied();
     } catch (err) {
-      // Fallback for older Chromium builds that only accept resolved Blobs in ClipboardItem
       try {
         const pngBlob = await buildCurrentCoverPngBlob(current.imageUrl);
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
         console.log(`📋 Copied full-res comic cover image data to clipboard: ${current.label}`);
         markCopied();
       } catch (err2) {
-        console.warn('📋 Full-res cover image copy failed (check comic-cover-proxy.php upload):', err, err2);
+        console.warn('📋 Full-res cover image copy failed (make sure comic-cover-proxy.php v1.1 is uploaded):', err, err2);
       }
     }
   }
@@ -952,10 +989,15 @@ export function initComicCoverModule(config = {}) {
     }, autoAdvanceMs);
   }
 
-  // Keep the auto-advance toggle label in sync with the JCV duration (e.g. '45 SECS', '1 SEC')
+  // Keep the auto-advance toggle label in sync with the JCV duration (e.g. '1 MINUTE', '2 MINUTES', '45 SECS')
   if (autoToggleLabel && autoAdvanceMs > 0) {
     const secs = Math.max(1, Math.round(autoAdvanceMs / 1000));
-    autoToggleLabel.textContent = `${secs} ${secs === 1 ? 'SEC' : 'SECS'}`;
+    if (secs % 60 === 0) {
+      const mins = secs / 60;
+      autoToggleLabel.textContent = `${mins} ${mins === 1 ? 'MINUTE' : 'MINUTES'}`;
+    } else {
+      autoToggleLabel.textContent = `${secs} ${secs === 1 ? 'SEC' : 'SECS'}`;
+    }
   }
 
   function syncToggleUI() {

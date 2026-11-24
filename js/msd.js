@@ -11,7 +11,7 @@ import { initComicCoverModule } from './comic-cover.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '6b';
+const VERSION_NUMBER = '6h';
 const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -324,7 +324,7 @@ const MSD_COMIC_ENABLED              = true;                             // EDIT
 const MSD_COMIC_HERO_DEFAULT_ON      = true;                             // EDITABLE: Default On/Off state for double-wide comic hero cell
 const MSD_COMIC_PROXY_URL            = 'https://randymillerportfolio.com/api/comic-cover-proxy.php'; // EDITABLE: GoDaddy cached Comic Vine proxy
 const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDITABLE: Curated alphabetical Silver Age ranges JSON
-const MSD_COMIC_AUTO_ADVANCE_SEC     = 45;                               // EDITABLE: Seconds between automatic random cover advances (also drives the '45 SECS' toggle label)
+const MSD_COMIC_AUTO_ADVANCE_SEC     = 60;                               // EDITABLE: Seconds between automatic random cover advances (60 = '1 MINUTE' toggle label)
 const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers
 const MSD_COMIC_DC_ISSUE_WEIGHT      = 2;                                // EDITABLE: Per-issue weight multiplier for DC titles (2 = every DC issue has 2x odds of every Marvel issue)
 const MSD_COMIC_COLOR_SHIFT_MS       = 1500;                             // EDITABLE: Movies-app 360° hue-rotate crossfade duration (ms)
@@ -335,8 +335,10 @@ const MSD_COMIC_GLOW_BRIGHTNESS      = '1.2';                            // EDIT
 const MSD_COMIC_GLOW_BLEND_MODE      = 'lighten';                        // EDITABLE: External BlowGlow blend mode (matches Movies app lighten)
 const DESKTOP_COMIC_GLOW_BLUR        = '3.0vw';                          // EDITABLE (d): External BlowGlow blur radius on desktop
 const DESKTOP_COMIC_GLOW_OPACITY     = '0.85';                           // EDITABLE (d): External BlowGlow opacity on desktop
+const DESKTOP_COMIC_TITLE_LINE_HEIGHT = '1.6';                           // EDITABLE (d): Line-height for 2-line comic cell title on desktop
 const MOBILE_COMIC_GLOW_BLUR         = '4.5vw';                          // EDITABLE (m): External BlowGlow blur radius on mobile
 const MOBILE_COMIC_GLOW_OPACITY      = '0.85';                           // EDITABLE (m): External BlowGlow opacity on mobile
+const MOBILE_COMIC_TITLE_LINE_HEIGHT = '1.6';                            // EDITABLE (m): Line-height for 2-line comic cell title on mobile
 
 // 11. Module #7: Comic Controller Cell (Toggles & Switches for Comic Hero Frame) (JCV)
 const MSD_CTRL_LABEL_FONT_STYLE      = 'wide';                           // EDITABLE: Toggle row label font style
@@ -599,8 +601,10 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-comic-glow-blend-mode',      MSD_COMIC_GLOW_BLEND_MODE);
   root.setProperty('--desktop-comic-glow-blur',        DESKTOP_COMIC_GLOW_BLUR);
   root.setProperty('--desktop-comic-glow-opacity',     DESKTOP_COMIC_GLOW_OPACITY);
+  root.setProperty('--desktop-comic-title-line-height', DESKTOP_COMIC_TITLE_LINE_HEIGHT);
   root.setProperty('--mobile-comic-glow-blur',         MOBILE_COMIC_GLOW_BLUR);
   root.setProperty('--mobile-comic-glow-opacity',      MOBILE_COMIC_GLOW_OPACITY);
+  root.setProperty('--mobile-comic-title-line-height', MOBILE_COMIC_TITLE_LINE_HEIGHT);
 
   // Module 7: Comic Controller Cell
   root.setProperty('--msd-ctrl-label-font-style',      MSD_CTRL_LABEL_FONT_STYLE);
@@ -1330,6 +1334,32 @@ function initMsdDashboard() {
   if (sunModuleEl && sunSizzleController?.refreshNow) {
     sunModuleEl.addEventListener('click', () => {
       sunSizzleController.refreshNow();
+    });
+  }
+
+  // Strip any previous hard-reload cache-buster param from the URL bar
+  try {
+    const cleanUrl = new URL(window.location.href);
+    if (cleanUrl.searchParams.has('_r')) {
+      cleanUrl.searchParams.delete('_r');
+      window.history.replaceState({}, '', cleanUrl.toString());
+    }
+  } catch (_) {}
+
+  // Clicking the Version cell performs a cache-busting hard reload (Cmd+Shift+R equivalent)
+  const versionModuleEl = document.getElementById('msdModuleVersion');
+  if (versionModuleEl) {
+    versionModuleEl.title = 'Hard reload (bypass cache)';
+    versionModuleEl.addEventListener('click', async () => {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+      } catch (_) {}
+      const reloadUrl = new URL(window.location.href);
+      reloadUrl.searchParams.set('_r', String(Date.now()));
+      window.location.replace(reloadUrl.toString());
     });
   }
 

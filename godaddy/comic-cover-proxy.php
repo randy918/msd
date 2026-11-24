@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-const PROXY_VERSION      = '1.0';
+const PROXY_VERSION      = '1.1';
 const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
 const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
 const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
@@ -51,7 +51,7 @@ if (!is_dir($cacheDir)) {
 // CORS-safe Image Proxy for copying Comic Vine cover images straight to clipboard
 if (isset($_GET['imageProxy'])) {
     $imgUrl = trim((string)$_GET['imageProxy']);
-    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com)/#i', $imgUrl)) {
+    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com|nocookie\.net)/#i', $imgUrl)) {
         http_response_code(400);
         exit('Invalid image host');
     }
@@ -60,7 +60,11 @@ if (isset($_GET['imageProxy'])) {
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_TIMEOUT        => 15,
-        CURLOPT_USERAGENT      => USER_AGENT,
+        CURLOPT_USERAGENT      => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        CURLOPT_HTTPHEADER     => [
+            'Referer: https://comicvine.gamespot.com/',
+            'Accept: image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+        ],
     ]);
     $bin  = curl_exec($ch);
     $mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?: 'image/jpeg';
@@ -68,9 +72,10 @@ if (isset($_GET['imageProxy'])) {
     curl_close($ch);
     if ($bin === false || $code < 200 || $code >= 300) {
         http_response_code(502);
-        exit('Image fetch failed');
+        exit('Image fetch failed (' . $code . ')');
     }
     header('Content-Type: ' . $mime);
+    header('Cross-Origin-Resource-Policy: cross-origin');
     header('Cache-Control: public, max-age=86400');
     echo $bin;
     exit;

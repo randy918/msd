@@ -1,11 +1,18 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-23 10:09 pm CST",
+    "lastUpdated": "2026-11-24 10:22 am CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
   "series": [
+    {
+      "title": "80 Page Giant",
+      "publisher": "DC",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 15
+    },
     {
       "title": "Action Comics",
       "publisher": "DC",
@@ -54,6 +61,13 @@
       "startYear": 1964,
       "startIssue": 1,
       "endIssue": 100
+    },
+    {
+      "title": "DC 100-Page Super Spectacular",
+      "publisher": "DC",
+      "startYear": 1971,
+      "startIssue": 4,
+      "endIssue": 22
     },
     {
       "title": "DC Special",
@@ -126,6 +140,14 @@
       "endIssue": 100
     },
     {
+      "title": "Limited Collectors' Edition",
+      "publisher": "DC",
+      "startYear": 1973,
+      "issuePrefix": "C-",
+      "startIssue": 20,
+      "endIssue": 59
+    },
+    {
       "title": "Mister Miracle",
       "publisher": "DC",
       "startYear": 1971,
@@ -138,6 +160,13 @@
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 11
+    },
+    {
+      "title": "Rima, the Jungle Girl",
+      "publisher": "DC",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 7
     },
     {
       "title": "Showcase",
@@ -215,6 +244,13 @@
       "startYear": 1971,
       "startIssue": 1,
       "endIssue": 11
+    },
+    {
+      "title": "The Superman Family",
+      "publisher": "DC",
+      "startYear": 1974,
+      "startIssue": 164,
+      "endIssue": 222
     },
     {
       "title": "Thor",
