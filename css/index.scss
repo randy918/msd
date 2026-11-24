@@ -462,8 +462,13 @@
 }
 
 .msd-time-clock-hands-svg {
-  -webkit-mask-image: radial-gradient(circle at center, transparent 0%, black var(--msd-time-clock-stem-fade-stop, 20%));
-  mask-image: radial-gradient(circle at center, transparent 0%, black var(--msd-time-clock-stem-fade-stop, 20%));
+  inset: auto;
+  top: -80%;
+  left: -80%;
+  width: 260%;
+  height: 260%;
+  -webkit-mask-image: radial-gradient(circle at center, transparent 0%, black calc(var(--msd-time-clock-stem-fade-stop, 20%) * 100 / 260));
+  mask-image: radial-gradient(circle at center, transparent 0%, black calc(var(--msd-time-clock-stem-fade-stop, 20%) * 100 / 260));
 }
 
 .msd-time-clock-track {
