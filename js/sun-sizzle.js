@@ -1,0 +1,527 @@
+// =============================================================================
+// ☀️ SUN-SIZZLE.JS - Live NOAA GOES-19 SUVI "Sun Sizzle" Movie Player for MSD
+// Fetches ever-updated NOAA GOES-19 SUVI frames, cross-fades smoothly via dual
+// buffers, and computes the exact hour span from frame UTC timestamps.
+// =============================================================================
+
+const NOAA_SUVI_BASE_URL = 'https://cdn.star.nesdis.noaa.gov/GOES19/SUVI/FD';
+const NOAA_SUVI_PAGE_URL = 'https://www.star.nesdis.noaa.gov/goes/SUVI_band.php';
+
+/**
+ * Parse a NOAA GOES-19 SUVI timestamp (YYYYDDDHHMMSS[t]) into UTC epoch ms.
+ * Example: "20262572148075" -> Year 2026, Day-of-Year 257, 21:48:07 UTC
+ */
+export function parseSuviTimestampMs(urlOrTimestamp) {
+  const match = String(urlOrTimestamp || '').match(/(\d{4})(\d{3})(\d{2})(\d{2})(\d{2})/);
+  if (!match) return null;
+
+  const year   = parseInt(match[1], 10);
+  const doy    = parseInt(match[2], 10);
+  const hour   = parseInt(match[3], 10);
+  const minute = parseInt(match[4], 10);
+  const second = parseInt(match[5], 10);
+
+  if (
+    Number.isNaN(year) || Number.isNaN(doy) ||
+    Number.isNaN(hour) || Number.isNaN(minute) || Number.isNaN(second)
+  ) {
+    return null;
+  }
+
+  return Date.UTC(year, 0, doy, hour, minute, second);
+}
+
+/**
+ * Format the elapsed span between the oldest and newest frames into clean,
+ * human-friendly English (e.g. "LAST 24 HRS", "LAST 7 HRS", "LAST 1 HR").
+ */
+export function formatSunSpanTitle(urls, fallbackHours = 12) {
+  let hours = fallbackHours;
+
+  if (Array.isArray(urls) && urls.length >= 2) {
+    const startMs = parseSuviTimestampMs(urls[0]);
+    const endMs   = parseSuviTimestampMs(urls[urls.length - 1]);
+    if (startMs !== null && endMs !== null && endMs > startMs) {
+      hours = (endMs - startMs) / 3600000;
+    }
+  }
+
+  if (hours < 1) {
+    const mins = Math.max(1, Math.round(hours * 60));
+    const unit = mins === 1 ? 'MIN' : 'MINS';
+    return `LAST ${mins} ${unit}`;
+  }
+
+  const roundedHours = Math.max(1, Math.round(hours));
+  const unit = roundedHours === 1 ? 'HR' : 'HRS';
+  return `LAST ${roundedHours} ${unit}`;
+}
+
+export function initSunSizzleModule(config = {}) {
+  const {
+    enabled = true,
+    band = 'Fe195',
+    playbackMode = 'pingpong',
+    pauseEndMs = 150,
+    autoRefreshMs = 3 * 60 * 1000,
+    zoomStepPercent = 25,
+    zoomMaxSteps = 8,
+    desktop = {},
+    mobile = {},
+    moduleEl = document.getElementById('msdModuleSun'),
+    frameEl = document.getElementById('msdSunFrame'),
+    layerA = document.getElementById('msdSunLayerA'),
+    layerB = document.getElementById('msdSunLayerB'),
+    zoomInBtn = document.getElementById('msdSunZoomIn'),
+    zoomOutBtn = document.getElementById('msdSunZoomOut'),
+    titleEl = document.getElementById('msdSunTitle')
+  } = config;
+
+  if (!enabled || !frameEl || !layerA || !layerB) {
+    return { refreshNow: () => {} };
+  }
+
+  const getModeConfig = () => {
+    const isDesktop = window.innerWidth >= 1024;
+    const src = isDesktop ? desktop : mobile;
+    return {
+      isDesktop,
+      resolution: src.resolution || (isDesktop ? '1200x1200' : '600x600'),
+      fetchLength: Math.max(60, Math.min(720, src.fetchLength ?? 720)),
+      frameStep: Math.max(1, Math.round(src.frameStep ?? 5)),
+      frameCount: Math.max(2, Math.round(src.frameCount ?? 144)),
+      fps: Math.max(1, src.fps ?? 16),
+      crossfadeMs: Math.max(0, src.crossfadeMs ?? 50)
+    };
+  };
+
+  let preloadedImages = [];
+  let sizzleIndex = 0;
+  let sizzleDirection = 1;
+  let activeLayer = 'a';
+  let stepTimerId = null;
+  let cueTimerId = null;
+  let hasRevealed = false;
+  let isFetching = false;
+  let lastSpanTitle = titleEl?.textContent?.trim() || 'LAST 12 HRS';
+
+  const revealFrame = () => {
+    if (!hasRevealed) {
+      hasRevealed = true;
+      frameEl.classList.add('is-loaded');
+    }
+  };
+
+  // Show live full-res frame immediately while the full frame list fetches
+  const initialRes = getModeConfig().resolution;
+  const latestUrl = `${NOAA_SUVI_BASE_URL}/${band}/${initialRes}.jpg`;
+  layerA.onload = revealFrame;
+  layerA.src = latestUrl;
+  layerA.style.zIndex = '2';
+  layerA.style.opacity = '1';
+  layerB.style.zIndex = '1';
+  layerB.style.opacity = '0';
+
+  function getNextStep(curIdx, curDir, total) {
+    if (total <= 1) return { idx: 0, dir: 1, isEnd: true };
+    if (playbackMode === 'pingpong') {
+      let newDir = curDir;
+      let nextIdx = curIdx;
+      let isEnd = false;
+      if (newDir === 1) {
+        if (curIdx >= total - 1) {
+          newDir = -1;
+          nextIdx = total - 2;
+          isEnd = true;
+        } else {
+          nextIdx = curIdx + 1;
+        }
+      } else {
+        if (curIdx <= 0) {
+          newDir = 1;
+          nextIdx = 1;
+          isEnd = true;
+        } else {
+          nextIdx = curIdx - 1;
+        }
+      }
+      return { idx: Math.max(0, Math.min(total - 1, nextIdx)), dir: newDir, isEnd };
+    }
+    const isEnd = curIdx >= total - 1;
+    const nextIdx = (curIdx + 1) % total;
+    return { idx: nextIdx, dir: 1, isEnd };
+  }
+
+  function runSizzleStep() {
+    if (document.hidden || preloadedImages.length <= 1) {
+      stepTimerId = setTimeout(runSizzleStep, 400);
+      return;
+    }
+
+    const total = preloadedImages.length;
+    const step = getNextStep(sizzleIndex, sizzleDirection, total);
+    const nextImg = preloadedImages[step.idx];
+
+    if (!nextImg || (!nextImg.complete && nextImg.naturalWidth === 0)) {
+      stepTimerId = setTimeout(runSizzleStep, 50);
+      return;
+    }
+
+    const { fps, crossfadeMs } = getModeConfig();
+    let delay = Math.max(30, Math.round(1000 / fps));
+    if (step.isEnd && pauseEndMs > 0) delay += pauseEndMs;
+    const fadeDuration = Math.min(crossfadeMs, Math.round(delay * 0.7));
+
+    layerA.style.transitionDuration = `${fadeDuration}ms`;
+    layerB.style.transitionDuration = `${fadeDuration}ms`;
+
+    const showLayer = activeLayer === 'a' ? layerB : layerA;
+    const hideLayer = activeLayer === 'a' ? layerA : layerB;
+    const nextActive = activeLayer === 'a' ? 'b' : 'a';
+
+    if (showLayer.src !== nextImg.src) {
+      showLayer.src = nextImg.src;
+    }
+
+    showLayer.style.zIndex = '2';
+    hideLayer.style.zIndex = '1';
+    showLayer.style.opacity = '1';
+    hideLayer.style.opacity = '0';
+
+    activeLayer = nextActive;
+    sizzleIndex = step.idx;
+    sizzleDirection = step.dir;
+    revealFrame();
+
+    // Cue the following frame on the newly hidden buffer after the crossfade completes
+    const cueStep = getNextStep(sizzleIndex, sizzleDirection, total);
+    const cueImg = preloadedImages[cueStep.idx];
+    if (cueTimerId) clearTimeout(cueTimerId);
+    if (cueImg && cueImg.src) {
+      cueTimerId = setTimeout(() => {
+        if (activeLayer === nextActive && hideLayer.src !== cueImg.src) {
+          hideLayer.src = cueImg.src;
+          if (typeof hideLayer.decode === 'function') {
+            hideLayer.decode().catch(() => {});
+          }
+        }
+      }, fadeDuration + 10);
+    }
+
+    stepTimerId = setTimeout(runSizzleStep, delay);
+  }
+
+  function startLoopIfNeeded() {
+    if (stepTimerId || preloadedImages.length <= 1) return;
+    const { fps } = getModeConfig();
+    const initDelay = Math.max(30, Math.round(1000 / fps));
+    stepTimerId = setTimeout(runSizzleStep, initDelay);
+  }
+
+  function applyNewFrameUrls(rawUrls) {
+    const uniqueUrls = Array.from(new Set(rawUrls)).sort();
+    if (uniqueUrls.length < 2) return;
+
+    const { isDesktop, frameStep, frameCount } = getModeConfig();
+    const steppedUrls = frameStep > 1
+      ? uniqueUrls.filter((_, idx) => (uniqueUrls.length - 1 - idx) % frameStep === 0)
+      : uniqueUrls;
+
+    const frameLimit = Math.max(2, Math.min(steppedUrls.length, frameCount));
+    const selectedUrls = steppedUrls.slice(-frameLimit);
+
+    // Store true UTC span of the loaded loop; show it when at default 100% view
+    lastSpanTitle = formatSunSpanTitle(selectedUrls, 12);
+    if (titleEl && zoomStep === 0) {
+      titleEl.textContent = lastSpanTitle;
+    }
+
+    // Throttled background preload so Safari / mobile never aborts concurrent image fetches
+    let loaded = 0;
+    const newImages = selectedUrls.map(() => {
+      const imgObj = new Image();
+      imgObj.onload = () => { loaded++; };
+      imgObj.onerror = () => { loaded++; };
+      return imgObj;
+    });
+
+    let loadIdx = 0;
+    const batchSize = isDesktop ? 10 : 4;
+    const batchDelayMs = isDesktop ? 50 : 150;
+
+    function loadNextBatch() {
+      for (let b = 0; b < batchSize && loadIdx < selectedUrls.length; b++, loadIdx++) {
+        newImages[loadIdx].src = selectedUrls[loadIdx];
+      }
+      if (loadIdx < selectedUrls.length) {
+        setTimeout(loadNextBatch, batchDelayMs);
+      }
+    }
+    loadNextBatch();
+
+    const minReady = Math.min(3, selectedUrls.length);
+    const swapWhenReady = () => {
+      if (loaded >= minReady) {
+        const wasEmpty = preloadedImages.length === 0;
+        preloadedImages = newImages;
+        if (wasEmpty) {
+          sizzleIndex = 0;
+          sizzleDirection = 1;
+          activeLayer = 'a';
+          layerA.src = selectedUrls[0];
+          layerA.style.zIndex = '2';
+          layerA.style.opacity = '1';
+          if (selectedUrls[1]) {
+            layerB.src = selectedUrls[1];
+            layerB.style.zIndex = '1';
+            layerB.style.opacity = '0';
+          }
+          revealFrame();
+          startLoopIfNeeded();
+        } else {
+          sizzleIndex = Math.max(0, Math.min(preloadedImages.length - 1, sizzleIndex));
+        }
+      } else {
+        setTimeout(swapWhenReady, 200);
+      }
+    };
+    swapWhenReady();
+  }
+
+  async function refreshLiveSizzleFrames() {
+    if (isFetching) return;
+    isFetching = true;
+    try {
+      const { fetchLength, resolution } = getModeConfig();
+      const url = `${NOAA_SUVI_PAGE_URL}?sat=G19&band=${encodeURIComponent(band)}&length=${fetchLength}&_t=${Date.now()}`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`NOAA SUVI HTTP ${res.status}`);
+      const html = await res.text();
+
+      const regex = new RegExp(
+        `src=['"]https:\\/\\/cdn\\.star\\.nesdis\\.noaa\\.gov\\/GOES19\\/SUVI\\/FD\\/${band}\\/([0-9]+)_GOES19-SUVI-${band}-[a-zA-Z0-9x]+\\.jpg['"]`,
+        'g'
+      );
+      const matches = [...html.matchAll(regex)];
+      if (matches.length >= 2) {
+        const timestamps = Array.from(new Set(matches.map((m) => m[1]))).sort();
+        const rawUrls = timestamps.map(
+          (ts) => `${NOAA_SUVI_BASE_URL}/${band}/${ts}_GOES19-SUVI-${band}-${resolution}.jpg`
+        );
+        console.log(
+          `☀️ MSD Sun Sizzle (${band} @ ${resolution}): ${rawUrls.length} live NOAA frames -> ${formatSunSpanTitle(rawUrls)}`
+        );
+        applyNewFrameUrls(rawUrls);
+      }
+    } catch (err) {
+      console.warn('☀️ MSD Sun Sizzle refresh skipped (keeping active sun):', err);
+    } finally {
+      isFetching = false;
+    }
+  }
+
+  // ── Zoom (+ / −) & Drag-to-Pan Controls ────────────────────────────────────
+  // Default (step 0, scale 1.0, centered 0%, 0%) is also the permitted minimum.
+  // Each + / − click steps through the exact same percentages (e.g. 100% -> 125% -> 150%...).
+  let zoomStep = 0;
+  let panXPct = 0;
+  let panYPct = 0;
+  let isPointerDown = false;
+  let didDrag = false;
+  let suppressNextClick = false;
+  let activePointerId = null;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartPanXPct = 0;
+  let dragStartPanYPct = 0;
+
+  function getScaleForStep(step) {
+    return 1 + step * (zoomStepPercent / 100);
+  }
+
+  function clampPan(nextXPct, nextYPct, step = zoomStep) {
+    if (step <= 0 || !moduleEl || !frameEl) {
+      return { x: 0, y: 0 };
+    }
+    const scale = getScaleForStep(step);
+    const baseDia = frameEl.offsetWidth || 1;
+    const cellW = moduleEl.clientWidth || baseDia;
+    const cellH = moduleEl.clientHeight || baseDia;
+    const scaledDia = baseDia * scale;
+
+    // Allow panning all the way to every limb without losing the sun off-screen
+    const maxPanXPx = Math.max((scale - 1) * baseDia * 0.35, (scaledDia - cellW) / 2);
+    const maxPanYPx = Math.max((scale - 1) * baseDia * 0.35, (scaledDia - cellH) / 2);
+    const maxXPct = (maxPanXPx / baseDia) * 100;
+    const maxYPct = (maxPanYPx / baseDia) * 100;
+
+    return {
+      x: Math.max(-maxXPct, Math.min(maxXPct, nextXPct)),
+      y: Math.max(-maxYPct, Math.min(maxYPct, nextYPct))
+    };
+  }
+
+  function updateSunTitle() {
+    if (!titleEl) return;
+    if (zoomStep > 0) {
+      const pct = Math.round(getScaleForStep(zoomStep) * 100);
+      titleEl.textContent = `${pct}% MAGNIFICATION`;
+      titleEl.classList.add('is-resettable');
+      titleEl.title = 'Click to reset to default view';
+    } else {
+      titleEl.textContent = lastSpanTitle;
+      titleEl.classList.remove('is-resettable');
+      titleEl.removeAttribute('title');
+    }
+  }
+
+  function resetToDefaultView() {
+    if (zoomStep === 0 && panXPct === 0 && panYPct === 0) return;
+    zoomStep = 0;
+    panXPct = 0;
+    panYPct = 0;
+    applyZoomAndPan();
+  }
+
+  function applyZoomAndPan() {
+    const scale = getScaleForStep(zoomStep);
+    const clamped = clampPan(panXPct, panYPct, zoomStep);
+    panXPct = clamped.x;
+    panYPct = clamped.y;
+
+    frameEl.style.setProperty('--msd-sun-zoom', String(scale));
+    frameEl.style.setProperty('--msd-sun-pan-x', `${panXPct.toFixed(3)}%`);
+    frameEl.style.setProperty('--msd-sun-pan-y', `${panYPct.toFixed(3)}%`);
+
+    if (moduleEl) {
+      moduleEl.classList.toggle('is-zoomed', zoomStep > 0);
+    }
+    if (zoomOutBtn) {
+      zoomOutBtn.disabled = zoomStep <= 0;
+    }
+    if (zoomInBtn) {
+      zoomInBtn.disabled = zoomStep >= zoomMaxSteps;
+    }
+    updateSunTitle();
+  }
+
+  if (titleEl) {
+    titleEl.addEventListener('click', () => {
+      resetToDefaultView();
+    });
+  }
+
+  if (zoomInBtn) {
+    zoomInBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (zoomStep < zoomMaxSteps) {
+        zoomStep += 1;
+        applyZoomAndPan();
+      }
+    });
+  }
+
+  if (zoomOutBtn) {
+    zoomOutBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (zoomStep > 0) {
+        zoomStep -= 1;
+        if (zoomStep === 0) {
+          panXPct = 0;
+          panYPct = 0;
+        }
+        applyZoomAndPan();
+      }
+    });
+  }
+
+  if (moduleEl) {
+    // Capture-phase click guard so dragging never toggles active cell selection
+    moduleEl.addEventListener(
+      'click',
+      (e) => {
+        if (suppressNextClick) {
+          e.stopPropagation();
+          e.preventDefault();
+          suppressNextClick = false;
+        }
+      },
+      true
+    );
+
+    moduleEl.addEventListener('pointerdown', (e) => {
+      if (zoomStep <= 0) return;
+      if (e.target && e.target.closest && e.target.closest('.msd-sun-controls')) return;
+      if (e.button !== undefined && e.button !== 0) return;
+
+      isPointerDown = true;
+      didDrag = false;
+      activePointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragStartPanXPct = panXPct;
+      dragStartPanYPct = panYPct;
+
+      moduleEl.classList.add('is-dragging');
+      if (typeof moduleEl.setPointerCapture === 'function') {
+        try {
+          moduleEl.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+    });
+
+    moduleEl.addEventListener('pointermove', (e) => {
+      if (!isPointerDown || e.pointerId !== activePointerId || zoomStep <= 0) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (!didDrag && Math.hypot(dx, dy) > 3) {
+        didDrag = true;
+      }
+      const baseDia = frameEl.offsetWidth || 1;
+      const nextXPct = dragStartPanXPct + (dx / baseDia) * 100;
+      const nextYPct = dragStartPanYPct + (dy / baseDia) * 100;
+      const clamped = clampPan(nextXPct, nextYPct, zoomStep);
+      panXPct = clamped.x;
+      panYPct = clamped.y;
+
+      frameEl.style.setProperty('--msd-sun-pan-x', `${panXPct.toFixed(3)}%`);
+      frameEl.style.setProperty('--msd-sun-pan-y', `${panYPct.toFixed(3)}%`);
+    });
+
+    const endDrag = (e) => {
+      if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+      isPointerDown = false;
+      if (didDrag) {
+        suppressNextClick = true;
+        setTimeout(() => {
+          suppressNextClick = false;
+        }, 0);
+      }
+      moduleEl.classList.remove('is-dragging');
+      if (activePointerId !== null && typeof moduleEl.releasePointerCapture === 'function') {
+        try {
+          moduleEl.releasePointerCapture(activePointerId);
+        } catch (_) {}
+      }
+      activePointerId = null;
+    };
+
+    moduleEl.addEventListener('pointerup', endDrag);
+    moduleEl.addEventListener('pointercancel', endDrag);
+  }
+
+  applyZoomAndPan();
+
+  // Initial live fetch + periodic refresh + tab-wakeup refresh
+  refreshLiveSizzleFrames();
+  setInterval(refreshLiveSizzleFrames, autoRefreshMs);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      refreshLiveSizzleFrames();
+    }
+  });
+
+  return {
+    refreshNow: refreshLiveSizzleFrames
+  };
+}

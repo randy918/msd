@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "version": "1.0",
+    "lastUpdated": "2026-11-23 08:00 pm CST",
+    "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
+    "sortedBy": "title"
+  },
+  "series": [
+    {
+      "title": "Action Comics",
+      "publisher": "DC",
+      "startYear": 1938,
+      "startIssue": 250,
+      "endIssue": 500
+    },
+    {
+      "title": "Amazing Spider-Man",
+      "publisher": "Marvel",
+      "startYear": 1963,
+      "startIssue": 1,
+      "endIssue": 122
+    },
+    {
+      "title": "Avengers",
+      "publisher": "Marvel",
+      "startYear": 1963,
+      "startIssue": 1,
+      "endIssue": 100
+    },
+    {
+      "title": "Batman",
+      "publisher": "DC",
+      "startYear": 1940,
+      "startIssue": 120,
+      "endIssue": 260
+    },
+    {
+      "title": "Brave and the Bold",
+      "publisher": "DC",
+      "startYear": 1955,
+      "startIssue": 28,
+      "endIssue": 110
+    },
+    {
+      "title": "Daredevil",
+      "publisher": "Marvel",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 100
+    },
+    {
+      "title": "Detective Comics",
+      "publisher": "DC",
+      "startYear": 1937,
+      "startIssue": 275,
+      "endIssue": 450
+    },
+    {
+      "title": "Fantastic Four",
+      "publisher": "Marvel",
+      "startYear": 1961,
+      "startIssue": 1,
+      "endIssue": 102
+    },
+    {
+      "title": "Green Lantern",
+      "publisher": "DC",
+      "startYear": 1960,
+      "startIssue": 1,
+      "endIssue": 89
+    },
+    {
+      "title": "Incredible Hulk",
+      "publisher": "Marvel",
+      "startYear": 1962,
+      "startIssue": 102,
+      "endIssue": 180
+    },
+    {
+      "title": "Journey Into Mystery",
+      "publisher": "Marvel",
+      "startYear": 1952,
+      "startIssue": 83,
+      "endIssue": 125
+    },
+    {
+      "title": "Justice League of America",
+      "publisher": "DC",
+      "startYear": 1960,
+      "startIssue": 1,
+      "endIssue": 100
+    },
+    {
+      "title": "Showcase",
+      "publisher": "DC",
+      "startYear": 1956,
+      "startIssue": 4,
+      "endIssue": 80
+    },
+    {
+      "title": "Superman",
+      "publisher": "DC",
+      "startYear": 1939,
+      "startIssue": 120,
+      "endIssue": 280
+    },
+    {
+      "title": "Tales of Suspense",
+      "publisher": "Marvel",
+      "startYear": 1959,
+      "startIssue": 39,
+      "endIssue": 99
+    },
+    {
+      "title": "The Flash",
+      "publisher": "DC",
+      "startYear": 1959,
+      "startIssue": 105,
+      "endIssue": 215
+    },
+    {
+      "title": "Thor",
+      "publisher": "Marvel",
+      "startYear": 1966,
+      "startIssue": 126,
+      "endIssue": 200
+    },
+    {
+      "title": "World's Finest Comics",
+      "publisher": "DC",
+      "startYear": 1941,
+      "startIssue": 94,
+      "endIssue": 220
+    },
+    {
+      "title": "X-Men",
+      "publisher": "Marvel",
+      "startYear": 1963,
+      "startIssue": 1,
+      "endIssue": 66
+    }
+  ]
+}

@@ -68,6 +68,18 @@
   --msd-wind-font-size: var(--mobile-wind-font-size, 21.5vw);
   --msd-wind-kerning: var(--mobile-wind-kerning, -1.1vw);
   --msd-wind-stem-width: var(--mobile-wind-stem-width, 1.1vw);
+
+  /* Module 5: Live Sun Sizzle Movie (m) */
+  --msd-sun-height: var(--mobile-sun-height, 112%);
+  --msd-sun-inner-scale: var(--mobile-sun-inner-scale, 108%);
+  --msd-sun-btn-size: var(--mobile-sun-btn-size, 3.6vw);
+  --msd-sun-btn-font-size: var(--mobile-sun-btn-font-size, 2.35vw);
+  --msd-sun-btn-gap: var(--mobile-sun-btn-gap, 0.85vw);
+  --msd-sun-btn-offset: var(--mobile-sun-btn-offset, 1.3vw);
+
+  /* Module 6: Comic Cover of the Day (m) */
+  --msd-comic-glow-blur: var(--mobile-comic-glow-blur, 4.5vw);
+  --msd-comic-glow-opacity: var(--mobile-comic-glow-opacity, 0.85);
 }
 
 @media (min-width: 1024px) {
@@ -137,6 +149,18 @@
     --msd-wind-font-size: var(--desktop-wind-font-size, 10.4vw);
     --msd-wind-kerning: var(--desktop-wind-kerning, -0.55vw);
     --msd-wind-stem-width: var(--desktop-wind-stem-width, 0.55vw);
+
+    /* Module 5: Live Sun Sizzle Movie (d) */
+    --msd-sun-height: var(--desktop-sun-height, 112%);
+    --msd-sun-inner-scale: var(--desktop-sun-inner-scale, 108%);
+    --msd-sun-btn-size: var(--desktop-sun-btn-size, 1.65vw);
+    --msd-sun-btn-font-size: var(--desktop-sun-btn-font-size, 1.1vw);
+    --msd-sun-btn-gap: var(--desktop-sun-btn-gap, 0.4vw);
+    --msd-sun-btn-offset: var(--desktop-sun-btn-offset, 0.65vw);
+
+    /* Module 6: Comic Cover of the Day (d) */
+    --msd-comic-glow-blur: var(--desktop-comic-glow-blur, 3vw);
+    --msd-comic-glow-opacity: var(--desktop-comic-glow-opacity, 0.85);
   }
 }
 
@@ -152,6 +176,8 @@
 .msd-grid {
   display: grid;
   grid-template-columns: repeat(var(--msd-grid-cols, 4), minmax(0, 1fr));
+  grid-auto-flow: dense;
+  align-items: start;
   column-gap: var(--msd-grid-col-gap);
   row-gap: var(--msd-grid-row-gap);
   width: 100%;
@@ -188,6 +214,15 @@
 
 .msd-cell-title.is-today {
   opacity: 1;
+  color: var(--msd-highlight-color, #0f62fe);
+}
+
+.msd-cell-title.is-resettable {
+  cursor: pointer;
+}
+
+.msd-cell-title.is-resettable:hover {
+  opacity: 0.85;
   color: var(--msd-highlight-color, #0f62fe);
 }
 
@@ -487,11 +522,15 @@
   flex-direction: row;
   align-items: flex-start;
   justify-content: center;
+  padding: 0.075em 0;
   font-family: var(--msd-temp-font-style, "bold"), sans-serif;
   font-size: var(--msd-temp-font-size, 10.4vw);
   color: var(--msd-temp-color, var(--msd-highlight-color, #0f62fe));
   line-height: 1;
   white-space: nowrap;
+  /* Weather-app subtle recessed odometer drum fade across top & bottom (digits + degree mark) */
+  mask-image: var(--msd-temp-drum-mask, linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 10%, black 25%, black 75%, rgba(0, 0, 0, 0.4) 90%, transparent 100%));
+  -webkit-mask-image: var(--msd-temp-drum-mask, linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 10%, black 25%, black 75%, rgba(0, 0, 0, 0.4) 90%, transparent 100%));
   transition: color 0.45s ease, opacity var(--msd-fade-duration, 0.65s) ease-in-out;
 }
 
@@ -626,4 +665,219 @@
 .msd-wind-value .msd-odo-slot + .msd-odo-slot,
 .msd-wind-value .msd-odo-static + .msd-odo-slot {
   margin-left: var(--msd-wind-kerning, -0.55vw);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 5: LIVE SUN SIZZLE MOVIE (NOAA GOES-19 SUVI Fe195)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+/* Remove stacking-context isolation (z-index & backdrop-filter) at higher
+   specificity than .msd-module:not(.is-empty-slot).is-current-cell so
+   lighten-only blending ALWAYS melts the black solar trim into the page gradient. */
+.msd-module.msd-module-sun,
+.msd-module.msd-module-sun:not(.is-empty-slot):hover,
+.msd-module.msd-module-sun:not(.is-empty-slot).is-current-cell {
+  z-index: auto;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  isolation: auto;
+}
+
+.msd-module-sun {
+  border-color: var(--msd-sun-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.28s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.18s ease;
+}
+
+.msd-module.msd-module-sun:hover {
+  background-color: var(--msd-sun-hover-bg, #000000);
+}
+
+.msd-module-sun.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.msd-module-sun.is-dragging {
+  cursor: grabbing;
+}
+
+.msd-sun-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) translate(var(--msd-sun-pan-x, 0%), var(--msd-sun-pan-y, 0%)) scale(var(--msd-sun-zoom, 1));
+  transform-origin: center center;
+  height: var(--msd-sun-height, 112%);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  mix-blend-mode: var(--msd-sun-blend-mode, lighten);
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out, transform 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+  pointer-events: none;
+}
+
+.msd-module-sun.is-dragging .msd-sun-frame {
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-sun-frame.is-loaded {
+  opacity: var(--msd-sun-opacity, 1);
+}
+
+.msd-sun-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--msd-sun-inner-scale, 108%);
+  height: var(--msd-sun-inner-scale, 108%);
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+  transition: opacity 50ms ease-in-out;
+  pointer-events: none;
+}
+
+.msd-sun-controls {
+  position: absolute;
+  right: var(--msd-sun-btn-offset, 0.65vw);
+  bottom: var(--msd-sun-btn-offset, 0.65vw);
+  z-index: 3;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.msd-sun-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--msd-sun-btn-size, 1.65vw);
+  height: var(--msd-sun-btn-size, 1.65vw);
+  border-radius: 50%;
+  border: 0.08vw solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: "medium", sans-serif;
+  font-size: var(--msd-sun-btn-font-size, 1.1vw);
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.msd-sun-btn + .msd-sun-btn {
+  margin-left: var(--msd-sun-btn-gap, 0.4vw);
+}
+
+.msd-sun-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.72);
+  border-color: var(--msd-highlight-color, #0f62fe);
+  color: #ffffff;
+}
+
+.msd-sun-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.msd-sun-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 6: DOUBLE-WIDE COMIC COVER OF THE DAY (BLOWGLOW + COLOR SHIFT)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-cell-comic {
+  position: relative;
+  grid-column: span 2;
+  grid-row: span var(--msd-comic-row-span, 1);
+  overflow: visible;
+}
+
+.msd-comic-stage {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+/* External ambient BlowGlow behind the comic cover (exact Movies-app recipe) */
+.msd-comic-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--msd-module-radius);
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-comic-glow.is-loaded {
+  opacity: 1;
+}
+
+.msd-comic-glow-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--msd-module-radius);
+  transform: scale(var(--msd-comic-glow-scale, 1.12));
+  filter: blur(var(--msd-comic-glow-blur, 3vw)) saturate(var(--msd-comic-glow-saturation, 1.4)) brightness(var(--msd-comic-glow-brightness, 1.2));
+  opacity: var(--msd-comic-glow-opacity, 0.85);
+  mix-blend-mode: var(--msd-comic-glow-blend-mode, lighten);
+  pointer-events: none;
+}
+
+.msd-module-comic {
+  position: relative;
+  z-index: 2;
+  aspect-ratio: auto;
+  height: auto;
+  padding: 0;
+  background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
+  background-clip: padding-box;
+  border-color: var(--msd-comic-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+.msd-comic-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-comic-img.is-loaded {
+  opacity: 1;
+}
+
+.msd-comic-cross-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 3;
+  pointer-events: none;
+}
+
+@keyframes msd-color-shift-swap {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.msd-color-shifting {
+  transition: none !important;
+  animation: msd-color-shift-swap var(--msd-comic-color-shift-duration, 1.5s) ease-in-out !important;
 }

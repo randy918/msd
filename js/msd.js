@@ -5,12 +5,14 @@
 // =============================================================================
 
 import { initTulsaTempHighlight } from './tulsa-temp.js';
+import { initSunSizzleModule } from './sun-sizzle.js';
+import { initComicCoverModule } from './comic-cover.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '4-f';
-const VERSION_DATE   = '2026-11-22';
+const VERSION_NUMBER = '5i';
+const VERSION_DATE   = '2026-11-23';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -243,6 +245,7 @@ const MSD_TEMP_ODOMETER_STEP_MS      = 280;                              // EDIT
 const MSD_TEMP_ODOMETER_MIN_MS       = 500;                              // EDITABLE: Minimum roll duration (ms) for 1-step moves (e.g. 0->1)
 const MSD_TEMP_ODOMETER_STAGGER_MS   = 140;                              // EDITABLE: Stagger between odometer digits (ms)
 const MSD_TEMP_ODOMETER_EASING       = 'cubic-bezier(0.35, 0.05, 0.25, 1)'; // EDITABLE: Smooth mechanical roll easing
+const MSD_TEMP_DRUM_MASK             = 'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 10%, black 25%, black 75%, rgba(0, 0, 0, 0.4) 90%, transparent 100%)'; // EDITABLE: Weather-app subtle top/bottom recessed odometer drum shading
 
 const DESKTOP_TEMP_FONT_SIZE         = '10.4vw';                         // EDITABLE (d): ~80% cell height bold temperature on desktop
 const DESKTOP_TEMP_KERNING           = '-0.75vw';                        // EDITABLE (d): Horizontal sp between odometer digits on desktop (+/-)
@@ -275,6 +278,61 @@ const DESKTOP_WIND_STEM_WIDTH        = '0.55vw';                         // EDIT
 const MOBILE_WIND_FONT_SIZE          = '21.5vw';                         // EDITABLE (m): Matches Temperature cell big bold mph digits
 const MOBILE_WIND_KERNING            = '-1.10vw';                        // EDITABLE (m): Kerning between mph digits on mobile
 const MOBILE_WIND_STEM_WIDTH         = '1.10vw';                         // EDITABLE (m): Wind direction stem thickness on mobile
+
+// 9. Module #5: Live Sun Sizzle Movie (NOAA GOES-19 SUVI Fe195 — Ever-Updated) (JCV)
+const MSD_SUN_SIZZLE_ENABLED         = true;                             // EDITABLE: Enable/disable live Sun Sizzle movie
+const MSD_SUN_SIZZLE_BAND            = 'Fe195';                          // EDITABLE: NOAA SUVI band ('Fe195' bronze, 'Fe094' blue, 'He304' red)
+const MSD_SUN_SIZZLE_PLAYBACK_MODE   = 'pingpong';                       // EDITABLE: 'pingpong' (forward & back) or 'forward' (loop)
+const MSD_SUN_SIZZLE_PAUSE_END_MS    = 150;                              // EDITABLE: Pause (ms) at turnaround ends before reversing
+const MSD_SUN_SIZZLE_AUTO_REFRESH_MIN = 3;                               // EDITABLE: Auto-fetch fresh NOAA frames every N minutes
+const MSD_SUN_OPACITY                = '1';                              // EDITABLE: Sun movie opacity (o) (0.0 - 1.0)
+const MSD_SUN_BLEND_MODE             = 'lighten';                        // EDITABLE: Lighten-only blend mode ('lighten' matches Weather app)
+const MSD_SUN_HOVER_BG               = '#000000';                        // EDITABLE: Sun cell background color on hover (black for full solar contrast)
+const MSD_SUN_STROKE_COLOR           = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_SUN_ZOOM_STEP_PERCENT      = 50;                               // EDITABLE: % increase/decrease per +/- click (exact reversible steps: 100%, 150%, 200%...550%)
+const MSD_SUN_ZOOM_MAX_STEPS         = 9;                                // EDITABLE: Max + zoom clicks (9 steps @ 50% = 550%)
+
+const DESKTOP_SUN_HEIGHT             = '112%';                           // EDITABLE (d): Default & minimum sun diameter (% of cell height)
+const DESKTOP_SUN_INNER_SCALE        = '108%';                           // EDITABLE (d): Inner image zoom (% of circle) to crop NOAA corner watermark
+const DESKTOP_SUN_RESOLUTION         = '1200x1200';                      // EDITABLE (d): NOAA SUVI resolution ('1200x1200' max, '600x600' mid, '300x300' low)
+const DESKTOP_SUN_FETCH_LENGTH       = 720;                              // EDITABLE (d): NOAA historical buffer length (60 = ~1 hr, 720 = ~12 hrs)
+const DESKTOP_SUN_FRAME_STEP         = 5;                                // EDITABLE (d): Frame cadence step (matches Weather app Sun Sizzle)
+const DESKTOP_SUN_FRAME_COUNT        = 144;                              // EDITABLE (d): Max stepped frames in loop
+const DESKTOP_SUN_FPS                = 16;                               // EDITABLE (d): Playback speed (FPS)
+const DESKTOP_SUN_CROSSFADE_MS       = 50;                               // EDITABLE (d): Smooth cross-fade between frames (ms)
+const DESKTOP_SUN_BTN_SIZE           = '1.65vw';                         // EDITABLE (d): +/- zoom button square size on desktop
+const DESKTOP_SUN_BTN_FONT_SIZE      = '1.10vw';                         // EDITABLE (d): +/- symbol size on desktop
+const DESKTOP_SUN_BTN_GAP            = '0.40vw';                         // EDITABLE (d): Spacing between - and + buttons on desktop
+const DESKTOP_SUN_BTN_OFFSET         = '0.65vw';                         // EDITABLE (d): Inset from lower-right corner of cell on desktop
+
+const MOBILE_SUN_HEIGHT              = '112%';                           // EDITABLE (m): Default & minimum sun diameter (% of cell height)
+const MOBILE_SUN_INNER_SCALE         = '108%';                           // EDITABLE (m): Inner image zoom (% of circle) to crop NOAA corner watermark
+const MOBILE_SUN_RESOLUTION          = '600x600';                        // EDITABLE (m): NOAA SUVI resolution ('1200x1200' max, '600x600' mid, '300x300' low)
+const MOBILE_SUN_FETCH_LENGTH        = 720;                              // EDITABLE (m): NOAA historical buffer length (720 = ~12 hrs)
+const MOBILE_SUN_FRAME_STEP          = 5;                                // EDITABLE (m): Frame cadence step
+const MOBILE_SUN_FRAME_COUNT         = 144;                              // EDITABLE (m): Max stepped frames in loop
+const MOBILE_SUN_FPS                 = 16;                               // EDITABLE (m): Playback speed (FPS)
+const MOBILE_SUN_CROSSFADE_MS        = 50;                               // EDITABLE (m): Smooth cross-fade between frames (ms)
+const MOBILE_SUN_BTN_SIZE            = '3.60vw';                         // EDITABLE (m): +/- zoom button square size on mobile
+const MOBILE_SUN_BTN_FONT_SIZE       = '2.35vw';                         // EDITABLE (m): +/- symbol size on mobile
+const MOBILE_SUN_BTN_GAP             = '0.85vw';                         // EDITABLE (m): Spacing between - and + buttons on mobile
+const MOBILE_SUN_BTN_OFFSET          = '1.30vw';                         // EDITABLE (m): Inset from lower-right corner of cell on mobile
+
+// 10. Module #6: Silver Age Comic Cover of the Day (2-Wide, Natural Height, Movies-App BlowGlow & Color Shift) (JCV)
+const MSD_COMIC_ENABLED              = true;                             // EDITABLE: Enable/disable Comic Cover of the Day cell
+const MSD_COMIC_PROXY_URL            = 'https://randymillerportfolio.com/api/comic-cover-proxy.php'; // EDITABLE: GoDaddy cached Comic Vine proxy
+const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDITABLE: Curated alphabetical Silver Age ranges JSON
+const MSD_COMIC_AUTO_ADVANCE_SEC     = 20;                               // EDITABLE: Seconds between automatic random cover advances (0 = off)
+const MSD_COMIC_COLOR_SHIFT_MS       = 1500;                             // EDITABLE: Movies-app 360° hue-rotate crossfade duration (ms)
+const MSD_COMIC_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_COMIC_GLOW_SCALE           = '1.12';                           // EDITABLE: External BlowGlow scale (matches Movies app 1.12)
+const MSD_COMIC_GLOW_SATURATION      = '1.4';                            // EDITABLE: External BlowGlow saturation (matches Movies app 1.4)
+const MSD_COMIC_GLOW_BRIGHTNESS      = '1.2';                            // EDITABLE: External BlowGlow brightness (matches Movies app 1.2)
+const MSD_COMIC_GLOW_BLEND_MODE      = 'lighten';                        // EDITABLE: External BlowGlow blend mode (matches Movies app lighten)
+const DESKTOP_COMIC_GLOW_BLUR        = '3.0vw';                          // EDITABLE (d): External BlowGlow blur radius on desktop
+const DESKTOP_COMIC_GLOW_OPACITY     = '0.85';                           // EDITABLE (d): External BlowGlow opacity on desktop
+const MOBILE_COMIC_GLOW_BLUR         = '4.5vw';                          // EDITABLE (m): External BlowGlow blur radius on mobile
+const MOBILE_COMIC_GLOW_OPACITY      = '0.85';                           // EDITABLE (m): External BlowGlow opacity on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -459,6 +517,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-temp-color',                MSD_TEMP_COLOR);
   root.setProperty('--msd-temp-stroke-color',         MSD_TEMP_STROKE_COLOR);
   root.setProperty('--msd-temp-odometer-easing',      MSD_TEMP_ODOMETER_EASING);
+  root.setProperty('--msd-temp-drum-mask',            MSD_TEMP_DRUM_MASK);
 
   root.setProperty('--desktop-temp-font-size',        DESKTOP_TEMP_FONT_SIZE);
   root.setProperty('--desktop-temp-kerning',          DESKTOP_TEMP_KERNING);
@@ -484,6 +543,36 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-wind-font-size',         MOBILE_WIND_FONT_SIZE);
   root.setProperty('--mobile-wind-kerning',           MOBILE_WIND_KERNING);
   root.setProperty('--mobile-wind-stem-width',        MOBILE_WIND_STEM_WIDTH);
+
+  // Module 5: Live Sun Sizzle Movie
+  root.setProperty('--msd-sun-opacity',               MSD_SUN_OPACITY);
+  root.setProperty('--msd-sun-blend-mode',            MSD_SUN_BLEND_MODE);
+  root.setProperty('--msd-sun-hover-bg',              MSD_SUN_HOVER_BG);
+  root.setProperty('--msd-sun-stroke-color',          MSD_SUN_STROKE_COLOR);
+  root.setProperty('--desktop-sun-height',            DESKTOP_SUN_HEIGHT);
+  root.setProperty('--desktop-sun-inner-scale',       DESKTOP_SUN_INNER_SCALE);
+  root.setProperty('--desktop-sun-btn-size',          DESKTOP_SUN_BTN_SIZE);
+  root.setProperty('--desktop-sun-btn-font-size',     DESKTOP_SUN_BTN_FONT_SIZE);
+  root.setProperty('--desktop-sun-btn-gap',           DESKTOP_SUN_BTN_GAP);
+  root.setProperty('--desktop-sun-btn-offset',        DESKTOP_SUN_BTN_OFFSET);
+  root.setProperty('--mobile-sun-height',             MOBILE_SUN_HEIGHT);
+  root.setProperty('--mobile-sun-inner-scale',        MOBILE_SUN_INNER_SCALE);
+  root.setProperty('--mobile-sun-btn-size',           MOBILE_SUN_BTN_SIZE);
+  root.setProperty('--mobile-sun-btn-font-size',      MOBILE_SUN_BTN_FONT_SIZE);
+  root.setProperty('--mobile-sun-btn-gap',            MOBILE_SUN_BTN_GAP);
+  root.setProperty('--mobile-sun-btn-offset',         MOBILE_SUN_BTN_OFFSET);
+
+  // Module 6: Silver Age Comic Cover of the Day (BlowGlow & Color Shift)
+  root.setProperty('--msd-comic-color-shift-duration', `${MSD_COMIC_COLOR_SHIFT_MS}ms`);
+  root.setProperty('--msd-comic-stroke-color',         MSD_COMIC_STROKE_COLOR);
+  root.setProperty('--msd-comic-glow-scale',           MSD_COMIC_GLOW_SCALE);
+  root.setProperty('--msd-comic-glow-saturation',      MSD_COMIC_GLOW_SATURATION);
+  root.setProperty('--msd-comic-glow-brightness',      MSD_COMIC_GLOW_BRIGHTNESS);
+  root.setProperty('--msd-comic-glow-blend-mode',      MSD_COMIC_GLOW_BLEND_MODE);
+  root.setProperty('--desktop-comic-glow-blur',        DESKTOP_COMIC_GLOW_BLUR);
+  root.setProperty('--desktop-comic-glow-opacity',     DESKTOP_COMIC_GLOW_OPACITY);
+  root.setProperty('--mobile-comic-glow-blur',         MOBILE_COMIC_GLOW_BLUR);
+  root.setProperty('--mobile-comic-glow-opacity',      MOBILE_COMIC_GLOW_OPACITY);
 }
 
 applyMsdJcvVariables();
@@ -1156,6 +1245,49 @@ function initMsdDashboard() {
   updateVersionModule();
   updateDateModule();
   updateTimeModule();
+
+  // Module 5: Live NOAA GOES-19 SUVI Sun Sizzle movie (ever-updated)
+  const sunSizzleController = initSunSizzleModule({
+    enabled: MSD_SUN_SIZZLE_ENABLED,
+    band: MSD_SUN_SIZZLE_BAND,
+    playbackMode: MSD_SUN_SIZZLE_PLAYBACK_MODE,
+    pauseEndMs: MSD_SUN_SIZZLE_PAUSE_END_MS,
+    autoRefreshMs: MSD_SUN_SIZZLE_AUTO_REFRESH_MIN * 60 * 1000,
+    zoomStepPercent: MSD_SUN_ZOOM_STEP_PERCENT,
+    zoomMaxSteps: MSD_SUN_ZOOM_MAX_STEPS,
+    desktop: {
+      resolution: DESKTOP_SUN_RESOLUTION,
+      fetchLength: DESKTOP_SUN_FETCH_LENGTH,
+      frameStep: DESKTOP_SUN_FRAME_STEP,
+      frameCount: DESKTOP_SUN_FRAME_COUNT,
+      fps: DESKTOP_SUN_FPS,
+      crossfadeMs: DESKTOP_SUN_CROSSFADE_MS
+    },
+    mobile: {
+      resolution: MOBILE_SUN_RESOLUTION,
+      fetchLength: MOBILE_SUN_FETCH_LENGTH,
+      frameStep: MOBILE_SUN_FRAME_STEP,
+      frameCount: MOBILE_SUN_FRAME_COUNT,
+      fps: MOBILE_SUN_FPS,
+      crossfadeMs: MOBILE_SUN_CROSSFADE_MS
+    }
+  });
+
+  const sunModuleEl = document.getElementById('msdModuleSun');
+  if (sunModuleEl && sunSizzleController?.refreshNow) {
+    sunModuleEl.addEventListener('click', () => {
+      sunSizzleController.refreshNow();
+    });
+  }
+
+  // Module 6: Silver Age Comic Cover of the Day (2-Wide, Natural Height, BlowGlow + Color Shift)
+  initComicCoverModule({
+    enabled: MSD_COMIC_ENABLED,
+    proxyUrl: MSD_COMIC_PROXY_URL,
+    jsonUrl: MSD_COMIC_JSON_URL,
+    autoAdvanceMs: MSD_COMIC_AUTO_ADVANCE_SEC * 1000,
+    colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS
+  });
 
   if (MSD_WIND_TEST_MODE) {
     updateWindPopupCell(MSD_WIND_TEST_SPEED, MSD_WIND_TEST_GUST, MSD_WIND_TEST_DEG);

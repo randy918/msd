@@ -1,0 +1,217 @@
+<?php
+// =============================================================================
+// 🦸 COMIC-COVER-PROXY.PHP - GoDaddy Cached Comic Vine Cover Proxy for MSD
+// Version: 1.0
+// Last Updated: 2026-11-23 07:58 pm CST
+//
+// Purpose:
+//   Resolves Silver Age DC & Marvel comic covers from the Comic Vine API with
+//   permanent per-volume and per-issue JSON caching so MSD burns at most
+//   1 API call per brand-new issue and 0 calls on repeats/reloads.
+//
+// Setup:
+//   1. Get a free API key at https://comicvine.gamespot.com/api/
+//   2. Paste it into COMICVINE_API_KEY below
+//   3. Upload to https://randymillerportfolio.com/api/comic-cover-proxy.php
+//
+// Usage:
+//   GET /api/comic-cover-proxy.php?title=Action+Comics&issue=312&startYear=1938
+//   GET /api/comic-cover-proxy.php?status=1
+// =============================================================================
+
+declare(strict_types=1);
+
+const PROXY_VERSION      = '1.0';
+const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
+const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
+const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
+const LOCAL_TIMEZONE     = 'America/Chicago';
+
+date_default_timezone_set(LOCAL_TIMEZONE);
+
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+$cacheDir    = __DIR__ . '/cache/comics';
+$volumesFile = $cacheDir . '/volumes.json';
+if (!is_dir($cacheDir)) {
+    @mkdir($cacheDir, 0755, true);
+}
+
+function jsonOut(array $payload, int $status = 200): void {
+    http_response_code($status);
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    exit;
+}
+
+if (isset($_GET['status'])) {
+    $configured = COMICVINE_API_KEY !== '' && COMICVINE_API_KEY !== 'PASTE_YOUR_COMICVINE_API_KEY_HERE';
+    jsonOut([
+        'ok'         => true,
+        'version'    => PROXY_VERSION,
+        'configured' => $configured,
+        'timestamp'  => date('Y-m-d h:i a T'),
+    ]);
+}
+
+if (COMICVINE_API_KEY === '' || COMICVINE_API_KEY === 'PASTE_YOUR_COMICVINE_API_KEY_HERE') {
+    jsonOut([
+        'ok'    => false,
+        'error' => 'COMICVINE_API_KEY not configured yet in comic-cover-proxy.php',
+    ], 503);
+}
+
+$title     = trim((string)($_GET['title'] ?? ''));
+$issue     = trim((string)($_GET['issue'] ?? ''));
+$startYear = (int)($_GET['startYear'] ?? 0);
+
+if ($title === '' || $issue === '') {
+    jsonOut(['ok' => false, 'error' => 'Missing required query params: title and issue'], 400);
+}
+
+function comicVineGet(string $endpoint, array $params): array {
+    $params['api_key'] = COMICVINE_API_KEY;
+    $params['format']  = 'json';
+    $url = COMICVINE_BASE_URL . $endpoint . '?' . http_build_query($params);
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_USERAGENT      => USER_AGENT,
+        CURLOPT_HTTPHEADER     => ['Accept: application/json'],
+    ]);
+    $body = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err  = curl_error($ch);
+    curl_close($ch);
+
+    if ($body === false || $code < 200 || $code >= 300) {
+        jsonOut([
+            'ok'     => false,
+            'error'  => 'Comic Vine upstream request failed',
+            'status' => $code,
+            'detail' => $err,
+        ], 502);
+    }
+
+    $decoded = json_decode($body, true);
+    if (!is_array($decoded) || ($decoded['status_code'] ?? 0) !== 1) {
+        jsonOut([
+            'ok'     => false,
+            'error'  => $decoded['error'] ?? 'Comic Vine returned non-OK status',
+            'status' => $decoded['status_code'] ?? 0,
+        ], 502);
+    }
+
+    return $decoded;
+}
+
+// 1. Check permanent per-issue cache first (0 API calls!)
+$safeSlug      = preg_replace('/[^a-z0-9]+/i', '_', strtolower($title . '_' . $startYear . '_' . $issue));
+$issueCacheFile = $cacheDir . '/issue_' . $safeSlug . '.json';
+if (is_file($issueCacheFile)) {
+    $cached = json_decode((string)file_get_contents($issueCacheFile), true);
+    if (is_array($cached) && !empty($cached['imageUrl'])) {
+        $cached['cached'] = true;
+        jsonOut($cached);
+    }
+}
+
+// 2. Resolve & cache Comic Vine volumeId by title + startYear
+$volumes = is_file($volumesFile) ? (json_decode((string)file_get_contents($volumesFile), true) ?: []) : [];
+$volKey  = strtolower($title) . '|' . $startYear;
+$volumeId = $volumes[$volKey]['id'] ?? null;
+
+if (!$volumeId) {
+    $volResp = comicVineGet('/volumes/', [
+        'filter'     => 'name:' . $title,
+        'field_list' => 'id,name,start_year,publisher,count_of_issues',
+        'limit'      => 25,
+    ]);
+
+    $best = null;
+    foreach (($volResp['results'] ?? []) as $v) {
+        $vName = strtolower(trim((string)($v['name'] ?? '')));
+        $vYear = (int)($v['start_year'] ?? 0);
+        $vCount = (int)($v['count_of_issues'] ?? 0);
+
+        if ($startYear > 0 && abs($vYear - $startYear) <= 1 && $vName === strtolower($title)) {
+            $best = $v;
+            break;
+        }
+        if ($best === null || ($vName === strtolower($title) && $vCount > (int)($best['count_of_issues'] ?? 0))) {
+            $best = $v;
+        }
+    }
+
+    if (!$best || empty($best['id'])) {
+        jsonOut(['ok' => false, 'error' => "Volume not found on Comic Vine for '{$title}'"], 404);
+    }
+
+    $volumeId = (int)$best['id'];
+    $volumes[$volKey] = [
+        'id'        => $volumeId,
+        'name'      => $best['name'] ?? $title,
+        'startYear' => $best['start_year'] ?? $startYear,
+        'publisher' => $best['publisher']['name'] ?? '',
+    ];
+    @file_put_contents($volumesFile, json_encode($volumes, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+    // Respect Comic Vine's 1-second velocity rule before the follow-up issue call
+    sleep(1);
+}
+
+// 3. Fetch the specific issue cover from Comic Vine
+$issueResp = comicVineGet('/issues/', [
+    'filter'     => "volume:{$volumeId},issue_number:{$issue}",
+    'field_list' => 'id,name,issue_number,cover_date,image,site_detail_url,volume',
+    'limit'      => 5,
+]);
+
+$picked = null;
+foreach (($issueResp['results'] ?? []) as $item) {
+    if (trim((string)($item['issue_number'] ?? '')) === $issue && !empty($item['image'])) {
+        $picked = $item;
+        break;
+    }
+}
+if (!$picked && !empty($issueResp['results'][0])) {
+    $picked = $issueResp['results'][0];
+}
+
+if (!$picked || empty($picked['image'])) {
+    jsonOut(['ok' => false, 'error' => "Cover not found for {$title} #{$issue}"], 404);
+}
+
+$img = $picked['image'];
+$imageUrl = $img['super_url'] ?? $img['original_url'] ?? $img['medium_url'] ?? '';
+if ($imageUrl === '') {
+    jsonOut(['ok' => false, 'error' => "No usable cover URL for {$title} #{$issue}"], 404);
+}
+
+$payload = [
+    'ok'          => true,
+    'cached'      => false,
+    'title'       => $picked['volume']['name'] ?? $title,
+    'issueNumber' => (string)($picked['issue_number'] ?? $issue),
+    'issueName'   => (string)($picked['name'] ?? ''),
+    'coverDate'   => (string)($picked['cover_date'] ?? ''),
+    'publisher'   => (string)($volumes[$volKey]['publisher'] ?? ''),
+    'imageUrl'    => $imageUrl,
+    'thumbUrl'    => (string)($img['small_url'] ?? $imageUrl),
+    'siteUrl'     => (string)($picked['site_detail_url'] ?? ''),
+    'fetchedAt'   => date('Y-m-d h:i a T'),
+];
+
+@file_put_contents($issueCacheFile, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+jsonOut($payload);

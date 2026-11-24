@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>4-e MSD</title>
+  <title>5i MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,8 +85,8 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-ahUPAmg-.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-ChYlpg_b.css">
+  <script type="module" crossorigin src="./assets/main-DuUiQ_9h.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-CZNGkGaz.css">
 </head>
 
 <body>
@@ -121,7 +121,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">4-e</span>
+            <span id="msdVersionValue" class="msd-version-value">5i</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -151,8 +151,8 @@
             </svg>
             <svg class="msd-time-clock-svg msd-time-clock-hands-svg" viewBox="0 0 100 100">
               <line id="msdClockSecHand" class="msd-time-clock-second-hand" x1="50" y1="50" x2="50" y2="8"></line>
-              <line id="msdClockMinHand" class="msd-time-clock-minute-hand" x1="50" y1="50" x2="50" y2="12"></line>
-              <line id="msdClockHourHand" class="msd-time-clock-hour-hand" x1="50" y1="50" x2="50" y2="23"></line>
+              <line id="msdClockMinHand" class="msd-time-clock-minute-hand" x1="50" y1="50" x2="50" y2="5.5"></line>
+              <line id="msdClockHourHand" class="msd-time-clock-hour-hand" x1="50" y1="50" x2="50" y2="20.3"></line>
             </svg>
           </div>
           <div id="msdDopplerTime" class="msd-doppler-time-row">
@@ -174,6 +174,34 @@
           </div>
         </section>
         <div id="msdTempTitle" class="msd-cell-title">Tulsa</div>
+      </div>
+
+      <!-- MODULE 5: LIVE SUN SIZZLE MOVIE (NOAA GOES-19 SUVI Fe195) -->
+      <div class="msd-cell">
+        <section id="msdModuleSun" class="msd-module msd-module-sun" aria-label="Live Sun Sizzle Movie">
+          <div id="msdSunFrame" class="msd-sun-frame">
+            <img id="msdSunLayerA" class="msd-sun-img msd-sun-layer-a" alt="Live NOAA GOES-19 Sun" draggable="false">
+            <img id="msdSunLayerB" class="msd-sun-img msd-sun-layer-b" alt="" aria-hidden="true" draggable="false">
+          </div>
+          <div class="msd-sun-controls" aria-label="Sun zoom controls">
+            <button id="msdSunZoomOut" class="msd-sun-btn msd-sun-btn-minus" type="button" aria-label="Shrink sun" disabled>−</button>
+            <button id="msdSunZoomIn" class="msd-sun-btn msd-sun-btn-plus" type="button" aria-label="Enlarge sun">+</button>
+          </div>
+        </section>
+        <div id="msdSunTitle" class="msd-cell-title">LAST 12 HRS</div>
+      </div>
+
+      <!-- MODULE 6: DOUBLE-WIDE SILVER AGE COMIC COVER OF THE DAY (BLOWGLOW + COLOR SHIFT) -->
+      <div id="msdCellComic" class="msd-cell msd-cell-comic">
+        <div class="msd-comic-stage">
+          <div id="msdComicGlow" class="msd-comic-glow" aria-hidden="true">
+            <img id="msdComicGlowImg" class="msd-comic-glow-img" alt="" aria-hidden="true">
+          </div>
+          <section id="msdModuleComic" class="msd-module msd-module-comic" aria-label="Comic Cover of the Day">
+            <img id="msdComicImg" class="msd-comic-img" alt="Silver Age Comic Book Cover of the Day" draggable="false">
+          </section>
+        </div>
+        <div id="msdComicTitle" class="msd-cell-title">COMIC OF THE DAY</div>
       </div>
 
     </div>
