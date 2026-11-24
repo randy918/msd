@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>5p MSD</title>
+  <title>5r MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,8 +85,8 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-DoA-Y6CJ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-C-Lljo0v.css">
+  <script type="module" crossorigin src="./assets/main-BD4_OHgf.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-I19aisIC.css">
 </head>
 
 <body>
@@ -121,7 +121,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">5p</span>
+            <span id="msdVersionValue" class="msd-version-value">5r</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -206,10 +206,10 @@
 
       <!-- MODULE 7: COMIC CONTROLLER CELL (TOGGLES FOR COMIC HERO FRAME) -->
       <div id="msdCellComicCtrl" class="msd-cell">
-        <section id="msdModuleComicCtrl" class="msd-module msd-module-comic-ctrl" aria-label="Comic Controller">
+        <section id="msdModuleComicCtrl" class="msd-module msd-module-comic-ctrl" aria-label="Comics Controller">
           <div class="msd-ctrl-list">
-            <div class="msd-ctrl-row" id="msdComicHeroToggleRow">
-              <span class="msd-ctrl-label">HERO COVER</span>
+            <div class="msd-ctrl-row msd-ctrl-toggle-row" id="msdComicHeroToggleRow">
+              <span class="msd-ctrl-label">ON / OFF</span>
               <button
                 id="msdComicHeroToggle"
                 class="msd-toggle-switch is-on"
@@ -221,24 +221,22 @@
                 <span class="msd-toggle-thumb" aria-hidden="true"></span>
               </button>
             </div>
-            <div class="msd-ctrl-row msd-ctrl-actions-row">
-              <div class="msd-ctrl-nav-pair" aria-label="Browse comic covers">
-                <button
-                  id="msdComicPrevBtn"
-                  class="msd-ctrl-arrow-btn"
-                  type="button"
-                  aria-label="Previous comic cover"
-                  title="Previous cover"
-                  disabled
-                >&#8592;</button>
-                <button
-                  id="msdComicNextBtn"
-                  class="msd-ctrl-arrow-btn"
-                  type="button"
-                  aria-label="Next comic cover"
-                  title="Next cover"
-                >&#8594;</button>
-              </div>
+            <div class="msd-ctrl-trio" aria-label="Comic cover controls">
+              <button
+                id="msdComicPrevBtn"
+                class="msd-ctrl-arrow-btn"
+                type="button"
+                aria-label="Previous comic cover"
+                title="Previous cover"
+                disabled
+              >&#8592;</button>
+              <button
+                id="msdComicNextBtn"
+                class="msd-ctrl-arrow-btn"
+                type="button"
+                aria-label="Next comic cover"
+                title="Next cover"
+              >&#8594;</button>
               <button
                 id="msdComicBlackballBtn"
                 class="msd-ctrl-blackball-btn"

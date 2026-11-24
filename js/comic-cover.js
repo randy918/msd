@@ -38,34 +38,65 @@ function getTodayKey() {
 }
 
 /**
- * Pick a deterministic (series, issueNumber) from the curated ranges for a given seed.
+ * Build a weighted per-issue bucket table where every individual issue starts
+ * equal (weight = 1), and DC issues get `dcIssueWeight` (e.g. 2x per issue).
  */
-function pickIssueForSeed(seriesList, seedOffset = 0) {
-  if (!Array.isArray(seriesList) || seriesList.length === 0) return null;
+function buildWeightedIssuePool(seriesList, dcIssueWeight = 2) {
+  if (!Array.isArray(seriesList) || seriesList.length === 0) {
+    return { buckets: [], totalWeight: 0 };
+  }
+  const dcWeight = Math.max(0.1, Number(dcIssueWeight) || 1);
+  let totalWeight = 0;
 
-  let totalIssues = 0;
   const buckets = seriesList.map((s) => {
     const start = Math.max(1, Number(s.startIssue) || 1);
     const end   = Math.max(start, Number(s.endIssue) || start);
     const count = end - start + 1;
-    const bucket = { series: s, start, count, offset: totalIssues };
-    totalIssues += count;
+    const isDc  = String(s.publisher || '').trim().toUpperCase() === 'DC';
+    const perIssueWeight = isDc ? dcWeight : 1;
+    const bucketWeight = count * perIssueWeight;
+    const bucket = {
+      series: s,
+      start,
+      count,
+      perIssueWeight,
+      offset: totalWeight,
+      bucketWeight
+    };
+    totalWeight += bucketWeight;
     return bucket;
   });
 
-  if (totalIssues <= 0) return null;
-  const hash = hashString(`${getTodayKey()}::${seedOffset}`);
-  const target = hash % totalIssues;
+  return { buckets, totalWeight };
+}
 
-  for (const b of buckets) {
-    if (target < b.offset + b.count) {
+function drawFromWeightedPool(pool, ticketFloat) {
+  if (!pool || pool.totalWeight <= 0 || pool.buckets.length === 0) return null;
+  const target = ((ticketFloat % pool.totalWeight) + pool.totalWeight) % pool.totalWeight;
+
+  for (const b of pool.buckets) {
+    if (target < b.offset + b.bucketWeight) {
+      const localWeight = target - b.offset;
+      const issueIdx = Math.min(b.count - 1, Math.floor(localWeight / b.perIssueWeight));
       return {
         series: b.series,
-        issueNumber: b.start + (target - b.offset)
+        issueNumber: b.start + issueIdx
       };
     }
   }
-  return { series: buckets[0].series, issueNumber: buckets[0].start };
+  const last = pool.buckets[pool.buckets.length - 1];
+  return { series: last.series, issueNumber: last.start };
+}
+
+/**
+ * Pick a deterministic (series, issueNumber) from the weighted per-issue pool for a given seed.
+ */
+function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2) {
+  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight);
+  if (pool.totalWeight <= 0) return null;
+  const hash = hashString(`${getTodayKey()}::${seedOffset}`);
+  const fraction = hash / 4294967296; // [0, 1)
+  return drawFromWeightedPool(pool, fraction * pool.totalWeight);
 }
 
 /**
@@ -137,6 +168,7 @@ export function initComicCoverModule(config = {}) {
     jsonUrl = DEFAULT_JSON_URL,
     autoAdvanceMs = 30000,
     noDupHistorySize = 30,
+    dcIssueWeight = 2,
     colorShiftDurationMs = 1500,
     cellEl = document.getElementById('msdCellComic'),
     moduleEl = document.getElementById('msdModuleComic'),
@@ -439,36 +471,34 @@ export function initComicCoverModule(config = {}) {
   }
 
   function pickRandomIssue() {
-    if (curatedSeries.length === 0) return null;
+    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight);
+    if (pool.totalWeight <= 0) return null;
     const recentSet = new Set(recentKeys.slice(-noDupHistorySize));
 
-    // Pass 1: avoid BOTH blackballed covers AND the last 30 displayed covers
-    for (let i = 0; i < 60; i++) {
-      const series = curatedSeries[Math.floor(Math.random() * curatedSeries.length)];
-      const start = Math.max(1, Number(series.startIssue) || 1);
-      const end   = Math.max(start, Number(series.endIssue) || start);
-      const issueNumber = start + Math.floor(Math.random() * (end - start + 1));
-      const key = makeCoverKey(series.title, issueNumber);
+    // Pass 1: true per-issue weighted draw (DC = dcIssueWeight x), avoiding blackball + last 30
+    for (let i = 0; i < 80; i++) {
+      const drawn = drawFromWeightedPool(pool, Math.random() * pool.totalWeight);
+      if (!drawn) continue;
+      const key = makeCoverKey(drawn.series.title, drawn.issueNumber);
       if (!blackballSet.has(key) && !recentSet.has(key)) {
-        return { series, issueNumber, key };
+        return { ...drawn, key };
       }
     }
 
-    // Pass 2 (fallback if pool < 30): still strictly honor blackball
-    for (let i = 0; i < 40; i++) {
-      const series = curatedSeries[Math.floor(Math.random() * curatedSeries.length)];
-      const start = Math.max(1, Number(series.startIssue) || 1);
-      const end   = Math.max(start, Number(series.endIssue) || start);
-      const issueNumber = start + Math.floor(Math.random() * (end - start + 1));
-      const key = makeCoverKey(series.title, issueNumber);
+    // Pass 2 (fallback if eligible pool < 30): still strictly honor blackball
+    for (let i = 0; i < 50; i++) {
+      const drawn = drawFromWeightedPool(pool, Math.random() * pool.totalWeight);
+      if (!drawn) continue;
+      const key = makeCoverKey(drawn.series.title, drawn.issueNumber);
       if (!blackballSet.has(key)) {
-        return { series, issueNumber, key };
+        return { ...drawn, key };
       }
     }
 
-    const fallback = curatedSeries[0];
-    const num = Math.max(1, Number(fallback.startIssue) || 1);
-    return { series: fallback, issueNumber: num, key: makeCoverKey(fallback.title, num) };
+    const fallback = drawFromWeightedPool(pool, Math.random() * pool.totalWeight);
+    return fallback
+      ? { ...fallback, key: makeCoverKey(fallback.series.title, fallback.issueNumber) }
+      : null;
   }
 
   async function showHistoryEntry(idx) {
@@ -499,7 +529,7 @@ export function initComicCoverModule(config = {}) {
         if (random || attempt > 0) {
           pick = pickRandomIssue();
         } else {
-          const seeded = pickIssueForSeed(curatedSeries, offset);
+          const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight);
           if (seeded) {
             const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
             if (!blackballSet.has(k) && !recentKeys.includes(k)) {

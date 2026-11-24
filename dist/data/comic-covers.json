@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-23 09:07 pm CST",
+    "lastUpdated": "2026-11-23 09:49 pm CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -38,7 +38,7 @@
       "title": "Batman",
       "publisher": "DC",
       "startYear": 1940,
-      "startIssue": 120,
+      "startIssue": 157,
       "endIssue": 260
     },
     {
@@ -105,6 +105,13 @@
       "endIssue": 100
     },
     {
+      "title": "Mister Miracle",
+      "publisher": "DC",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 18
+    },
+    {
       "title": "Monsters Unleashed!",
       "publisher": "Marvel",
       "startYear": 1973,
@@ -166,6 +173,20 @@
       "startYear": 1959,
       "startIssue": 105,
       "endIssue": 215
+    },
+    {
+      "title": "The Forever People",
+      "publisher": "DC",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
+      "title": "The New Gods",
+      "publisher": "DC",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 11
     },
     {
       "title": "Thor",

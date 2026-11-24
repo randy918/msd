@@ -87,6 +87,7 @@
   --msd-ctrl-row-sp: var(--mobile-ctrl-row-sp, 2vw);
   --msd-ctrl-switch-w: var(--mobile-ctrl-switch-w, 6.4vw);
   --msd-ctrl-switch-h: var(--mobile-ctrl-switch-h, 3.4vw);
+  --msd-ctrl-toggle-sp: var(--mobile-ctrl-toggle-sp, 1.7vw);
   --msd-ctrl-btn-size: var(--mobile-ctrl-btn-size, 4.4vw);
   --msd-ctrl-btn-gap: var(--mobile-ctrl-btn-gap, 1.1vw);
 }
@@ -177,6 +178,7 @@
     --msd-ctrl-row-sp: var(--desktop-ctrl-row-sp, 1vw);
     --msd-ctrl-switch-w: var(--desktop-ctrl-switch-w, 3.1vw);
     --msd-ctrl-switch-h: var(--desktop-ctrl-switch-h, 1.65vw);
+    --msd-ctrl-toggle-sp: var(--desktop-ctrl-toggle-sp, 0.85vw);
     --msd-ctrl-btn-size: var(--desktop-ctrl-btn-size, 2.1vw);
     --msd-ctrl-btn-gap: var(--desktop-ctrl-btn-gap, 0.55vw);
   }
@@ -922,28 +924,33 @@
    MODULE 7: COMIC CONTROLLER CELL (TOGGLES & SWITCHES)
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-module-comic-ctrl {
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
 .msd-ctrl-list {
   width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: space-between;
 }
 
 .msd-ctrl-row {
-  display: flex;
+  display: inline-flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  justify-content: flex-start;
   cursor: pointer;
 }
 
 .msd-ctrl-row + .msd-ctrl-row {
   margin-top: var(--msd-ctrl-row-sp, 1vw);
+}
+
+.msd-ctrl-toggle-row .msd-toggle-switch {
+  margin-left: var(--msd-ctrl-toggle-sp, 0.85vw);
 }
 
 .msd-ctrl-label {
@@ -998,14 +1005,15 @@
   );
 }
 
-.msd-ctrl-actions-row {
-  cursor: default;
-}
-
-.msd-ctrl-nav-pair {
+.msd-ctrl-trio {
+  margin-top: auto;
   display: inline-flex;
   flex-direction: row;
   align-items: center;
+}
+
+.msd-ctrl-trio > button + button {
+  margin-left: var(--msd-ctrl-btn-gap, 0.55vw);
 }
 
 .msd-ctrl-arrow-btn {
@@ -1024,10 +1032,6 @@
   padding: 0;
   cursor: pointer;
   transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-}
-
-.msd-ctrl-arrow-btn + .msd-ctrl-arrow-btn {
-  margin-left: var(--msd-ctrl-btn-gap, 0.55vw);
 }
 
 .msd-ctrl-arrow-btn:hover:not(:disabled) {
