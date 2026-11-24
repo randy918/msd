@@ -40,8 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$cacheDir    = __DIR__ . '/cache/comics';
-$volumesFile = $cacheDir . '/volumes.json';
+$cacheDir      = __DIR__ . '/cache/comics';
+$volumesFile   = $cacheDir . '/volumes.json';
+$blackballFile = $cacheDir . '/blackball.json';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
 }
@@ -50,6 +51,32 @@ function jsonOut(array $payload, int $status = 200): void {
     http_response_code($status);
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     exit;
+}
+
+// Persistent Blackball endpoints (list / add / remove) — 0 Comic Vine API calls
+if (isset($_GET['blackball'])) {
+    $action = strtolower(trim((string)$_GET['blackball']));
+    $list = is_file($blackballFile) ? (json_decode((string)file_get_contents($blackballFile), true) ?: []) : [];
+    if (!is_array($list)) $list = [];
+
+    if ($action === 'add') {
+        $key = trim((string)($_GET['key'] ?? ''));
+        if ($key !== '' && !in_array($key, $list, true)) {
+            $list[] = $key;
+            sort($list, SORT_NATURAL | SORT_FLAG_CASE);
+            @file_put_contents($blackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
+    } elseif ($action === 'remove') {
+        $key = trim((string)($_GET['key'] ?? ''));
+        $list = array_values(array_filter($list, static fn($item) => $item !== $key));
+        @file_put_contents($blackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    jsonOut([
+        'ok'        => true,
+        'count'     => count($list),
+        'blackball' => $list,
+    ]);
 }
 
 if (isset($_GET['status'])) {

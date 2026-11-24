@@ -132,21 +132,52 @@ function buildPreviewCoverDataUrl(title, issueNumber, publisher = 'DC') {
 export function initComicCoverModule(config = {}) {
   const {
     enabled = true,
+    defaultVisible = true,
     proxyUrl = DEFAULT_PROXY_URL,
     jsonUrl = DEFAULT_JSON_URL,
-    autoAdvanceMs = 20000,
+    autoAdvanceMs = 30000,
+    noDupHistorySize = 30,
     colorShiftDurationMs = 1500,
     cellEl = document.getElementById('msdCellComic'),
     moduleEl = document.getElementById('msdModuleComic'),
     imgEl = document.getElementById('msdComicImg'),
     glowWrapEl = document.getElementById('msdComicGlow'),
     glowImgEl = document.getElementById('msdComicGlowImg'),
-    titleEl = document.getElementById('msdComicTitle')
+    titleEl = document.getElementById('msdComicTitle'),
+    heroToggleBtn = document.getElementById('msdComicHeroToggle'),
+    heroToggleRow = document.getElementById('msdComicHeroToggleRow'),
+    prevBtn = document.getElementById('msdComicPrevBtn'),
+    nextBtn = document.getElementById('msdComicNextBtn'),
+    blackballBtn = document.getElementById('msdComicBlackballBtn')
   } = config;
 
   if (!enabled || !cellEl || !moduleEl || !imgEl) {
-    return { nextCover: () => {} };
+    return { nextCover: () => {}, prevCover: () => {}, setHeroVisible: () => {} };
   }
+
+  const STORAGE_KEY_VISIBLE   = 'msd_comic_hero_visible';
+  const STORAGE_KEY_BLACKBALL = 'msd_comic_blackball';
+  const STORAGE_KEY_RECENT    = 'msd_comic_recent_30';
+
+  let isHeroVisible = defaultVisible;
+  let blackballSet = new Set();
+  let recentKeys = [];
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_VISIBLE);
+    if (saved === '0') isHeroVisible = false;
+    else if (saved === '1') isHeroVisible = true;
+
+    const savedBlackball = JSON.parse(localStorage.getItem(STORAGE_KEY_BLACKBALL) || '[]');
+    if (Array.isArray(savedBlackball)) {
+      blackballSet = new Set(savedBlackball.map(String));
+    }
+
+    const savedRecent = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENT) || '[]');
+    if (Array.isArray(savedRecent)) {
+      recentKeys = savedRecent.map(String).slice(-noDupHistorySize);
+    }
+  } catch (_) {}
 
   let curatedSeries = [];
   let currentSeedOffset = 0;
@@ -154,7 +185,9 @@ export function initComicCoverModule(config = {}) {
   let isLoadingCover = false;
   let hasShownInitial = false;
   let autoAdvanceTimerId = null;
-  let lastPickedKey = '';
+  let hideTimerId = null;
+  let displayHistory = []; // [{ key, title, issueNumber, label, imageUrl }]
+  let historyIndex = -1;
 
   /**
    * Dynamically size `grid-row: span N` on desktop so the naturally tall
@@ -353,21 +386,103 @@ export function initComicCoverModule(config = {}) {
     }
   }
 
+  function makeCoverKey(title, issueNumber) {
+    return `${String(title || '').trim().toLowerCase()}#${String(issueNumber || '').trim()}`;
+  }
+
+  function saveBlackballLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY_BLACKBALL, JSON.stringify(Array.from(blackballSet)));
+    } catch (_) {}
+  }
+
+  function recordRecentKey(key) {
+    if (!key) return;
+    recentKeys = recentKeys.filter((k) => k !== key);
+    recentKeys.push(key);
+    if (recentKeys.length > noDupHistorySize) {
+      recentKeys = recentKeys.slice(-noDupHistorySize);
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY_RECENT, JSON.stringify(recentKeys));
+    } catch (_) {}
+  }
+
+  function syncNavButtons() {
+    if (prevBtn) {
+      prevBtn.disabled = historyIndex <= 0;
+    }
+    if (blackballBtn) {
+      blackballBtn.disabled = !isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex];
+    }
+  }
+
+  async function syncServerBlackball() {
+    if (!proxyUrl) return;
+    try {
+      const res = await fetch(`${proxyUrl}?blackball=list&_t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.blackball)) {
+        data.blackball.forEach((k) => blackballSet.add(String(k)));
+        saveBlackballLocal();
+      }
+    } catch (_) {}
+  }
+
+  async function pushServerBlackball(key) {
+    if (!proxyUrl || !key) return;
+    try {
+      const qs = new URLSearchParams({ blackball: 'add', key });
+      await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+    } catch (_) {}
+  }
+
   function pickRandomIssue() {
     if (curatedSeries.length === 0) return null;
-    for (let i = 0; i < 6; i++) {
+    const recentSet = new Set(recentKeys.slice(-noDupHistorySize));
+
+    // Pass 1: avoid BOTH blackballed covers AND the last 30 displayed covers
+    for (let i = 0; i < 60; i++) {
       const series = curatedSeries[Math.floor(Math.random() * curatedSeries.length)];
       const start = Math.max(1, Number(series.startIssue) || 1);
       const end   = Math.max(start, Number(series.endIssue) || start);
       const issueNumber = start + Math.floor(Math.random() * (end - start + 1));
-      const key = `${series.title}#${issueNumber}`;
-      if (key !== lastPickedKey) {
-        lastPickedKey = key;
-        return { series, issueNumber };
+      const key = makeCoverKey(series.title, issueNumber);
+      if (!blackballSet.has(key) && !recentSet.has(key)) {
+        return { series, issueNumber, key };
       }
     }
+
+    // Pass 2 (fallback if pool < 30): still strictly honor blackball
+    for (let i = 0; i < 40; i++) {
+      const series = curatedSeries[Math.floor(Math.random() * curatedSeries.length)];
+      const start = Math.max(1, Number(series.startIssue) || 1);
+      const end   = Math.max(start, Number(series.endIssue) || start);
+      const issueNumber = start + Math.floor(Math.random() * (end - start + 1));
+      const key = makeCoverKey(series.title, issueNumber);
+      if (!blackballSet.has(key)) {
+        return { series, issueNumber, key };
+      }
+    }
+
     const fallback = curatedSeries[0];
-    return { series: fallback, issueNumber: Math.max(1, Number(fallback.startIssue) || 1) };
+    const num = Math.max(1, Number(fallback.startIssue) || 1);
+    return { series: fallback, issueNumber: num, key: makeCoverKey(fallback.title, num) };
+  }
+
+  async function showHistoryEntry(idx) {
+    if (idx < 0 || idx >= displayHistory.length || isLoadingCover) return;
+    isLoadingCover = true;
+    try {
+      const entry = displayHistory[idx];
+      historyIndex = idx;
+      syncNavButtons();
+      await displayCoverWithColorShift(entry.imageUrl, entry.label);
+    } finally {
+      isLoadingCover = false;
+      syncNavButtons();
+    }
   }
 
   async function loadCover({ random = false, offset = 0 } = {}) {
@@ -375,17 +490,27 @@ export function initComicCoverModule(config = {}) {
     isLoadingCover = true;
 
     try {
-      // Try up to 3 curated picks in case an issue lacks a cover scan
+      // Try up to 4 curated picks in case an issue lacks a cover scan or is blackballed
       let chosen = null;
       let liveData = null;
 
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const pick = random
-          ? pickRandomIssue()
-          : pickIssueForSeed(curatedSeries, offset + attempt * 17);
+      for (let attempt = 0; attempt < 4; attempt++) {
+        let pick = null;
+        if (random || attempt > 0) {
+          pick = pickRandomIssue();
+        } else {
+          const seeded = pickIssueForSeed(curatedSeries, offset);
+          if (seeded) {
+            const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
+            if (!blackballSet.has(k) && !recentKeys.includes(k)) {
+              pick = { ...seeded, key: k };
+            } else {
+              pick = pickRandomIssue();
+            }
+          }
+        }
         if (!pick) break;
         chosen = pick;
-        lastPickedKey = `${pick.series.title}#${pick.issueNumber}`;
         const result = await fetchIssueFromProxy(pick.series, pick.issueNumber);
         if (result) {
           liveData = result;
@@ -393,25 +518,127 @@ export function initComicCoverModule(config = {}) {
         }
       }
 
+      let imageUrl = '';
+      let label = '';
+      let entryKey = '';
+
       if (liveData) {
         const datePart = formatCoverDate(liveData.coverDate);
-        const label = datePart
+        label = datePart
           ? `${liveData.title} #${liveData.issueNumber} · ${datePart}`
           : `${liveData.title} #${liveData.issueNumber}`;
+        imageUrl = liveData.imageUrl;
+        entryKey = chosen?.key || makeCoverKey(liveData.title, liveData.issueNumber);
         console.log(`🦸 MSD Comic Cover: ${label} (${liveData.cached ? 'cached' : 'live'})`);
-        await displayCoverWithColorShift(liveData.imageUrl, label);
       } else if (chosen) {
-        const previewUrl = buildPreviewCoverDataUrl(
+        imageUrl = buildPreviewCoverDataUrl(
           chosen.series.title,
           chosen.issueNumber,
           chosen.series.publisher
         );
-        const label = `${chosen.series.title} #${chosen.issueNumber}`;
-        await displayCoverWithColorShift(previewUrl, label);
+        label = `${chosen.series.title} #${chosen.issueNumber}`;
+        entryKey = chosen.key;
+      }
+
+      if (imageUrl) {
+        const shown = await displayCoverWithColorShift(imageUrl, label);
+        if (shown) {
+          recordRecentKey(entryKey);
+          // If we had stepped backward and now advance to a brand new cover, trim forward branch
+          if (historyIndex < displayHistory.length - 1) {
+            displayHistory = displayHistory.slice(0, historyIndex + 1);
+          }
+          displayHistory.push({
+            key: entryKey,
+            label,
+            imageUrl
+          });
+          if (displayHistory.length > 60) {
+            displayHistory = displayHistory.slice(-60);
+          }
+          historyIndex = displayHistory.length - 1;
+          syncNavButtons();
+        }
       }
     } finally {
       isLoadingCover = false;
+      syncNavButtons();
     }
+  }
+
+  function stepBackward() {
+    if (!isHeroVisible || historyIndex <= 0 || isLoadingCover) return;
+    showHistoryEntry(historyIndex - 1);
+    scheduleAutoAdvance();
+  }
+
+  function stepForward() {
+    if (!isHeroVisible || isLoadingCover) return;
+    if (historyIndex < displayHistory.length - 1) {
+      showHistoryEntry(historyIndex + 1);
+    } else {
+      currentSeedOffset += 1;
+      loadCover({ random: true });
+    }
+    scheduleAutoAdvance();
+  }
+
+  function blackballCurrentCover() {
+    if (!isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex]) return;
+    const current = displayHistory[historyIndex];
+    blackballSet.add(current.key);
+    saveBlackballLocal();
+    pushServerBlackball(current.key);
+    console.log(`🎱 Blackballed comic cover: ${current.label} (${current.key})`);
+
+    if (blackballBtn) {
+      blackballBtn.classList.remove('is-pulsing');
+      void blackballBtn.offsetWidth;
+      blackballBtn.classList.add('is-pulsing');
+    }
+
+    // Remove the blackballed cover from browsing history and immediately advance
+    displayHistory.splice(historyIndex, 1);
+    historyIndex = Math.min(historyIndex - 1, displayHistory.length - 1);
+    syncNavButtons();
+    loadCover({ random: true });
+    scheduleAutoAdvance();
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepBackward();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepForward();
+    });
+  }
+
+  if (blackballBtn) {
+    blackballBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      blackballCurrentCover();
+    });
+  }
+
+  // Console helper for inspecting or managing blackballed comic covers
+  if (typeof window !== 'undefined') {
+    window.msdComicBlackball = {
+      list: () => Array.from(blackballSet),
+      remove: (key) => {
+        blackballSet.delete(String(key));
+        saveBlackballLocal();
+      },
+      clear: () => {
+        blackballSet.clear();
+        saveBlackballLocal();
+      }
+    };
   }
 
   function scheduleAutoAdvance() {
@@ -419,14 +646,81 @@ export function initComicCoverModule(config = {}) {
       clearInterval(autoAdvanceTimerId);
       autoAdvanceTimerId = null;
     }
-    if (!autoAdvanceMs || autoAdvanceMs <= 0) return;
+    if (!isHeroVisible || !autoAdvanceMs || autoAdvanceMs <= 0) return;
     autoAdvanceTimerId = setInterval(() => {
-      if (document.hidden || isLoadingCover) return;
+      if (!isHeroVisible || document.hidden || isLoadingCover) return;
       loadCover({ random: true });
     }, autoAdvanceMs);
   }
 
+  function syncToggleUI() {
+    if (!heroToggleBtn) return;
+    heroToggleBtn.classList.toggle('is-on', isHeroVisible);
+    heroToggleBtn.setAttribute('aria-checked', isHeroVisible ? 'true' : 'false');
+  }
+
+  function setHeroVisible(visible, { immediate = false } = {}) {
+    isHeroVisible = Boolean(visible);
+    syncToggleUI();
+    try {
+      localStorage.setItem(STORAGE_KEY_VISIBLE, isHeroVisible ? '1' : '0');
+    } catch (_) {}
+
+    if (hideTimerId) {
+      clearTimeout(hideTimerId);
+      hideTimerId = null;
+    }
+
+    if (isHeroVisible) {
+      cellEl.classList.remove('is-hidden');
+      cellEl.setAttribute('aria-hidden', 'false');
+      if (immediate) {
+        cellEl.classList.add('is-visible');
+      } else {
+        void cellEl.offsetWidth;
+        requestAnimationFrame(() => {
+          cellEl.classList.add('is-visible');
+          syncComicGridRowSpan();
+        });
+      }
+      if (!hasShownInitial && curatedSeries.length > 0) {
+        loadCover({ random: false, offset: currentSeedOffset });
+      }
+      scheduleAutoAdvance();
+    } else {
+      scheduleAutoAdvance(); // pauses timer while hidden
+      cellEl.setAttribute('aria-hidden', 'true');
+      cellEl.classList.remove('is-visible');
+      if (immediate) {
+        cellEl.classList.add('is-hidden');
+      } else {
+        hideTimerId = setTimeout(() => {
+          cellEl.classList.add('is-hidden');
+          hideTimerId = null;
+        }, 680);
+      }
+    }
+  }
+
+  if (heroToggleBtn) {
+    heroToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setHeroVisible(!isHeroVisible);
+    });
+  }
+  if (heroToggleRow) {
+    heroToggleRow.addEventListener('click', (e) => {
+      if (e.target === heroToggleBtn || heroToggleBtn?.contains(e.target)) return;
+      e.stopPropagation();
+      setHeroVisible(!isHeroVisible);
+    });
+  }
+
   async function bootstrap() {
+    setHeroVisible(isHeroVisible, { immediate: true });
+    syncNavButtons();
+    await syncServerBlackball();
+
     try {
       const res = await fetch(`${jsonUrl}?_t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
@@ -444,15 +738,16 @@ export function initComicCoverModule(config = {}) {
       curatedSeries = [{ title: 'Action Comics', publisher: 'DC', startYear: 1938, startIssue: 250, endIssue: 500 }];
     }
 
-    await loadCover({ random: false, offset: currentSeedOffset });
-    scheduleAutoAdvance();
+    if (isHeroVisible) {
+      await loadCover({ random: false, offset: currentSeedOffset });
+      scheduleAutoAdvance();
+    }
   }
 
-  // Click cover to cycle immediately to a random Silver Age cover & reset the 20s timer
+  // Click cover to cycle immediately to a random Silver Age cover & reset the 30s timer
   moduleEl.addEventListener('click', () => {
-    currentSeedOffset += 1;
-    loadCover({ random: true });
-    scheduleAutoAdvance();
+    if (!isHeroVisible) return;
+    stepForward();
   });
 
   // Re-sync dense grid row span whenever the image loads or window resizes
@@ -462,10 +757,9 @@ export function initComicCoverModule(config = {}) {
   bootstrap();
 
   return {
-    nextCover: () => {
-      currentSeedOffset += 1;
-      loadCover({ random: true });
-      scheduleAutoAdvance();
-    }
+    nextCover: stepForward,
+    prevCover: stepBackward,
+    blackballCurrentCover,
+    setHeroVisible
   };
 }

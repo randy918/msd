@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-23 08:57 pm CST",
+    "lastUpdated": "2026-11-23 09:07 pm CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -63,6 +63,13 @@
       "endIssue": 450
     },
     {
+      "title": "Dracula Lives!",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 13
+    },
+    {
       "title": "Fantastic Four",
       "publisher": "Marvel",
       "startYear": 1961,
@@ -96,6 +103,13 @@
       "startYear": 1960,
       "startIssue": 1,
       "endIssue": 100
+    },
+    {
+      "title": "Monsters Unleashed!",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 11
     },
     {
       "title": "Showcase",
@@ -138,6 +152,13 @@
       "startYear": 1959,
       "startIssue": 39,
       "endIssue": 99
+    },
+    {
+      "title": "Tales of the Zombie",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 10
     },
     {
       "title": "The Flash",

@@ -80,6 +80,15 @@
   /* Module 6: Comic Cover of the Day (m) */
   --msd-comic-glow-blur: var(--mobile-comic-glow-blur, 4.5vw);
   --msd-comic-glow-opacity: var(--mobile-comic-glow-opacity, 0.85);
+
+  /* Module 7: Comic Controller Cell (m) */
+  --msd-ctrl-label-size: var(--mobile-ctrl-label-size, 2vw);
+  --msd-ctrl-label-kerning: var(--mobile-ctrl-label-kerning, 0.28vw);
+  --msd-ctrl-row-sp: var(--mobile-ctrl-row-sp, 2vw);
+  --msd-ctrl-switch-w: var(--mobile-ctrl-switch-w, 6.4vw);
+  --msd-ctrl-switch-h: var(--mobile-ctrl-switch-h, 3.4vw);
+  --msd-ctrl-btn-size: var(--mobile-ctrl-btn-size, 4.4vw);
+  --msd-ctrl-btn-gap: var(--mobile-ctrl-btn-gap, 1.1vw);
 }
 
 @media (min-width: 1024px) {
@@ -161,6 +170,15 @@
     /* Module 6: Comic Cover of the Day (d) */
     --msd-comic-glow-blur: var(--desktop-comic-glow-blur, 3vw);
     --msd-comic-glow-opacity: var(--desktop-comic-glow-opacity, 0.85);
+
+    /* Module 7: Comic Controller Cell (d) */
+    --msd-ctrl-label-size: var(--desktop-ctrl-label-size, 0.95vw);
+    --msd-ctrl-label-kerning: var(--desktop-ctrl-label-kerning, 0.16vw);
+    --msd-ctrl-row-sp: var(--desktop-ctrl-row-sp, 1vw);
+    --msd-ctrl-switch-w: var(--desktop-ctrl-switch-w, 3.1vw);
+    --msd-ctrl-switch-h: var(--desktop-ctrl-switch-h, 1.65vw);
+    --msd-ctrl-btn-size: var(--desktop-ctrl-btn-size, 2.1vw);
+    --msd-ctrl-btn-gap: var(--desktop-ctrl-btn-gap, 0.55vw);
   }
 }
 
@@ -795,6 +813,16 @@
   grid-column: span 2;
   grid-row: span var(--msd-comic-row-span, 1);
   overflow: visible;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-cell-comic.is-visible {
+  opacity: 1;
+}
+
+.msd-cell-comic.is-hidden {
+  display: none;
 }
 
 .msd-comic-stage {
@@ -888,4 +916,169 @@
 .msd-color-shifting {
   transition: none !important;
   animation: msd-color-shift-swap var(--msd-comic-color-shift-duration, 1.5s) ease-in-out !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 7: COMIC CONTROLLER CELL (TOGGLES & SWITCHES)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-comic-ctrl {
+  justify-content: center;
+}
+
+.msd-ctrl-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.msd-ctrl-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+}
+
+.msd-ctrl-row + .msd-ctrl-row {
+  margin-top: var(--msd-ctrl-row-sp, 1vw);
+}
+
+.msd-ctrl-label {
+  font-family: var(--msd-ctrl-label-font-style, "wide"), sans-serif;
+  font-size: var(--msd-ctrl-label-size, 0.95vw);
+  letter-spacing: var(--msd-ctrl-label-kerning, 0.16vw);
+  color: var(--msd-ctrl-label-color, rgba(255, 255, 255, 0.78));
+  text-transform: uppercase;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-toggle-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--msd-ctrl-switch-w, 3.1vw);
+  height: var(--msd-ctrl-switch-h, 1.65vw);
+  border-radius: 99vw;
+  border: 0.08vw solid rgba(255, 255, 255, 0.22);
+  background: var(--msd-ctrl-track-off-bg, rgba(255, 255, 255, 0.16));
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.msd-toggle-switch.is-on {
+  background: var(--msd-ctrl-track-on-bg, var(--msd-highlight-color, #0f62fe));
+  border-color: transparent;
+}
+
+.msd-toggle-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--msd-ctrl-switch-h, 1.65vw) * 0.14);
+  width: calc(var(--msd-ctrl-switch-h, 1.65vw) * 0.72);
+  height: calc(var(--msd-ctrl-switch-h, 1.65vw) * 0.72);
+  border-radius: 50%;
+  background: var(--msd-ctrl-thumb-color, #ffffff);
+  box-shadow: 0 0.12vw 0.35vw rgba(0, 0, 0, 0.4);
+  transform: translate(0, -50%);
+  transition: transform 0.24s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.msd-toggle-switch.is-on .msd-toggle-thumb {
+  transform: translate(
+    calc(var(--msd-ctrl-switch-w, 3.1vw) - var(--msd-ctrl-switch-h, 1.65vw)),
+    -50%
+  );
+}
+
+.msd-ctrl-actions-row {
+  cursor: default;
+}
+
+.msd-ctrl-nav-pair {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.msd-ctrl-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--msd-ctrl-btn-size, 2.1vw);
+  height: var(--msd-ctrl-btn-size, 2.1vw);
+  border-radius: 50%;
+  border: 0.08vw solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: "medium", sans-serif;
+  font-size: calc(var(--msd-ctrl-btn-size, 2.1vw) * 0.56);
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.msd-ctrl-arrow-btn + .msd-ctrl-arrow-btn {
+  margin-left: var(--msd-ctrl-btn-gap, 0.55vw);
+}
+
+.msd-ctrl-arrow-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--msd-highlight-color, #0f62fe);
+  color: #ffffff;
+}
+
+.msd-ctrl-arrow-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.msd-ctrl-arrow-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+/* Movies-app glossy 3D Blackball button (permanently ban current cover) */
+.msd-ctrl-blackball-btn {
+  width: var(--msd-ctrl-btn-size, 2.1vw);
+  height: var(--msd-ctrl-btn-size, 2.1vw);
+  border-radius: 50%;
+  border: 0.08vw solid rgba(255, 255, 255, 0.26);
+  background: radial-gradient(circle at 35% 28%, #7a7a7a 0%, #2b2b2b 32%, #0a0a0a 70%, #000000 100%);
+  box-shadow: 0 0.15vw 0.45vw rgba(0, 0, 0, 0.65);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.msd-ctrl-blackball-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.72);
+  transform: scale(1.08);
+  box-shadow: 0 0.2vw 0.65vw rgba(0, 0, 0, 0.85);
+}
+
+.msd-ctrl-blackball-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.msd-ctrl-blackball-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+@keyframes msd-blackball-pulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.msd-ctrl-blackball-btn.is-pulsing {
+  animation: msd-blackball-pulse 0.35s ease-out;
 }

@@ -11,7 +11,7 @@ import { initComicCoverModule } from './comic-cover.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '5l';
+const VERSION_NUMBER = '5p';
 const VERSION_DATE   = '2026-11-23';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -320,9 +320,11 @@ const MOBILE_SUN_BTN_OFFSET          = '1.30vw';                         // EDIT
 
 // 10. Module #6: Silver Age Comic Cover of the Day (2-Wide, Natural Height, Movies-App BlowGlow & Color Shift) (JCV)
 const MSD_COMIC_ENABLED              = true;                             // EDITABLE: Enable/disable Comic Cover of the Day cell
+const MSD_COMIC_HERO_DEFAULT_ON      = true;                             // EDITABLE: Default On/Off state for double-wide comic hero cell
 const MSD_COMIC_PROXY_URL            = 'https://randymillerportfolio.com/api/comic-cover-proxy.php'; // EDITABLE: GoDaddy cached Comic Vine proxy
 const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDITABLE: Curated alphabetical Silver Age ranges JSON
-const MSD_COMIC_AUTO_ADVANCE_SEC     = 20;                               // EDITABLE: Seconds between automatic random cover advances (0 = off)
+const MSD_COMIC_AUTO_ADVANCE_SEC     = 30;                               // EDITABLE: Seconds between automatic random cover advances (0 = off)
+const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers
 const MSD_COMIC_COLOR_SHIFT_MS       = 1500;                             // EDITABLE: Movies-app 360° hue-rotate crossfade duration (ms)
 const MSD_COMIC_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_COMIC_GLOW_SCALE           = '1.12';                           // EDITABLE: External BlowGlow scale (matches Movies app 1.12)
@@ -333,6 +335,27 @@ const DESKTOP_COMIC_GLOW_BLUR        = '3.0vw';                          // EDIT
 const DESKTOP_COMIC_GLOW_OPACITY     = '0.85';                           // EDITABLE (d): External BlowGlow opacity on desktop
 const MOBILE_COMIC_GLOW_BLUR         = '4.5vw';                          // EDITABLE (m): External BlowGlow blur radius on mobile
 const MOBILE_COMIC_GLOW_OPACITY      = '0.85';                           // EDITABLE (m): External BlowGlow opacity on mobile
+
+// 11. Module #7: Comic Controller Cell (Toggles & Switches for Comic Hero Frame) (JCV)
+const MSD_CTRL_LABEL_FONT_STYLE      = 'wide';                           // EDITABLE: Toggle row label font style
+const MSD_CTRL_LABEL_COLOR           = 'rgba(255, 255, 255, 0.78)';      // EDITABLE: Toggle row label color
+const MSD_CTRL_TRACK_OFF_BG          = 'rgba(255, 255, 255, 0.16)';      // EDITABLE: Toggle switch track color when OFF
+const MSD_CTRL_TRACK_ON_BG           = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Toggle switch track color when ON (live Tulsa temp color)
+const MSD_CTRL_THUMB_COLOR           = '#ffffff';                        // EDITABLE: Toggle switch thumb knob color
+const DESKTOP_CTRL_LABEL_SIZE        = '0.95vw';                         // EDITABLE (d): Toggle label font size on desktop
+const DESKTOP_CTRL_LABEL_KERNING     = '0.16vw';                         // EDITABLE (d): Toggle label kerning on desktop
+const DESKTOP_CTRL_ROW_SP            = '1.00vw';                         // EDITABLE (d): Vertical spacing between toggle rows on desktop (+/-)
+const DESKTOP_CTRL_SWITCH_W          = '3.10vw';                         // EDITABLE (d): Toggle switch pill width on desktop
+const DESKTOP_CTRL_SWITCH_H          = '1.65vw';                         // EDITABLE (d): Toggle switch pill height on desktop
+const DESKTOP_CTRL_BTN_SIZE          = '2.10vw';                         // EDITABLE (d): Arrow & Blackball button diameter on desktop
+const DESKTOP_CTRL_BTN_GAP           = '0.55vw';                         // EDITABLE (d): Horizontal spacing between left & right arrows on desktop
+const MOBILE_CTRL_LABEL_SIZE         = '2.00vw';                         // EDITABLE (m): Toggle label font size on mobile
+const MOBILE_CTRL_LABEL_KERNING      = '0.28vw';                         // EDITABLE (m): Toggle label kerning on mobile
+const MOBILE_CTRL_ROW_SP             = '2.00vw';                         // EDITABLE (m): Vertical spacing between toggle rows on mobile (+/-)
+const MOBILE_CTRL_SWITCH_W           = '6.40vw';                         // EDITABLE (m): Toggle switch pill width on mobile
+const MOBILE_CTRL_SWITCH_H           = '3.40vw';                         // EDITABLE (m): Toggle switch pill height on mobile
+const MOBILE_CTRL_BTN_SIZE           = '4.40vw';                         // EDITABLE (m): Arrow & Blackball button diameter on mobile
+const MOBILE_CTRL_BTN_GAP            = '1.10vw';                         // EDITABLE (m): Horizontal spacing between left & right arrows on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -573,6 +596,27 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-comic-glow-opacity',     DESKTOP_COMIC_GLOW_OPACITY);
   root.setProperty('--mobile-comic-glow-blur',         MOBILE_COMIC_GLOW_BLUR);
   root.setProperty('--mobile-comic-glow-opacity',      MOBILE_COMIC_GLOW_OPACITY);
+
+  // Module 7: Comic Controller Cell
+  root.setProperty('--msd-ctrl-label-font-style',      MSD_CTRL_LABEL_FONT_STYLE);
+  root.setProperty('--msd-ctrl-label-color',           MSD_CTRL_LABEL_COLOR);
+  root.setProperty('--msd-ctrl-track-off-bg',          MSD_CTRL_TRACK_OFF_BG);
+  root.setProperty('--msd-ctrl-track-on-bg',           MSD_CTRL_TRACK_ON_BG);
+  root.setProperty('--msd-ctrl-thumb-color',           MSD_CTRL_THUMB_COLOR);
+  root.setProperty('--desktop-ctrl-label-size',        DESKTOP_CTRL_LABEL_SIZE);
+  root.setProperty('--desktop-ctrl-label-kerning',     DESKTOP_CTRL_LABEL_KERNING);
+  root.setProperty('--desktop-ctrl-row-sp',            DESKTOP_CTRL_ROW_SP);
+  root.setProperty('--desktop-ctrl-switch-w',          DESKTOP_CTRL_SWITCH_W);
+  root.setProperty('--desktop-ctrl-switch-h',          DESKTOP_CTRL_SWITCH_H);
+  root.setProperty('--desktop-ctrl-btn-size',          DESKTOP_CTRL_BTN_SIZE);
+  root.setProperty('--desktop-ctrl-btn-gap',           DESKTOP_CTRL_BTN_GAP);
+  root.setProperty('--mobile-ctrl-label-size',         MOBILE_CTRL_LABEL_SIZE);
+  root.setProperty('--mobile-ctrl-label-kerning',      MOBILE_CTRL_LABEL_KERNING);
+  root.setProperty('--mobile-ctrl-row-sp',             MOBILE_CTRL_ROW_SP);
+  root.setProperty('--mobile-ctrl-switch-w',           MOBILE_CTRL_SWITCH_W);
+  root.setProperty('--mobile-ctrl-switch-h',           MOBILE_CTRL_SWITCH_H);
+  root.setProperty('--mobile-ctrl-btn-size',           MOBILE_CTRL_BTN_SIZE);
+  root.setProperty('--mobile-ctrl-btn-gap',            MOBILE_CTRL_BTN_GAP);
 }
 
 applyMsdJcvVariables();
@@ -1280,12 +1324,14 @@ function initMsdDashboard() {
     });
   }
 
-  // Module 6: Silver Age Comic Cover of the Day (2-Wide, Natural Height, BlowGlow + Color Shift)
+  // Module 6 & 7: Silver Age Comic Cover of the Day + Comic Controller Cell
   initComicCoverModule({
     enabled: MSD_COMIC_ENABLED,
+    defaultVisible: MSD_COMIC_HERO_DEFAULT_ON,
     proxyUrl: MSD_COMIC_PROXY_URL,
     jsonUrl: MSD_COMIC_JSON_URL,
     autoAdvanceMs: MSD_COMIC_AUTO_ADVANCE_SEC * 1000,
+    noDupHistorySize: MSD_COMIC_NO_DUP_HISTORY_SIZE,
     colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS
   });
 
