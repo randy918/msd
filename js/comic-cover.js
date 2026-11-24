@@ -38,16 +38,20 @@ function getTodayKey() {
 }
 
 /**
- * Build a weighted per-issue bucket table where every individual issue starts
- * equal (weight = 1), and DC issues get `dcIssueWeight` (e.g. 2x per issue).
+ * Build a weighted per-issue bucket table where:
+ *   - Regular non-DC issue = 1x
+ *   - Regular DC issue     = dcIssueWeight (2x)
+ *   - Any whitelisted cover = superseding whitelistIssueWeight (4x, replacing 1x/2x)
  */
-function buildWeightedIssuePool(seriesList, dcIssueWeight = 2) {
+function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4) {
   if (!Array.isArray(seriesList) || seriesList.length === 0) {
-    return { buckets: [], totalWeight: 0 };
+    return { buckets: [], bonusEntries: [], totalWeight: 0 };
   }
   const dcWeight = Math.max(0.1, Number(dcIssueWeight) || 1);
+  const wlWeight = Math.max(1, Number(whitelistIssueWeight) || 4);
   let totalWeight = 0;
 
+  const seriesByLowerTitle = new Map();
   const buckets = seriesList.map((s) => {
     const start = Math.max(1, Number(s.startIssue) || 1);
     const end   = Math.max(start, Number(s.endIssue) || start);
@@ -58,16 +62,49 @@ function buildWeightedIssuePool(seriesList, dcIssueWeight = 2) {
     const bucket = {
       series: s,
       start,
+      end,
       count,
       perIssueWeight,
       offset: totalWeight,
       bucketWeight
     };
     totalWeight += bucketWeight;
+    seriesByLowerTitle.set(String(s.title || '').trim().toLowerCase(), bucket);
     return bucket;
   });
 
-  return { buckets, totalWeight };
+  // Add exact top-up tickets so every whitelisted cover in the curated pool gets
+  // a superseding total weight of `wlWeight` (e.g. 4x = base 2 + 2 for DC, base 1 + 3 for Marvel)
+  const bonusEntries = [];
+  if (whitelistKeys && whitelistKeys.size > 0) {
+    whitelistKeys.forEach((key) => {
+      const hashIdx = String(key).lastIndexOf('#');
+      if (hashIdx <= 0) return;
+      const titleLower = String(key).slice(0, hashIdx).trim().toLowerCase();
+      const rawIssue   = String(key).slice(hashIdx + 1).trim();
+      const bucket = seriesByLowerTitle.get(titleLower);
+      if (!bucket) return;
+
+      const prefix = bucket.series.issuePrefix ? String(bucket.series.issuePrefix) : '';
+      const numPart = prefix && rawIssue.toUpperCase().startsWith(prefix.toUpperCase())
+        ? parseInt(rawIssue.slice(prefix.length), 10)
+        : parseInt(rawIssue, 10);
+      if (Number.isNaN(numPart) || numPart < bucket.start || numPart > bucket.end) return;
+
+      const extraWeight = Math.max(0, wlWeight - bucket.perIssueWeight);
+      if (extraWeight > 0) {
+        bonusEntries.push({
+          series: bucket.series,
+          issueNumber: prefix ? `${prefix}${numPart}` : numPart,
+          offset: totalWeight,
+          bonusWeight: extraWeight
+        });
+        totalWeight += extraWeight;
+      }
+    });
+  }
+
+  return { buckets, bonusEntries, totalWeight };
 }
 
 function drawFromWeightedPool(pool, ticketFloat) {
@@ -86,6 +123,16 @@ function drawFromWeightedPool(pool, ticketFloat) {
       };
     }
   }
+
+  for (const bonus of (pool.bonusEntries || [])) {
+    if (target < bonus.offset + bonus.bonusWeight) {
+      return {
+        series: bonus.series,
+        issueNumber: bonus.issueNumber
+      };
+    }
+  }
+
   const last = pool.buckets[pool.buckets.length - 1];
   const lastPrefix = last.series.issuePrefix ? String(last.series.issuePrefix) : '';
   return { series: last.series, issueNumber: lastPrefix ? `${lastPrefix}${last.start}` : last.start };
@@ -94,8 +141,8 @@ function drawFromWeightedPool(pool, ticketFloat) {
 /**
  * Pick a deterministic (series, issueNumber) from the weighted per-issue pool for a given seed.
  */
-function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2) {
-  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight);
+function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4) {
+  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight);
   if (pool.totalWeight <= 0) return null;
   const hash = hashString(`${getTodayKey()}::${seedOffset}`);
   const fraction = hash / 4294967296; // [0, 1)
@@ -172,6 +219,7 @@ export function initComicCoverModule(config = {}) {
     autoAdvanceMs = 45000,
     noDupHistorySize = 30,
     dcIssueWeight = 2,
+    whitelistIssueWeight = 4,
     colorShiftDurationMs = 1500,
     cellEl = document.getElementById('msdCellComic'),
     moduleEl = document.getElementById('msdModuleComic'),
@@ -555,8 +603,16 @@ export function initComicCoverModule(config = {}) {
     } catch (_) {}
   }
 
+  function getActiveWhitelistKeySet() {
+    const keys = new Set();
+    whitelistMap.forEach((_, key) => {
+      if (!blackballSet.has(key)) keys.add(key);
+    });
+    return keys;
+  }
+
   function pickRandomIssue() {
-    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight);
+    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight);
     if (pool.totalWeight <= 0) return null;
     const recentSet = new Set(recentKeys.slice(-noDupHistorySize));
 
@@ -679,7 +735,7 @@ export function initComicCoverModule(config = {}) {
         if (random || attempt > 0) {
           pick = pickRandomIssue();
         } else {
-          const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight);
+          const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight);
           if (seeded) {
             const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
             if (!blackballSet.has(k) && !recentKeys.includes(k)) {
@@ -807,7 +863,7 @@ export function initComicCoverModule(config = {}) {
     if (!copyBtn) return;
     const current = historyIndex >= 0 ? displayHistory[historyIndex] : null;
     const matches = isCopiedActive && current && current.key === copiedCoverKey;
-    copyBtn.textContent = matches ? '✓' : 'C';
+    copyBtn.textContent = 'C';
     copyBtn.classList.toggle('is-copied', Boolean(matches));
   }
 
@@ -825,20 +881,30 @@ export function initComicCoverModule(config = {}) {
       return r.blob();
     }
     // 1) Try GoDaddy CORS-safe imageProxy first
+    let lastErr = '';
     try {
       const proxyRes = await fetch(`${proxyUrl}?imageProxy=${encodeURIComponent(imageUrl)}`, { mode: 'cors' });
-      if (proxyRes.ok) {
-        const ct = proxyRes.headers.get('content-type') || '';
-        if (ct.startsWith('image/')) {
-          return await proxyRes.blob();
-        }
+      const ct = proxyRes.headers.get('content-type') || '';
+      if (proxyRes.ok && ct.startsWith('image/')) {
+        return await proxyRes.blob();
       }
-    } catch (_) {}
+      lastErr = `imageProxy HTTP ${proxyRes.status} (${ct || 'no content-type'})`;
+    } catch (e) {
+      lastErr = `imageProxy network error: ${e?.message || e}`;
+    }
 
     // 2) Fallback: try direct CORS fetch from CDN
-    const directRes = await fetch(imageUrl, { mode: 'cors' });
-    if (!directRes.ok) throw new Error(`Cover image fetch HTTP ${directRes.status}`);
-    return await directRes.blob();
+    try {
+      const directRes = await fetch(imageUrl, { mode: 'cors' });
+      if (directRes.ok) {
+        return await directRes.blob();
+      }
+      lastErr += ` | direct HTTP ${directRes.status}`;
+    } catch (e) {
+      lastErr += ` | direct CORS blocked`;
+    }
+
+    throw new Error(lastErr || 'Unable to fetch cover image');
   }
 
   async function buildCurrentCoverPngBlob(imageUrl) {
@@ -910,7 +976,11 @@ export function initComicCoverModule(config = {}) {
         console.log(`📋 Copied full-res comic cover image data to clipboard: ${current.label}`);
         markCopied();
       } catch (err2) {
-        console.warn('📋 Full-res cover image copy failed (make sure comic-cover-proxy.php v1.1 is uploaded):', err, err2);
+        const reason = err2?.message || err?.message || 'Unknown error';
+        console.warn('📋 Full-res cover image copy failed:', reason, err, err2);
+        if (copyBtn) {
+          copyBtn.title = `Copy failed: ${reason}`;
+        }
       }
     }
   }

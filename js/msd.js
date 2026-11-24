@@ -11,7 +11,7 @@ import { initComicCoverModule } from './comic-cover.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '6j';
+const VERSION_NUMBER = '6n';
 const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -230,12 +230,14 @@ const DESKTOP_TIME_CLOCK_SCALE       = '2';                              // EDIT
 const DESKTOP_TIME_CLOCK_RING_WIDTH  = '0';                              // EDITABLE (d): Outer circle ring stroke width (0 = hidden, 100x100 SVG units)
 const DESKTOP_TIME_CLOCK_HAND_WIDTH  = '4.5';                            // EDITABLE (d): Hour & minute hand stem width (100x100 SVG units)
 const DESKTOP_TIME_CLOCK_SEC_WIDTH   = '2';                              // EDITABLE (d): Second hand stem width (100x100 SVG units)
+const DESKTOP_TIME_CLOCK_SEC_INSET   = '1.5vw';                          // EDITABLE (d): Distance second hand stops short of inside edge of cell stroke (all 360°)
 
 const MOBILE_TIME_CLOCK_HEIGHT       = '80%';                            // EDITABLE (m): Base centered circle clock height (% of Time cell, matches Moon)
 const MOBILE_TIME_CLOCK_SCALE        = '2';                              // EDITABLE (m): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
 const MOBILE_TIME_CLOCK_RING_WIDTH   = '0';                              // EDITABLE (m): Outer circle ring stroke width (0 = hidden, 100x100 SVG units)
 const MOBILE_TIME_CLOCK_HAND_WIDTH   = '4.5';                            // EDITABLE (m): Hour & minute hand stem width (100x100 SVG units)
 const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDITABLE (m): Second hand stem width (100x100 SVG units)
+const MOBILE_TIME_CLOCK_SEC_INSET    = '2.5vw';                          // EDITABLE (m): Distance second hand stops short of inside edge of cell stroke (all 360°)
 
 // 7. Module #4: Tulsa Temperature Odometer Cell ("°66°" Visual Centering at ~80% Height) (JCV)
 const MSD_TULSA_REFRESH_MIN          = 5;                                // EDITABLE: Auto-refresh interval for live Tulsa temp & moon data (minutes)
@@ -327,6 +329,7 @@ const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDIT
 const MSD_COMIC_AUTO_ADVANCE_SEC     = 60;                               // EDITABLE: Seconds between automatic random cover advances (60 = '1 MINUTE' toggle label)
 const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers
 const MSD_COMIC_DC_ISSUE_WEIGHT      = 2;                                // EDITABLE: Per-issue weight multiplier for DC titles (2 = every DC issue has 2x odds of every Marvel issue)
+const MSD_COMIC_WHITELIST_ISSUE_WEIGHT = 4;                              // EDITABLE: Superseding per-issue weight for any whitelisted GREAT cover in ALL mode (4x regardless of publisher)
 const MSD_COMIC_COLOR_SHIFT_MS       = 1500;                             // EDITABLE: Movies-app 360° hue-rotate crossfade duration (ms)
 const MSD_COMIC_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_COMIC_GLOW_SCALE           = '1.12';                           // EDITABLE: External BlowGlow scale (matches Movies app 1.12)
@@ -792,6 +795,61 @@ function updateDateModule() {
   updateVersionTitle();
 }
 
+function computeClockSecondHandY2(secDeg) {
+  const timeModEl   = document.getElementById('msdModuleTime');
+  const clockWrapEl = document.getElementById('msdTimeClockWrap');
+  if (!timeModEl || !clockWrapEl) return -80;
+
+  const innerW = timeModEl.clientWidth;
+  const innerH = timeModEl.clientHeight;
+  const wrapRect = clockWrapEl.getBoundingClientRect();
+  if (innerW <= 0 || innerH <= 0 || wrapRect.height <= 0) return -80;
+
+  const isDesktop = window.innerWidth >= 1024;
+  const insetVw = parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_SEC_INSET : MOBILE_TIME_CLOCK_SEC_INSET) || 0;
+  const insetPx = (insetVw / 100) * window.innerWidth;
+
+  const modStyle = getComputedStyle(timeModEl);
+  const borderW  = parseFloat(modStyle.borderTopWidth) || 0;
+  const outerR   = parseFloat(modStyle.borderTopLeftRadius) || 0;
+  const innerR   = Math.max(0, outerR - borderW);
+
+  const pxPerSvgUnit = wrapRect.height / 100;
+  const secScale = parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_SCALE : MOBILE_TIME_CLOCK_SCALE) || 1;
+  const secWidthSvg = (parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_SEC_WIDTH : MOBILE_TIME_CLOCK_SEC_WIDTH) || 2) / secScale;
+  const capPadPx = (secWidthSvg * pxPerSvgUnit) / 2;
+
+  const totalInsetPx = insetPx + capPadPx;
+  const halfW = Math.max(2, innerW / 2 - totalInsetPx);
+  const halfH = Math.max(2, innerH / 2 - totalInsetPx);
+  const r     = Math.max(0, Math.min(innerR - totalInsetPx, halfW, halfH));
+
+  const rad = (secDeg * Math.PI) / 180;
+  const ax  = Math.abs(Math.sin(rad));
+  const ay  = Math.abs(Math.cos(rad));
+
+  const tx = ax > 1e-6 ? halfW / ax : Infinity;
+  const ty = ay > 1e-6 ? halfH / ay : Infinity;
+  let distPx = Math.min(tx, ty);
+
+  // Smoothly trace the inset rounded corners when the ray enters a corner quadrant
+  if (r > 0) {
+    const ix = distPx * ax;
+    const iy = distPx * ay;
+    const cx = halfW - r;
+    const cy = halfH - r;
+    if (ix > cx && iy > cy) {
+      const b = ax * cx + ay * cy;
+      const c = cx * cx + cy * cy - r * r;
+      const disc = Math.max(0, b * b - c);
+      distPx = b + Math.sqrt(disc);
+    }
+  }
+
+  const lenSvg = distPx / pxPerSvgUnit;
+  return 50 - lenSvg;
+}
+
 function updateTimeModule() {
   const now        = new Date();
   const rawHours   = now.getHours();
@@ -826,7 +884,10 @@ function updateTimeModule() {
 
   if (hourHandEl) hourHandEl.setAttribute('transform', `rotate(${hourDeg} 50 50)`);
   if (minHandEl)  minHandEl.setAttribute('transform', `rotate(${minDeg} 50 50)`);
-  if (secHandEl)  secHandEl.setAttribute('transform', `rotate(${secDeg} 50 50)`);
+  if (secHandEl) {
+    secHandEl.setAttribute('y2', computeClockSecondHandY2(secDeg).toFixed(2));
+    secHandEl.setAttribute('transform', `rotate(${secDeg} 50 50)`);
+  }
 }
 
 function applyFixedWeatherBackground() {
@@ -1372,6 +1433,7 @@ function initMsdDashboard() {
     autoAdvanceMs: MSD_COMIC_AUTO_ADVANCE_SEC * 1000,
     noDupHistorySize: MSD_COMIC_NO_DUP_HISTORY_SIZE,
     dcIssueWeight: MSD_COMIC_DC_ISSUE_WEIGHT,
+    whitelistIssueWeight: MSD_COMIC_WHITELIST_ISSUE_WEIGHT,
     colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS
   });
 

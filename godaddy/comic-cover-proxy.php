@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-const PROXY_VERSION      = '1.1';
+const PROXY_VERSION      = '1.2';
 const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
 const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
 const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
@@ -55,25 +55,64 @@ if (isset($_GET['imageProxy'])) {
         http_response_code(400);
         exit('Invalid image host');
     }
-    $ch = curl_init($imgUrl);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_TIMEOUT        => 15,
-        CURLOPT_USERAGENT      => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        CURLOPT_HTTPHEADER     => [
-            'Referer: https://comicvine.gamespot.com/',
-            'Accept: image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+
+    // Serve from local GoDaddy cache if already fetched once
+    $imgHash  = md5($imgUrl);
+    $imgCache = $cacheDir . '/img_' . $imgHash . '.bin';
+    $imgMeta  = $cacheDir . '/img_' . $imgHash . '.mime';
+    if (is_file($imgCache) && filesize($imgCache) > 0) {
+        $cachedMime = is_file($imgMeta) ? trim((string)file_get_contents($imgMeta)) : 'image/jpeg';
+        header('Content-Type: ' . ($cachedMime ?: 'image/jpeg'));
+        header('Cross-Origin-Resource-Policy: cross-origin');
+        header('Cache-Control: public, max-age=86400');
+        readfile($imgCache);
+        exit;
+    }
+
+    $bin  = false;
+    $mime = 'image/jpeg';
+    $code = 0;
+
+    // Attempt 1: cURL with browser UA + Referer
+    $attempts = [
+        [
+            'ua'      => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            'headers' => ['Referer: https://comicvine.gamespot.com/', 'Accept: image/*,*/*;q=0.8'],
         ],
-    ]);
-    $bin  = curl_exec($ch);
-    $mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?: 'image/jpeg';
-    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    if ($bin === false || $code < 200 || $code >= 300) {
+        [
+            'ua'      => USER_AGENT,
+            'headers' => ['Accept: image/*,*/*;q=0.8'],
+        ],
+    ];
+
+    foreach ($attempts as $att) {
+        $ch = curl_init($imgUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_USERAGENT      => $att['ua'],
+            CURLOPT_HTTPHEADER     => $att['headers'],
+        ]);
+        $body = curl_exec($ch);
+        $ct   = curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?: 'image/jpeg';
+        $st   = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $code = $st;
+        if ($body !== false && $st >= 200 && $st < 300 && strlen($body) > 100) {
+            $bin  = $body;
+            $mime = explode(';', $ct)[0];
+            break;
+        }
+    }
+
+    if ($bin === false) {
         http_response_code(502);
         exit('Image fetch failed (' . $code . ')');
     }
+
+    @file_put_contents($imgCache, $bin);
+    @file_put_contents($imgMeta, $mime);
     header('Content-Type: ' . $mime);
     header('Cross-Origin-Resource-Policy: cross-origin');
     header('Cache-Control: public, max-age=86400');

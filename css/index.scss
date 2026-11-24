@@ -1115,7 +1115,11 @@
   line-height: 1;
   padding: 0;
   cursor: pointer;
-  transition: transform 0.18s ease, background-color 0.4s ease, border-color 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.18s ease, background-color 0.4s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.msd-ctrl-copy-btn.is-copied {
+  color: #000000;
 }
 
 .msd-ctrl-copy-btn:hover:not(:disabled) {
@@ -1134,6 +1138,10 @@
 
 /* Shiny 3D Whiteball button (add/remove current cover in Beloved Covers whitelist) */
 .msd-ctrl-whiteball-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: var(--msd-ctrl-btn-size, 1.95vw);
   height: var(--msd-ctrl-btn-size, 1.95vw);
   border-radius: 50%;
@@ -1145,6 +1153,20 @@
   transition: transform 0.18s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
 }
 
+.msd-ctrl-whiteball-btn::after {
+  content: "!";
+  font-family: "bold", sans-serif;
+  font-size: calc(var(--msd-ctrl-btn-size, 1.95vw) * 0.62);
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  transform: translateY(0.06em);
+  color: var(--msd-highlight-color, #0f62fe);
+  opacity: 0;
+  transition: opacity 0.25s ease, color 0.4s ease;
+  pointer-events: none;
+}
+
 .msd-ctrl-whiteball-btn:hover:not(:disabled) {
   transform: scale(1.08);
   border-color: #ffffff;
@@ -1154,6 +1176,10 @@
 .msd-ctrl-whiteball-btn.is-whitelisted {
   border-color: var(--msd-highlight-color, #0f62fe);
   box-shadow: 0 0 0 0.14vw var(--msd-highlight-color, #0f62fe), 0 0 0.7vw rgba(255, 255, 255, 0.65);
+}
+
+.msd-ctrl-whiteball-btn.is-whitelisted::after {
+  opacity: 1;
 }
 
 .msd-ctrl-whiteball-btn:active:not(:disabled) {
