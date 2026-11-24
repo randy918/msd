@@ -11,8 +11,8 @@ import { initComicCoverModule } from './comic-cover.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '5r';
-const VERSION_DATE   = '2026-11-23';
+const VERSION_NUMBER = '6b';
+const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -125,7 +125,7 @@ const MSD_EMPTY_SLOT_STROKE_COLOR    = 'transparent';                    // EDIT
 // 3b. Cell Referential Titles (Paired Underneath Each Dashboard Cell) (JCV)
 const MSD_CELL_TITLE_FONT_STYLE      = 'wide';                           // EDITABLE: Font style ('wide', 'wide-light', 'wide-medium', 'euro', 'light')
 const MSD_CELL_TITLE_COLOR           = '#ffffff';                        // EDITABLE: Cell title text color
-const MSD_CELL_TITLE_OPACITY         = '0.35';                           // EDITABLE: Cell title opacity (o) (0.0 - 1.0)
+const MSD_CELL_TITLE_OPACITY         = '0.55';                           // EDITABLE: Cell title opacity (o) (0.0 - 1.0)
 const MSD_CELL_TITLE_ALIGN           = 'center';                         // EDITABLE: Text alignment ('center', 'left', 'right')
 const MSD_CELL_TITLE_TRANSFORM       = 'uppercase';                      // EDITABLE: Text transform ('uppercase', 'none', 'capitalize')
 
@@ -220,19 +220,20 @@ const MOBILE_TIME_AMPM_SP_LEFT       = '0.08vw';                         // EDIT
 
 // 6b. Time Cell Analog Circle Clock Backdrop (Centered Behind Digital Time, Clipped Inside Cell Stroke) (JCV)
 const MSD_TIME_CLOCK_OPACITY         = '0.80';                           // EDITABLE: General clock opacity (o) as a unit to balance contrast behind white time text
+const MSD_TIME_CLOCK_RING_OPACITY    = '0';                              // EDITABLE: Outer clock circle ring opacity (o) ('0' = completely invisible)
 const MSD_TIME_CLOCK_TRACK_COLOR     = 'rgba(255, 255, 255, 0.2)';       // EDITABLE: Weather-app gray track ring & second-hand color
 const MSD_TIME_CLOCK_HANDS_COLOR     = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Hour & minute hands (live Tulsa current temp color)
 const MSD_TIME_CLOCK_STEM_FADE_STOP  = '20%';                            // EDITABLE: Fade from 0o at clock center to 100o over first 20% of radius
 
 const DESKTOP_TIME_CLOCK_HEIGHT      = '80%';                            // EDITABLE (d): Base centered circle clock height (% of Time cell, matches Moon)
 const DESKTOP_TIME_CLOCK_SCALE       = '2';                              // EDITABLE (d): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
-const DESKTOP_TIME_CLOCK_RING_WIDTH  = '4';                              // EDITABLE (d): Outer circle ring stroke width (100x100 SVG units)
+const DESKTOP_TIME_CLOCK_RING_WIDTH  = '0';                              // EDITABLE (d): Outer circle ring stroke width (0 = hidden, 100x100 SVG units)
 const DESKTOP_TIME_CLOCK_HAND_WIDTH  = '4.5';                            // EDITABLE (d): Hour & minute hand stem width (100x100 SVG units)
 const DESKTOP_TIME_CLOCK_SEC_WIDTH   = '2';                              // EDITABLE (d): Second hand stem width (100x100 SVG units)
 
 const MOBILE_TIME_CLOCK_HEIGHT       = '80%';                            // EDITABLE (m): Base centered circle clock height (% of Time cell, matches Moon)
 const MOBILE_TIME_CLOCK_SCALE        = '2';                              // EDITABLE (m): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
-const MOBILE_TIME_CLOCK_RING_WIDTH   = '4';                              // EDITABLE (m): Outer circle ring stroke width (100x100 SVG units)
+const MOBILE_TIME_CLOCK_RING_WIDTH   = '0';                              // EDITABLE (m): Outer circle ring stroke width (0 = hidden, 100x100 SVG units)
 const MOBILE_TIME_CLOCK_HAND_WIDTH   = '4.5';                            // EDITABLE (m): Hour & minute hand stem width (100x100 SVG units)
 const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDITABLE (m): Second hand stem width (100x100 SVG units)
 
@@ -323,7 +324,7 @@ const MSD_COMIC_ENABLED              = true;                             // EDIT
 const MSD_COMIC_HERO_DEFAULT_ON      = true;                             // EDITABLE: Default On/Off state for double-wide comic hero cell
 const MSD_COMIC_PROXY_URL            = 'https://randymillerportfolio.com/api/comic-cover-proxy.php'; // EDITABLE: GoDaddy cached Comic Vine proxy
 const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDITABLE: Curated alphabetical Silver Age ranges JSON
-const MSD_COMIC_AUTO_ADVANCE_SEC     = 30;                               // EDITABLE: Seconds between automatic random cover advances (0 = off)
+const MSD_COMIC_AUTO_ADVANCE_SEC     = 45;                               // EDITABLE: Seconds between automatic random cover advances (also drives the '45 SECS' toggle label)
 const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers
 const MSD_COMIC_DC_ISSUE_WEIGHT      = 2;                                // EDITABLE: Per-issue weight multiplier for DC titles (2 = every DC issue has 2x odds of every Marvel issue)
 const MSD_COMIC_COLOR_SHIFT_MS       = 1500;                             // EDITABLE: Movies-app 360° hue-rotate crossfade duration (ms)
@@ -343,22 +344,22 @@ const MSD_CTRL_LABEL_COLOR           = 'rgba(255, 255, 255, 0.78)';      // EDIT
 const MSD_CTRL_TRACK_OFF_BG          = 'rgba(255, 255, 255, 0.16)';      // EDITABLE: Toggle switch track color when OFF
 const MSD_CTRL_TRACK_ON_BG           = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Toggle switch track color when ON (live Tulsa temp color)
 const MSD_CTRL_THUMB_COLOR           = '#ffffff';                        // EDITABLE: Toggle switch thumb knob color
-const DESKTOP_CTRL_LABEL_SIZE        = '0.95vw';                         // EDITABLE (d): Toggle label font size on desktop
-const DESKTOP_CTRL_LABEL_KERNING     = '0.16vw';                         // EDITABLE (d): Toggle label kerning on desktop
-const DESKTOP_CTRL_ROW_SP            = '1.00vw';                         // EDITABLE (d): Vertical spacing between toggle rows on desktop (+/-)
-const DESKTOP_CTRL_SWITCH_W          = '3.10vw';                         // EDITABLE (d): Toggle switch pill width on desktop
-const DESKTOP_CTRL_SWITCH_H          = '1.65vw';                         // EDITABLE (d): Toggle switch pill height on desktop
-const DESKTOP_CTRL_TOGGLE_SP         = '0.85vw';                         // EDITABLE (d): Horizontal spacing between ON / OFF label & switch on desktop (+/-)
-const DESKTOP_CTRL_BTN_SIZE          = '2.10vw';                         // EDITABLE (d): Arrow & Blackball button diameter on desktop
-const DESKTOP_CTRL_BTN_GAP           = '0.55vw';                         // EDITABLE (d): Horizontal spacing between lower-left trio buttons on desktop (+/-)
-const MOBILE_CTRL_LABEL_SIZE         = '2.00vw';                         // EDITABLE (m): Toggle label font size on mobile
-const MOBILE_CTRL_LABEL_KERNING      = '0.28vw';                         // EDITABLE (m): Toggle label kerning on mobile
-const MOBILE_CTRL_ROW_SP             = '2.00vw';                         // EDITABLE (m): Vertical spacing between toggle rows on mobile (+/-)
-const MOBILE_CTRL_SWITCH_W           = '6.40vw';                         // EDITABLE (m): Toggle switch pill width on mobile
-const MOBILE_CTRL_SWITCH_H           = '3.40vw';                         // EDITABLE (m): Toggle switch pill height on mobile
-const MOBILE_CTRL_TOGGLE_SP          = '1.70vw';                         // EDITABLE (m): Horizontal spacing between ON / OFF label & switch on mobile (+/-)
-const MOBILE_CTRL_BTN_SIZE           = '4.40vw';                         // EDITABLE (m): Arrow & Blackball button diameter on mobile
-const MOBILE_CTRL_BTN_GAP            = '1.10vw';                         // EDITABLE (m): Horizontal spacing between lower-left trio buttons on mobile (+/-)
+const DESKTOP_CTRL_LABEL_SIZE        = '0.88vw';                         // EDITABLE (d): Toggle label font size on desktop
+const DESKTOP_CTRL_LABEL_KERNING     = '0.14vw';                         // EDITABLE (d): Toggle label kerning on desktop
+const DESKTOP_CTRL_ROW_SP            = '0.78vw';                         // EDITABLE (d): Vertical spacing between the 4 controller rows on desktop (+/-)
+const DESKTOP_CTRL_SWITCH_W          = '2.90vw';                         // EDITABLE (d): Toggle switch pill width on desktop
+const DESKTOP_CTRL_SWITCH_H          = '1.50vw';                         // EDITABLE (d): Toggle switch pill height on desktop
+const DESKTOP_CTRL_TOGGLE_SP         = '0.75vw';                         // EDITABLE (d): Horizontal spacing between label & switch on desktop (+/-)
+const DESKTOP_CTRL_BTN_SIZE          = '1.95vw';                         // EDITABLE (d): Arrow, C, Whiteball & Blackball button diameter on desktop
+const DESKTOP_CTRL_BTN_GAP           = '0.45vw';                         // EDITABLE (d): Horizontal spacing between paired buttons on desktop (+/-)
+const MOBILE_CTRL_LABEL_SIZE         = '1.85vw';                         // EDITABLE (m): Toggle label font size on mobile
+const MOBILE_CTRL_LABEL_KERNING      = '0.24vw';                         // EDITABLE (m): Toggle label kerning on mobile
+const MOBILE_CTRL_ROW_SP             = '1.60vw';                         // EDITABLE (m): Vertical spacing between the 4 controller rows on mobile (+/-)
+const MOBILE_CTRL_SWITCH_W           = '6.00vw';                         // EDITABLE (m): Toggle switch pill width on mobile
+const MOBILE_CTRL_SWITCH_H           = '3.10vw';                         // EDITABLE (m): Toggle switch pill height on mobile
+const MOBILE_CTRL_TOGGLE_SP          = '1.50vw';                         // EDITABLE (m): Horizontal spacing between label & switch on mobile (+/-)
+const MOBILE_CTRL_BTN_SIZE           = '4.10vw';                         // EDITABLE (m): Arrow, C, Whiteball & Blackball button diameter on mobile
+const MOBILE_CTRL_BTN_GAP            = '0.95vw';                         // EDITABLE (m): Horizontal spacing between paired buttons on mobile (+/-)
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -522,6 +523,7 @@ function applyMsdJcvVariables() {
 
   // Module 3b: Time Cell Analog Circle Clock Backdrop
   root.setProperty('--msd-time-clock-opacity',        MSD_TIME_CLOCK_OPACITY);
+  root.setProperty('--msd-time-clock-ring-opacity',   MSD_TIME_CLOCK_RING_OPACITY);
   root.setProperty('--msd-time-clock-track-color',    MSD_TIME_CLOCK_TRACK_COLOR);
   root.setProperty('--msd-time-clock-hands-color',    MSD_TIME_CLOCK_HANDS_COLOR);
   root.setProperty('--msd-time-clock-stem-fade-stop', MSD_TIME_CLOCK_STEM_FADE_STOP);

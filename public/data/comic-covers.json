@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-23 09:49 pm CST",
+    "lastUpdated": "2026-11-23 10:09 pm CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -56,6 +56,13 @@
       "endIssue": 100
     },
     {
+      "title": "DC Special",
+      "publisher": "DC",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 29
+    },
+    {
       "title": "Detective Comics",
       "publisher": "DC",
       "startYear": 1937,
@@ -82,6 +89,20 @@
       "startYear": 1960,
       "startIssue": 1,
       "endIssue": 89
+    },
+    {
+      "title": "House of Mystery",
+      "publisher": "DC",
+      "startYear": 1951,
+      "startIssue": 138,
+      "endIssue": 248
+    },
+    {
+      "title": "House of Secrets",
+      "publisher": "DC",
+      "startYear": 1956,
+      "startIssue": 63,
+      "endIssue": 142
     },
     {
       "title": "Incredible Hulk",
@@ -159,6 +180,13 @@
       "startYear": 1959,
       "startIssue": 39,
       "endIssue": 99
+    },
+    {
+      "title": "Tales of the Unexpected",
+      "publisher": "DC",
+      "startYear": 1956,
+      "startIssue": 81,
+      "endIssue": 104
     },
     {
       "title": "Tales of the Zombie",

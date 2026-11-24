@@ -166,7 +166,7 @@ export function initComicCoverModule(config = {}) {
     defaultVisible = true,
     proxyUrl = DEFAULT_PROXY_URL,
     jsonUrl = DEFAULT_JSON_URL,
-    autoAdvanceMs = 30000,
+    autoAdvanceMs = 45000,
     noDupHistorySize = 30,
     dcIssueWeight = 2,
     colorShiftDurationMs = 1500,
@@ -178,20 +178,33 @@ export function initComicCoverModule(config = {}) {
     titleEl = document.getElementById('msdComicTitle'),
     heroToggleBtn = document.getElementById('msdComicHeroToggle'),
     heroToggleRow = document.getElementById('msdComicHeroToggleRow'),
+    autoToggleBtn = document.getElementById('msdComicAutoToggle'),
+    autoToggleRow = document.getElementById('msdComicAutoToggleRow'),
+    autoToggleLabel = document.getElementById('msdComicAutoLabel'),
+    greatToggleBtn = document.getElementById('msdComicGreatToggle'),
+    greatToggleRow = document.getElementById('msdComicGreatToggleRow'),
     prevBtn = document.getElementById('msdComicPrevBtn'),
     nextBtn = document.getElementById('msdComicNextBtn'),
+    copyBtn = document.getElementById('msdComicCopyBtn'),
+    whitelistBtn = document.getElementById('msdComicWhitelistBtn'),
     blackballBtn = document.getElementById('msdComicBlackballBtn')
   } = config;
 
   if (!enabled || !cellEl || !moduleEl || !imgEl) {
-    return { nextCover: () => {}, prevCover: () => {}, setHeroVisible: () => {} };
+    return { nextCover: () => {}, prevCover: () => {}, setHeroVisible: () => {}, setAutoAdvance: () => {} };
   }
 
   const STORAGE_KEY_VISIBLE   = 'msd_comic_hero_visible';
+  const STORAGE_KEY_AUTO      = 'msd_comic_auto_advance';
+  const STORAGE_KEY_GREAT     = 'msd_comic_great_mode';
+  const STORAGE_KEY_WHITELIST = 'msd_comic_whitelist';
   const STORAGE_KEY_BLACKBALL = 'msd_comic_blackball';
   const STORAGE_KEY_RECENT    = 'msd_comic_recent_30';
 
   let isHeroVisible = defaultVisible;
+  let isAutoAdvanceOn = autoAdvanceMs > 0;
+  let isGreatMode = false;
+  let whitelistMap = new Map(); // key -> { key, title, issueNumber, label, imageUrl }
   let blackballSet = new Set();
   let recentKeys = [];
 
@@ -199,6 +212,22 @@ export function initComicCoverModule(config = {}) {
     const saved = localStorage.getItem(STORAGE_KEY_VISIBLE);
     if (saved === '0') isHeroVisible = false;
     else if (saved === '1') isHeroVisible = true;
+
+    const savedAuto = localStorage.getItem(STORAGE_KEY_AUTO);
+    if (savedAuto === '0') isAutoAdvanceOn = false;
+    else if (savedAuto === '1') isAutoAdvanceOn = true;
+
+    const savedGreat = localStorage.getItem(STORAGE_KEY_GREAT);
+    if (savedGreat === '1') isGreatMode = true;
+
+    const savedWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_WHITELIST) || '[]');
+    if (Array.isArray(savedWhitelist)) {
+      savedWhitelist.forEach((item) => {
+        if (item && item.key && item.imageUrl) {
+          whitelistMap.set(String(item.key), item);
+        }
+      });
+    }
 
     const savedBlackball = JSON.parse(localStorage.getItem(STORAGE_KEY_BLACKBALL) || '[]');
     if (Array.isArray(savedBlackball)) {
@@ -422,6 +451,12 @@ export function initComicCoverModule(config = {}) {
     return `${String(title || '').trim().toLowerCase()}#${String(issueNumber || '').trim()}`;
   }
 
+  function saveWhitelistLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY_WHITELIST, JSON.stringify(Array.from(whitelistMap.values())));
+    } catch (_) {}
+  }
+
   function saveBlackballLocal() {
     try {
       localStorage.setItem(STORAGE_KEY_BLACKBALL, JSON.stringify(Array.from(blackballSet)));
@@ -441,23 +476,47 @@ export function initComicCoverModule(config = {}) {
   }
 
   function syncNavButtons() {
+    const current = historyIndex >= 0 ? displayHistory[historyIndex] : null;
     if (prevBtn) {
       prevBtn.disabled = historyIndex <= 0;
     }
+    if (copyBtn) {
+      copyBtn.disabled = !isHeroVisible || !current || !current.imageUrl;
+      syncCopiedCheckmarkForCurrent();
+    }
+    if (whitelistBtn) {
+      whitelistBtn.disabled = !isHeroVisible || !current;
+      whitelistBtn.classList.toggle('is-whitelisted', Boolean(current && whitelistMap.has(current.key)));
+    }
     if (blackballBtn) {
-      blackballBtn.disabled = !isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex];
+      blackballBtn.disabled = !isHeroVisible || !current;
     }
   }
 
-  async function syncServerBlackball() {
+  async function syncServerLists() {
     if (!proxyUrl) return;
     try {
-      const res = await fetch(`${proxyUrl}?blackball=list&_t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && data.ok && Array.isArray(data.blackball)) {
-        data.blackball.forEach((k) => blackballSet.add(String(k)));
-        saveBlackballLocal();
+      const [bbRes, wlRes] = await Promise.all([
+        fetch(`${proxyUrl}?blackball=list&_t=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`${proxyUrl}?whitelist=list&_t=${Date.now()}`, { cache: 'no-store' })
+      ]);
+      if (bbRes.ok) {
+        const data = await bbRes.json();
+        if (data && data.ok && Array.isArray(data.blackball)) {
+          data.blackball.forEach((k) => blackballSet.add(String(k)));
+          saveBlackballLocal();
+        }
+      }
+      if (wlRes.ok) {
+        const data = await wlRes.json();
+        if (data && data.ok && Array.isArray(data.whitelist)) {
+          data.whitelist.forEach((item) => {
+            if (item && item.key && item.imageUrl) {
+              whitelistMap.set(String(item.key), item);
+            }
+          });
+          saveWhitelistLocal();
+        }
       }
     } catch (_) {}
   }
@@ -466,6 +525,19 @@ export function initComicCoverModule(config = {}) {
     if (!proxyUrl || !key) return;
     try {
       const qs = new URLSearchParams({ blackball: 'add', key });
+      await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+    } catch (_) {}
+  }
+
+  async function pushServerWhitelist(action, entry) {
+    if (!proxyUrl || !entry?.key) return;
+    try {
+      const qs = new URLSearchParams({
+        whitelist: action,
+        key: entry.key,
+        label: entry.label || '',
+        imageUrl: entry.imageUrl || ''
+      });
       await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
     } catch (_) {}
   }
@@ -515,8 +587,54 @@ export function initComicCoverModule(config = {}) {
     }
   }
 
+  function pickFromWhitelist() {
+    const eligible = Array.from(whitelistMap.values()).filter(
+      (item) => item && item.imageUrl && !blackballSet.has(item.key)
+    );
+    if (eligible.length === 0) return null;
+    const currentKey = historyIndex >= 0 && displayHistory[historyIndex] ? displayHistory[historyIndex].key : '';
+    const recentSet = new Set(recentKeys.slice(-Math.min(noDupHistorySize, Math.max(0, eligible.length - 1))));
+    const fresh = eligible.filter((item) => item.key !== currentKey && !recentSet.has(item.key));
+    const pool = fresh.length > 0 ? fresh : eligible.filter((item) => item.key !== currentKey);
+    const source = pool.length > 0 ? pool : eligible;
+    return source[Math.floor(Math.random() * source.length)];
+  }
+
   async function loadCover({ random = false, offset = 0 } = {}) {
-    if (isLoadingCover || curatedSeries.length === 0) return;
+    if (isLoadingCover) return;
+
+    // GREAT mode: draw from Beloved Covers whitelist when populated
+    if (isGreatMode) {
+      const fav = pickFromWhitelist();
+      if (fav) {
+        isLoadingCover = true;
+        try {
+          const shown = await displayCoverWithColorShift(fav.imageUrl, fav.label);
+          if (shown) {
+            recordRecentKey(fav.key);
+            if (historyIndex < displayHistory.length - 1) {
+              displayHistory = displayHistory.slice(0, historyIndex + 1);
+            }
+            displayHistory.push({ key: fav.key, label: fav.label, imageUrl: fav.imageUrl });
+            if (displayHistory.length > 60) displayHistory = displayHistory.slice(-60);
+            historyIndex = displayHistory.length - 1;
+            syncNavButtons();
+          }
+        } finally {
+          isLoadingCover = false;
+          syncNavButtons();
+        }
+        return;
+      }
+      // Whitelist empty — pulse the Whiteball gently as a hint, then fall through to ALL
+      if (whitelistBtn) {
+        whitelistBtn.classList.remove('is-pulsing');
+        void whitelistBtn.offsetWidth;
+        whitelistBtn.classList.add('is-pulsing');
+      }
+    }
+
+    if (curatedSeries.length === 0) return;
     isLoadingCover = true;
 
     try {
@@ -613,12 +731,136 @@ export function initComicCoverModule(config = {}) {
     scheduleAutoAdvance();
   }
 
+  function toggleWhitelistCurrentCover() {
+    if (!isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex]) return;
+    const current = displayHistory[historyIndex];
+    if (whitelistMap.has(current.key)) {
+      whitelistMap.delete(current.key);
+      saveWhitelistLocal();
+      pushServerWhitelist('remove', current);
+      console.log(`⚪ Removed from Beloved Covers: ${current.label}`);
+    } else {
+      const entry = {
+        key: current.key,
+        label: current.label,
+        imageUrl: current.imageUrl
+      };
+      whitelistMap.set(current.key, entry);
+      saveWhitelistLocal();
+      pushServerWhitelist('add', entry);
+      console.log(`⚪ Added to Beloved Covers (GREAT list): ${current.label}`);
+    }
+    if (whitelistBtn) {
+      whitelistBtn.classList.remove('is-pulsing');
+      void whitelistBtn.offsetWidth;
+      whitelistBtn.classList.add('is-pulsing');
+    }
+    syncNavButtons();
+  }
+
+  let isCopiedActive = false;
+  let copiedCoverKey = '';
+
+  function clearCopiedCheckmark() {
+    if (!isCopiedActive) return;
+    isCopiedActive = false;
+    copiedCoverKey = '';
+    if (copyBtn) {
+      copyBtn.textContent = 'C';
+      copyBtn.classList.remove('is-copied');
+    }
+  }
+
+  function syncCopiedCheckmarkForCurrent() {
+    if (!copyBtn) return;
+    const current = historyIndex >= 0 ? displayHistory[historyIndex] : null;
+    const matches = isCopiedActive && current && current.key === copiedCoverKey;
+    copyBtn.textContent = matches ? '✓' : 'C';
+    copyBtn.classList.toggle('is-copied', Boolean(matches));
+  }
+
+  // Leaving the dashboard window / tab is when the clipboard can no longer be guaranteed
+  window.addEventListener('blur', clearCopiedCheckmark);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearCopiedCheckmark();
+  });
+
+  async function buildCurrentCoverPngBlob(imageUrl) {
+    const fetchUrl = imageUrl.startsWith('data:')
+      ? imageUrl
+      : `${proxyUrl}?imageProxy=${encodeURIComponent(imageUrl)}`;
+
+    const res = await fetch(fetchUrl, { mode: 'cors' });
+    if (!res.ok) throw new Error(`Image proxy HTTP ${res.status}`);
+    const rawBlob = await res.blob();
+
+    // Decode at full original natural resolution and encode as lossless PNG for clipboard
+    const bmpUrl = URL.createObjectURL(rawBlob);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = bmpUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || 600;
+      canvas.height = img.naturalHeight || 900;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const pngBlob = await new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG encode failed'))), 'image/png');
+      });
+      return pngBlob;
+    } finally {
+      URL.revokeObjectURL(bmpUrl);
+    }
+  }
+
+  async function copyCurrentCoverToClipboard() {
+    if (!isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex]) return;
+    const current = displayHistory[historyIndex];
+    if (!current.imageUrl) return;
+
+    const markCopied = () => {
+      isCopiedActive = true;
+      copiedCoverKey = current.key;
+      syncCopiedCheckmarkForCurrent();
+    };
+
+    try {
+      if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        throw new Error('Image clipboard API unavailable in this browser context');
+      }
+
+      // Call navigator.clipboard.write SYNCHRONOUSLY inside the click gesture with a
+      // Promise<Blob> so Safari & Chrome never expire the user gesture during fetch!
+      const pngBlobPromise = buildCurrentCoverPngBlob(current.imageUrl);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlobPromise })]);
+      console.log(`📋 Copied full-res comic cover image data to clipboard: ${current.label}`);
+      markCopied();
+    } catch (err) {
+      // Fallback for older Chromium builds that only accept resolved Blobs in ClipboardItem
+      try {
+        const pngBlob = await buildCurrentCoverPngBlob(current.imageUrl);
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+        console.log(`📋 Copied full-res comic cover image data to clipboard: ${current.label}`);
+        markCopied();
+      } catch (err2) {
+        console.warn('📋 Full-res cover image copy failed (check comic-cover-proxy.php upload):', err, err2);
+      }
+    }
+  }
+
   function blackballCurrentCover() {
     if (!isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex]) return;
     const current = displayHistory[historyIndex];
     blackballSet.add(current.key);
+    whitelistMap.delete(current.key);
     saveBlackballLocal();
+    saveWhitelistLocal();
     pushServerBlackball(current.key);
+    pushServerWhitelist('remove', current);
     console.log(`🎱 Blackballed comic cover: ${current.label} (${current.key})`);
 
     if (blackballBtn) {
@@ -649,6 +891,20 @@ export function initComicCoverModule(config = {}) {
     });
   }
 
+  if (copyBtn) {
+    copyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyCurrentCoverToClipboard();
+    });
+  }
+
+  if (whitelistBtn) {
+    whitelistBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleWhitelistCurrentCover();
+    });
+  }
+
   if (blackballBtn) {
     blackballBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -656,7 +912,7 @@ export function initComicCoverModule(config = {}) {
     });
   }
 
-  // Console helper for inspecting or managing blackballed comic covers
+  // Console helpers for inspecting or managing blackballed & beloved comic covers
   if (typeof window !== 'undefined') {
     window.msdComicBlackball = {
       list: () => Array.from(blackballSet),
@@ -669,6 +925,19 @@ export function initComicCoverModule(config = {}) {
         saveBlackballLocal();
       }
     };
+    window.msdComicWhitelist = {
+      list: () => Array.from(whitelistMap.values()),
+      remove: (key) => {
+        whitelistMap.delete(String(key));
+        saveWhitelistLocal();
+        syncNavButtons();
+      },
+      clear: () => {
+        whitelistMap.clear();
+        saveWhitelistLocal();
+        syncNavButtons();
+      }
+    };
   }
 
   function scheduleAutoAdvance() {
@@ -676,17 +945,53 @@ export function initComicCoverModule(config = {}) {
       clearInterval(autoAdvanceTimerId);
       autoAdvanceTimerId = null;
     }
-    if (!isHeroVisible || !autoAdvanceMs || autoAdvanceMs <= 0) return;
+    if (!isHeroVisible || !isAutoAdvanceOn || !autoAdvanceMs || autoAdvanceMs <= 0) return;
     autoAdvanceTimerId = setInterval(() => {
-      if (!isHeroVisible || document.hidden || isLoadingCover) return;
+      if (!isHeroVisible || !isAutoAdvanceOn || document.hidden || isLoadingCover) return;
       loadCover({ random: true });
     }, autoAdvanceMs);
   }
 
+  // Keep the auto-advance toggle label in sync with the JCV duration (e.g. '45 SECS', '1 SEC')
+  if (autoToggleLabel && autoAdvanceMs > 0) {
+    const secs = Math.max(1, Math.round(autoAdvanceMs / 1000));
+    autoToggleLabel.textContent = `${secs} ${secs === 1 ? 'SEC' : 'SECS'}`;
+  }
+
   function syncToggleUI() {
-    if (!heroToggleBtn) return;
-    heroToggleBtn.classList.toggle('is-on', isHeroVisible);
-    heroToggleBtn.setAttribute('aria-checked', isHeroVisible ? 'true' : 'false');
+    if (heroToggleBtn) {
+      heroToggleBtn.classList.toggle('is-on', isHeroVisible);
+      heroToggleBtn.setAttribute('aria-checked', isHeroVisible ? 'true' : 'false');
+    }
+    if (autoToggleBtn) {
+      autoToggleBtn.classList.toggle('is-on', isAutoAdvanceOn);
+      autoToggleBtn.setAttribute('aria-checked', isAutoAdvanceOn ? 'true' : 'false');
+    }
+    if (greatToggleBtn) {
+      greatToggleBtn.classList.toggle('is-on', isGreatMode);
+      greatToggleBtn.setAttribute('aria-checked', isGreatMode ? 'true' : 'false');
+    }
+  }
+
+  function setAutoAdvance(on) {
+    isAutoAdvanceOn = Boolean(on);
+    syncToggleUI();
+    try {
+      localStorage.setItem(STORAGE_KEY_AUTO, isAutoAdvanceOn ? '1' : '0');
+    } catch (_) {}
+    scheduleAutoAdvance();
+  }
+
+  function setGreatMode(on) {
+    isGreatMode = Boolean(on);
+    syncToggleUI();
+    try {
+      localStorage.setItem(STORAGE_KEY_GREAT, isGreatMode ? '1' : '0');
+    } catch (_) {}
+    if (isHeroVisible) {
+      loadCover({ random: true });
+      scheduleAutoAdvance();
+    }
   }
 
   function setHeroVisible(visible, { immediate = false } = {}) {
@@ -746,10 +1051,38 @@ export function initComicCoverModule(config = {}) {
     });
   }
 
+  if (autoToggleBtn) {
+    autoToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAutoAdvance(!isAutoAdvanceOn);
+    });
+  }
+  if (autoToggleRow) {
+    autoToggleRow.addEventListener('click', (e) => {
+      if (e.target === autoToggleBtn || autoToggleBtn?.contains(e.target)) return;
+      e.stopPropagation();
+      setAutoAdvance(!isAutoAdvanceOn);
+    });
+  }
+
+  if (greatToggleBtn) {
+    greatToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setGreatMode(!isGreatMode);
+    });
+  }
+  if (greatToggleRow) {
+    greatToggleRow.addEventListener('click', (e) => {
+      if (e.target === greatToggleBtn || greatToggleBtn?.contains(e.target)) return;
+      e.stopPropagation();
+      setGreatMode(!isGreatMode);
+    });
+  }
+
   async function bootstrap() {
     setHeroVisible(isHeroVisible, { immediate: true });
     syncNavButtons();
-    await syncServerBlackball();
+    await syncServerLists();
 
     try {
       const res = await fetch(`${jsonUrl}?_t=${Date.now()}`, { cache: 'no-store' });

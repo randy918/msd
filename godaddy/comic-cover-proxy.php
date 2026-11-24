@@ -43,14 +43,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $cacheDir      = __DIR__ . '/cache/comics';
 $volumesFile   = $cacheDir . '/volumes.json';
 $blackballFile = $cacheDir . '/blackball.json';
+$whitelistFile = $cacheDir . '/whitelist.json';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
+}
+
+// CORS-safe Image Proxy for copying Comic Vine cover images straight to clipboard
+if (isset($_GET['imageProxy'])) {
+    $imgUrl = trim((string)$_GET['imageProxy']);
+    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com)/#i', $imgUrl)) {
+        http_response_code(400);
+        exit('Invalid image host');
+    }
+    $ch = curl_init($imgUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_USERAGENT      => USER_AGENT,
+    ]);
+    $bin  = curl_exec($ch);
+    $mime = curl_getinfo($ch, CURLINFO_CONTENT_TYPE) ?: 'image/jpeg';
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($bin === false || $code < 200 || $code >= 300) {
+        http_response_code(502);
+        exit('Image fetch failed');
+    }
+    header('Content-Type: ' . $mime);
+    header('Cache-Control: public, max-age=86400');
+    echo $bin;
+    exit;
 }
 
 function jsonOut(array $payload, int $status = 200): void {
     http_response_code($status);
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     exit;
+}
+
+// Persistent Beloved Covers Whitelist endpoints (list / add / remove) — 0 API calls
+if (isset($_GET['whitelist'])) {
+    $action = strtolower(trim((string)$_GET['whitelist']));
+    $list = is_file($whitelistFile) ? (json_decode((string)file_get_contents($whitelistFile), true) ?: []) : [];
+    if (!is_array($list)) $list = [];
+
+    if ($action === 'add') {
+        $key      = trim((string)($_GET['key'] ?? ''));
+        $label    = trim((string)($_GET['label'] ?? ''));
+        $imageUrl = trim((string)($_GET['imageUrl'] ?? ''));
+        if ($key !== '' && $imageUrl !== '') {
+            $list = array_values(array_filter($list, static fn($item) => ($item['key'] ?? '') !== $key));
+            $list[] = ['key' => $key, 'label' => $label, 'imageUrl' => $imageUrl];
+            @file_put_contents($whitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
+    } elseif ($action === 'remove') {
+        $key = trim((string)($_GET['key'] ?? ''));
+        $list = array_values(array_filter($list, static fn($item) => ($item['key'] ?? '') !== $key));
+        @file_put_contents($whitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    jsonOut([
+        'ok'        => true,
+        'count'     => count($list),
+        'whitelist' => $list,
+    ]);
 }
 
 // Persistent Blackball endpoints (list / add / remove) — 0 Comic Vine API calls

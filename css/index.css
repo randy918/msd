@@ -467,7 +467,9 @@
 .msd-time-clock-track {
   fill: none;
   stroke: var(--msd-time-clock-track-color, rgba(255, 255, 255, 0.2));
-  stroke-width: calc(var(--msd-time-clock-ring-width, 4) / var(--msd-time-clock-scale, 1));
+  stroke-width: calc(var(--msd-time-clock-ring-width, 0) / var(--msd-time-clock-scale, 1));
+  stroke-opacity: var(--msd-time-clock-ring-opacity, 0);
+  opacity: var(--msd-time-clock-ring-opacity, 0);
 }
 
 .msd-time-clock-second-hand {
@@ -921,42 +923,52 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 7: COMIC CONTROLLER CELL (TOGGLES & SWITCHES)
+   MODULE 7: COMIC CONTROLLER CELL (TOGGLES, NAVIGATION, COPY, WHITEBALL & BLACKBALL)
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-module-comic-ctrl {
-  align-items: flex-start;
-  justify-content: flex-start;
+  align-items: stretch;
+  justify-content: center;
 }
 
 .msd-ctrl-list {
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-content: space-between;
+  align-items: center;
+}
+
+.msd-ctrl-col1 {
+  grid-column: 1;
+}
+
+.msd-ctrl-col2 {
+  grid-column: 2;
+  justify-self: end;
 }
 
 .msd-ctrl-row {
-  display: inline-flex;
+  display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  width: 100%;
   cursor: pointer;
 }
 
 .msd-ctrl-row + .msd-ctrl-row {
-  margin-top: var(--msd-ctrl-row-sp, 1vw);
+  margin-top: var(--msd-ctrl-row-sp, 0.78vw);
 }
 
 .msd-ctrl-toggle-row .msd-toggle-switch {
-  margin-left: var(--msd-ctrl-toggle-sp, 0.85vw);
+  margin-left: var(--msd-ctrl-toggle-sp, 0.75vw);
 }
 
 .msd-ctrl-label {
   font-family: var(--msd-ctrl-label-font-style, "wide"), sans-serif;
-  font-size: var(--msd-ctrl-label-size, 0.95vw);
-  letter-spacing: var(--msd-ctrl-label-kerning, 0.16vw);
+  font-size: var(--msd-ctrl-label-size, 0.88vw);
+  letter-spacing: var(--msd-ctrl-label-kerning, 0.14vw);
   color: var(--msd-ctrl-label-color, rgba(255, 255, 255, 0.78));
   text-transform: uppercase;
   line-height: 1;
@@ -970,8 +982,8 @@
 .msd-toggle-switch {
   position: relative;
   flex: 0 0 auto;
-  width: var(--msd-ctrl-switch-w, 3.1vw);
-  height: var(--msd-ctrl-switch-h, 1.65vw);
+  width: var(--msd-ctrl-switch-w, 2.9vw);
+  height: var(--msd-ctrl-switch-h, 1.5vw);
   border-radius: 99vw;
   border: 0.08vw solid rgba(255, 255, 255, 0.22);
   background: var(--msd-ctrl-track-off-bg, rgba(255, 255, 255, 0.16));
@@ -988,9 +1000,9 @@
 .msd-toggle-thumb {
   position: absolute;
   top: 50%;
-  left: calc(var(--msd-ctrl-switch-h, 1.65vw) * 0.14);
-  width: calc(var(--msd-ctrl-switch-h, 1.65vw) * 0.72);
-  height: calc(var(--msd-ctrl-switch-h, 1.65vw) * 0.72);
+  left: calc(var(--msd-ctrl-switch-h, 1.5vw) * 0.14);
+  width: calc(var(--msd-ctrl-switch-h, 1.5vw) * 0.72);
+  height: calc(var(--msd-ctrl-switch-h, 1.5vw) * 0.72);
   border-radius: 50%;
   background: var(--msd-ctrl-thumb-color, #ffffff);
   box-shadow: 0 0.12vw 0.35vw rgba(0, 0, 0, 0.4);
@@ -1000,34 +1012,59 @@
 
 .msd-toggle-switch.is-on .msd-toggle-thumb {
   transform: translate(
-    calc(var(--msd-ctrl-switch-w, 3.1vw) - var(--msd-ctrl-switch-h, 1.65vw)),
+    calc(var(--msd-ctrl-switch-w, 2.9vw) - var(--msd-ctrl-switch-h, 1.5vw)),
     -50%
   );
 }
 
-.msd-ctrl-trio {
-  margin-top: auto;
+.msd-ctrl-top-right {
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.msd-ctrl-bottom-left {
+  grid-row: 4;
+  margin-top: var(--msd-ctrl-row-sp, 0.78vw);
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.msd-ctrl-arrows {
   display: inline-flex;
   flex-direction: row;
   align-items: center;
 }
 
-.msd-ctrl-trio > button + button {
-  margin-left: var(--msd-ctrl-btn-gap, 0.55vw);
+.msd-ctrl-bottom-right {
+  grid-row: 4;
+  margin-top: var(--msd-ctrl-row-sp, 0.78vw);
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.msd-ctrl-arrow-btn + .msd-ctrl-arrow-btn,
+.msd-ctrl-bottom-right > button + button {
+  margin-left: var(--msd-ctrl-btn-gap, 0.45vw);
 }
 
 .msd-ctrl-arrow-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--msd-ctrl-btn-size, 2.1vw);
-  height: var(--msd-ctrl-btn-size, 2.1vw);
+  width: var(--msd-ctrl-btn-size, 1.95vw);
+  height: var(--msd-ctrl-btn-size, 1.95vw);
   border-radius: 50%;
   border: 0.08vw solid rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.92);
   font-family: "medium", sans-serif;
-  font-size: calc(var(--msd-ctrl-btn-size, 2.1vw) * 0.56);
+  font-size: calc(var(--msd-ctrl-btn-size, 1.95vw) * 0.56);
   line-height: 1;
   padding: 0;
   cursor: pointer;
@@ -1049,10 +1086,76 @@
   cursor: default;
 }
 
+/* Current-temp-colored "C" button — copies current cover image to clipboard */
+.msd-ctrl-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--msd-ctrl-btn-size, 1.95vw);
+  height: var(--msd-ctrl-btn-size, 1.95vw);
+  border-radius: 50%;
+  border: 0.08vw solid rgba(255, 255, 255, 0.28);
+  background: var(--msd-highlight-color, #0f62fe);
+  color: #ffffff;
+  font-family: "bold", sans-serif;
+  font-size: calc(var(--msd-ctrl-btn-size, 1.95vw) * 0.54);
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.4s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.msd-ctrl-copy-btn:hover:not(:disabled) {
+  border-color: #ffffff;
+  transform: scale(1.08);
+}
+
+.msd-ctrl-copy-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.msd-ctrl-copy-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+/* Shiny 3D Whiteball button (add/remove current cover in Beloved Covers whitelist) */
+.msd-ctrl-whiteball-btn {
+  width: var(--msd-ctrl-btn-size, 1.95vw);
+  height: var(--msd-ctrl-btn-size, 1.95vw);
+  border-radius: 50%;
+  border: 0.08vw solid rgba(255, 255, 255, 0.55);
+  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #f1f5f9 42%, #cbd5e1 80%, #94a3b8 100%);
+  box-shadow: 0 0.15vw 0.45vw rgba(0, 0, 0, 0.45);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.msd-ctrl-whiteball-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+  border-color: #ffffff;
+  box-shadow: 0 0 0.65vw rgba(255, 255, 255, 0.6);
+}
+
+.msd-ctrl-whiteball-btn.is-whitelisted {
+  border-color: var(--msd-highlight-color, #0f62fe);
+  box-shadow: 0 0 0 0.14vw var(--msd-highlight-color, #0f62fe), 0 0 0.7vw rgba(255, 255, 255, 0.65);
+}
+
+.msd-ctrl-whiteball-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.msd-ctrl-whiteball-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
 /* Movies-app glossy 3D Blackball button (permanently ban current cover) */
 .msd-ctrl-blackball-btn {
-  width: var(--msd-ctrl-btn-size, 2.1vw);
-  height: var(--msd-ctrl-btn-size, 2.1vw);
+  width: var(--msd-ctrl-btn-size, 1.95vw);
+  height: var(--msd-ctrl-btn-size, 1.95vw);
   border-radius: 50%;
   border: 0.08vw solid rgba(255, 255, 255, 0.26);
   background: radial-gradient(circle at 35% 28%, #7a7a7a 0%, #2b2b2b 32%, #0a0a0a 70%, #000000 100%);
@@ -1083,6 +1186,7 @@
   100% { transform: scale(1); }
 }
 
-.msd-ctrl-blackball-btn.is-pulsing {
+.msd-ctrl-blackball-btn.is-pulsing,
+.msd-ctrl-whiteball-btn.is-pulsing {
   animation: msd-blackball-pulse 0.35s ease-out;
 }
