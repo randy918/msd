@@ -1229,3 +1229,35 @@
 .msd-ctrl-whiteball-btn.is-pulsing {
   animation: msd-blackball-pulse 0.35s ease-out;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 8: MOVIES HERO CELL (HORIZONTAL HERO MOVIE FROM MOVIES APP)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-movie {
+  padding: 0;
+  background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
+  background-clip: padding-box;
+  border-color: var(--msd-movie-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+.msd-movie-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-movie-img.is-loaded {
+  opacity: 1;
+}
+
+.msd-movie-cross-img {
+  z-index: 2;
+  pointer-events: none;
+}

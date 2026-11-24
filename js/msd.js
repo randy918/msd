@@ -7,11 +7,12 @@
 import { initTulsaTempHighlight } from './tulsa-temp.js';
 import { initSunSizzleModule } from './sun-sizzle.js';
 import { initComicCoverModule } from './comic-cover.js';
+import { initMovieHeroModule } from './movie-hero.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '6n';
+const VERSION_NUMBER = '6r';
 const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -230,14 +231,14 @@ const DESKTOP_TIME_CLOCK_SCALE       = '2';                              // EDIT
 const DESKTOP_TIME_CLOCK_RING_WIDTH  = '0';                              // EDITABLE (d): Outer circle ring stroke width (0 = hidden, 100x100 SVG units)
 const DESKTOP_TIME_CLOCK_HAND_WIDTH  = '4.5';                            // EDITABLE (d): Hour & minute hand stem width (100x100 SVG units)
 const DESKTOP_TIME_CLOCK_SEC_WIDTH   = '2';                              // EDITABLE (d): Second hand stem width (100x100 SVG units)
-const DESKTOP_TIME_CLOCK_SEC_INSET   = '1.5vw';                          // EDITABLE (d): Distance second hand stops short of inside edge of cell stroke (all 360°)
+const DESKTOP_TIME_CLOCK_HOUR_INSET  = '1.5vw';                          // EDITABLE (d): Distance hour hand stops short of inside edge of cell stroke (all 360°)
 
 const MOBILE_TIME_CLOCK_HEIGHT       = '80%';                            // EDITABLE (m): Base centered circle clock height (% of Time cell, matches Moon)
 const MOBILE_TIME_CLOCK_SCALE        = '2';                              // EDITABLE (m): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
 const MOBILE_TIME_CLOCK_RING_WIDTH   = '0';                              // EDITABLE (m): Outer circle ring stroke width (0 = hidden, 100x100 SVG units)
 const MOBILE_TIME_CLOCK_HAND_WIDTH   = '4.5';                            // EDITABLE (m): Hour & minute hand stem width (100x100 SVG units)
 const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDITABLE (m): Second hand stem width (100x100 SVG units)
-const MOBILE_TIME_CLOCK_SEC_INSET    = '2.5vw';                          // EDITABLE (m): Distance second hand stops short of inside edge of cell stroke (all 360°)
+const MOBILE_TIME_CLOCK_HOUR_INSET   = '2.5vw';                          // EDITABLE (m): Distance hour hand stops short of inside edge of cell stroke (all 360°)
 
 // 7. Module #4: Tulsa Temperature Odometer Cell ("°66°" Visual Centering at ~80% Height) (JCV)
 const MSD_TULSA_REFRESH_MIN          = 5;                                // EDITABLE: Auto-refresh interval for live Tulsa temp & moon data (minutes)
@@ -365,6 +366,13 @@ const MOBILE_CTRL_SWITCH_H           = '3.10vw';                         // EDIT
 const MOBILE_CTRL_TOGGLE_SP          = '1.50vw';                         // EDITABLE (m): Horizontal spacing between label & switch on mobile (+/-)
 const MOBILE_CTRL_BTN_SIZE           = '4.10vw';                         // EDITABLE (m): Arrow, C, Whiteball & Blackball button diameter on mobile
 const MOBILE_CTRL_BTN_GAP            = '0.95vw';                         // EDITABLE (m): Horizontal spacing between paired buttons on mobile (+/-)
+
+// 12. Companion Hosted App URLs & Module #8: Movies Hero Cell (JCV)
+const MSD_WEATHER_APP_URL            = 'https://randymillerportfolio.com/weather/'; // EDITABLE: Weather app URL (opened in same tab on TEMP click)
+const MSD_MOVIES_APP_URL             = 'https://randymillerportfolio.com/movies/';  // EDITABLE: Movies app URL (opened in same tab on MOVIES click)
+const MSD_MOVIE_HERO_ENABLED         = true;                             // EDITABLE: Enable/disable horizontal hero movie cell
+const MSD_MOVIE_HERO_CYCLE_SEC       = 45;                               // EDITABLE: Seconds between hero movie swaps (0 = stay on initial hero)
+const MSD_MOVIE_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -631,6 +639,9 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-ctrl-toggle-sp',          MOBILE_CTRL_TOGGLE_SP);
   root.setProperty('--mobile-ctrl-btn-size',           MOBILE_CTRL_BTN_SIZE);
   root.setProperty('--mobile-ctrl-btn-gap',            MOBILE_CTRL_BTN_GAP);
+
+  // Module 8: Movies Hero Cell
+  root.setProperty('--msd-movie-stroke-color',         MSD_MOVIE_STROKE_COLOR);
 }
 
 applyMsdJcvVariables();
@@ -795,18 +806,18 @@ function updateDateModule() {
   updateVersionTitle();
 }
 
-function computeClockSecondHandY2(secDeg) {
+function computeClockHourHandY2(hourDeg) {
   const timeModEl   = document.getElementById('msdModuleTime');
   const clockWrapEl = document.getElementById('msdTimeClockWrap');
-  if (!timeModEl || !clockWrapEl) return -80;
+  if (!timeModEl || !clockWrapEl) return 20.3;
 
   const innerW = timeModEl.clientWidth;
   const innerH = timeModEl.clientHeight;
   const wrapRect = clockWrapEl.getBoundingClientRect();
-  if (innerW <= 0 || innerH <= 0 || wrapRect.height <= 0) return -80;
+  if (innerW <= 0 || innerH <= 0 || wrapRect.height <= 0) return 20.3;
 
   const isDesktop = window.innerWidth >= 1024;
-  const insetVw = parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_SEC_INSET : MOBILE_TIME_CLOCK_SEC_INSET) || 0;
+  const insetVw = parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_HOUR_INSET : MOBILE_TIME_CLOCK_HOUR_INSET) || 0;
   const insetPx = (insetVw / 100) * window.innerWidth;
 
   const modStyle = getComputedStyle(timeModEl);
@@ -815,16 +826,16 @@ function computeClockSecondHandY2(secDeg) {
   const innerR   = Math.max(0, outerR - borderW);
 
   const pxPerSvgUnit = wrapRect.height / 100;
-  const secScale = parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_SCALE : MOBILE_TIME_CLOCK_SCALE) || 1;
-  const secWidthSvg = (parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_SEC_WIDTH : MOBILE_TIME_CLOCK_SEC_WIDTH) || 2) / secScale;
-  const capPadPx = (secWidthSvg * pxPerSvgUnit) / 2;
+  const clockScale = parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_SCALE : MOBILE_TIME_CLOCK_SCALE) || 1;
+  const handWidthSvg = (parseFloat(isDesktop ? DESKTOP_TIME_CLOCK_HAND_WIDTH : MOBILE_TIME_CLOCK_HAND_WIDTH) || 4.5) / clockScale;
+  const capPadPx = (handWidthSvg * pxPerSvgUnit) / 2;
 
   const totalInsetPx = insetPx + capPadPx;
   const halfW = Math.max(2, innerW / 2 - totalInsetPx);
   const halfH = Math.max(2, innerH / 2 - totalInsetPx);
   const r     = Math.max(0, Math.min(innerR - totalInsetPx, halfW, halfH));
 
-  const rad = (secDeg * Math.PI) / 180;
+  const rad = (hourDeg * Math.PI) / 180;
   const ax  = Math.abs(Math.sin(rad));
   const ay  = Math.abs(Math.cos(rad));
 
@@ -882,10 +893,13 @@ function updateTimeModule() {
   const minDeg  = (minutes + seconds / 60) * 6;
   const secDeg  = seconds * 6;
 
-  if (hourHandEl) hourHandEl.setAttribute('transform', `rotate(${hourDeg} 50 50)`);
-  if (minHandEl)  minHandEl.setAttribute('transform', `rotate(${minDeg} 50 50)`);
+  if (hourHandEl) {
+    hourHandEl.setAttribute('y2', computeClockHourHandY2(hourDeg).toFixed(2));
+    hourHandEl.setAttribute('transform', `rotate(${hourDeg} 50 50)`);
+  }
+  if (minHandEl) minHandEl.setAttribute('transform', `rotate(${minDeg} 50 50)`);
   if (secHandEl) {
-    secHandEl.setAttribute('y2', computeClockSecondHandY2(secDeg).toFixed(2));
+    secHandEl.setAttribute('y2', '-80');
     secHandEl.setAttribute('transform', `rotate(${secDeg} 50 50)`);
   }
 }
@@ -1347,16 +1361,12 @@ function initMsdDashboard() {
   });
   initCurrentCellSelection();
 
-  // Clicking the Temperature cell refreshes live Tulsa temp quietly (incremental roll only if temp changed)
+  // Clicking the Temperature cell goes directly to your Weather app in the same tab
   const tempModuleEl = document.getElementById('msdModuleTemp');
-  let lastManualRefreshMs = 0;
-  if (tempModuleEl && tulsaWeatherController?.refreshNow) {
+  if (tempModuleEl) {
+    tempModuleEl.title = 'Open Weather App';
     tempModuleEl.addEventListener('click', () => {
-      const nowMs = Date.now();
-      if (nowMs - lastManualRefreshMs < 1500) return;
-      lastManualRefreshMs = nowMs;
-      pulseTempRefreshCue();
-      tulsaWeatherController.refreshNow();
+      window.location.href = MSD_WEATHER_APP_URL;
     });
   }
 
@@ -1435,6 +1445,13 @@ function initMsdDashboard() {
     dcIssueWeight: MSD_COMIC_DC_ISSUE_WEIGHT,
     whitelistIssueWeight: MSD_COMIC_WHITELIST_ISSUE_WEIGHT,
     colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS
+  });
+
+  // Module 8: Movies Hero Cell (horizontal hero movie from Movies app)
+  initMovieHeroModule({
+    enabled: MSD_MOVIE_HERO_ENABLED,
+    moviesAppUrl: MSD_MOVIES_APP_URL,
+    cycleIntervalMs: MSD_MOVIE_HERO_CYCLE_SEC * 1000
   });
 
   if (MSD_WIND_TEST_MODE) {
