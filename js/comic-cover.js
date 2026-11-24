@@ -202,7 +202,8 @@ export function initComicCoverModule(config = {}) {
   const STORAGE_KEY_GREAT     = 'msd_comic_great_mode';
   const STORAGE_KEY_WHITELIST = 'msd_comic_whitelist';
   const STORAGE_KEY_BLACKBALL = 'msd_comic_blackball';
-  const STORAGE_KEY_RECENT    = 'msd_comic_recent_30';
+  const STORAGE_KEY_RECENT       = 'msd_comic_recent_30';
+  const STORAGE_KEY_RECENT_GREAT = 'msd_comic_recent_great_20';
 
   let isHeroVisible = defaultVisible;
   let isAutoAdvanceOn = autoAdvanceMs > 0;
@@ -210,6 +211,7 @@ export function initComicCoverModule(config = {}) {
   let whitelistMap = new Map(); // key -> { key, title, issueNumber, label, imageUrl }
   let blackballSet = new Set();
   let recentKeys = [];
+  let recentGreatKeys = [];
 
   try {
     const saved = localStorage.getItem(STORAGE_KEY_VISIBLE);
@@ -240,6 +242,11 @@ export function initComicCoverModule(config = {}) {
     const savedRecent = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENT) || '[]');
     if (Array.isArray(savedRecent)) {
       recentKeys = savedRecent.map(String).slice(-noDupHistorySize);
+    }
+
+    const savedRecentGreat = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENT_GREAT) || '[]');
+    if (Array.isArray(savedRecentGreat)) {
+      recentGreatKeys = savedRecentGreat.map(String).slice(-20);
     }
   } catch (_) {}
 
@@ -593,14 +600,32 @@ export function initComicCoverModule(config = {}) {
     }
   }
 
+  function recordRecentGreatKey(key) {
+    if (!key) return;
+    recentGreatKeys = recentGreatKeys.filter((k) => k !== key);
+    recentGreatKeys.push(key);
+    if (recentGreatKeys.length > 20) {
+      recentGreatKeys = recentGreatKeys.slice(-20);
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY_RECENT_GREAT, JSON.stringify(recentGreatKeys));
+    } catch (_) {}
+  }
+
   function pickFromWhitelist() {
     const eligible = Array.from(whitelistMap.values()).filter(
       (item) => item && item.imageUrl && !blackballSet.has(item.key)
     );
     if (eligible.length === 0) return null;
     const currentKey = historyIndex >= 0 && displayHistory[historyIndex] ? displayHistory[historyIndex].key : '';
-    const recentSet = new Set(recentKeys.slice(-Math.min(noDupHistorySize, Math.max(0, eligible.length - 1))));
-    const fresh = eligible.filter((item) => item.key !== currentKey && !recentSet.has(item.key));
+
+    // When GREAT count > 40, strictly block the last 20 shown GREAT covers;
+    // when <= 40, block up to half the list (and never repeat back-to-back).
+    const blockCount = eligible.length > 40 ? 20 : Math.floor(eligible.length / 2);
+    const blockedSet = new Set(blockCount > 0 ? recentGreatKeys.slice(-blockCount) : []);
+    if (currentKey) blockedSet.add(currentKey);
+
+    const fresh = eligible.filter((item) => !blockedSet.has(item.key));
     const pool = fresh.length > 0 ? fresh : eligible.filter((item) => item.key !== currentKey);
     const source = pool.length > 0 ? pool : eligible;
     return source[Math.floor(Math.random() * source.length)];
@@ -618,6 +643,7 @@ export function initComicCoverModule(config = {}) {
           const shown = await displayCoverWithColorShift(fav.imageUrl, fav.label);
           if (shown) {
             recordRecentKey(fav.key);
+            recordRecentGreatKey(fav.key);
             if (historyIndex < displayHistory.length - 1) {
               displayHistory = displayHistory.slice(0, historyIndex + 1);
             }
