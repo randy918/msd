@@ -11,7 +11,7 @@ import { initComicCoverModule } from './comic-cover.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '5i';
+const VERSION_NUMBER = '5l';
 const VERSION_DATE   = '2026-11-23';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -240,7 +240,7 @@ const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDIT
 const MSD_TULSA_REFRESH_MIN          = 5;                                // EDITABLE: Auto-refresh interval for live Tulsa temp & moon data (minutes)
 const MSD_TEMP_FONT_STYLE            = 'bold';                           // EDITABLE: Very bold temperature font ('bold' = FiraSans-Black)
 const MSD_TEMP_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature color
-const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (npm run buildhighlights in Tulsa temp color on hover/click)
 const MSD_TEMP_ODOMETER_STEP_MS      = 280;                              // EDITABLE: Milliseconds per digit step (e.g. 0->5 takes 5 * 280ms = 1400ms)
 const MSD_TEMP_ODOMETER_MIN_MS       = 500;                              // EDITABLE: Minimum roll duration (ms) for 1-step moves (e.g. 0->1)
 const MSD_TEMP_ODOMETER_STAGGER_MS   = 140;                              // EDITABLE: Stagger between odometer digits (ms)

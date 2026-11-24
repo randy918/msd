@@ -812,11 +812,11 @@
   z-index: 0;
   overflow: visible;
   opacity: 0;
-  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  transition: opacity var(--msd-comic-color-shift-duration, 1.5s) ease-in-out;
 }
 
 .msd-comic-glow.is-loaded {
-  opacity: 1;
+  opacity: var(--msd-comic-glow-opacity, 0.85);
 }
 
 .msd-comic-glow-img {
@@ -828,7 +828,7 @@
   border-radius: var(--msd-module-radius);
   transform: scale(var(--msd-comic-glow-scale, 1.12));
   filter: blur(var(--msd-comic-glow-blur, 3vw)) saturate(var(--msd-comic-glow-saturation, 1.4)) brightness(var(--msd-comic-glow-brightness, 1.2));
-  opacity: var(--msd-comic-glow-opacity, 0.85);
+  opacity: 1;
   mix-blend-mode: var(--msd-comic-glow-blend-mode, lighten);
   pointer-events: none;
 }
@@ -856,6 +856,14 @@
 
 .msd-comic-img.is-loaded {
   opacity: 1;
+}
+
+.msd-module-comic.is-crossfading .msd-comic-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .msd-comic-cross-img {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-23 08:00 pm CST",
+    "lastUpdated": "2026-11-23 08:57 pm CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -12,6 +12,13 @@
       "startYear": 1938,
       "startIssue": 250,
       "endIssue": 500
+    },
+    {
+      "title": "Adventure Comics",
+      "publisher": "DC",
+      "startYear": 1938,
+      "startIssue": 316,
+      "endIssue": 449
     },
     {
       "title": "Amazing Spider-Man",
@@ -98,11 +105,32 @@
       "endIssue": 80
     },
     {
+      "title": "Superboy",
+      "publisher": "DC",
+      "startYear": 1949,
+      "startIssue": 109,
+      "endIssue": 221
+    },
+    {
       "title": "Superman",
       "publisher": "DC",
       "startYear": 1939,
       "startIssue": 120,
       "endIssue": 280
+    },
+    {
+      "title": "Superman's Girl Friend, Lois Lane",
+      "publisher": "DC",
+      "startYear": 1958,
+      "startIssue": 1,
+      "endIssue": 137
+    },
+    {
+      "title": "Superman's Pal, Jimmy Olsen",
+      "publisher": "DC",
+      "startYear": 1954,
+      "startIssue": 1,
+      "endIssue": 163
     },
     {
       "title": "Tales of Suspense",

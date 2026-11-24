@@ -193,9 +193,16 @@ export function initComicCoverModule(config = {}) {
 
     if (!glowImgEl.src || !hasShownInitial) {
       glowImgEl.src = newUrl;
-      glowWrapEl.classList.add('is-loaded');
+      glowImgEl.style.opacity = '1';
+      void glowWrapEl.offsetWidth;
+      requestAnimationFrame(() => {
+        glowWrapEl.classList.add('is-loaded');
+      });
       return;
     }
+
+    // Remove any leftover crossfade glow layers
+    glowWrapEl.querySelectorAll('.msd-comic-glow-cross').forEach((el) => el.remove());
 
     const crossGlow = document.createElement('img');
     crossGlow.className = 'msd-comic-glow-img msd-comic-glow-cross';
@@ -205,31 +212,40 @@ export function initComicCoverModule(config = {}) {
     crossGlow.src = newUrl;
     glowWrapEl.appendChild(crossGlow);
 
-    triggerColorShift(glowImgEl);
-    triggerColorShift(crossGlow);
-
-    const anim = crossGlow.animate(
+    // Cross-dissolve: fade old glow OUT while fading new glow IN so brightness never spikes or snaps
+    const fadeOutAnim = glowImgEl.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: durationMs, easing: 'ease-in-out', fill: 'forwards' }
+    );
+    const fadeInAnim = crossGlow.animate(
       [{ opacity: 0 }, { opacity: 1 }],
       { duration: durationMs, easing: 'ease-in-out', fill: 'forwards' }
     );
 
-    anim.finished
+    fadeInAnim.finished
       .then(() => {
         glowImgEl.src = newUrl;
+        fadeOutAnim.cancel();
+        fadeInAnim.cancel();
+        glowImgEl.style.opacity = '1';
         crossGlow.remove();
       })
       .catch(() => {
+        fadeOutAnim.cancel();
+        glowImgEl.style.opacity = '1';
         crossGlow.remove();
       });
   }
 
   async function displayCoverWithColorShift(newUrl, titleText) {
     // Cancel any in-flight crossfade cleanly
-    activeTransitions.forEach(({ crossImg, anim }) => {
+    activeTransitions.forEach(({ crossImg, anim, heightAnim }) => {
       try { anim.cancel(); } catch (_) {}
+      try { if (heightAnim) heightAnim.cancel(); } catch (_) {}
       crossImg.remove();
     });
     activeTransitions = [];
+    moduleEl.style.height = '';
 
     const preload = new Image();
     const loadOk = await new Promise((resolve) => {
@@ -238,20 +254,36 @@ export function initComicCoverModule(config = {}) {
       preload.src = newUrl;
     });
     if (!loadOk) return false;
+    if (typeof preload.decode === 'function') {
+      try { await preload.decode(); } catch (_) {}
+    }
 
     if (titleEl && titleText) {
       titleEl.textContent = titleText;
     }
 
-    // Initial reveal: smooth opacity fade-in (no color-shift flash on first load)
+    // Initial reveal: smooth gradual opacity fade-in for both cover & external BlowGlow
     if (!hasShownInitial) {
       imgEl.src = newUrl;
-      imgEl.classList.add('is-loaded');
+      void imgEl.offsetWidth;
+      requestAnimationFrame(() => {
+        imgEl.classList.add('is-loaded');
+        syncComicGridRowSpan();
+      });
       transitionExternalGlow(newUrl, colorShiftDurationMs);
       hasShownInitial = true;
-      requestAnimationFrame(() => syncComicGridRowSpan());
       return true;
     }
+
+    // Calculate exact natural height of incoming cover so the box glides smoothly
+    // during the 1.5s crossfade and NEVER jumps or downsizes at the end.
+    const currentBoxHeight = moduleEl.getBoundingClientRect().height;
+    const innerWidth = moduleEl.clientWidth || imgEl.getBoundingClientRect().width;
+    const borderY = moduleEl.offsetHeight - moduleEl.clientHeight;
+    const targetBoxHeight =
+      preload.naturalWidth > 0 && preload.naturalHeight > 0 && innerWidth > 0
+        ? Math.round(innerWidth * (preload.naturalHeight / preload.naturalWidth) + borderY)
+        : currentBoxHeight;
 
     // Exact Movies-app Color Shift Crossfade (360° hue-rotate + 0->1 opacity)
     const crossImg = document.createElement('img');
@@ -260,6 +292,15 @@ export function initComicCoverModule(config = {}) {
     crossImg.style.opacity = '0';
     crossImg.src = newUrl;
     moduleEl.appendChild(crossImg);
+
+    moduleEl.classList.add('is-crossfading');
+    let heightAnim = null;
+    if (Math.abs(targetBoxHeight - currentBoxHeight) >= 1) {
+      heightAnim = moduleEl.animate(
+        [{ height: `${currentBoxHeight}px` }, { height: `${targetBoxHeight}px` }],
+        { duration: colorShiftDurationMs, easing: 'ease-in-out', fill: 'forwards' }
+      );
+    }
 
     triggerColorShift(imgEl);
     triggerColorShift(crossImg);
@@ -270,17 +311,21 @@ export function initComicCoverModule(config = {}) {
       { duration: colorShiftDurationMs, easing: 'ease-in-out', fill: 'forwards' }
     );
 
-    const record = { crossImg, anim };
+    const record = { crossImg, anim, heightAnim };
     activeTransitions.push(record);
 
     try {
       await anim.finished;
     } catch (_) {
+      moduleEl.classList.remove('is-crossfading');
       return false;
     }
 
     if (activeTransitions.includes(record)) {
       imgEl.src = newUrl;
+      if (heightAnim) heightAnim.cancel();
+      moduleEl.style.height = '';
+      moduleEl.classList.remove('is-crossfading');
       crossImg.remove();
       activeTransitions = activeTransitions.filter((t) => t !== record);
       requestAnimationFrame(() => syncComicGridRowSpan());
