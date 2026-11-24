@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-24 10:22 am CST",
+    "lastUpdated": "2026-11-24 04:11 pm CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -96,6 +96,13 @@
       "startYear": 1961,
       "startIssue": 1,
       "endIssue": 102
+    },
+    {
+      "title": "Ghosts",
+      "publisher": "DC",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 52
     },
     {
       "title": "Green Lantern",
@@ -251,6 +258,13 @@
       "startYear": 1974,
       "startIssue": 164,
       "endIssue": 222
+    },
+    {
+      "title": "The Unexpected",
+      "publisher": "DC",
+      "startYear": 1968,
+      "startIssue": 105,
+      "endIssue": 176
     },
     {
       "title": "Thor",

@@ -884,8 +884,8 @@ export function initComicCoverModule(config = {}) {
     let lastErr = '';
     try {
       const proxyRes = await fetch(`${proxyUrl}?imageProxy=${encodeURIComponent(imageUrl)}`, { mode: 'cors' });
-      const ct = proxyRes.headers.get('content-type') || '';
-      if (proxyRes.ok && ct.startsWith('image/')) {
+      const ct = (proxyRes.headers.get('content-type') || '').toLowerCase();
+      if (proxyRes.ok && !ct.includes('json') && !ct.includes('text/html')) {
         return await proxyRes.blob();
       }
       lastErr = `imageProxy HTTP ${proxyRes.status} (${ct || 'no content-type'})`;

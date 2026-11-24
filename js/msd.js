@@ -12,7 +12,7 @@ import { initMovieHeroModule } from './movie-hero.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '6v';
+const VERSION_NUMBER = '6z';
 const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -368,11 +368,21 @@ const MOBILE_CTRL_BTN_SIZE           = '4.10vw';                         // EDIT
 const MOBILE_CTRL_BTN_GAP            = '0.95vw';                         // EDITABLE (m): Horizontal spacing between paired buttons on mobile (+/-)
 
 // 12. Companion Hosted App URLs & Module #8: Movies Hero Cell (JCV)
-const MSD_WEATHER_APP_URL            = 'https://randymillerportfolio.com/weather/'; // EDITABLE: Weather app URL (opened in same tab on TEMP click)
-const MSD_MOVIES_APP_URL             = 'https://randymillerportfolio.com/movies/';  // EDITABLE: Movies app URL (opened in same tab on MOVIES click)
-const MSD_MOVIE_HERO_ENABLED         = true;                             // EDITABLE: Enable/disable horizontal hero movie cell
-const MSD_MOVIE_HERO_CYCLE_SEC       = 45;                               // EDITABLE: Seconds between hero movie swaps (0 = stay on initial hero)
-const MSD_MOVIE_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_WEATHER_APP_URL             = 'https://randymillerportfolio.com/weather/'; // EDITABLE: Weather app URL (opened in same tab on TEMP click)
+const MSD_MOVIES_APP_URL              = 'https://randymillerportfolio.com/movies/';  // EDITABLE: Movies app URL (opened in same tab on MOVIES click)
+const MSD_MOVIE_HERO_ENABLED          = true;                             // EDITABLE: Enable/disable horizontal hero movie cell
+const MSD_MOVIE_HERO_CYCLE_SEC        = 45;                               // EDITABLE: Seconds between hero movie swaps (0 = stay on initial hero)
+const MSD_MOVIE_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const DESKTOP_MOVIE_TITLE_LINE_HEIGHT = '1.6';                            // EDITABLE (d): Line-height for multi-line movie title on desktop
+const DESKTOP_MOVIE_TITLE_MAX_LINES   = '8';                              // EDITABLE (d): Max lines before '...' cutoff (fits inside phantom 2nd cell's title floor)
+const MOBILE_MOVIE_TITLE_LINE_HEIGHT  = '1.6';                            // EDITABLE (m): Line-height for multi-line movie title on mobile
+const MOBILE_MOVIE_TITLE_MAX_LINES    = '8';                              // EDITABLE (m): Max lines before '...' cutoff on mobile
+const DESKTOP_MOVIE_STREAMER_SP_ABOVE = '0.9vw';                          // EDITABLE (d): Space above streamer badge row underneath title (+/-)
+const MOBILE_MOVIE_STREAMER_SP_ABOVE  = '2.0vw';                          // EDITABLE (m): Space above streamer badge row underneath title (+/-)
+const DESKTOP_MOVIE_STREAMER_SIZE     = '4.2vw';                          // EDITABLE (d): Master streamer badge size (scales box, stroke, radius, gap, logo & slash together)
+const MOBILE_MOVIE_STREAMER_SIZE      = '9.5vw';                          // EDITABLE (m): Master streamer badge size (scales box, stroke, radius, gap, logo & slash together)
+const MSD_MOVIE_STREAMER_STROKE_COLOR = 'red';                            // EDITABLE: Streamer badge border & not-streaming slash color (matches Movies app)
+const MSD_MOVIE_STREAMER_OPACITY      = '1';                              // EDITABLE: Streamer badge opacity (0-1)
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -641,7 +651,17 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-ctrl-btn-gap',            MOBILE_CTRL_BTN_GAP);
 
   // Module 8: Movies Hero Cell
-  root.setProperty('--msd-movie-stroke-color',         MSD_MOVIE_STROKE_COLOR);
+  root.setProperty('--msd-movie-stroke-color',           MSD_MOVIE_STROKE_COLOR);
+  root.setProperty('--desktop-movie-title-line-height',  DESKTOP_MOVIE_TITLE_LINE_HEIGHT);
+  root.setProperty('--desktop-movie-title-max-lines',    DESKTOP_MOVIE_TITLE_MAX_LINES);
+  root.setProperty('--mobile-movie-title-line-height',   MOBILE_MOVIE_TITLE_LINE_HEIGHT);
+  root.setProperty('--mobile-movie-title-max-lines',     MOBILE_MOVIE_TITLE_MAX_LINES);
+  root.setProperty('--desktop-movie-streamer-sp-above',  DESKTOP_MOVIE_STREAMER_SP_ABOVE);
+  root.setProperty('--mobile-movie-streamer-sp-above',   MOBILE_MOVIE_STREAMER_SP_ABOVE);
+  root.setProperty('--desktop-movie-streamer-size',      DESKTOP_MOVIE_STREAMER_SIZE);
+  root.setProperty('--mobile-movie-streamer-size',       MOBILE_MOVIE_STREAMER_SIZE);
+  root.setProperty('--msd-movie-streamer-stroke-color',  MSD_MOVIE_STREAMER_STROKE_COLOR);
+  root.setProperty('--msd-movie-streamer-opacity',       MSD_MOVIE_STREAMER_OPACITY);
 }
 
 applyMsdJcvVariables();

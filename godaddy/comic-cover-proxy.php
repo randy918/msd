@@ -101,7 +101,16 @@ if (isset($_GET['imageProxy'])) {
         $code = $st;
         if ($body !== false && $st >= 200 && $st < 300 && strlen($body) > 100) {
             $bin  = $body;
-            $mime = explode(';', $ct)[0];
+            $rawMime = strtolower(trim(explode(';', $ct)[0]));
+            if (strpos($rawMime, 'image/') === 0) {
+                $mime = $rawMime;
+            } elseif (preg_match('/\.png(\?|$)/i', $imgUrl)) {
+                $mime = 'image/png';
+            } elseif (preg_match('/\.webp(\?|$)/i', $imgUrl)) {
+                $mime = 'image/webp';
+            } else {
+                $mime = 'image/jpeg';
+            }
             break;
         }
     }

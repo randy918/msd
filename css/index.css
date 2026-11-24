@@ -91,6 +91,12 @@
   --msd-ctrl-toggle-sp: var(--mobile-ctrl-toggle-sp, 1.7vw);
   --msd-ctrl-btn-size: var(--mobile-ctrl-btn-size, 4.4vw);
   --msd-ctrl-btn-gap: var(--mobile-ctrl-btn-gap, 1.1vw);
+
+  /* Module 8: Movies Hero Cell (m) */
+  --msd-movie-title-line-height: var(--mobile-movie-title-line-height, 1.6);
+  --msd-movie-title-max-lines: var(--mobile-movie-title-max-lines, 8);
+  --msd-movie-streamer-sp-above: var(--mobile-movie-streamer-sp-above, 2.0vw);
+  --msd-movie-streamer-size: var(--mobile-movie-streamer-size, 9.5vw);
 }
 
 @media (min-width: 1024px) {
@@ -183,6 +189,12 @@
     --msd-ctrl-toggle-sp: var(--desktop-ctrl-toggle-sp, 0.85vw);
     --msd-ctrl-btn-size: var(--desktop-ctrl-btn-size, 2.1vw);
     --msd-ctrl-btn-gap: var(--desktop-ctrl-btn-gap, 0.55vw);
+
+    /* Module 8: Movies Hero Cell (d) */
+    --msd-movie-title-line-height: var(--desktop-movie-title-line-height, 1.6);
+    --msd-movie-title-max-lines: var(--desktop-movie-title-max-lines, 8);
+    --msd-movie-streamer-sp-above: var(--desktop-movie-streamer-sp-above, 0.9vw);
+    --msd-movie-streamer-size: var(--desktop-movie-streamer-size, 4.2vw);
   }
 }
 
@@ -1231,13 +1243,113 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 8: MOVIES HERO CELL (HORIZONTAL HERO MOVIE FROM MOVIES APP)
+   MODULE 8: MOVIES HERO CELL (16:10 CARD + 2-VERTICAL-CELLS-WORTH TITLE ROOM)
    ═══════════════════════════════════════════════════════════════════════════════ */
+#msdCellMovie {
+  grid-row: span 2;
+}
+
 .msd-module-movie {
   padding: 0;
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
   background-clip: padding-box;
   border-color: var(--msd-movie-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+#msdMovieTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--msd-movie-title-max-lines, 8);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  line-height: var(--msd-movie-title-line-height, 1.6);
+  margin-bottom: 0;
+  text-box-trim: normal;
+}
+
+/* Streamer badge row underneath movie title (up to 3 wide; all proportions scale together from --msd-movie-streamer-size) */
+.msd-movie-streamers {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  margin-top: var(--msd-movie-streamer-sp-above, 0.9vw);
+  margin-bottom: var(--msd-cell-title-sp-below, 0vw);
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-movie-streamers.is-loaded {
+  opacity: 1;
+}
+
+.msd-movie-streamer-box {
+  width: var(--msd-movie-streamer-size, 4.2vw);
+  height: var(--msd-movie-streamer-size, 4.2vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--msd-movie-streamer-size, 4.2vw) * 0.175);
+  border: calc(var(--msd-movie-streamer-size, 4.2vw) * 0.05) solid var(--msd-movie-streamer-stroke-color, red);
+  opacity: var(--msd-movie-streamer-opacity, 1);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  position: relative;
+  background: transparent;
+}
+
+.msd-movie-streamer-box + .msd-movie-streamer-box {
+  margin-left: calc(var(--msd-movie-streamer-size, 4.2vw) * 0.12);
+}
+
+.msd-movie-streamer-box img {
+  max-height: 46%;
+  max-width: 78%;
+  height: auto;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-movie-streamer-box.is-not-streaming {
+  overflow: hidden;
+  border-color: var(--msd-movie-streamer-stroke-color, red);
+}
+
+.msd-movie-streamer-box .msd-movie-not-streaming-icon {
+  position: relative;
+  z-index: 1;
+  max-height: 62%;
+  max-width: 78%;
+  height: auto;
+  width: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.msd-movie-streamer-box .msd-movie-not-streaming-slash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 160%;
+  height: calc(var(--msd-movie-streamer-size, 4.2vw) * 0.10);
+  background-color: var(--msd-movie-streamer-stroke-color, red);
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+  display: block;
 }
 
 .msd-movie-img {
