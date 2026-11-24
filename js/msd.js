@@ -12,7 +12,7 @@ import { initMovieHeroModule } from './movie-hero.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '6r';
+const VERSION_NUMBER = '6v';
 const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -897,7 +897,10 @@ function updateTimeModule() {
     hourHandEl.setAttribute('y2', computeClockHourHandY2(hourDeg).toFixed(2));
     hourHandEl.setAttribute('transform', `rotate(${hourDeg} 50 50)`);
   }
-  if (minHandEl) minHandEl.setAttribute('transform', `rotate(${minDeg} 50 50)`);
+  if (minHandEl) {
+    minHandEl.setAttribute('y2', '-80');
+    minHandEl.setAttribute('transform', `rotate(${minDeg} 50 50)`);
+  }
   if (secHandEl) {
     secHandEl.setAttribute('y2', '-80');
     secHandEl.setAttribute('transform', `rotate(${secDeg} 50 50)`);
