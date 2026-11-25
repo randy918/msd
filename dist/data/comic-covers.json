@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-24 04:11 pm CST",
+    "lastUpdated": "2026-11-24 07:54 pm CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -98,6 +98,13 @@
       "endIssue": 102
     },
     {
+      "title": "Fantasy Masterpieces",
+      "publisher": "Marvel",
+      "startYear": 1966,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
       "title": "Ghosts",
       "publisher": "DC",
       "startYear": 1971,
@@ -153,6 +160,55 @@
       "issuePrefix": "C-",
       "startIssue": 20,
       "endIssue": 59
+    },
+    {
+      "title": "Marvel Collectors' Item Classics",
+      "publisher": "Marvel",
+      "startYear": 1965,
+      "startIssue": 1,
+      "endIssue": 22
+    },
+    {
+      "title": "Marvel Double Feature",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 21
+    },
+    {
+      "title": "Marvel Super-Heroes",
+      "publisher": "Marvel",
+      "startYear": 1967,
+      "startIssue": 12,
+      "endIssue": 56
+    },
+    {
+      "title": "Marvel Tales",
+      "publisher": "Marvel",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 75
+    },
+    {
+      "title": "Marvel Treasury Edition",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 14
+    },
+    {
+      "title": "Marvel Triple Action",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 35
+    },
+    {
+      "title": "Marvel's Greatest Comics",
+      "publisher": "Marvel",
+      "startYear": 1969,
+      "startIssue": 23,
+      "endIssue": 66
     },
     {
       "title": "Mister Miracle",

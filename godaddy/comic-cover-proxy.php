@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-const PROXY_VERSION      = '1.2';
+const PROXY_VERSION      = '1.3';
 const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
 const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
 const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
@@ -40,10 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$cacheDir      = __DIR__ . '/cache/comics';
-$volumesFile   = $cacheDir . '/volumes.json';
-$blackballFile = $cacheDir . '/blackball.json';
-$whitelistFile = $cacheDir . '/whitelist.json';
+$cacheDir           = __DIR__ . '/cache/comics';
+$volumesFile        = $cacheDir . '/volumes.json';
+$blackballFile      = $cacheDir . '/blackball.json';
+$whitelistFile      = $cacheDir . '/whitelist.json';
+$superWhitelistFile = $cacheDir . '/super-whitelist.json';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
 }
@@ -135,7 +136,7 @@ function jsonOut(array $payload, int $status = 200): void {
     exit;
 }
 
-// Persistent Beloved Covers Whitelist endpoints (list / add / remove) — 0 API calls
+// Persistent Liked Covers Whitelist endpoints (list / add / remove) — 0 API calls
 if (isset($_GET['whitelist'])) {
     $action = strtolower(trim((string)$_GET['whitelist']));
     $list = is_file($whitelistFile) ? (json_decode((string)file_get_contents($whitelistFile), true) ?: []) : [];
@@ -154,12 +155,58 @@ if (isset($_GET['whitelist'])) {
         $key = trim((string)($_GET['key'] ?? ''));
         $list = array_values(array_filter($list, static fn($item) => ($item['key'] ?? '') !== $key));
         @file_put_contents($whitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        // Inclusivity: removing from Liked also removes from Super/Loved whitelist
+        if ($key !== '' && is_file($superWhitelistFile)) {
+            $superList = json_decode((string)file_get_contents($superWhitelistFile), true) ?: [];
+            if (is_array($superList)) {
+                $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
+                @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            }
+        }
     }
 
     jsonOut([
         'ok'        => true,
         'count'     => count($list),
         'whitelist' => $list,
+    ]);
+}
+
+// Persistent Super/Loved Covers Whitelist endpoints (list / add / remove) — 0 API calls
+// Membership in Super/Loved is ALWAYS inclusive of membership in Liked whitelist.
+if (isset($_GET['superWhitelist'])) {
+    $action = strtolower(trim((string)$_GET['superWhitelist']));
+    $superList = is_file($superWhitelistFile) ? (json_decode((string)file_get_contents($superWhitelistFile), true) ?: []) : [];
+    if (!is_array($superList)) $superList = [];
+
+    if ($action === 'add') {
+        $key      = trim((string)($_GET['key'] ?? ''));
+        $label    = trim((string)($_GET['label'] ?? ''));
+        $imageUrl = trim((string)($_GET['imageUrl'] ?? ''));
+        if ($key !== '' && $imageUrl !== '') {
+            $entry = ['key' => $key, 'label' => $label, 'imageUrl' => $imageUrl];
+            $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
+            $superList[] = $entry;
+            @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+            // Inclusivity: also guarantee membership in Liked whitelist
+            $likedList = is_file($whitelistFile) ? (json_decode((string)file_get_contents($whitelistFile), true) ?: []) : [];
+            if (!is_array($likedList)) $likedList = [];
+            $likedList = array_values(array_filter($likedList, static fn($item) => ($item['key'] ?? '') !== $key));
+            $likedList[] = $entry;
+            @file_put_contents($whitelistFile, json_encode($likedList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
+    } elseif ($action === 'remove') {
+        $key = trim((string)($_GET['key'] ?? ''));
+        $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
+        @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    jsonOut([
+        'ok'             => true,
+        'count'          => count($superList),
+        'superWhitelist' => $superList,
     ]);
 }
 

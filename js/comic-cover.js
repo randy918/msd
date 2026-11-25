@@ -221,6 +221,8 @@ export function initComicCoverModule(config = {}) {
     dcIssueWeight = 2,
     whitelistIssueWeight = 4,
     colorShiftDurationMs = 1500,
+    titleAnimEnabled = true,
+    titleAnimDurationMs = 950,
     cellEl = document.getElementById('msdCellComic'),
     moduleEl = document.getElementById('msdModuleComic'),
     imgEl = document.getElementById('msdComicImg'),
@@ -236,6 +238,8 @@ export function initComicCoverModule(config = {}) {
     greatToggleRow = document.getElementById('msdComicGreatToggleRow'),
     prevBtn = document.getElementById('msdComicPrevBtn'),
     nextBtn = document.getElementById('msdComicNextBtn'),
+    seriesPrevBtn = document.getElementById('msdComicSeriesPrevBtn'),
+    seriesNextBtn = document.getElementById('msdComicSeriesNextBtn'),
     copyBtn = document.getElementById('msdComicCopyBtn'),
     whitelistBtn = document.getElementById('msdComicWhitelistBtn'),
     blackballBtn = document.getElementById('msdComicBlackballBtn')
@@ -245,21 +249,28 @@ export function initComicCoverModule(config = {}) {
     return { nextCover: () => {}, prevCover: () => {}, setHeroVisible: () => {}, setAutoAdvance: () => {} };
   }
 
-  const STORAGE_KEY_VISIBLE   = 'msd_comic_hero_visible';
-  const STORAGE_KEY_AUTO      = 'msd_comic_auto_advance';
-  const STORAGE_KEY_GREAT     = 'msd_comic_great_mode';
-  const STORAGE_KEY_WHITELIST = 'msd_comic_whitelist';
-  const STORAGE_KEY_BLACKBALL = 'msd_comic_blackball';
-  const STORAGE_KEY_RECENT       = 'msd_comic_recent_30';
-  const STORAGE_KEY_RECENT_GREAT = 'msd_comic_recent_great_20';
+  const STORAGE_KEY_VISIBLE         = 'msd_comic_hero_visible';
+  const STORAGE_KEY_AUTO            = 'msd_comic_auto_advance';
+  const STORAGE_KEY_GREAT           = 'msd_comic_great_mode'; // legacy boolean migration
+  const STORAGE_KEY_MODE            = 'msd_comic_filter_mode'; // 'all' | 'liked' | 'loved'
+  const STORAGE_KEY_WHITELIST       = 'msd_comic_whitelist';
+  const STORAGE_KEY_SUPER_WHITELIST = 'msd_comic_super_whitelist';
+  const STORAGE_KEY_BLACKBALL       = 'msd_comic_blackball';
+  const STORAGE_KEY_RECENT          = 'msd_comic_recent_30';
+  const STORAGE_KEY_RECENT_GREAT    = 'msd_comic_recent_great_20';
+  const STORAGE_KEY_RECENT_LOVED    = 'msd_comic_recent_loved_20';
+
+  const modeLabelEl = document.getElementById('msdComicModeLabel');
 
   let isHeroVisible = defaultVisible;
   let isAutoAdvanceOn = autoAdvanceMs > 0;
-  let isGreatMode = false;
-  let whitelistMap = new Map(); // key -> { key, title, issueNumber, label, imageUrl }
+  let filterMode = 'all'; // 'all' | 'liked' | 'loved'
+  let whitelistMap = new Map();      // Liked covers (blue !) — inclusive of superWhitelistMap
+  let superWhitelistMap = new Map(); // Super/Loved covers (red !)
   let blackballSet = new Set();
   let recentKeys = [];
   let recentGreatKeys = [];
+  let recentLovedKeys = [];
 
   try {
     const saved = localStorage.getItem(STORAGE_KEY_VISIBLE);
@@ -270,14 +281,30 @@ export function initComicCoverModule(config = {}) {
     if (savedAuto === '0') isAutoAdvanceOn = false;
     else if (savedAuto === '1') isAutoAdvanceOn = true;
 
-    const savedGreat = localStorage.getItem(STORAGE_KEY_GREAT);
-    if (savedGreat === '1') isGreatMode = true;
+    const savedMode = localStorage.getItem(STORAGE_KEY_MODE);
+    if (savedMode === 'all' || savedMode === 'liked' || savedMode === 'loved') {
+      filterMode = savedMode;
+    } else if (localStorage.getItem(STORAGE_KEY_GREAT) === '1') {
+      filterMode = 'liked';
+    }
 
     const savedWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_WHITELIST) || '[]');
     if (Array.isArray(savedWhitelist)) {
       savedWhitelist.forEach((item) => {
         if (item && item.key && item.imageUrl) {
           whitelistMap.set(String(item.key), item);
+        }
+      });
+    }
+
+    const savedSuperWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_SUPER_WHITELIST) || '[]');
+    if (Array.isArray(savedSuperWhitelist)) {
+      savedSuperWhitelist.forEach((item) => {
+        if (item && item.key && item.imageUrl) {
+          const k = String(item.key);
+          superWhitelistMap.set(k, item);
+          // Inclusivity: Super/Loved membership always implies Liked membership
+          whitelistMap.set(k, item);
         }
       });
     }
@@ -296,11 +323,17 @@ export function initComicCoverModule(config = {}) {
     if (Array.isArray(savedRecentGreat)) {
       recentGreatKeys = savedRecentGreat.map(String).slice(-20);
     }
+
+    const savedRecentLoved = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENT_LOVED) || '[]');
+    if (Array.isArray(savedRecentLoved)) {
+      recentLovedKeys = savedRecentLoved.map(String).slice(-20);
+    }
   } catch (_) {}
 
   let curatedSeries = [];
   let currentSeedOffset = 0;
   let activeTransitions = [];
+  let activeTitleTransition = null;
   let isLoadingCover = false;
   let hasShownInitial = false;
   let autoAdvanceTimerId = null;
@@ -389,6 +422,74 @@ export function initComicCoverModule(config = {}) {
       });
   }
 
+  function transitionComicTitle(nextTitleText) {
+    if (!titleEl || !nextTitleText) return;
+    const formatted = String(nextTitleText).replace(/\s*·\s*/g, '\n');
+
+    // Clean up any in-flight comic title transition before starting a new one
+    if (activeTitleTransition) {
+      try { activeTitleTransition.outAnim.cancel(); } catch (_) {}
+      try { activeTitleTransition.inAnim.cancel(); } catch (_) {}
+      activeTitleTransition.incomingEl.remove();
+      activeTitleTransition = null;
+    }
+
+    if (!titleAnimEnabled || !hasShownInitial || !titleEl.parentElement) {
+      titleEl.textContent = formatted;
+      return;
+    }
+
+    const wrapEl = titleEl.parentElement;
+    wrapEl.querySelectorAll('.msd-comic-title-incoming').forEach((n) => n.remove());
+
+    const cs = getComputedStyle(titleEl);
+    const baseKerning = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    const baseOpacity = parseFloat(cs.opacity) || 0.55;
+    const stageMs = Math.max(260, Math.round(titleAnimDurationMs * 0.58));
+    const overlapDelay = Math.round(stageMs * 0.56);
+
+    const incomingEl = document.createElement('div');
+    incomingEl.className = 'msd-cell-title msd-comic-title-incoming';
+    incomingEl.textContent = formatted;
+    incomingEl.style.opacity = '0';
+    wrapEl.appendChild(incomingEl);
+
+    // Stage 1: outgoing title kerning -> 0, condensing 100% -> 80%, fades toward end
+    const outAnim = titleEl.animate(
+      [
+        { letterSpacing: baseKerning, transform: 'scaleX(1)',    opacity: baseOpacity,        offset: 0 },
+        { letterSpacing: '0px',       transform: 'scaleX(0.84)', opacity: baseOpacity * 0.82, offset: 0.55 },
+        { letterSpacing: '0px',       transform: 'scaleX(0.80)', opacity: 0,                  offset: 1 }
+      ],
+      { duration: stageMs, easing: 'ease-in-out', fill: 'forwards' }
+    );
+
+    // Stage 2 (overlapping): incoming title fades in condensed, then spreads condensing & kerning back
+    const inAnim = incomingEl.animate(
+      [
+        { letterSpacing: '0px',       transform: 'scaleX(0.80)', opacity: 0,                  offset: 0 },
+        { letterSpacing: '0px',       transform: 'scaleX(0.84)', opacity: baseOpacity * 0.9,  offset: 0.42 },
+        { letterSpacing: baseKerning, transform: 'scaleX(1)',    opacity: baseOpacity,        offset: 1 }
+      ],
+      { duration: stageMs, delay: overlapDelay, easing: 'ease-in-out', fill: 'forwards' }
+    );
+
+    const record = { outAnim, inAnim, incomingEl };
+    activeTitleTransition = record;
+
+    Promise.all([
+      outAnim.finished.catch(() => {}),
+      inAnim.finished.catch(() => {})
+    ]).then(() => {
+      if (activeTitleTransition !== record) return;
+      titleEl.textContent = formatted;
+      outAnim.cancel();
+      inAnim.cancel();
+      incomingEl.remove();
+      activeTitleTransition = null;
+    });
+  }
+
   async function displayCoverWithColorShift(newUrl, titleText) {
     // Cancel any in-flight crossfade cleanly
     activeTransitions.forEach(({ crossImg, anim, heightAnim }) => {
@@ -410,9 +511,7 @@ export function initComicCoverModule(config = {}) {
       try { await preload.decode(); } catch (_) {}
     }
 
-    if (titleEl && titleText) {
-      titleEl.textContent = String(titleText).replace(/\s*·\s*/g, '\n');
-    }
+    transitionComicTitle(titleText);
 
     // Initial reveal: smooth gradual opacity fade-in for both cover & external BlowGlow
     if (!hasShownInitial) {
@@ -515,10 +614,23 @@ export function initComicCoverModule(config = {}) {
     } catch (_) {}
   }
 
+  function saveSuperWhitelistLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY_SUPER_WHITELIST, JSON.stringify(Array.from(superWhitelistMap.values())));
+    } catch (_) {}
+  }
+
   function saveBlackballLocal() {
     try {
       localStorage.setItem(STORAGE_KEY_BLACKBALL, JSON.stringify(Array.from(blackballSet)));
     } catch (_) {}
+  }
+
+  function getCoverStatus(key) {
+    if (!key) return 'all';
+    if (superWhitelistMap.has(key)) return 'loved';
+    if (whitelistMap.has(key)) return 'liked';
+    return 'all';
   }
 
   function recordRecentKey(key) {
@@ -533,10 +645,46 @@ export function initComicCoverModule(config = {}) {
     } catch (_) {}
   }
 
+  function parseSeriesAndIssue(key) {
+    if (!key || curatedSeries.length === 0) return null;
+    const hashIdx = String(key).lastIndexOf('#');
+    if (hashIdx <= 0) return null;
+    const titleLower = String(key).slice(0, hashIdx).trim().toLowerCase();
+    const rawIssue = String(key).slice(hashIdx + 1).trim();
+    const series = curatedSeries.find(
+      (s) => String(s?.title || '').trim().toLowerCase() === titleLower
+    );
+    if (!series) return null;
+    const prefix = series.issuePrefix ? String(series.issuePrefix) : '';
+    const numStr = prefix && rawIssue.toUpperCase().startsWith(prefix.toUpperCase())
+      ? rawIssue.slice(prefix.length)
+      : rawIssue;
+    const num = parseInt(numStr, 10);
+    if (Number.isNaN(num)) return null;
+    const start = Math.max(1, Number(series.startIssue) || 1);
+    const end = Math.max(start, Number(series.endIssue) || start);
+    return { series, prefix, num, start, end };
+  }
+
   function syncNavButtons() {
     const current = historyIndex >= 0 ? displayHistory[historyIndex] : null;
     if (prevBtn) {
       prevBtn.disabled = historyIndex <= 0;
+    }
+    const parsed = current && isHeroVisible ? parseSeriesAndIssue(current.key) : null;
+    if (seriesPrevBtn) {
+      const canPrev = Boolean(parsed && parsed.num > parsed.start);
+      seriesPrevBtn.disabled = !canPrev;
+      seriesPrevBtn.title = canPrev
+        ? `${parsed.series.title} #${parsed.prefix}${parsed.num - 1}`
+        : 'At start of series range';
+    }
+    if (seriesNextBtn) {
+      const canNext = Boolean(parsed && parsed.num < parsed.end);
+      seriesNextBtn.disabled = !canNext;
+      seriesNextBtn.title = canNext
+        ? `${parsed.series.title} #${parsed.prefix}${parsed.num + 1}`
+        : 'At end of series range';
     }
     if (copyBtn) {
       copyBtn.disabled = !isHeroVisible || !current || !current.imageUrl;
@@ -547,7 +695,17 @@ export function initComicCoverModule(config = {}) {
     }
     if (whitelistBtn) {
       whitelistBtn.disabled = !isHeroVisible || !current;
-      whitelistBtn.classList.toggle('is-whitelisted', Boolean(current && whitelistMap.has(current.key)));
+      const status = current ? getCoverStatus(current.key) : 'all';
+      whitelistBtn.classList.toggle('is-liked', status === 'liked');
+      whitelistBtn.classList.toggle('is-loved', status === 'loved');
+      whitelistBtn.classList.toggle('is-whitelisted', status !== 'all');
+      if (status === 'loved') {
+        whitelistBtn.title = 'Loved (red ! — in Super & Liked lists). Click to clear to Blank.';
+      } else if (status === 'liked') {
+        whitelistBtn.title = 'Liked (blue !). Click to promote to Loved (red !).';
+      } else {
+        whitelistBtn.title = 'Collection only (blank). Click to add to Liked (blue !).';
+      }
     }
     if (blackballBtn) {
       blackballBtn.disabled = !isHeroVisible || !current;
@@ -557,9 +715,11 @@ export function initComicCoverModule(config = {}) {
   async function syncServerLists() {
     if (!proxyUrl) return;
     try {
-      const [bbRes, wlRes] = await Promise.all([
-        fetch(`${proxyUrl}?blackball=list&_t=${Date.now()}`, { cache: 'no-store' }),
-        fetch(`${proxyUrl}?whitelist=list&_t=${Date.now()}`, { cache: 'no-store' })
+      const t = Date.now();
+      const [bbRes, wlRes, superRes] = await Promise.all([
+        fetch(`${proxyUrl}?blackball=list&_t=${t}`, { cache: 'no-store' }),
+        fetch(`${proxyUrl}?whitelist=list&_t=${t}`, { cache: 'no-store' }),
+        fetch(`${proxyUrl}?superWhitelist=list&_t=${t}`, { cache: 'no-store' })
       ]);
       if (bbRes.ok) {
         const data = await bbRes.json();
@@ -579,6 +739,22 @@ export function initComicCoverModule(config = {}) {
           saveWhitelistLocal();
         }
       }
+      if (superRes.ok) {
+        const data = await superRes.json();
+        if (data && data.ok && Array.isArray(data.superWhitelist)) {
+          data.superWhitelist.forEach((item) => {
+            if (item && item.key && item.imageUrl) {
+              const k = String(item.key);
+              superWhitelistMap.set(k, item);
+              // Inclusivity: Super/Loved membership always implies Liked membership
+              whitelistMap.set(k, item);
+            }
+          });
+          saveSuperWhitelistLocal();
+          saveWhitelistLocal();
+        }
+      }
+      syncNavButtons();
     } catch (_) {}
   }
 
@@ -603,9 +779,25 @@ export function initComicCoverModule(config = {}) {
     } catch (_) {}
   }
 
+  async function pushServerSuperWhitelist(action, entry) {
+    if (!proxyUrl || !entry?.key) return;
+    try {
+      const qs = new URLSearchParams({
+        superWhitelist: action,
+        key: entry.key,
+        label: entry.label || '',
+        imageUrl: entry.imageUrl || ''
+      });
+      await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+    } catch (_) {}
+  }
+
   function getActiveWhitelistKeySet() {
     const keys = new Set();
     whitelistMap.forEach((_, key) => {
+      if (!blackballSet.has(key)) keys.add(key);
+    });
+    superWhitelistMap.forEach((_, key) => {
       if (!blackballSet.has(key)) keys.add(key);
     });
     return keys;
@@ -668,17 +860,29 @@ export function initComicCoverModule(config = {}) {
     } catch (_) {}
   }
 
-  function pickFromWhitelist() {
-    const eligible = Array.from(whitelistMap.values()).filter(
+  function recordRecentLovedKey(key) {
+    if (!key) return;
+    recentLovedKeys = recentLovedKeys.filter((k) => k !== key);
+    recentLovedKeys.push(key);
+    if (recentLovedKeys.length > 20) {
+      recentLovedKeys = recentLovedKeys.slice(-20);
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY_RECENT_LOVED, JSON.stringify(recentLovedKeys));
+    } catch (_) {}
+  }
+
+  function pickFromMapWithRecent(sourceMap, recentList) {
+    const eligible = Array.from(sourceMap.values()).filter(
       (item) => item && item.imageUrl && !blackballSet.has(item.key)
     );
     if (eligible.length === 0) return null;
     const currentKey = historyIndex >= 0 && displayHistory[historyIndex] ? displayHistory[historyIndex].key : '';
 
-    // When GREAT count > 40, strictly block the last 20 shown GREAT covers;
+    // When list count > 40, strictly block the last 20 shown covers;
     // when <= 40, block up to half the list (and never repeat back-to-back).
     const blockCount = eligible.length > 40 ? 20 : Math.floor(eligible.length / 2);
-    const blockedSet = new Set(blockCount > 0 ? recentGreatKeys.slice(-blockCount) : []);
+    const blockedSet = new Set(blockCount > 0 ? recentList.slice(-blockCount) : []);
     if (currentKey) blockedSet.add(currentKey);
 
     const fresh = eligible.filter((item) => !blockedSet.has(item.key));
@@ -687,19 +891,34 @@ export function initComicCoverModule(config = {}) {
     return source[Math.floor(Math.random() * source.length)];
   }
 
+  function pickFromLikedWhitelist() {
+    // Inclusivity: Liked pool ALWAYS includes every cover in superWhitelistMap
+    const merged = new Map(whitelistMap);
+    superWhitelistMap.forEach((item, key) => merged.set(key, item));
+    return pickFromMapWithRecent(merged, recentGreatKeys);
+  }
+
+  function pickFromLovedWhitelist() {
+    return pickFromMapWithRecent(superWhitelistMap, recentLovedKeys);
+  }
+
   async function loadCover({ random = false, offset = 0 } = {}) {
     if (isLoadingCover) return;
 
-    // GREAT mode: draw from Beloved Covers whitelist when populated
-    if (isGreatMode) {
-      const fav = pickFromWhitelist();
+    // Liked (blue !) or Loved (red !) mode: draw from the corresponding whitelist when populated
+    if (filterMode === 'liked' || filterMode === 'loved') {
+      const fav = filterMode === 'loved' ? pickFromLovedWhitelist() : pickFromLikedWhitelist();
       if (fav) {
         isLoadingCover = true;
         try {
           const shown = await displayCoverWithColorShift(fav.imageUrl, fav.label);
           if (shown) {
             recordRecentKey(fav.key);
-            recordRecentGreatKey(fav.key);
+            if (filterMode === 'loved') {
+              recordRecentLovedKey(fav.key);
+            } else {
+              recordRecentGreatKey(fav.key);
+            }
             if (historyIndex < displayHistory.length - 1) {
               displayHistory = displayHistory.slice(0, historyIndex + 1);
             }
@@ -714,7 +933,7 @@ export function initComicCoverModule(config = {}) {
         }
         return;
       }
-      // Whitelist empty — pulse the Whiteball gently as a hint, then fall through to ALL
+      // Selected whitelist empty — pulse the Whiteball gently as a hint, then fall through to ALL
       if (whitelistBtn) {
         whitelistBtn.classList.remove('is-pulsing');
         void whitelistBtn.offsetWidth;
@@ -819,25 +1038,107 @@ export function initComicCoverModule(config = {}) {
     scheduleAutoAdvance();
   }
 
-  function toggleWhitelistCurrentCover() {
+  async function stepSeriesIssue(delta) {
+    if (!isHeroVisible || isLoadingCover || historyIndex < 0) return;
+    const current = displayHistory[historyIndex];
+    const parsed = current ? parseSeriesAndIssue(current.key) : null;
+    if (!parsed) return;
+
+    isLoadingCover = true;
+    try {
+      let candidateNum = parsed.num + delta;
+      let attempts = 0;
+      let liveData = null;
+      let chosenIssueStr = '';
+      let chosenKey = '';
+
+      while (candidateNum >= parsed.start && candidateNum <= parsed.end && attempts < 4) {
+        const issueStr = `${parsed.prefix}${candidateNum}`;
+        const key = makeCoverKey(parsed.series.title, issueStr);
+        if (blackballSet.has(key)) {
+          candidateNum += delta;
+          continue;
+        }
+        attempts += 1;
+        const result = await fetchIssueFromProxy(parsed.series, issueStr);
+        if (result && result.imageUrl) {
+          liveData = result;
+          chosenIssueStr = issueStr;
+          chosenKey = key;
+          break;
+        }
+        candidateNum += delta;
+      }
+
+      if (!liveData) return;
+
+      const datePart = formatCoverDate(liveData.coverDate);
+      const label = datePart
+        ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
+        : `${liveData.title} #${liveData.issueNumber}`;
+      console.log(`🦸 MSD Series Step (${delta > 0 ? '+1' : '-1'}): ${label.replace(/\n/g, ' · ')} (${liveData.cached ? 'cached' : 'live'})`);
+
+      const shown = await displayCoverWithColorShift(liveData.imageUrl, label);
+      if (shown) {
+        recordRecentKey(chosenKey);
+        if (historyIndex < displayHistory.length - 1) {
+          displayHistory = displayHistory.slice(0, historyIndex + 1);
+        }
+        displayHistory.push({
+          key: chosenKey,
+          label,
+          imageUrl: liveData.imageUrl
+        });
+        if (displayHistory.length > 60) {
+          displayHistory = displayHistory.slice(-60);
+        }
+        historyIndex = displayHistory.length - 1;
+        syncNavButtons();
+      }
+    } finally {
+      isLoadingCover = false;
+      syncNavButtons();
+      scheduleAutoAdvance();
+    }
+  }
+
+  function cycleWhitelistCurrentCover() {
     if (!isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex]) return;
     const current = displayHistory[historyIndex];
-    if (whitelistMap.has(current.key)) {
-      whitelistMap.delete(current.key);
-      saveWhitelistLocal();
-      pushServerWhitelist('remove', current);
-      console.log(`⚪ Removed from Beloved Covers: ${current.label}`);
-    } else {
-      const entry = {
-        key: current.key,
-        label: current.label,
-        imageUrl: current.imageUrl
-      };
+    const entry = {
+      key: current.key,
+      label: current.label,
+      imageUrl: current.imageUrl
+    };
+    const status = getCoverStatus(current.key);
+
+    if (status === 'all') {
+      // Stage 0 (Blank) -> Stage 1 (Blue ! — Liked)
       whitelistMap.set(current.key, entry);
+      superWhitelistMap.delete(current.key);
       saveWhitelistLocal();
+      saveSuperWhitelistLocal();
       pushServerWhitelist('add', entry);
-      console.log(`⚪ Added to Beloved Covers (GREAT list): ${current.label}`);
+      console.log(`🔵 Liked (blue !): ${current.label}`);
+    } else if (status === 'liked') {
+      // Stage 1 (Blue !) -> Stage 2 (Red ! — Loved / Super, inclusive of Liked)
+      whitelistMap.set(current.key, entry);
+      superWhitelistMap.set(current.key, entry);
+      saveWhitelistLocal();
+      saveSuperWhitelistLocal();
+      pushServerSuperWhitelist('add', entry);
+      console.log(`🔴 Loved (red ! — Super + Liked): ${current.label}`);
+    } else {
+      // Stage 2 (Red !) -> Stage 0 (Blank — removed from both lists)
+      superWhitelistMap.delete(current.key);
+      whitelistMap.delete(current.key);
+      saveSuperWhitelistLocal();
+      saveWhitelistLocal();
+      pushServerSuperWhitelist('remove', current);
+      pushServerWhitelist('remove', current);
+      console.log(`⚪ Cleared from Liked & Loved lists: ${current.label}`);
     }
+
     if (whitelistBtn) {
       whitelistBtn.classList.remove('is-pulsing');
       void whitelistBtn.offsetWidth;
@@ -990,9 +1291,12 @@ export function initComicCoverModule(config = {}) {
     const current = displayHistory[historyIndex];
     blackballSet.add(current.key);
     whitelistMap.delete(current.key);
+    superWhitelistMap.delete(current.key);
     saveBlackballLocal();
     saveWhitelistLocal();
+    saveSuperWhitelistLocal();
     pushServerBlackball(current.key);
+    pushServerSuperWhitelist('remove', current);
     pushServerWhitelist('remove', current);
     console.log(`🎱 Blackballed comic cover: ${current.label} (${current.key})`);
 
@@ -1024,6 +1328,20 @@ export function initComicCoverModule(config = {}) {
     });
   }
 
+  if (seriesPrevBtn) {
+    seriesPrevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepSeriesIssue(-1);
+    });
+  }
+
+  if (seriesNextBtn) {
+    seriesNextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepSeriesIssue(1);
+    });
+  }
+
   if (copyBtn) {
     copyBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1034,7 +1352,7 @@ export function initComicCoverModule(config = {}) {
   if (whitelistBtn) {
     whitelistBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      toggleWhitelistCurrentCover();
+      cycleWhitelistCurrentCover();
     });
   }
 
@@ -1062,12 +1380,29 @@ export function initComicCoverModule(config = {}) {
       list: () => Array.from(whitelistMap.values()),
       remove: (key) => {
         whitelistMap.delete(String(key));
+        superWhitelistMap.delete(String(key));
         saveWhitelistLocal();
+        saveSuperWhitelistLocal();
         syncNavButtons();
       },
       clear: () => {
         whitelistMap.clear();
+        superWhitelistMap.clear();
         saveWhitelistLocal();
+        saveSuperWhitelistLocal();
+        syncNavButtons();
+      }
+    };
+    window.msdComicSuperWhitelist = {
+      list: () => Array.from(superWhitelistMap.values()),
+      remove: (key) => {
+        superWhitelistMap.delete(String(key));
+        saveSuperWhitelistLocal();
+        syncNavButtons();
+      },
+      clear: () => {
+        superWhitelistMap.clear();
+        saveSuperWhitelistLocal();
         syncNavButtons();
       }
     };
@@ -1106,8 +1441,14 @@ export function initComicCoverModule(config = {}) {
       autoToggleBtn.setAttribute('aria-checked', isAutoAdvanceOn ? 'true' : 'false');
     }
     if (greatToggleBtn) {
-      greatToggleBtn.classList.toggle('is-on', isGreatMode);
-      greatToggleBtn.setAttribute('aria-checked', isGreatMode ? 'true' : 'false');
+      greatToggleBtn.classList.remove('is-on', 'mode-all', 'mode-liked', 'mode-loved');
+      greatToggleBtn.classList.add(`mode-${filterMode}`);
+      greatToggleBtn.setAttribute('data-mode', filterMode);
+    }
+    if (modeLabelEl) {
+      modeLabelEl.querySelectorAll('.msd-mode-opt').forEach((opt) => {
+        opt.classList.toggle('is-active', opt.dataset.mode === filterMode);
+      });
     }
   }
 
@@ -1120,16 +1461,24 @@ export function initComicCoverModule(config = {}) {
     scheduleAutoAdvance();
   }
 
-  function setGreatMode(on) {
-    isGreatMode = Boolean(on);
+  function setFilterMode(mode) {
+    const next = mode === 'liked' || mode === 'loved' ? mode : 'all';
+    if (next === filterMode) return;
+    filterMode = next;
     syncToggleUI();
     try {
-      localStorage.setItem(STORAGE_KEY_GREAT, isGreatMode ? '1' : '0');
+      localStorage.setItem(STORAGE_KEY_MODE, filterMode);
     } catch (_) {}
     if (isHeroVisible) {
       loadCover({ random: true });
       scheduleAutoAdvance();
     }
+  }
+
+  function cycleFilterMode() {
+    const order = ['all', 'liked', 'loved'];
+    const next = order[(order.indexOf(filterMode) + 1) % order.length];
+    setFilterMode(next);
   }
 
   function setHeroVisible(visible, { immediate = false } = {}) {
@@ -1206,14 +1555,23 @@ export function initComicCoverModule(config = {}) {
   if (greatToggleBtn) {
     greatToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      setGreatMode(!isGreatMode);
+      cycleFilterMode();
+    });
+  }
+  if (modeLabelEl) {
+    modeLabelEl.querySelectorAll('.msd-mode-opt').forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (opt.dataset.mode) setFilterMode(opt.dataset.mode);
+      });
     });
   }
   if (greatToggleRow) {
     greatToggleRow.addEventListener('click', (e) => {
       if (e.target === greatToggleBtn || greatToggleBtn?.contains(e.target)) return;
+      if (e.target?.closest?.('.msd-mode-opt')) return;
       e.stopPropagation();
-      setGreatMode(!isGreatMode);
+      cycleFilterMode();
     });
   }
 

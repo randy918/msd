@@ -91,6 +91,7 @@
   --msd-ctrl-toggle-sp: var(--mobile-ctrl-toggle-sp, 1.7vw);
   --msd-ctrl-btn-size: var(--mobile-ctrl-btn-size, 4.4vw);
   --msd-ctrl-btn-gap: var(--mobile-ctrl-btn-gap, 1.1vw);
+  --msd-ctrl-blackball-stroke: var(--mobile-ctrl-blackball-stroke, 0.26vw);
 
   /* Module 8: Movies Hero Cell (m) */
   --msd-movie-title-line-height: var(--mobile-movie-title-line-height, 1.6);
@@ -189,6 +190,7 @@
     --msd-ctrl-toggle-sp: var(--desktop-ctrl-toggle-sp, 0.85vw);
     --msd-ctrl-btn-size: var(--desktop-ctrl-btn-size, 2.1vw);
     --msd-ctrl-btn-gap: var(--desktop-ctrl-btn-gap, 0.55vw);
+    --msd-ctrl-blackball-stroke: var(--desktop-ctrl-blackball-stroke, 0.12vw);
 
     /* Module 8: Movies Hero Cell (d) */
     --msd-movie-title-line-height: var(--desktop-movie-title-line-height, 1.6);
@@ -848,10 +850,26 @@
   display: none;
 }
 
+.msd-comic-title-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+
 .msd-cell-comic .msd-cell-title {
   white-space: pre-line;
   text-align: center;
   line-height: var(--msd-comic-title-line-height, 1.6);
+  transform-origin: center top;
+  will-change: transform, opacity, letter-spacing;
+}
+
+.msd-comic-title-incoming {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
 }
 
 .msd-comic-stage {
@@ -1042,6 +1060,91 @@
   );
 }
 
+/* Row 3: Triple-mode label (ALL / blue ! / red !) & 3-stop sliding toggle switch */
+.msd-ctrl-mode-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.msd-mode-opt {
+  opacity: 0.48;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease, filter 0.2s ease;
+}
+
+.msd-mode-opt:hover {
+  opacity: 0.92;
+}
+
+.msd-mode-opt.is-active {
+  opacity: 1;
+}
+
+.msd-mode-opt-liked,
+.msd-mode-opt-loved {
+  font-family: "bold", sans-serif;
+  font-weight: 800;
+  font-size: 1.2em;
+  line-height: 1;
+  -webkit-text-stroke: 0.035em currentColor;
+  opacity: 0.85;
+  padding: 0 0.06em;
+}
+
+.msd-mode-opt-liked {
+  color: var(--msd-ctrl-liked-color, #3b9eff);
+}
+
+.msd-mode-opt-loved {
+  color: var(--msd-ctrl-loved-color, #ff3b3b);
+}
+
+.msd-mode-opt-liked.is-active,
+.msd-mode-opt-loved.is-active {
+  opacity: 1;
+  filter: brightness(1.18);
+}
+
+.msd-mode-sep {
+  opacity: 0.35;
+  margin-left: 0.18em;
+  margin-right: 0.18em;
+  pointer-events: none;
+}
+
+.msd-triple-switch.mode-all {
+  background: var(--msd-ctrl-track-off-bg, rgba(255, 255, 255, 0.16));
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.msd-triple-switch.mode-all .msd-toggle-thumb {
+  transform: translate(0, -50%);
+}
+
+.msd-triple-switch.mode-liked {
+  background: var(--msd-ctrl-liked-color, #1d7cf2);
+  border-color: transparent;
+}
+
+.msd-triple-switch.mode-liked .msd-toggle-thumb {
+  transform: translate(
+    calc((var(--msd-ctrl-switch-w, 2.9vw) - var(--msd-ctrl-switch-h, 1.5vw)) * 0.5),
+    -50%
+  );
+}
+
+.msd-triple-switch.mode-loved {
+  background: var(--msd-ctrl-loved-color, #ff2424);
+  border-color: transparent;
+}
+
+.msd-triple-switch.mode-loved .msd-toggle-thumb {
+  transform: translate(
+    calc(var(--msd-ctrl-switch-w, 2.9vw) - var(--msd-ctrl-switch-h, 1.5vw)),
+    -50%
+  );
+}
+
 .msd-ctrl-top-right {
   grid-row: 1;
   display: inline-flex;
@@ -1049,25 +1152,20 @@
   justify-content: flex-end;
 }
 
-.msd-ctrl-bottom-left {
+.msd-ctrl-bottom-row {
+  grid-column: 1 / -1;
   grid-row: 4;
   margin-top: var(--msd-ctrl-row-sp, 0.78vw);
   width: 100%;
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
 }
 
-.msd-ctrl-arrows {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-}
-
+.msd-ctrl-arrows,
+.msd-ctrl-series-arrows,
 .msd-ctrl-bottom-right {
-  grid-row: 4;
-  margin-top: var(--msd-ctrl-row-sp, 0.78vw);
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -1109,6 +1207,22 @@
 .msd-ctrl-arrow-btn:disabled {
   opacity: 0.24;
   cursor: default;
+}
+
+/* Center pair: bright blue same-series sequential issue arrows (-1 / +1) when actionable */
+.msd-ctrl-series-btn:not(:disabled) {
+  background: var(--msd-ctrl-liked-color, #3b9eff);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 0.45vw rgba(59, 158, 255, 0.45);
+}
+
+.msd-ctrl-series-btn:hover:not(:disabled) {
+  background: #5cb0ff;
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: scale(1.08);
+  box-shadow: 0 0 0.65vw rgba(59, 158, 255, 0.7);
 }
 
 /* Current-temp-colored "C" button — copies current cover image to clipboard */
@@ -1173,9 +1287,9 @@
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   transform: translateY(0.06em);
-  color: var(--msd-highlight-color, #0f62fe);
+  color: var(--msd-ctrl-liked-color, #1d7cf2);
   opacity: 0;
-  transition: opacity 0.25s ease, color 0.4s ease;
+  transition: opacity 0.25s ease, color 0.25s ease;
   pointer-events: none;
 }
 
@@ -1185,12 +1299,25 @@
   box-shadow: 0 0 0.65vw rgba(255, 255, 255, 0.6);
 }
 
-.msd-ctrl-whiteball-btn.is-whitelisted {
-  border-color: var(--msd-highlight-color, #0f62fe);
-  box-shadow: 0 0 0 0.14vw var(--msd-highlight-color, #0f62fe), 0 0 0.7vw rgba(255, 255, 255, 0.65);
+/* Stage 1: Liked (blue !) */
+.msd-ctrl-whiteball-btn.is-liked {
+  border-color: var(--msd-ctrl-liked-color, #1d7cf2);
+  box-shadow: 0 0 0 0.14vw var(--msd-ctrl-liked-color, #1d7cf2), 0 0 0.7vw rgba(255, 255, 255, 0.65);
 }
 
-.msd-ctrl-whiteball-btn.is-whitelisted::after {
+.msd-ctrl-whiteball-btn.is-liked::after {
+  color: var(--msd-ctrl-liked-color, #1d7cf2);
+  opacity: 1;
+}
+
+/* Stage 2: Super / Loved (red ! — inclusive of Liked) */
+.msd-ctrl-whiteball-btn.is-loved {
+  border-color: var(--msd-ctrl-loved-color, #ff2424);
+  box-shadow: 0 0 0 0.14vw var(--msd-ctrl-loved-color, #ff2424), 0 0 0.75vw rgba(255, 36, 36, 0.55);
+}
+
+.msd-ctrl-whiteball-btn.is-loved::after {
+  color: var(--msd-ctrl-loved-color, #ff2424);
   opacity: 1;
 }
 
@@ -1207,8 +1334,9 @@
 .msd-ctrl-blackball-btn {
   width: var(--msd-ctrl-btn-size, 1.95vw);
   height: var(--msd-ctrl-btn-size, 1.95vw);
+  box-sizing: border-box;
   border-radius: 50%;
-  border: 0.08vw solid rgba(255, 255, 255, 0.26);
+  border: var(--msd-ctrl-blackball-stroke, 0.12vw) solid var(--msd-ctrl-blackball-stroke-color, rgba(255, 255, 255, 0.85));
   background: radial-gradient(circle at 35% 28%, #7a7a7a 0%, #2b2b2b 32%, #0a0a0a 70%, #000000 100%);
   box-shadow: 0 0.15vw 0.45vw rgba(0, 0, 0, 0.65);
   padding: 0;
@@ -1217,9 +1345,9 @@
 }
 
 .msd-ctrl-blackball-btn:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.72);
+  border-color: #ffffff;
   transform: scale(1.08);
-  box-shadow: 0 0.2vw 0.65vw rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 0.6vw rgba(255, 255, 255, 0.45);
 }
 
 .msd-ctrl-blackball-btn:active:not(:disabled) {
@@ -1256,7 +1384,14 @@
   border-color: var(--msd-movie-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
 }
 
-#msdMovieTitle {
+.msd-movie-title-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+
+#msdMovieTitle,
+.msd-movie-title-incoming {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--msd-movie-title-max-lines, 8);
@@ -1271,6 +1406,16 @@
   line-height: var(--msd-movie-title-line-height, 1.6);
   margin-bottom: 0;
   text-box-trim: normal;
+  transform-origin: center top;
+  will-change: transform, opacity, letter-spacing;
+}
+
+.msd-movie-title-incoming {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
 }
 
 /* Streamer badge row underneath movie title (up to 3 wide; all proportions scale together from --msd-movie-streamer-size) */

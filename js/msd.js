@@ -12,7 +12,7 @@ import { initMovieHeroModule } from './movie-hero.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '6z';
+const VERSION_NUMBER = '7-k';
 const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -225,6 +225,7 @@ const MSD_TIME_CLOCK_RING_OPACITY    = '0';                              // EDIT
 const MSD_TIME_CLOCK_TRACK_COLOR     = 'rgba(255, 255, 255, 0.2)';       // EDITABLE: Weather-app gray track ring & second-hand color
 const MSD_TIME_CLOCK_HANDS_COLOR     = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Hour & minute hands (live Tulsa current temp color)
 const MSD_TIME_CLOCK_STEM_FADE_STOP  = '20%';                            // EDITABLE: Fade from 0o at clock center to 100o over first 20% of radius
+const MSD_TIME_CLOCK_SWEEP_SECONDS   = true;                             // EDITABLE: true = continuous smooth sweep second hand, false = 1-second tick
 
 const DESKTOP_TIME_CLOCK_HEIGHT      = '80%';                            // EDITABLE (d): Base centered circle clock height (% of Time cell, matches Moon)
 const DESKTOP_TIME_CLOCK_SCALE       = '2';                              // EDITABLE (d): Unit enlargement factor (e.g. '1', '1.35', '1.6' — centered, clipped by cell stroke)
@@ -332,6 +333,8 @@ const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDIT
 const MSD_COMIC_DC_ISSUE_WEIGHT      = 2;                                // EDITABLE: Per-issue weight multiplier for DC titles (2 = every DC issue has 2x odds of every Marvel issue)
 const MSD_COMIC_WHITELIST_ISSUE_WEIGHT = 4;                              // EDITABLE: Superseding per-issue weight for any whitelisted GREAT cover in ALL mode (4x regardless of publisher)
 const MSD_COMIC_COLOR_SHIFT_MS       = 1500;                             // EDITABLE: Movies-app 360° hue-rotate crossfade duration (ms)
+const MSD_COMIC_TITLE_ANIM_ENABLED   = true;                             // EDITABLE: true = kerning->0 + 80% condense cross-dissolve, false = instant swap
+const MSD_COMIC_TITLE_ANIM_MS        = 950;                              // EDITABLE: Total duration (ms) of comic title condense/overlap/expand transition
 const MSD_COMIC_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_COMIC_GLOW_SCALE           = '1.12';                           // EDITABLE: External BlowGlow scale (matches Movies app 1.12)
 const MSD_COMIC_GLOW_SATURATION      = '1.4';                            // EDITABLE: External BlowGlow saturation (matches Movies app 1.4)
@@ -350,6 +353,11 @@ const MSD_CTRL_LABEL_COLOR           = 'rgba(255, 255, 255, 0.78)';      // EDIT
 const MSD_CTRL_TRACK_OFF_BG          = 'rgba(255, 255, 255, 0.16)';      // EDITABLE: Toggle switch track color when OFF
 const MSD_CTRL_TRACK_ON_BG           = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Toggle switch track color when ON (live Tulsa temp color)
 const MSD_CTRL_THUMB_COLOR           = '#ffffff';                        // EDITABLE: Toggle switch thumb knob color
+const MSD_CTRL_LIKED_COLOR           = '#3b9eff';                        // EDITABLE: Bright blue '!' color for Liked whitelist (stage 1)
+const MSD_CTRL_LOVED_COLOR           = '#ff3b3b';                        // EDITABLE: Bright red '!' color for Super/Loved whitelist (stage 2)
+const MSD_CTRL_BLACKBALL_STROKE_COLOR = 'rgba(255, 255, 255, 0.85)';     // EDITABLE: White outline color on Blackball button so it reads clearly on dark bg
+const DESKTOP_CTRL_BLACKBALL_STROKE  = '0.12vw';                         // EDITABLE (d): White stroke outline width on Blackball button on desktop
+const MOBILE_CTRL_BLACKBALL_STROKE   = '0.26vw';                         // EDITABLE (m): White stroke outline width on Blackball button on mobile
 const DESKTOP_CTRL_LABEL_SIZE        = '0.88vw';                         // EDITABLE (d): Toggle label font size on desktop
 const DESKTOP_CTRL_LABEL_KERNING     = '0.14vw';                         // EDITABLE (d): Toggle label kerning on desktop
 const DESKTOP_CTRL_ROW_SP            = '0.78vw';                         // EDITABLE (d): Vertical spacing between the 4 controller rows on desktop (+/-)
@@ -377,12 +385,14 @@ const DESKTOP_MOVIE_TITLE_LINE_HEIGHT = '1.6';                            // EDI
 const DESKTOP_MOVIE_TITLE_MAX_LINES   = '8';                              // EDITABLE (d): Max lines before '...' cutoff (fits inside phantom 2nd cell's title floor)
 const MOBILE_MOVIE_TITLE_LINE_HEIGHT  = '1.6';                            // EDITABLE (m): Line-height for multi-line movie title on mobile
 const MOBILE_MOVIE_TITLE_MAX_LINES    = '8';                              // EDITABLE (m): Max lines before '...' cutoff on mobile
-const DESKTOP_MOVIE_STREAMER_SP_ABOVE = '0.9vw';                          // EDITABLE (d): Space above streamer badge row underneath title (+/-)
-const MOBILE_MOVIE_STREAMER_SP_ABOVE  = '2.0vw';                          // EDITABLE (m): Space above streamer badge row underneath title (+/-)
+const DESKTOP_MOVIE_STREAMER_SP_ABOVE = '1.5vw';                          // EDITABLE (d): Space above streamer badge row underneath title (+/-)
+const MOBILE_MOVIE_STREAMER_SP_ABOVE  = '4.0vw';                          // EDITABLE (m): Space above streamer badge row underneath title (+/-)
 const DESKTOP_MOVIE_STREAMER_SIZE     = '4.2vw';                          // EDITABLE (d): Master streamer badge size (scales box, stroke, radius, gap, logo & slash together)
 const MOBILE_MOVIE_STREAMER_SIZE      = '9.5vw';                          // EDITABLE (m): Master streamer badge size (scales box, stroke, radius, gap, logo & slash together)
 const MSD_MOVIE_STREAMER_STROKE_COLOR = 'red';                            // EDITABLE: Streamer badge border & not-streaming slash color (matches Movies app)
 const MSD_MOVIE_STREAMER_OPACITY      = '1';                              // EDITABLE: Streamer badge opacity (0-1)
+const MSD_MOVIE_TITLE_ANIM_ENABLED    = true;                             // EDITABLE: true = kerning->0 + 80% condense cross-dissolve, false = instant swap
+const MSD_MOVIE_TITLE_ANIM_MS         = 950;                              // EDITABLE: Total duration (ms) of title condense/overlap/expand transition--
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -633,6 +643,11 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-ctrl-track-off-bg',          MSD_CTRL_TRACK_OFF_BG);
   root.setProperty('--msd-ctrl-track-on-bg',           MSD_CTRL_TRACK_ON_BG);
   root.setProperty('--msd-ctrl-thumb-color',           MSD_CTRL_THUMB_COLOR);
+  root.setProperty('--msd-ctrl-liked-color',           MSD_CTRL_LIKED_COLOR);
+  root.setProperty('--msd-ctrl-loved-color',           MSD_CTRL_LOVED_COLOR);
+  root.setProperty('--msd-ctrl-blackball-stroke-color', MSD_CTRL_BLACKBALL_STROKE_COLOR);
+  root.setProperty('--desktop-ctrl-blackball-stroke',  DESKTOP_CTRL_BLACKBALL_STROKE);
+  root.setProperty('--mobile-ctrl-blackball-stroke',   MOBILE_CTRL_BLACKBALL_STROKE);
   root.setProperty('--desktop-ctrl-label-size',        DESKTOP_CTRL_LABEL_SIZE);
   root.setProperty('--desktop-ctrl-label-kerning',     DESKTOP_CTRL_LABEL_KERNING);
   root.setProperty('--desktop-ctrl-row-sp',            DESKTOP_CTRL_ROW_SP);
@@ -909,9 +924,12 @@ function updateTimeModule() {
   const minHandEl  = document.getElementById('msdClockMinHand');
   const secHandEl  = document.getElementById('msdClockSecHand');
 
-  const hourDeg = ((hours % 12) + minutes / 60 + seconds / 3600) * 30;
-  const minDeg  = (minutes + seconds / 60) * 6;
-  const secDeg  = seconds * 6;
+  const exactSeconds = MSD_TIME_CLOCK_SWEEP_SECONDS
+    ? seconds + now.getMilliseconds() / 1000
+    : seconds;
+  const hourDeg = ((hours % 12) + minutes / 60 + exactSeconds / 3600) * 30;
+  const minDeg  = (minutes + exactSeconds / 60) * 6;
+  const secDeg  = exactSeconds * 6;
 
   if (hourHandEl) {
     hourHandEl.setAttribute('y2', computeClockHourHandY2(hourDeg).toFixed(2));
@@ -921,10 +939,25 @@ function updateTimeModule() {
     minHandEl.setAttribute('y2', '-80');
     minHandEl.setAttribute('transform', `rotate(${minDeg} 50 50)`);
   }
-  if (secHandEl) {
+  if (secHandEl && !MSD_TIME_CLOCK_SWEEP_SECONDS) {
     secHandEl.setAttribute('y2', '-80');
     secHandEl.setAttribute('transform', `rotate(${secDeg} 50 50)`);
   }
+}
+
+function startClockSecondSweep() {
+  if (!MSD_TIME_CLOCK_SWEEP_SECONDS) return;
+  const secHandEl = document.getElementById('msdClockSecHand');
+  if (!secHandEl) return;
+  secHandEl.setAttribute('y2', '-80');
+
+  function frame() {
+    const now = new Date();
+    const secDeg = (now.getSeconds() + now.getMilliseconds() / 1000) * 6;
+    secHandEl.setAttribute('transform', `rotate(${secDeg.toFixed(3)} 50 50)`);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 }
 
 function applyFixedWeatherBackground() {
@@ -1396,6 +1429,7 @@ function initMsdDashboard() {
   updateVersionModule();
   updateDateModule();
   updateTimeModule();
+  startClockSecondSweep();
 
   // Module 5: Live NOAA GOES-19 SUVI Sun Sizzle movie (ever-updated)
   const sunSizzleController = initSunSizzleModule({
@@ -1467,14 +1501,18 @@ function initMsdDashboard() {
     noDupHistorySize: MSD_COMIC_NO_DUP_HISTORY_SIZE,
     dcIssueWeight: MSD_COMIC_DC_ISSUE_WEIGHT,
     whitelistIssueWeight: MSD_COMIC_WHITELIST_ISSUE_WEIGHT,
-    colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS
+    colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS,
+    titleAnimEnabled: MSD_COMIC_TITLE_ANIM_ENABLED,
+    titleAnimDurationMs: MSD_COMIC_TITLE_ANIM_MS
   });
 
   // Module 8: Movies Hero Cell (horizontal hero movie from Movies app)
   initMovieHeroModule({
     enabled: MSD_MOVIE_HERO_ENABLED,
     moviesAppUrl: MSD_MOVIES_APP_URL,
-    cycleIntervalMs: MSD_MOVIE_HERO_CYCLE_SEC * 1000
+    cycleIntervalMs: MSD_MOVIE_HERO_CYCLE_SEC * 1000,
+    titleAnimEnabled: MSD_MOVIE_TITLE_ANIM_ENABLED,
+    titleAnimDurationMs: MSD_MOVIE_TITLE_ANIM_MS
   });
 
   if (MSD_WIND_TEST_MODE) {

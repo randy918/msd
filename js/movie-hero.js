@@ -122,6 +122,8 @@ export function initMovieHeroModule(config = {}) {
     enabled = true,
     moviesAppUrl = 'https://randymillerportfolio.com/movies/',
     cycleIntervalMs = 45000,
+    titleAnimEnabled = true,
+    titleAnimDurationMs = 950,
     moduleEl = document.getElementById('msdModuleMovie'),
     imgEl = document.getElementById('msdMovieImg'),
     titleEl = document.getElementById('msdMovieTitle'),
@@ -269,15 +271,13 @@ export function initMovieHeroModule(config = {}) {
 
       currentMovie = movie;
       lastMovieId = movie.id;
-
-      // Movie title only (no year), using local cell-title style
-      if (titleEl) {
-        titleEl.textContent = movie.title;
-      }
-      renderMovieStreamers(providers);
       moduleEl.title = `Open "${movie.title}" in Movies App`;
 
       if (!hasShownInitial) {
+        if (titleEl) {
+          titleEl.textContent = movie.title;
+        }
+        renderMovieStreamers(providers);
         imgEl.src = backdropUrl;
         imgEl.alt = movie.title;
         void imgEl.offsetWidth;
@@ -293,13 +293,97 @@ export function initMovieHeroModule(config = {}) {
         cross.style.opacity = '0';
         moduleEl.appendChild(cross);
 
-        const anim = cross.animate(
+        const backdropAnim = cross.animate(
           [{ opacity: 0 }, { opacity: 1 }],
-          { duration: 850, easing: 'ease-in-out', fill: 'forwards' }
+          { duration: Math.max(850, titleAnimDurationMs), easing: 'ease-in-out', fill: 'forwards' }
         );
-        try {
-          await anim.finished;
-        } catch (_) {}
+
+        let titleTransitionPromise = Promise.resolve();
+        if (titleAnimEnabled && titleEl && titleEl.parentElement) {
+          const wrapEl = titleEl.parentElement;
+          wrapEl.querySelectorAll('.msd-movie-title-incoming').forEach((n) => n.remove());
+
+          const cs = getComputedStyle(titleEl);
+          const baseKerning = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+          const baseOpacity = parseFloat(cs.opacity) || 0.55;
+          const stageMs = Math.max(260, Math.round(titleAnimDurationMs * 0.58));
+          const overlapDelay = Math.round(stageMs * 0.56);
+
+          // Incoming title clone overlaps while condensed (kerning 0, scaleX 0.80) then spreads out
+          const incomingEl = document.createElement('div');
+          incomingEl.className = 'msd-cell-title msd-movie-title-incoming';
+          incomingEl.textContent = movie.title;
+          incomingEl.style.opacity = '0';
+          wrapEl.appendChild(incomingEl);
+
+          // Stage 1: outgoing title kerning -> 0, condensing 100% -> 80%, fades toward end
+          const outAnim = titleEl.animate(
+            [
+              { letterSpacing: baseKerning, transform: 'scaleX(1)',    opacity: baseOpacity,        offset: 0 },
+              { letterSpacing: '0px',       transform: 'scaleX(0.84)', opacity: baseOpacity * 0.82, offset: 0.55 },
+              { letterSpacing: '0px',       transform: 'scaleX(0.80)', opacity: 0,                  offset: 1 }
+            ],
+            { duration: stageMs, easing: 'ease-in-out', fill: 'forwards' }
+          );
+
+          // Stage 2 (overlapping): incoming title fades in condensed, then spreads condensing & kerning back
+          const inAnim = incomingEl.animate(
+            [
+              { letterSpacing: '0px',       transform: 'scaleX(0.80)', opacity: 0,                  offset: 0 },
+              { letterSpacing: '0px',       transform: 'scaleX(0.84)', opacity: baseOpacity * 0.9,  offset: 0.42 },
+              { letterSpacing: baseKerning, transform: 'scaleX(1)',    opacity: baseOpacity,        offset: 1 }
+            ],
+            { duration: stageMs, delay: overlapDelay, easing: 'ease-in-out', fill: 'forwards' }
+          );
+
+          // Streamers fade out during Stage 1, swap, then fade back in during Stage 2
+          let streamerPromise = Promise.resolve();
+          if (streamersEl) {
+            const fadeOutMs = Math.max(180, Math.round(stageMs * 0.65));
+            const sOut = streamersEl.animate(
+              [{ opacity: 1 }, { opacity: 0 }],
+              { duration: fadeOutMs, easing: 'ease-in-out', fill: 'forwards' }
+            );
+            streamerPromise = sOut.finished
+              .catch(() => {})
+              .then(() => {
+                renderMovieStreamers(providers);
+                const sIn = streamersEl.animate(
+                  [{ opacity: 0 }, { opacity: 1 }],
+                  { duration: Math.max(220, Math.round(stageMs * 0.75)), easing: 'ease-in-out', fill: 'forwards' }
+                );
+                return sIn.finished
+                  .catch(() => {})
+                  .then(() => {
+                    sOut.cancel();
+                    sIn.cancel();
+                  });
+              });
+          } else {
+            renderMovieStreamers(providers);
+          }
+
+          titleTransitionPromise = Promise.all([
+            outAnim.finished.catch(() => {}),
+            inAnim.finished.catch(() => {}),
+            streamerPromise
+          ]).then(() => {
+            titleEl.textContent = movie.title;
+            outAnim.cancel();
+            inAnim.cancel();
+            incomingEl.remove();
+          });
+        } else {
+          if (titleEl) {
+            titleEl.textContent = movie.title;
+          }
+          renderMovieStreamers(providers);
+        }
+
+        await Promise.all([
+          backdropAnim.finished.catch(() => {}),
+          titleTransitionPromise
+        ]);
         imgEl.src = backdropUrl;
         imgEl.alt = movie.title;
         cross.remove();

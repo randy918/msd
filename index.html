@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>6z MSD</title>
+  <title>7-k MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -122,7 +122,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">6z</span>
+            <span id="msdVersionValue" class="msd-version-value">7-k</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -202,7 +202,9 @@
             <img id="msdComicImg" class="msd-comic-img" alt="Silver Age Comic Book Cover of the Day" draggable="false">
           </section>
         </div>
-        <div id="msdComicTitle" class="msd-cell-title">COMIC OF THE DAY</div>
+        <div class="msd-comic-title-wrap">
+          <div id="msdComicTitle" class="msd-cell-title">COMIC OF THE DAY</div>
+        </div>
       </div>
 
       <!-- MODULE 7: COMIC CONTROLLER CELL (TOGGLES FOR COMIC HERO FRAME) -->
@@ -248,21 +250,27 @@
             </div>
 
             <div class="msd-ctrl-row msd-ctrl-toggle-row msd-ctrl-col1" id="msdComicGreatToggleRow">
-              <span class="msd-ctrl-label">ALL / GREAT</span>
+              <span class="msd-ctrl-label msd-ctrl-mode-label" id="msdComicModeLabel">
+                <span class="msd-mode-opt msd-mode-opt-all is-active" data-mode="all">ALL</span>
+                <span class="msd-mode-sep" aria-hidden="true">/</span>
+                <span class="msd-mode-opt msd-mode-opt-liked" data-mode="liked">!</span>
+                <span class="msd-mode-sep" aria-hidden="true">/</span>
+                <span class="msd-mode-opt msd-mode-opt-loved" data-mode="loved">!</span>
+              </span>
               <button
                 id="msdComicGreatToggle"
-                class="msd-toggle-switch"
+                class="msd-toggle-switch msd-triple-switch mode-all"
                 type="button"
-                role="switch"
-                aria-checked="false"
-                aria-label="Toggle between All covers and Beloved Great covers"
+                role="radiogroup"
+                aria-label="Filter covers: All, Liked (blue !), or Loved (red !)"
+                title="Cycle mode: All / Liked (!) / Loved (!)"
               >
                 <span class="msd-toggle-thumb" aria-hidden="true"></span>
               </button>
             </div>
 
-            <div class="msd-ctrl-bottom-left msd-ctrl-col1" aria-label="Browse comic covers">
-              <div class="msd-ctrl-arrows">
+            <div class="msd-ctrl-bottom-row" aria-label="Comic cover controls">
+              <div class="msd-ctrl-arrows" aria-label="Browse comic history and random covers">
                 <button
                   id="msdComicPrevBtn"
                   class="msd-ctrl-arrow-btn"
@@ -275,27 +283,46 @@
                   id="msdComicNextBtn"
                   class="msd-ctrl-arrow-btn"
                   type="button"
-                  aria-label="Next comic cover"
-                  title="Next cover"
+                  aria-label="Next random comic cover"
+                  title="Next random cover"
                 >&#8594;</button>
               </div>
-            </div>
 
-            <div class="msd-ctrl-bottom-right msd-ctrl-col2" aria-label="Blackball and Whitelist cover">
-              <button
-                id="msdComicBlackballBtn"
-                class="msd-ctrl-blackball-btn"
-                type="button"
-                aria-label="Blackball current comic cover so it never appears again"
-                title="Blackball current cover (never show again)"
-              ></button>
-              <button
-                id="msdComicWhitelistBtn"
-                class="msd-ctrl-whiteball-btn"
-                type="button"
-                aria-label="Add current cover to Beloved Covers whitelist"
-                title="Add/remove cover in Beloved Covers (GREAT mode)"
-              ></button>
+              <div class="msd-ctrl-series-arrows" aria-label="Step issues within same series">
+                <button
+                  id="msdComicSeriesPrevBtn"
+                  class="msd-ctrl-arrow-btn msd-ctrl-series-btn"
+                  type="button"
+                  aria-label="Previous issue in same series"
+                  title="Previous issue in same series (-1)"
+                  disabled
+                >&#8592;</button>
+                <button
+                  id="msdComicSeriesNextBtn"
+                  class="msd-ctrl-arrow-btn msd-ctrl-series-btn"
+                  type="button"
+                  aria-label="Next issue in same series"
+                  title="Next issue in same series (+1)"
+                  disabled
+                >&#8594;</button>
+              </div>
+
+              <div class="msd-ctrl-bottom-right" aria-label="Blackball and Whitelist cover">
+                <button
+                  id="msdComicBlackballBtn"
+                  class="msd-ctrl-blackball-btn"
+                  type="button"
+                  aria-label="Blackball current comic cover so it never appears again"
+                  title="Blackball current cover (never show again)"
+                ></button>
+                <button
+                  id="msdComicWhitelistBtn"
+                  class="msd-ctrl-whiteball-btn"
+                  type="button"
+                  aria-label="Cycle cover status: All (blank), Liked (blue !), Loved (red !)"
+                  title="Cycle: Blank -> Liked (blue !) -> Loved (red !)"
+                ></button>
+              </div>
             </div>
           </div>
         </section>
@@ -307,7 +334,9 @@
         <section id="msdModuleMovie" class="msd-module msd-module-movie" aria-label="Featured Movie">
           <img id="msdMovieImg" class="msd-movie-img" alt="Featured Movie" draggable="false">
         </section>
-        <div id="msdMovieTitle" class="msd-cell-title">MOVIES</div>
+        <div class="msd-movie-title-wrap">
+          <div id="msdMovieTitle" class="msd-cell-title">MOVIES</div>
+        </div>
         <div id="msdMovieStreamers" class="msd-movie-streamers" aria-label="Streaming providers"></div>
       </div>
 
