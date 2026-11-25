@@ -92,6 +92,7 @@
   --msd-ctrl-btn-size: var(--mobile-ctrl-btn-size, 4.4vw);
   --msd-ctrl-btn-gap: var(--mobile-ctrl-btn-gap, 1.1vw);
   --msd-ctrl-blackball-stroke: var(--mobile-ctrl-blackball-stroke, 0.26vw);
+  --msd-ctrl-timer-dot-size: var(--mobile-ctrl-timer-dot-size, 1.0vw);
 
   /* Module 8: Movies Hero Cell (m) */
   --msd-movie-title-line-height: var(--mobile-movie-title-line-height, 1.6);
@@ -191,6 +192,7 @@
     --msd-ctrl-btn-size: var(--desktop-ctrl-btn-size, 2.1vw);
     --msd-ctrl-btn-gap: var(--desktop-ctrl-btn-gap, 0.55vw);
     --msd-ctrl-blackball-stroke: var(--desktop-ctrl-blackball-stroke, 0.12vw);
+    --msd-ctrl-timer-dot-size: var(--desktop-ctrl-timer-dot-size, 0.50vw);
 
     /* Module 8: Movies Hero Cell (d) */
     --msd-movie-title-line-height: var(--desktop-movie-title-line-height, 1.6);
@@ -857,6 +859,7 @@
 }
 
 .msd-cell-comic .msd-cell-title {
+  display: block;
   white-space: pre-line;
   text-align: center;
   line-height: var(--msd-comic-title-line-height, 1.6);
@@ -971,6 +974,34 @@
 .msd-module-comic-ctrl {
   align-items: stretch;
   justify-content: center;
+  overflow: visible;
+}
+
+/* 1-minute countdown dot gliding left -> right centered on the bottom cell border stroke */
+.msd-ctrl-timer-track {
+  position: absolute;
+  left: var(--msd-module-radius, 1.25vw);
+  right: var(--msd-module-radius, 1.25vw);
+  bottom: calc(var(--msd-module-stroke-width, 0.7vw) * -0.5);
+  height: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.msd-ctrl-timer-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin-left: calc(var(--msd-ctrl-timer-dot-size, 0.5vw) * -0.5);
+  width: var(--msd-ctrl-timer-dot-size, 0.5vw);
+  height: var(--msd-ctrl-timer-dot-size, 0.5vw);
+  border-radius: 50%;
+  background: var(--msd-ctrl-timer-dot-color, #ffffff);
+  box-shadow: 0 0 0.45vw rgba(255, 255, 255, 0.85);
+  transform: translate3d(0px, -50%, 0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .msd-ctrl-list {
@@ -1508,6 +1539,7 @@
 
 .msd-movie-streamer-box.is-not-streaming {
   overflow: hidden;
+  border-width: calc(var(--msd-movie-streamer-size, 4.2vw) * 0.05 * var(--msd-movie-not-streaming-stroke-mult, 2));
   border-color: var(--msd-movie-streamer-stroke-color, red);
 }
 
@@ -1528,7 +1560,7 @@
   left: 50%;
   z-index: 2;
   width: 160%;
-  height: calc(var(--msd-movie-streamer-size, 4.2vw) * 0.10);
+  height: calc(var(--msd-movie-streamer-size, 4.2vw) * 0.10 * var(--msd-movie-not-streaming-stroke-mult, 2));
   background-color: var(--msd-movie-streamer-stroke-color, red);
   transform: translate(-50%, -50%) rotate(45deg);
   pointer-events: none;

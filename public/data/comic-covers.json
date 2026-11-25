@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-24 07:54 pm CST",
+    "lastUpdated": "2026-11-25 07:35 am CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -328,6 +328,13 @@
       "startYear": 1966,
       "startIssue": 126,
       "endIssue": 200
+    },
+    {
+      "title": "Wonder Woman",
+      "publisher": "DC",
+      "startYear": 1942,
+      "startIssue": 151,
+      "endIssue": 221
     },
     {
       "title": "World's Finest Comics",

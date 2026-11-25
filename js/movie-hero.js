@@ -1,14 +1,28 @@
 // =============================================================================
-// 🎬 MOVIE-HERO.JS - Horizontal Hero Movie Cell for MSD
-// Mirrors the Movies app's TMDB horizontal hero selection (honoring Movies'
-// blackball.json), displays the 16:9 backdrop edge-to-edge in a normal 1x1
-// cell with the movie title underneath (no year), and opens Movies in same tab.
+// 🎬 MOVIE-HERO.JS - Horizontal Hero Movie & TV Cell for MSD
+// Mirrors the Movies app's exact startup random hero pools & probabilities:
+//   - 50% Movies (60% Current Theatrical + 40% Upcoming 8-Friday Releases)
+//   - 50% Hot TV Shows (TMDB trending/tv/week)
+//   - Honors https://randymillerportfolio.com/movies/blackball.json,
+//     MIN_MOVIE_RUNTIME (40m), recent 10-slide no-dup window, English backdrops,
+//     Movies-app streamer badges, and deep-links to movie.html?id=&type=
 // =============================================================================
 
-const TMDB_API_KEY       = 'ca1f26ba6eb2ba4fb641257b39d3bea7';
-const TMDB_IMG_BASE      = 'https://image.tmdb.org/t/p/w1280';
-const MOVIES_BLACKBALL   = 'https://randymillerportfolio.com/movies/blackball.json';
-const MAX_STREAMERS      = 3;
+const TMDB_API_KEY                    = 'ca1f26ba6eb2ba4fb641257b39d3bea7';
+const TMDB_IMG_BASE                   = 'https://image.tmdb.org/t/p/w1280';
+const MOVIES_BLACKBALL                = 'https://randymillerportfolio.com/movies/blackball.json';
+const MAX_STREAMERS                   = 3;
+
+// Exact Movies-app hero pool constants (matches 5-22-26-2038-MOVIE-400/js/movies2.js)
+const HERO_SLIDESHOW_POOL_SIZE        = 40;
+const HERO_MOVIE_PROBABILITY          = 0.50; // 50% Movies / 50% TV Shows
+const HERO_POOL1_MOVIE_PROPORTION     = 0.60; // 60% Current Theatrical Movies
+const HERO_POOL2_UPCOMING_PROPORTION  = 0.40; // 40% Upcoming Releases (8 Fridays)
+const HERO_UPCOMING_WINDOW_FRIDAYS    = 8;
+const SUBHERO_UPCOMING_MIN_POPULARITY = 5.0;
+const MIN_MOVIE_RUNTIME               = 40;
+const RECENT_HISTORY_WINDOW           = 10;
+const STROKE_COLOR_TV                 = 'rgba(255, 255, 255, 0.2)';
 
 // Mirrors Movies app's approved streaming provider logo map
 const PROVIDER_LOGO_MAP = {
@@ -58,9 +72,10 @@ function filterProviders(flatrate) {
   return flatrate.map((p) => (resolve(p) === huluPath ? { provider_name: 'Disney Plus' } : p));
 }
 
-async function fetchMovieFlatrateProviders(movie) {
+async function fetchFlatrateProviders(item) {
+  const mediaType = item?.media_type === 'tv' ? 'tv' : 'movie';
   try {
-    const res = await fetch(`https://api.themoviedb.org/3/movie/${movie.id}/watch/providers?api_key=${TMDB_API_KEY}`);
+    const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.id}/watch/providers?api_key=${TMDB_API_KEY}`);
     if (!res.ok) return [];
     const data = await res.json();
     const raw = Array.isArray(data?.results?.US?.flatrate) ? data.results.US.flatrate : [];
@@ -87,7 +102,18 @@ function formatLocalDate(d) {
   return `${y}-${m}-${day}`;
 }
 
-function buildDiscoverHeroUrl(page = 1) {
+function getUpcomingFridayCutoffDate(numFridays) {
+  const now = new Date();
+  const localToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayOfWeek = localToday.getDay(); // 0=Sun..5=Fri..6=Sat
+  let daysToNextFri = (5 - dayOfWeek + 7) % 7;
+  if (daysToNextFri === 0) daysToNextFri = 7; // On Friday, start from next Friday
+  const target = new Date(localToday);
+  target.setDate(localToday.getDate() + daysToNextFri + (Math.max(1, numFridays) - 1) * 7 + 6);
+  return formatLocalDate(target);
+}
+
+function buildDiscoverTopMoviesUrl(page = 1) {
   const now = new Date();
   const today = formatLocalDate(now);
   const past = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 120);
@@ -101,9 +127,19 @@ function buildDiscoverHeroUrl(page = 1) {
   );
 }
 
-async function fetchEnglishHeroBackdrop(movie) {
+function buildUpcomingMoviesUrl(minReleaseStr, cutoffStr, page = 1) {
+  return (
+    `https://api.themoviedb.org/3/discover/movie?api_key=${TMDB_API_KEY}` +
+    `&region=US&with_release_type=2|3` +
+    `&release_date.gte=${minReleaseStr}&release_date.lte=${cutoffStr}` +
+    `&sort_by=popularity.desc&page=${page}`
+  );
+}
+
+async function fetchEnglishHeroBackdrop(item) {
+  const mediaType = item?.media_type === 'tv' ? 'tv' : 'movie';
   try {
-    const res = await fetch(`https://api.themoviedb.org/3/movie/${movie.id}/images?api_key=${TMDB_API_KEY}`);
+    const res = await fetch(`https://api.themoviedb.org/3/${mediaType}/${item.id}/images?api_key=${TMDB_API_KEY}`);
     if (res.ok) {
       const data = await res.json();
       const backdrops = Array.isArray(data?.backdrops) ? data.backdrops : [];
@@ -114,7 +150,7 @@ async function fetchEnglishHeroBackdrop(movie) {
       }
     }
   } catch (_) {}
-  return movie.backdrop_path ? `${TMDB_IMG_BASE}${movie.backdrop_path}` : '';
+  return item?.backdrop_path ? `${TMDB_IMG_BASE}${item.backdrop_path}` : '';
 }
 
 export function initMovieHeroModule(config = {}) {
@@ -134,9 +170,16 @@ export function initMovieHeroModule(config = {}) {
 
   const moviesBase = moviesAppUrl.endsWith('/') ? moviesAppUrl : `${moviesAppUrl}/`;
 
-  function renderMovieStreamers(providers) {
+  function renderMovieStreamers(providers, mediaType = 'movie') {
     if (!streamersEl) return;
     streamersEl.innerHTML = '';
+
+    // Match Movies app: red border for movies, subtle white/gray border for TV shows
+    if (mediaType === 'tv') {
+      streamersEl.style.setProperty('--msd-movie-streamer-stroke-color', STROKE_COLOR_TV);
+    } else {
+      streamersEl.style.removeProperty('--msd-movie-streamer-stroke-color');
+    }
 
     if (providers.length > 0) {
       providers.slice(0, MAX_STREAMERS).forEach((provider) => {
@@ -175,19 +218,21 @@ export function initMovieHeroModule(config = {}) {
     streamersEl.classList.add('is-loaded');
   }
 
-  let heroMovies = [];
-  let currentMovie = null;
-  let lastMovieId = null;
+  let topMovies = [];
+  let upcomingMovies = [];
+  let topTVShows = [];
+  let currentItem = null;
+  let recentSlideKeys = [];
   let hasShownInitial = false;
   let isTransitioning = false;
 
-  // Clicking the MOVIES cell deep-links directly to the currently displayed movie's details page
-  moduleEl.title = 'Open movie details in Movies App';
+  // Clicking the MOVIES cell deep-links directly to the currently displayed movie/TV details page
+  moduleEl.title = 'Open details in Movies App';
   moduleEl.addEventListener('click', () => {
     const base = moviesAppUrl.endsWith('/') ? moviesAppUrl : `${moviesAppUrl}/`;
-    if (currentMovie && currentMovie.id) {
-      const mediaType = currentMovie.media_type || 'movie';
-      window.location.href = `${base}movie.html?id=${encodeURIComponent(currentMovie.id)}&type=${encodeURIComponent(mediaType)}`;
+    if (currentItem && currentItem.id) {
+      const mediaType = currentItem.media_type === 'tv' ? 'tv' : 'movie';
+      window.location.href = `${base}movie.html?id=${encodeURIComponent(currentItem.id)}&type=${encodeURIComponent(mediaType)}`;
     } else {
       window.location.href = base;
     }
@@ -211,52 +256,157 @@ export function initMovieHeroModule(config = {}) {
     return ids;
   }
 
-  async function loadHeroPool() {
+  async function loadHeroPools() {
     const blackballedIds = await fetchMoviesBlackballIds();
+
+    // Upcoming releases date window (same logic as Movies app: start tomorrow if Friday, else today, through 8 Fridays)
+    const now = new Date();
+    const localToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const minDate = new Date(localToday);
+    if (localToday.getDay() === 5) {
+      minDate.setDate(minDate.getDate() + 1);
+    }
+    const minReleaseStr = formatLocalDate(minDate);
+    const cutoffStr = getUpcomingFridayCutoffDate(HERO_UPCOMING_WINDOW_FRIDAYS);
+
+    const safeJson = (p) => p.then((r) => (r.ok ? r.json() : { results: [] })).catch(() => ({ results: [] }));
+
     try {
-      const [r1, r2] = await Promise.all([
-        fetch(buildDiscoverHeroUrl(1)).then((r) => (r.ok ? r.json() : { results: [] })),
-        fetch(buildDiscoverHeroUrl(2)).then((r) => (r.ok ? r.json() : { results: [] }))
+      const [top1, top2, up1, up2, up3, up4, tvData] = await Promise.all([
+        safeJson(fetch(buildDiscoverTopMoviesUrl(1))),
+        safeJson(fetch(buildDiscoverTopMoviesUrl(2))),
+        safeJson(fetch(buildUpcomingMoviesUrl(minReleaseStr, cutoffStr, 1))),
+        safeJson(fetch(buildUpcomingMoviesUrl(minReleaseStr, cutoffStr, 2))),
+        safeJson(fetch(buildUpcomingMoviesUrl(minReleaseStr, cutoffStr, 3))),
+        safeJson(fetch(buildUpcomingMoviesUrl(minReleaseStr, cutoffStr, 4))),
+        safeJson(fetch(`https://api.themoviedb.org/3/trending/tv/week?api_key=${TMDB_API_KEY}`))
       ]);
-      const combined = [...(r1.results || []), ...(r2.results || [])];
-      const seen = new Set();
-      heroMovies = combined.filter((m) => {
-        if (!m || !m.id || !m.backdrop_path || !m.title) return false;
-        if (blackballedIds.has(String(m.id))) return false;
-        if (seen.has(m.id)) return false;
-        seen.add(m.id);
-        return true;
-      });
+
+      // Pool 1: Current Top Theatrical Movies
+      const seenTop = new Set();
+      topMovies = [...(top1.results || []), ...(top2.results || [])]
+        .filter((m) => {
+          if (!m || !m.id || !m.backdrop_path || !m.title) return false;
+          if (blackballedIds.has(String(m.id))) return false;
+          if (seenTop.has(m.id)) return false;
+          seenTop.add(m.id);
+          return true;
+        })
+        .map((m) => ({ ...m, media_type: 'movie' }))
+        .slice(0, HERO_SLIDESHOW_POOL_SIZE);
+
+      // Pool 2: Upcoming Theatrical Movies (8 Fridays, popularity >= 5.0, English, no docs)
+      const seenUp = new Set();
+      upcomingMovies = [...(up1.results || []), ...(up2.results || []), ...(up3.results || []), ...(up4.results || [])]
+        .filter((m) => {
+          if (!m || !m.id || !m.backdrop_path || !m.title) return false;
+          if (blackballedIds.has(String(m.id))) return false;
+          if (!m.release_date || m.release_date < minReleaseStr || m.release_date > cutoffStr) return false;
+          if ((m.popularity || 0) < SUBHERO_UPCOMING_MIN_POPULARITY) return false;
+          if (Array.isArray(m.genre_ids) && m.genre_ids.includes(99)) return false;
+          if (m.original_language !== 'en') return false;
+          if (seenUp.has(m.id)) return false;
+          seenUp.add(m.id);
+          return true;
+        })
+        .sort((a, b) => {
+          const dateDiff = (a.release_date || '').localeCompare(b.release_date || '');
+          return dateDiff !== 0 ? dateDiff : (b.popularity || 0) - (a.popularity || 0);
+        })
+        .map((m) => ({ ...m, media_type: 'movie', isUpcoming: true }))
+        .slice(0, HERO_SLIDESHOW_POOL_SIZE);
+
+      // Pool 3: Hot TV Shows (trending/tv/week)
+      const seenTv = new Set();
+      topTVShows = (tvData.results || [])
+        .filter((t) => {
+          if (!t || !t.id || !t.backdrop_path || !t.poster_path || !(t.name || t.title)) return false;
+          if (blackballedIds.has(String(t.id))) return false;
+          if (seenTv.has(t.id)) return false;
+          seenTv.add(t.id);
+          return true;
+        })
+        .map((t) => ({ ...t, media_type: 'tv' }))
+        .slice(0, HERO_SLIDESHOW_POOL_SIZE);
     } catch (err) {
-      console.warn('🎬 MSD Movie Hero discover fetch failed:', err);
+      console.warn('🎬 MSD Movie/TV Hero pool fetch failed:', err);
     }
 
-    if (heroMovies.length === 0) {
+    if (topMovies.length === 0 && upcomingMovies.length === 0 && topTVShows.length === 0) {
       try {
         const res = await fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${TMDB_API_KEY}`);
         if (res.ok) {
           const data = await res.json();
-          heroMovies = (data?.results || []).filter(
-            (m) => m && m.id && m.backdrop_path && m.title && !blackballedIds.has(String(m.id))
-          );
+          topMovies = (data?.results || [])
+            .filter((m) => m && m.id && m.backdrop_path && m.title && !blackballedIds.has(String(m.id)))
+            .map((m) => ({ ...m, media_type: 'movie' }));
         }
       } catch (_) {}
     }
   }
 
+  function filterFreshPool(arr, type) {
+    const fresh = arr.filter((c) => !recentSlideKeys.includes(`${type}_${c.id}`));
+    return fresh.length > 0 ? fresh : arr;
+  }
+
+  async function pickNextHeroItem() {
+    const hasMovies = topMovies.length > 0 || upcomingMovies.length > 0;
+    const hasTV = topTVShows.length > 0;
+    if (!hasMovies && !hasTV) return null;
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      let isMovie = Math.random() < HERO_MOVIE_PROBABILITY;
+      if (isMovie && !hasMovies) isMovie = false;
+      if (!isMovie && !hasTV) isMovie = true;
+
+      if (isMovie) {
+        const freshPool1 = filterFreshPool(topMovies, 'movie');
+        const freshPool2 = filterFreshPool(upcomingMovies, 'movie');
+        const totalRatio = (HERO_POOL1_MOVIE_PROPORTION + HERO_POOL2_UPCOMING_PROPORTION) || 1.0;
+        const threshold = HERO_POOL1_MOVIE_PROPORTION / totalRatio;
+        const chosenPool = Math.random() < threshold
+          ? (freshPool1.length > 0 ? freshPool1 : freshPool2)
+          : (freshPool2.length > 0 ? freshPool2 : freshPool1);
+
+        if (chosenPool.length === 0) continue;
+        const candidate = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+
+        // Honor Movies app's MIN_MOVIE_RUNTIME filter (skip shorts <= 40m)
+        try {
+          const res = await fetch(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${TMDB_API_KEY}`);
+          if (res.ok) {
+            const d = await res.json();
+            if (d.runtime > 0 && d.runtime <= MIN_MOVIE_RUNTIME) {
+              continue;
+            }
+          }
+        } catch (_) {}
+
+        return candidate;
+      } else {
+        const freshTV = filterFreshPool(topTVShows, 'tv');
+        if (freshTV.length === 0) continue;
+        return freshTV[Math.floor(Math.random() * freshTV.length)];
+      }
+    }
+
+    return topMovies[0] || upcomingMovies[0] || topTVShows[0] || null;
+  }
+
   async function showNextHeroMovie() {
-    if (isTransitioning || heroMovies.length === 0) return;
+    if (isTransitioning) return;
     isTransitioning = true;
     try {
-      const candidates = heroMovies.length > 1
-        ? heroMovies.filter((m) => m.id !== lastMovieId)
-        : heroMovies;
-      const movie = candidates[Math.floor(Math.random() * candidates.length)];
-      if (!movie) return;
+      const item = await pickNextHeroItem();
+      if (!item) return;
+
+      const itemTitle = item.title || item.name || 'MOVIES';
+      const mediaType = item.media_type === 'tv' ? 'tv' : 'movie';
 
       const [backdropUrl, providers] = await Promise.all([
-        fetchEnglishHeroBackdrop(movie),
-        fetchMovieFlatrateProviders(movie)
+        fetchEnglishHeroBackdrop(item),
+        fetchFlatrateProviders(item)
       ]);
       if (!backdropUrl) return;
 
@@ -269,17 +419,22 @@ export function initMovieHeroModule(config = {}) {
       });
       if (!ok) return;
 
-      currentMovie = movie;
-      lastMovieId = movie.id;
-      moduleEl.title = `Open "${movie.title}" in Movies App`;
+      currentItem = item;
+      const slideKey = `${mediaType}_${item.id}`;
+      recentSlideKeys = recentSlideKeys.filter((k) => k !== slideKey);
+      recentSlideKeys.push(slideKey);
+      if (recentSlideKeys.length > RECENT_HISTORY_WINDOW) {
+        recentSlideKeys = recentSlideKeys.slice(-RECENT_HISTORY_WINDOW);
+      }
+      moduleEl.title = `Open "${itemTitle}" in Movies App`;
 
       if (!hasShownInitial) {
         if (titleEl) {
-          titleEl.textContent = movie.title;
+          titleEl.textContent = itemTitle;
         }
-        renderMovieStreamers(providers);
+        renderMovieStreamers(providers, mediaType);
         imgEl.src = backdropUrl;
-        imgEl.alt = movie.title;
+        imgEl.alt = itemTitle;
         void imgEl.offsetWidth;
         requestAnimationFrame(() => {
           imgEl.classList.add('is-loaded');
@@ -288,7 +443,7 @@ export function initMovieHeroModule(config = {}) {
       } else {
         const cross = document.createElement('img');
         cross.className = 'msd-movie-img msd-movie-cross-img';
-        cross.alt = movie.title;
+        cross.alt = itemTitle;
         cross.src = backdropUrl;
         cross.style.opacity = '0';
         moduleEl.appendChild(cross);
@@ -312,7 +467,7 @@ export function initMovieHeroModule(config = {}) {
           // Incoming title clone overlaps while condensed (kerning 0, scaleX 0.80) then spreads out
           const incomingEl = document.createElement('div');
           incomingEl.className = 'msd-cell-title msd-movie-title-incoming';
-          incomingEl.textContent = movie.title;
+          incomingEl.textContent = itemTitle;
           incomingEl.style.opacity = '0';
           wrapEl.appendChild(incomingEl);
 
@@ -347,7 +502,7 @@ export function initMovieHeroModule(config = {}) {
             streamerPromise = sOut.finished
               .catch(() => {})
               .then(() => {
-                renderMovieStreamers(providers);
+                renderMovieStreamers(providers, mediaType);
                 const sIn = streamersEl.animate(
                   [{ opacity: 0 }, { opacity: 1 }],
                   { duration: Math.max(220, Math.round(stageMs * 0.75)), easing: 'ease-in-out', fill: 'forwards' }
@@ -360,7 +515,7 @@ export function initMovieHeroModule(config = {}) {
                   });
               });
           } else {
-            renderMovieStreamers(providers);
+            renderMovieStreamers(providers, mediaType);
           }
 
           titleTransitionPromise = Promise.all([
@@ -368,16 +523,16 @@ export function initMovieHeroModule(config = {}) {
             inAnim.finished.catch(() => {}),
             streamerPromise
           ]).then(() => {
-            titleEl.textContent = movie.title;
+            titleEl.textContent = itemTitle;
             outAnim.cancel();
             inAnim.cancel();
             incomingEl.remove();
           });
         } else {
           if (titleEl) {
-            titleEl.textContent = movie.title;
+            titleEl.textContent = itemTitle;
           }
-          renderMovieStreamers(providers);
+          renderMovieStreamers(providers, mediaType);
         }
 
         await Promise.all([
@@ -385,17 +540,17 @@ export function initMovieHeroModule(config = {}) {
           titleTransitionPromise
         ]);
         imgEl.src = backdropUrl;
-        imgEl.alt = movie.title;
+        imgEl.alt = itemTitle;
         cross.remove();
       }
-      console.log(`🎬 MSD Movie Hero: ${movie.title}`);
+      console.log(`🎬 MSD Hero (${mediaType.toUpperCase()}): ${itemTitle}`);
     } finally {
       isTransitioning = false;
     }
   }
 
   (async () => {
-    await loadHeroPool();
+    await loadHeroPools();
     await showNextHeroMovie();
     if (cycleIntervalMs > 0) {
       setInterval(() => {

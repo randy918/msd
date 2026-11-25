@@ -12,8 +12,8 @@ import { initMovieHeroModule } from './movie-hero.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '7-p';
-const VERSION_DATE   = '2026-11-24';
+const VERSION_NUMBER = '8f';
+const VERSION_DATE   = '2026-11-25';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -375,6 +375,7 @@ const DESKTOP_CTRL_SWITCH_H          = '1.50vw';                         // EDIT
 const DESKTOP_CTRL_TOGGLE_SP         = '0.75vw';                         // EDITABLE (d): Horizontal spacing between label & switch on desktop (+/-)
 const DESKTOP_CTRL_BTN_SIZE          = '1.95vw';                         // EDITABLE (d): Arrow, C, Whiteball & Blackball button diameter on desktop
 const DESKTOP_CTRL_BTN_GAP           = '0.45vw';                         // EDITABLE (d): Horizontal spacing between paired buttons on desktop (+/-)
+const DESKTOP_CTRL_TIMER_DOT_SIZE    = '0.50vw';                         // EDITABLE (d): 1-minute countdown dot diameter riding the bottom stroke on desktop
 const MOBILE_CTRL_LABEL_SIZE         = '1.85vw';                         // EDITABLE (m): Toggle label font size on mobile
 const MOBILE_CTRL_LABEL_KERNING      = '0.24vw';                         // EDITABLE (m): Toggle label kerning on mobile
 const MOBILE_CTRL_ROW_SP             = '1.60vw';                         // EDITABLE (m): Vertical spacing between the 4 controller rows on mobile (+/-)
@@ -383,6 +384,8 @@ const MOBILE_CTRL_SWITCH_H           = '3.10vw';                         // EDIT
 const MOBILE_CTRL_TOGGLE_SP          = '1.50vw';                         // EDITABLE (m): Horizontal spacing between label & switch on mobile (+/-)
 const MOBILE_CTRL_BTN_SIZE           = '4.10vw';                         // EDITABLE (m): Arrow, C, Whiteball & Blackball button diameter on mobile
 const MOBILE_CTRL_BTN_GAP            = '0.95vw';                         // EDITABLE (m): Horizontal spacing between paired buttons on mobile (+/-)
+const MOBILE_CTRL_TIMER_DOT_SIZE     = '1.00vw';                         // EDITABLE (m): 1-minute countdown dot diameter riding the bottom stroke on mobile
+const MSD_CTRL_TIMER_DOT_COLOR       = '#ffffff';                        // EDITABLE: 1-minute countdown dot color
 
 // 12. Companion Hosted App URLs & Module #8: Movies Hero Cell (JCV)
 const MSD_WEATHER_APP_URL             = 'https://randymillerportfolio.com/weather/'; // EDITABLE: Weather app URL (opened in same tab on TEMP click)
@@ -400,6 +403,7 @@ const DESKTOP_MOVIE_STREAMER_SIZE     = '4.2vw';                          // EDI
 const MOBILE_MOVIE_STREAMER_SIZE      = '9.5vw';                          // EDITABLE (m): Master streamer badge size (scales box, stroke, radius, gap, logo & slash together)
 const MSD_MOVIE_STREAMER_STROKE_COLOR = 'red';                            // EDITABLE: Streamer badge border & not-streaming slash color (matches Movies app)
 const MSD_MOVIE_STREAMER_OPACITY      = '1';                              // EDITABLE: Streamer badge opacity (0-1)
+const MSD_MOVIE_NOT_STREAMING_STROKE_MULT = '2';                          // EDITABLE: Multiplier for NO-STREAMER square border & diagonal slash thickness (2 = double)
 const MSD_MOVIE_TITLE_ANIM_ENABLED    = true;                             // EDITABLE: true = kerning->0 + 80% condense cross-dissolve, false = instant swap
 const MSD_MOVIE_TITLE_ANIM_MS         = 950;                              // EDITABLE: Total duration (ms) of title condense/overlap/expand transition--
 
@@ -672,6 +676,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-ctrl-toggle-sp',         DESKTOP_CTRL_TOGGLE_SP);
   root.setProperty('--desktop-ctrl-btn-size',          DESKTOP_CTRL_BTN_SIZE);
   root.setProperty('--desktop-ctrl-btn-gap',           DESKTOP_CTRL_BTN_GAP);
+  root.setProperty('--desktop-ctrl-timer-dot-size',    DESKTOP_CTRL_TIMER_DOT_SIZE);
   root.setProperty('--mobile-ctrl-label-size',         MOBILE_CTRL_LABEL_SIZE);
   root.setProperty('--mobile-ctrl-label-kerning',      MOBILE_CTRL_LABEL_KERNING);
   root.setProperty('--mobile-ctrl-row-sp',             MOBILE_CTRL_ROW_SP);
@@ -680,6 +685,8 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-ctrl-toggle-sp',          MOBILE_CTRL_TOGGLE_SP);
   root.setProperty('--mobile-ctrl-btn-size',           MOBILE_CTRL_BTN_SIZE);
   root.setProperty('--mobile-ctrl-btn-gap',            MOBILE_CTRL_BTN_GAP);
+  root.setProperty('--mobile-ctrl-timer-dot-size',     MOBILE_CTRL_TIMER_DOT_SIZE);
+  root.setProperty('--msd-ctrl-timer-dot-color',       MSD_CTRL_TIMER_DOT_COLOR);
 
   // Module 8: Movies Hero Cell
   root.setProperty('--msd-movie-stroke-color',           MSD_MOVIE_STROKE_COLOR);
@@ -691,8 +698,9 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-movie-streamer-sp-above',   MOBILE_MOVIE_STREAMER_SP_ABOVE);
   root.setProperty('--desktop-movie-streamer-size',      DESKTOP_MOVIE_STREAMER_SIZE);
   root.setProperty('--mobile-movie-streamer-size',       MOBILE_MOVIE_STREAMER_SIZE);
-  root.setProperty('--msd-movie-streamer-stroke-color',  MSD_MOVIE_STREAMER_STROKE_COLOR);
-  root.setProperty('--msd-movie-streamer-opacity',       MSD_MOVIE_STREAMER_OPACITY);
+  root.setProperty('--msd-movie-streamer-stroke-color',     MSD_MOVIE_STREAMER_STROKE_COLOR);
+  root.setProperty('--msd-movie-streamer-opacity',          MSD_MOVIE_STREAMER_OPACITY);
+  root.setProperty('--msd-movie-not-streaming-stroke-mult', MSD_MOVIE_NOT_STREAMING_STROKE_MULT);
 }
 
 applyMsdJcvVariables();

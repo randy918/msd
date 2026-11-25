@@ -170,7 +170,7 @@ function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whiteli
 }
 
 /**
- * Format cover date ("1964-05-01") -> "MAY 1964"
+ * Format cover date ("1964-05-01") -> "MAY\u00A01964" (month + year locked together as one word)
  */
 function formatCoverDate(dateStr) {
   if (!dateStr) return '';
@@ -178,7 +178,111 @@ function formatCoverDate(dateStr) {
   if (parts.length < 2 || Number.isNaN(parts[0])) return '';
   const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const month = months[(parts[1] || 1) - 1] || '';
-  return month ? `${month} ${parts[0]}` : String(parts[0]);
+  return month ? `${month}\u00A0${parts[0]}` : String(parts[0]);
+}
+
+/**
+ * Typographically wise line breaking for comic titles:
+ *  - Treats "#NN" issue number as the last word of the title
+ *  - Keeps Month + Year locked together on its own final line
+ *  - Uses "," as preferred line-break points (e.g. "Superman's Pal," / "Jimmy Olsen #44")
+ *  - Balances line lengths around the natural average without increasing total line count
+ */
+function breakComicTitleWisely(titleLine, maxCharsPerLine = 23) {
+  const clean = String(titleLine || '').replace(/\s+/g, ' ').trim();
+  if (!clean || clean.length <= maxCharsPerLine) return clean;
+
+  const words = clean.split(' ');
+  if (words.length <= 1) return clean;
+
+  // Compute minimum number of lines needed via greedy packing (never exceed this count)
+  let minLines = 1;
+  let curLen = 0;
+  for (const w of words) {
+    const add = curLen === 0 ? w.length : curLen + 1 + w.length;
+    if (add > maxCharsPerLine && curLen > 0) {
+      minLines += 1;
+      curLen = w.length;
+    } else {
+      curLen = add;
+    }
+  }
+  if (minLines <= 1) return clean;
+
+  // Exact DP over word indices to partition into `minLines` lines with best balance + comma preference
+  const n = words.length;
+  const targetAvg = clean.length / minLines;
+  const lineText = (i, j) => words.slice(i, j).join(' ');
+
+  // dp[k][i] = best cost to lay out words[i..n-1] in k lines
+  const dp = Array.from({ length: minLines + 1 }, () => new Array(n + 1).fill(Infinity));
+  const nextBreak = Array.from({ length: minLines + 1 }, () => new Array(n + 1).fill(-1));
+  dp[0][n] = 0;
+
+  for (let k = 1; k <= minLines; k++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j <= n - (k - 1); j++) {
+        if (dp[k - 1][j] === Infinity) continue;
+        const txt = lineText(i, j);
+        const len = txt.length;
+        // Strongly avoid overflowing maxCharsPerLine unless a single word is longer
+        if (len > maxCharsPerLine && j - i > 1) continue;
+
+        let cost = (len - targetAvg) * (len - targetAvg);
+
+        // Prefer breaking right after a comma (natural phrase boundary)
+        const endsWithComma = txt.endsWith(',');
+        if (k > 1 && endsWithComma) {
+          cost -= 80;
+        }
+        // Discourage splitting right before a lone "#NN" issue token if avoidable
+        if (k === 1 && j === n && j - i === 1 && words[i].startsWith('#')) {
+          cost += 120;
+        }
+
+        const total = cost + dp[k - 1][j];
+        if (total < dp[k][i]) {
+          dp[k][i] = total;
+          nextBreak[k][i] = j;
+        }
+      }
+    }
+  }
+
+  // Reconstruct optimal lines if DP found a valid partition
+  if (dp[minLines][0] < Infinity) {
+    const lines = [];
+    let idx = 0;
+    for (let k = minLines; k >= 1; k--) {
+      const nxt = nextBreak[k][idx];
+      if (nxt <= idx) break;
+      lines.push(lineText(idx, nxt));
+      idx = nxt;
+    }
+    if (idx === n && lines.length > 0) {
+      return lines.join('\n');
+    }
+  }
+
+  return clean;
+}
+
+function formatSmartComicLabel(rawTitleText) {
+  const normalized = String(rawTitleText || '').replace(/\s*·\s*/g, '\n').trim();
+  if (!normalized) return '';
+  const parts = normalized.split('\n').map((s) => s.trim()).filter(Boolean);
+  if (parts.length === 0) return '';
+
+  const dateRegex = /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[\s\u00A0]+\d{4}$/i;
+  let dateLine = '';
+  let titleParts = parts;
+  if (parts.length > 1 && dateRegex.test(parts[parts.length - 1])) {
+    dateLine = parts[parts.length - 1].replace(/\s+/g, '\u00A0');
+    titleParts = parts.slice(0, -1);
+  }
+  const combinedTitle = titleParts.join(' ');
+  const wrappedTitle = breakComicTitleWisely(combinedTitle, 23);
+  return dateLine ? `${wrappedTitle}\n${dateLine}` : wrappedTitle;
 }
 
 /**
@@ -284,6 +388,8 @@ export function initComicCoverModule(config = {}) {
 
   const modeLabelEl = document.getElementById('msdComicModeLabel');
   const cacheLightEl = document.getElementById('msdComicCacheLight');
+  const timerDotEl = document.getElementById('msdComicTimerDot');
+  let timerDotAnim = null;
 
   let isHeroVisible = defaultVisible;
   let isAutoAdvanceOn = autoAdvanceMs > 0;
@@ -456,7 +562,7 @@ export function initComicCoverModule(config = {}) {
 
   function transitionComicTitle(nextTitleText) {
     if (!titleEl || !nextTitleText) return;
-    const formatted = String(nextTitleText).replace(/\s*·\s*/g, '\n');
+    const formatted = formatSmartComicLabel(nextTitleText);
 
     // Clean up any in-flight comic title transition before starting a new one
     if (activeTitleTransition) {
@@ -1509,14 +1615,55 @@ export function initComicCoverModule(config = {}) {
     };
   }
 
+  function stopTimerDot() {
+    if (timerDotAnim) {
+      try { timerDotAnim.cancel(); } catch (_) {}
+      timerDotAnim = null;
+    }
+    if (timerDotEl) {
+      timerDotEl.style.opacity = '0';
+      timerDotEl.style.transform = 'translate3d(0px, -50%, 0)';
+    }
+  }
+
+  function startTimerDot(durationMs) {
+    stopTimerDot();
+    if (!timerDotEl || !timerDotEl.parentElement || !durationMs || durationMs <= 0) return;
+    const trackW = timerDotEl.parentElement.getBoundingClientRect().width;
+    if (trackW <= 0) return;
+    const p03 = (trackW * 0.03).toFixed(2);
+    const p97 = (trackW * 0.97).toFixed(2);
+    const p100 = trackW.toFixed(2);
+
+    // GPU-composited translate3d for sub-pixel buttery-smooth glide (zero integer-px chunkiness)
+    timerDotAnim = timerDotEl.animate(
+      [
+        { transform: 'translate3d(0px, -50%, 0)',      opacity: 0, offset: 0 },
+        { transform: `translate3d(${p03}px, -50%, 0)`, opacity: 1, offset: 0.03 },
+        { transform: `translate3d(${p97}px, -50%, 0)`, opacity: 1, offset: 0.97 },
+        { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 1 }
+      ],
+      {
+        duration: durationMs,
+        easing: 'linear',
+        fill: 'forwards'
+      }
+    );
+  }
+
   function scheduleAutoAdvance() {
     if (autoAdvanceTimerId) {
       clearInterval(autoAdvanceTimerId);
       autoAdvanceTimerId = null;
     }
-    if (!isHeroVisible || !isAutoAdvanceOn || !autoAdvanceMs || autoAdvanceMs <= 0) return;
+    if (!isHeroVisible || !isAutoAdvanceOn || !autoAdvanceMs || autoAdvanceMs <= 0) {
+      stopTimerDot();
+      return;
+    }
+    startTimerDot(autoAdvanceMs);
     autoAdvanceTimerId = setInterval(() => {
       if (!isHeroVisible || !isAutoAdvanceOn || document.hidden || isLoadingCover) return;
+      startTimerDot(autoAdvanceMs);
       loadCover({ random: true });
     }, autoAdvanceMs);
   }
