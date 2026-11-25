@@ -5,7 +5,7 @@
   "main": "js/msd.js",
   "scripts": {
     "dev": "vite",
-    "build": "rm -rf dist && vite build && mkdir -p dist/img && cp -R img/ dist/img/",
+    "build": "rm -rf dist && vite build && mkdir -p dist/img && cp -R img/ dist/img/ && rm -rf dist/cache dist/api dist/*.php && find dist -name '.DS_Store' -delete",
     "preview": "vite preview",
     "clean": "pkill -f vite || true"
   },

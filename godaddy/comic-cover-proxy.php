@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-const PROXY_VERSION      = '1.3';
+const PROXY_VERSION      = '1.4';
 const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
 const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
 const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
@@ -134,6 +134,59 @@ function jsonOut(array $payload, int $status = 200): void {
     http_response_code($status);
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     exit;
+}
+
+function pickRandomCachedIssue(string $cacheDir, array $excludeKeys = []): ?array {
+    $files = glob($cacheDir . '/issue_*.json');
+    if (!$files || count($files) === 0) return null;
+    shuffle($files);
+
+    $excludeMap = [];
+    foreach ($excludeKeys as $k) {
+        $norm = strtolower(trim((string)$k));
+        if ($norm !== '') $excludeMap[$norm] = true;
+    }
+
+    $fallbackCandidate = null;
+    $checked = 0;
+    foreach ($files as $f) {
+        if (++$checked > 80) break;
+        $raw = @file_get_contents($f);
+        if (!$raw) continue;
+        $item = json_decode($raw, true);
+        if (!is_array($item) || empty($item['imageUrl']) || empty($item['title'])) continue;
+        $imgLower = strtolower((string)$item['imageUrl']);
+        if (strpos($imgLower, 'question_mark') !== false || strpos($imgLower, 'image_not_available') !== false) {
+            continue;
+        }
+        $key = strtolower(trim((string)$item['title'])) . '#' . trim((string)($item['issueNumber'] ?? ''));
+        if ($fallbackCandidate === null) {
+            $fallbackCandidate = $item;
+        }
+        if (!isset($excludeMap[$key])) {
+            $item['cached'] = true;
+            $item['cacheFallback'] = true;
+            return $item;
+        }
+    }
+
+    if ($fallbackCandidate !== null) {
+        $fallbackCandidate['cached'] = true;
+        $fallbackCandidate['cacheFallback'] = true;
+    }
+    return $fallbackCandidate;
+}
+
+// Direct random cached cover endpoint (0 Comic Vine API calls — used during rate-limit cooldown)
+if (isset($_GET['randomCached'])) {
+    $excludeRaw = trim((string)($_GET['exclude'] ?? ''));
+    $excludeKeys = $excludeRaw !== '' ? explode('|', $excludeRaw) : [];
+    $picked = pickRandomCachedIssue($cacheDir, $excludeKeys);
+    if ($picked !== null) {
+        $picked['rateLimited'] = true;
+        jsonOut($picked);
+    }
+    jsonOut(['ok' => false, 'rateLimited' => true, 'error' => 'No cached comic covers available yet'], 404);
 }
 
 // Persistent Liked Covers Whitelist endpoints (list / add / remove) — 0 API calls
@@ -253,15 +306,18 @@ if (COMICVINE_API_KEY === '' || COMICVINE_API_KEY === 'PASTE_YOUR_COMICVINE_API_
     ], 503);
 }
 
-$title     = trim((string)($_GET['title'] ?? ''));
-$issue     = trim((string)($_GET['issue'] ?? ''));
-$startYear = (int)($_GET['startYear'] ?? 0);
+$title         = trim((string)($_GET['title'] ?? ''));
+$issue         = trim((string)($_GET['issue'] ?? ''));
+$startYear     = (int)($_GET['startYear'] ?? 0);
+$allowFallback = isset($_GET['allowFallback']) && $_GET['allowFallback'] === '1';
+$excludeRaw    = trim((string)($_GET['exclude'] ?? ''));
+$excludeKeys   = $excludeRaw !== '' ? explode('|', $excludeRaw) : [];
 
 if ($title === '' || $issue === '') {
     jsonOut(['ok' => false, 'error' => 'Missing required query params: title and issue'], 400);
 }
 
-function comicVineGet(string $endpoint, array $params): array {
+function comicVineGet(string $endpoint, array $params, string $cacheDir, bool $allowFallback, array $excludeKeys): array {
     $params['api_key'] = COMICVINE_API_KEY;
     $params['format']  = 'json';
     $url = COMICVINE_BASE_URL . $endpoint . '?' . http_build_query($params);
@@ -278,6 +334,22 @@ function comicVineGet(string $endpoint, array $params): array {
     $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $err  = curl_error($ch);
     curl_close($ch);
+
+    if ($code === 420 || $code === 429) {
+        if ($allowFallback) {
+            $cachedPick = pickRandomCachedIssue($cacheDir, $excludeKeys);
+            if ($cachedPick !== null) {
+                $cachedPick['rateLimited'] = true;
+                jsonOut($cachedPick);
+            }
+        }
+        jsonOut([
+            'ok'          => false,
+            'rateLimited' => true,
+            'error'       => 'Comic Vine hourly rate limit reached',
+            'status'      => $code,
+        ], 200);
+    }
 
     if ($body === false || $code < 200 || $code >= 300) {
         jsonOut([
@@ -321,7 +393,7 @@ if (!$volumeId) {
         'filter'     => 'name:' . $title,
         'field_list' => 'id,name,start_year,publisher,count_of_issues',
         'limit'      => 25,
-    ]);
+    ], $cacheDir, $allowFallback, $excludeKeys);
 
     $best = null;
     foreach (($volResp['results'] ?? []) as $v) {
@@ -360,7 +432,7 @@ $issueResp = comicVineGet('/issues/', [
     'filter'     => "volume:{$volumeId},issue_number:{$issue}",
     'field_list' => 'id,name,issue_number,cover_date,image,site_detail_url,volume',
     'limit'      => 5,
-]);
+], $cacheDir, $allowFallback, $excludeKeys);
 
 $picked = null;
 foreach (($issueResp['results'] ?? []) as $item) {

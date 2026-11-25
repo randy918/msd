@@ -136,6 +136,23 @@ const passiveVersioningPlugin = () => {
     },
     closeBundle() {
       if (isBuild) {
+        const distDir = resolve(__dirname, 'dist');
+        // Safety guard: never allow live server data (cache, PHP proxies, whitelists, blackball) or .DS_Store in dist/
+        const forbidden = ['cache', 'api', 'whitelist.json', 'super-whitelist.json', 'blackball.json', '.DS_Store'];
+        for (const name of forbidden) {
+          const target = resolve(distDir, name);
+          if (fs.existsSync(target)) {
+            fs.rmSync(target, { recursive: true, force: true });
+          }
+        }
+        if (fs.existsSync(distDir)) {
+          for (const file of fs.readdirSync(distDir)) {
+            if (/\.php$/i.test(file)) {
+              fs.rmSync(resolve(distDir, file), { force: true });
+            }
+          }
+        }
+
         const msdJsPath = resolve(__dirname, 'js/msd.js');
         if (fs.existsSync(msdJsPath)) {
           const content = fs.readFileSync(msdJsPath, 'utf8');

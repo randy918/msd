@@ -5,8 +5,28 @@
 // and 360° hue-rotate Color Shift Crossfade, and dynamically packs the dense grid.
 // =============================================================================
 
-const DEFAULT_PROXY_URL = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
-const DEFAULT_JSON_URL  = './data/comic-covers.json';
+const DEFAULT_PROXY_URL      = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
+const DEFAULT_JSON_URL       = './data/comic-covers.json';
+const DEFAULT_DC_COVER_IMG   = './img/d-default-comic-dc.jpg';
+const DEFAULT_MARVEL_COVER_IMG = './img/d-default-comic-marvel.jpg';
+
+/**
+ * Detect Comic Vine's generic non-cover / placeholder images (question mark, blank, etc.)
+ * so we can replace them with our own DC or Marvel filler cover.
+ */
+function isComicVinePlaceholderUrl(url) {
+  if (!url) return true;
+  const lower = String(url).toLowerCase();
+  return (
+    lower.includes('question_mark') ||
+    lower.includes('image_not_available') ||
+    lower.includes('no_image') ||
+    lower.includes('no-image') ||
+    lower.includes('default_image') ||
+    /\/blank(\.|_|-)/i.test(lower) ||
+    /\/1-(male|female)-(good|evil)/i.test(lower)
+  );
+}
 
 /**
  * Maintain alphabetical order by title in memory even if JSON is hand-edited.
@@ -223,6 +243,8 @@ export function initComicCoverModule(config = {}) {
     colorShiftDurationMs = 1500,
     titleAnimEnabled = true,
     titleAnimDurationMs = 950,
+    defaultDcImg = DEFAULT_DC_COVER_IMG,
+    defaultMarvelImg = DEFAULT_MARVEL_COVER_IMG,
     cellEl = document.getElementById('msdCellComic'),
     moduleEl = document.getElementById('msdModuleComic'),
     imgEl = document.getElementById('msdComicImg'),
@@ -261,10 +283,20 @@ export function initComicCoverModule(config = {}) {
   const STORAGE_KEY_RECENT_LOVED    = 'msd_comic_recent_loved_20';
 
   const modeLabelEl = document.getElementById('msdComicModeLabel');
+  const cacheLightEl = document.getElementById('msdComicCacheLight');
 
   let isHeroVisible = defaultVisible;
   let isAutoAdvanceOn = autoAdvanceMs > 0;
   let filterMode = 'all'; // 'all' | 'liked' | 'loved'
+  let isRateLimited = false;
+  let rateLimitCooldownUntil = 0;
+
+  function setCacheWarningLight(active) {
+    isRateLimited = Boolean(active);
+    if (cacheLightEl) {
+      cacheLightEl.classList.toggle('is-active', isRateLimited);
+    }
+  }
   let whitelistMap = new Map();      // Liked covers (blue !) — inclusive of superWhitelistMap
   let superWhitelistMap = new Map(); // Super/Loved covers (red !)
   let blackballSet = new Set();
@@ -584,7 +616,38 @@ export function initComicCoverModule(config = {}) {
     return true;
   }
 
-  async function fetchIssueFromProxy(series, issueNumber) {
+  function getPublisherFillerUrl(publisher) {
+    const isDc = String(publisher || '').trim().toUpperCase().includes('DC');
+    return isDc ? defaultDcImg : defaultMarvelImg;
+  }
+
+  function buildExcludeParam() {
+    const combined = new Set([...recentKeys.slice(-noDupHistorySize), ...blackballSet]);
+    return Array.from(combined).slice(0, 60).join('|');
+  }
+
+  async function fetchRandomCachedFromProxy() {
+    if (!proxyUrl) return null;
+    try {
+      const qs = new URLSearchParams({
+        randomCached: '1',
+        exclude: buildExcludeParam(),
+        _t: String(Date.now())
+      });
+      const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && data.ok && data.imageUrl) {
+        data.isPlaceholder = isComicVinePlaceholderUrl(data.imageUrl);
+        return data;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function fetchIssueFromProxy(series, issueNumber, { allowFallback = false } = {}) {
     if (!proxyUrl) return null;
     try {
       const qs = new URLSearchParams({
@@ -592,10 +655,24 @@ export function initComicCoverModule(config = {}) {
         issue: String(issueNumber),
         startYear: String(series.startYear || 0)
       });
+      if (allowFallback) {
+        qs.set('allowFallback', '1');
+        qs.set('exclude', buildExcludeParam());
+      }
       const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
       if (!res.ok) return null;
       const data = await res.json();
+      if (data && data.rateLimited) {
+        setCacheWarningLight(true);
+        rateLimitCooldownUntil = Date.now() + 5 * 60 * 1000;
+      } else if (data && data.ok && !data.cached) {
+        // Fresh live Comic Vine response succeeded — clear the red CACHE engine light!
+        setCacheWarningLight(false);
+        rateLimitCooldownUntil = 0;
+      }
       if (data && data.ok && data.imageUrl) {
+        // Flag Comic Vine placeholder images so caller swaps in our custom DC/Marvel filler
+        data.isPlaceholder = isComicVinePlaceholderUrl(data.imageUrl);
         return data;
       }
       return null;
@@ -949,27 +1026,37 @@ export function initComicCoverModule(config = {}) {
       let chosen = null;
       let liveData = null;
 
-      for (let attempt = 0; attempt < 4; attempt++) {
-        let pick = null;
-        if (random || attempt > 0) {
-          pick = pickRandomIssue();
-        } else {
-          const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight);
-          if (seeded) {
-            const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
-            if (!blackballSet.has(k) && !recentKeys.includes(k)) {
-              pick = { ...seeded, key: k };
-            } else {
-              pick = pickRandomIssue();
+      // If Comic Vine is in rate-limit cooldown, pull straight from GoDaddy's cached covers (0 API calls)
+      if (isRateLimited && Date.now() < rateLimitCooldownUntil) {
+        const cachedPick = await fetchRandomCachedFromProxy();
+        if (cachedPick) {
+          liveData = cachedPick;
+        }
+      }
+
+      if (!liveData) {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          let pick = null;
+          if (random || attempt > 0) {
+            pick = pickRandomIssue();
+          } else {
+            const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight);
+            if (seeded) {
+              const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
+              if (!blackballSet.has(k) && !recentKeys.includes(k)) {
+                pick = { ...seeded, key: k };
+              } else {
+                pick = pickRandomIssue();
+              }
             }
           }
-        }
-        if (!pick) break;
-        chosen = pick;
-        const result = await fetchIssueFromProxy(pick.series, pick.issueNumber);
-        if (result) {
-          liveData = result;
-          break;
+          if (!pick) break;
+          chosen = pick;
+          const result = await fetchIssueFromProxy(pick.series, pick.issueNumber, { allowFallback: true });
+          if (result) {
+            liveData = result;
+            break;
+          }
         }
       }
 
@@ -982,21 +1069,28 @@ export function initComicCoverModule(config = {}) {
         label = datePart
           ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
           : `${liveData.title} #${liveData.issueNumber}`;
-        imageUrl = liveData.imageUrl;
-        entryKey = chosen?.key || makeCoverKey(liveData.title, liveData.issueNumber);
-        console.log(`🦸 MSD Comic Cover: ${label.replace(/\n/g, ' · ')} (${liveData.cached ? 'cached' : 'live'})`);
-      } else if (chosen) {
-        imageUrl = buildPreviewCoverDataUrl(
-          chosen.series.title,
-          chosen.issueNumber,
-          chosen.series.publisher
+        imageUrl = liveData.isPlaceholder
+          ? getPublisherFillerUrl(liveData.cacheFallback ? liveData.publisher : (chosen?.series?.publisher || liveData.publisher))
+          : liveData.imageUrl;
+        entryKey = liveData.cacheFallback
+          ? makeCoverKey(liveData.title, liveData.issueNumber)
+          : (chosen?.key || makeCoverKey(liveData.title, liveData.issueNumber));
+        console.log(
+          `🦸 MSD Comic Cover: ${label.replace(/\n/g, ' · ')} (${liveData.cacheFallback ? 'CACHE fallback' : liveData.isPlaceholder ? 'custom filler' : liveData.cached ? 'cached' : 'live'})`
         );
+      } else if (chosen) {
+        imageUrl = getPublisherFillerUrl(chosen.series.publisher);
         label = `${chosen.series.title} #${chosen.issueNumber}`;
         entryKey = chosen.key;
       }
 
       if (imageUrl) {
-        const shown = await displayCoverWithColorShift(imageUrl, label);
+        let shown = await displayCoverWithColorShift(imageUrl, label);
+        // If custom filler JPG isn't uploaded yet, gracefully fall back to SVG preview
+        if (!shown && chosen && (imageUrl === defaultDcImg || imageUrl === defaultMarvelImg)) {
+          imageUrl = buildPreviewCoverDataUrl(chosen.series.title, chosen.issueNumber, chosen.series.publisher);
+          shown = await displayCoverWithColorShift(imageUrl, label);
+        }
         if (shown) {
           recordRecentKey(entryKey);
           // If we had stepped backward and now advance to a brand new cover, trim forward branch
@@ -1076,9 +1170,16 @@ export function initComicCoverModule(config = {}) {
       const label = datePart
         ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
         : `${liveData.title} #${liveData.issueNumber}`;
-      console.log(`🦸 MSD Series Step (${delta > 0 ? '+1' : '-1'}): ${label.replace(/\n/g, ' · ')} (${liveData.cached ? 'cached' : 'live'})`);
+      let stepImageUrl = liveData.isPlaceholder
+        ? getPublisherFillerUrl(parsed.series.publisher || liveData.publisher)
+        : liveData.imageUrl;
+      console.log(`🦸 MSD Series Step (${delta > 0 ? '+1' : '-1'}): ${label.replace(/\n/g, ' · ')} (${liveData.isPlaceholder ? 'custom filler' : liveData.cached ? 'cached' : 'live'})`);
 
-      const shown = await displayCoverWithColorShift(liveData.imageUrl, label);
+      let shown = await displayCoverWithColorShift(stepImageUrl, label);
+      if (!shown && (stepImageUrl === defaultDcImg || stepImageUrl === defaultMarvelImg)) {
+        stepImageUrl = buildPreviewCoverDataUrl(parsed.series.title, chosenIssueStr, parsed.series.publisher);
+        shown = await displayCoverWithColorShift(stepImageUrl, label);
+      }
       if (shown) {
         recordRecentKey(chosenKey);
         if (historyIndex < displayHistory.length - 1) {
@@ -1087,7 +1188,7 @@ export function initComicCoverModule(config = {}) {
         displayHistory.push({
           key: chosenKey,
           label,
-          imageUrl: liveData.imageUrl
+          imageUrl: stepImageUrl
         });
         if (displayHistory.length > 60) {
           displayHistory = displayHistory.slice(-60);

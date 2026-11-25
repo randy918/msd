@@ -12,7 +12,7 @@ import { initMovieHeroModule } from './movie-hero.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '7-k';
+const VERSION_NUMBER = '7-p';
 const VERSION_DATE   = '2026-11-24';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -335,6 +335,8 @@ const MSD_COMIC_WHITELIST_ISSUE_WEIGHT = 4;                              // EDIT
 const MSD_COMIC_COLOR_SHIFT_MS       = 1500;                             // EDITABLE: Movies-app 360° hue-rotate crossfade duration (ms)
 const MSD_COMIC_TITLE_ANIM_ENABLED   = true;                             // EDITABLE: true = kerning->0 + 80% condense cross-dissolve, false = instant swap
 const MSD_COMIC_TITLE_ANIM_MS        = 950;                              // EDITABLE: Total duration (ms) of comic title condense/overlap/expand transition
+const MSD_COMIC_DEFAULT_DC_IMG       = './img/d-default-comic-dc.jpg';   // EDITABLE: Custom filler cover when a DC issue has no real scan
+const MSD_COMIC_DEFAULT_MARVEL_IMG   = './img/d-default-comic-marvel.jpg'; // EDITABLE: Custom filler cover when a Marvel issue has no real scan
 const MSD_COMIC_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_COMIC_GLOW_SCALE           = '1.12';                           // EDITABLE: External BlowGlow scale (matches Movies app 1.12)
 const MSD_COMIC_GLOW_SATURATION      = '1.4';                            // EDITABLE: External BlowGlow saturation (matches Movies app 1.4)
@@ -357,9 +359,16 @@ const MSD_CTRL_LIKED_COLOR           = '#3b9eff';                        // EDIT
 const MSD_CTRL_LOVED_COLOR           = '#ff3b3b';                        // EDITABLE: Bright red '!' color for Super/Loved whitelist (stage 2)
 const MSD_CTRL_BLACKBALL_STROKE_COLOR = 'rgba(255, 255, 255, 0.85)';     // EDITABLE: White outline color on Blackball button so it reads clearly on dark bg
 const DESKTOP_CTRL_BLACKBALL_STROKE  = '0.12vw';                         // EDITABLE (d): White stroke outline width on Blackball button on desktop
-const MOBILE_CTRL_BLACKBALL_STROKE   = '0.26vw';                         // EDITABLE (m): White stroke outline width on Blackball button on mobile
+const MOBILE_CTRL_BLACKBALL_STROKE   = '0.26vw';                         // EDITABLE (m): White stroke outline width on mobile
+const MSD_ENGINE_LIGHT_UNLIT_COLOR   = 'rgba(0, 0, 0, 0.30)';            // EDITABLE: Unlit engine-light text color (30% darken black)
+const MSD_ENGINE_LIGHT_UNLIT_BG      = 'rgba(0, 0, 0, 0.16)';            // EDITABLE: Unlit recessed engine-light lens background
+const MSD_ENGINE_LIGHT_UNLIT_BORDER  = 'rgba(0, 0, 0, 0.28)';            // EDITABLE: Unlit engine-light bezel border
+const MSD_ENGINE_LIGHT_LIT_COLOR     = '#ff3b3b';                        // EDITABLE: Lit engine-light red text color
+const MSD_ENGINE_LIGHT_LIT_BG        = 'rgba(255, 36, 36, 0.15)';        // EDITABLE: Lit engine-light warm red lens background
+const MSD_ENGINE_LIGHT_LIT_BORDER    = 'rgba(255, 59, 59, 0.55)';        // EDITABLE: Lit engine-light red bezel border
+const MSD_ENGINE_LIGHT_LIT_GLOW      = '0 0 0.35vw rgba(255, 59, 59, 0.92), 0 0 0.95vw rgba(255, 36, 36, 0.65)'; // EDITABLE: Lit engine-light LED glow
 const DESKTOP_CTRL_LABEL_SIZE        = '0.88vw';                         // EDITABLE (d): Toggle label font size on desktop
-const DESKTOP_CTRL_LABEL_KERNING     = '0.14vw';                         // EDITABLE (d): Toggle label kerning on desktop
+const DESKTOP_CTRL_LABEL_KERNING     = '0.14vw';                         // EDITABLE (d): Toggle label kerning on desktop--
 const DESKTOP_CTRL_ROW_SP            = '0.78vw';                         // EDITABLE (d): Vertical spacing between the 4 controller rows on desktop (+/-)
 const DESKTOP_CTRL_SWITCH_W          = '2.90vw';                         // EDITABLE (d): Toggle switch pill width on desktop
 const DESKTOP_CTRL_SWITCH_H          = '1.50vw';                         // EDITABLE (d): Toggle switch pill height on desktop
@@ -648,6 +657,13 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-ctrl-blackball-stroke-color', MSD_CTRL_BLACKBALL_STROKE_COLOR);
   root.setProperty('--desktop-ctrl-blackball-stroke',  DESKTOP_CTRL_BLACKBALL_STROKE);
   root.setProperty('--mobile-ctrl-blackball-stroke',   MOBILE_CTRL_BLACKBALL_STROKE);
+  root.setProperty('--msd-engine-light-unlit-color',   MSD_ENGINE_LIGHT_UNLIT_COLOR);
+  root.setProperty('--msd-engine-light-unlit-bg',      MSD_ENGINE_LIGHT_UNLIT_BG);
+  root.setProperty('--msd-engine-light-unlit-border',  MSD_ENGINE_LIGHT_UNLIT_BORDER);
+  root.setProperty('--msd-engine-light-lit-color',     MSD_ENGINE_LIGHT_LIT_COLOR);
+  root.setProperty('--msd-engine-light-lit-bg',        MSD_ENGINE_LIGHT_LIT_BG);
+  root.setProperty('--msd-engine-light-lit-border',    MSD_ENGINE_LIGHT_LIT_BORDER);
+  root.setProperty('--msd-engine-light-lit-glow',      MSD_ENGINE_LIGHT_LIT_GLOW);
   root.setProperty('--desktop-ctrl-label-size',        DESKTOP_CTRL_LABEL_SIZE);
   root.setProperty('--desktop-ctrl-label-kerning',     DESKTOP_CTRL_LABEL_KERNING);
   root.setProperty('--desktop-ctrl-row-sp',            DESKTOP_CTRL_ROW_SP);
@@ -1503,7 +1519,9 @@ function initMsdDashboard() {
     whitelistIssueWeight: MSD_COMIC_WHITELIST_ISSUE_WEIGHT,
     colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS,
     titleAnimEnabled: MSD_COMIC_TITLE_ANIM_ENABLED,
-    titleAnimDurationMs: MSD_COMIC_TITLE_ANIM_MS
+    titleAnimDurationMs: MSD_COMIC_TITLE_ANIM_MS,
+    defaultDcImg: MSD_COMIC_DEFAULT_DC_IMG,
+    defaultMarvelImg: MSD_COMIC_DEFAULT_MARVEL_IMG
   });
 
   // Module 8: Movies Hero Cell (horizontal hero movie from Movies app)

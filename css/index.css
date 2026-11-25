@@ -1152,6 +1152,44 @@
   justify-content: flex-end;
 }
 
+/* Row 2 right: preserved slot for reusable automotive-style "CACHE" engine light */
+.msd-ctrl-cache-wrap {
+  grid-row: 2;
+  margin-top: var(--msd-ctrl-row-sp, 0.78vw);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* Reusable MSD Dashboard Engine Light (unlit 30% darken black -> lit glowing red) */
+.msd-engine-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.24em 0.52em;
+  border-radius: 0.32em;
+  border: 0.06vw solid var(--msd-engine-light-unlit-border, rgba(0, 0, 0, 0.28));
+  background: var(--msd-engine-light-unlit-bg, rgba(0, 0, 0, 0.16));
+  color: var(--msd-engine-light-unlit-color, rgba(0, 0, 0, 0.30));
+  box-shadow: inset 0 0.08vw 0.22vw rgba(0, 0, 0, 0.35);
+  text-shadow: none;
+  opacity: 1;
+  transition:
+    color var(--msd-fade-duration, 0.65s) ease-in-out,
+    background-color var(--msd-fade-duration, 0.65s) ease-in-out,
+    border-color var(--msd-fade-duration, 0.65s) ease-in-out,
+    text-shadow var(--msd-fade-duration, 0.65s) ease-in-out,
+    box-shadow var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-engine-light.is-active {
+  color: var(--msd-engine-light-lit-color, #ff3b3b);
+  background: var(--msd-engine-light-lit-bg, rgba(255, 36, 36, 0.15));
+  border-color: var(--msd-engine-light-lit-border, rgba(255, 59, 59, 0.55));
+  text-shadow: var(--msd-engine-light-lit-glow, 0 0 0.35vw rgba(255, 59, 59, 0.92), 0 0 0.95vw rgba(255, 36, 36, 0.65));
+  box-shadow: inset 0 0 0.35vw rgba(255, 36, 36, 0.35), 0 0 0.65vw rgba(255, 36, 36, 0.35);
+}
+
 .msd-ctrl-bottom-row {
   grid-column: 1 / -1;
   grid-row: 4;
