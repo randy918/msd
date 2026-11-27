@@ -74,7 +74,9 @@ function readCachedTulsaWeather() {
 
 function writeCachedTulsaWeather(payload) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ ...payload, ts: Date.now() }));
+    // Strip heavy rawData before saving to localStorage; keep live rawData in memory for banners
+    const { rawData: _omit, ...slim } = payload || {};
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ...slim, ts: Date.now() }));
   } catch {
     // Ignore storage errors
   }
@@ -134,7 +136,8 @@ export async function fetchTulsaWeather() {
     windSpeed: typeof curr.wind_speed === 'number' ? curr.wind_speed : null,
     windGust: typeof curr.wind_gust === 'number' ? curr.wind_gust : null,
     windDeg: typeof curr.wind_deg === 'number' ? curr.wind_deg : null,
-    proxy: data?._proxy || null
+    proxy: data?._proxy || null,
+    rawData: data
   };
 }
 

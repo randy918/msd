@@ -8,12 +8,14 @@ import { initTulsaTempHighlight } from './tulsa-temp.js';
 import { initSunSizzleModule } from './sun-sizzle.js';
 import { initComicCoverModule } from './comic-cover.js';
 import { initMovieHeroModule } from './movie-hero.js';
+import { initWeatherBannersModule } from './weather-banners.js';
+import { initWatchVitalsModule } from './watch-vitals.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '8f';
-const VERSION_DATE   = '2026-11-25';
+const VERSION_NUMBER = '9d';
+const VERSION_DATE   = '2026-11-26';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -405,7 +407,66 @@ const MSD_MOVIE_STREAMER_STROKE_COLOR = 'red';                            // EDI
 const MSD_MOVIE_STREAMER_OPACITY      = '1';                              // EDITABLE: Streamer badge opacity (0-1)
 const MSD_MOVIE_NOT_STREAMING_STROKE_MULT = '2';                          // EDITABLE: Multiplier for NO-STREAMER square border & diagonal slash thickness (2 = double)
 const MSD_MOVIE_TITLE_ANIM_ENABLED    = true;                             // EDITABLE: true = kerning->0 + 80% condense cross-dissolve, false = instant swap
-const MSD_MOVIE_TITLE_ANIM_MS         = 950;                              // EDITABLE: Total duration (ms) of title condense/overlap/expand transition--
+const MSD_MOVIE_TITLE_ANIM_MS         = 950;                              // EDITABLE: Total duration (ms) of title condense/overlap/expand transition
+
+// 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
+const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
+const MSD_WEATHER_BANNERS_TEST_MODE    = true;                            // EDITABLE: true = show 2 test examples (TORNADO WATCH & NICE WEATHER ADVISORY), false = live only
+const DESKTOP_BANNER_ICON_SIZE         = '3.60vw';                        // EDITABLE (d): Banner SVG/FA icon size inside 16:10 cell
+const DESKTOP_BANNER_TITLE_SIZE        = '1.15vw';                        // EDITABLE (d): Banner title font size inside 16:10 cell
+const DESKTOP_BANNER_TITLE_KERNING     = '0.08vw';                        // EDITABLE (d): Banner title letter-spacing on desktop
+const DESKTOP_BANNER_TITLE_SP_ABOVE    = '0.85vw';                        // EDITABLE (d): Space between banner icon and title on desktop (+/-)
+const MOBILE_BANNER_ICON_SIZE          = '7.80vw';                        // EDITABLE (m): Banner SVG/FA icon size inside 16:10 cell on mobile
+const MOBILE_BANNER_TITLE_SIZE         = '2.40vw';                        // EDITABLE (m): Banner title font size inside 16:10 cell on mobile
+const MOBILE_BANNER_TITLE_KERNING      = '0.16vw';                        // EDITABLE (m): Banner title letter-spacing on mobile
+const MOBILE_BANNER_TITLE_SP_ABOVE     = '1.80vw';                        // EDITABLE (m): Space between banner icon and title on mobile (+/-)--
+
+// 13. Module #9: Amazfit Active Max Live Storage, RAM & Battery Cell (JCV)
+const MSD_WATCH_ENABLED               = true;                             // EDITABLE: Enable/disable Active Max Watch telemetry cell
+const MSD_WATCH_STATUS_URL            = 'https://randymillerportfolio.com/api/watch-status.php'; // EDITABLE: GoDaddy watch telemetry JSON endpoint
+const MSD_WATCH_REFRESH_SEC           = 60;                               // EDITABLE: Poll interval (seconds) for live watch storage, RAM & battery
+const MSD_WATCH_TEST_MODE             = false;                            // EDITABLE: Set true to preview sample Active Max numbers anytime; false for live GoDaddy
+const MSD_WATCH_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_WATCH_RING_TILT_DEG         = '12deg';                          // EDITABLE: +12° CW battery start tilt matching face-3a on wrist ('0deg' = straight 12 o'clock)
+const MSD_WATCH_RING_OPACITY          = '0.72';                           // EDITABLE: Centered circular battery backdrop opacity (o)
+const MSD_WATCH_RING_TRACK_COLOR      = 'rgba(255, 255, 255, 0.10)';      // EDITABLE: Subtle circular battery track ring color
+const MSD_WATCH_RING_ARC_COLOR        = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Battery ring sweep color (live Tulsa 10° temp color)
+const MSD_WATCH_EYEBROW_FONT_STYLE    = 'light';                          // EDITABLE: Top eyebrow ('84% BAT · FACES 21 MB') font style
+const MSD_WATCH_EYEBROW_COLOR         = 'rgba(255, 255, 255, 0.62)';      // EDITABLE: Top eyebrow color
+const MSD_WATCH_VAL_FONT_STYLE        = 'bold';                           // EDITABLE: Hero free-storage number font style ('bold' = FiraSans-Black)
+const MSD_WATCH_VAL_COLOR             = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Hero free-storage number color
+const MSD_WATCH_UNIT_FONT_STYLE       = 'wide';                           // EDITABLE: Storage unit ('GB FREE') font style
+const MSD_WATCH_UNIT_COLOR            = 'rgba(255, 255, 255, 0.85)';      // EDITABLE: Storage unit color
+const MSD_WATCH_RAM_FONT_STYLE        = 'mono';                           // EDITABLE: Bottom RAM readout ('RAM 4.2 MB FREE') font style
+const MSD_WATCH_RAM_COLOR             = 'rgba(255, 255, 255, 0.72)';      // EDITABLE: Bottom RAM readout color
+
+const DESKTOP_WATCH_RING_HEIGHT       = '82%';                            // EDITABLE (d): Centered battery ring diameter (% of cell height) on desktop
+const DESKTOP_WATCH_RING_WIDTH        = '4.5';                            // EDITABLE (d): Battery ring SVG stroke thickness (100x100 viewBox units) on desktop
+const DESKTOP_WATCH_EYEBROW_SIZE      = '0.88vw';                         // EDITABLE (d): Top eyebrow font size on desktop
+const DESKTOP_WATCH_EYEBROW_KERNING   = '0.10vw';                         // EDITABLE (d): Top eyebrow kerning on desktop
+const DESKTOP_WATCH_VAL_SIZE          = '4.20vw';                         // EDITABLE (d): Hero free-storage number size on desktop
+const DESKTOP_WATCH_VAL_KERNING       = '-0.16vw';                        // EDITABLE (d): Hero free-storage number kerning on desktop
+const DESKTOP_WATCH_UNIT_SIZE         = '1.05vw';                         // EDITABLE (d): 'GB FREE' unit size on desktop
+const DESKTOP_WATCH_UNIT_KERNING      = '0.10vw';                         // EDITABLE (d): 'GB FREE' unit kerning on desktop
+const DESKTOP_WATCH_UNIT_SP_LEFT      = '0.45vw';                         // EDITABLE (d): +/- horizontal margin between number & 'GB FREE' on desktop
+const DESKTOP_WATCH_RAM_SIZE          = '1.00vw';                         // EDITABLE (d): Bottom RAM readout size on desktop
+const DESKTOP_WATCH_RAM_KERNING       = '0.06vw';                         // EDITABLE (d): Bottom RAM readout kerning on desktop
+const DESKTOP_WATCH_SP_ABOVE_HERO     = '0.85vw';                         // EDITABLE (d): +/- ink-to-ink margin between eyebrow & hero storage row on desktop
+const DESKTOP_WATCH_SP_BELOW_HERO     = '0.85vw';                         // EDITABLE (d): +/- ink-to-ink margin between hero storage row & RAM line on desktop
+
+const MOBILE_WATCH_RING_HEIGHT        = '82%';                            // EDITABLE (m): Centered battery ring diameter (% of cell height) on mobile
+const MOBILE_WATCH_RING_WIDTH         = '4.8';                            // EDITABLE (m): Battery ring SVG stroke thickness (100x100 viewBox units) on mobile
+const MOBILE_WATCH_EYEBROW_SIZE       = '1.85vw';                         // EDITABLE (m): Top eyebrow font size on mobile
+const MOBILE_WATCH_EYEBROW_KERNING    = '0.18vw';                         // EDITABLE (m): Top eyebrow kerning on mobile
+const MOBILE_WATCH_VAL_SIZE           = '8.60vw';                         // EDITABLE (m): Hero free-storage number size on mobile
+const MOBILE_WATCH_VAL_KERNING        = '-0.32vw';                        // EDITABLE (m): Hero free-storage number kerning on mobile
+const MOBILE_WATCH_UNIT_SIZE          = '2.15vw';                         // EDITABLE (m): 'GB FREE' unit size on mobile
+const MOBILE_WATCH_UNIT_KERNING       = '0.18vw';                         // EDITABLE (m): 'GB FREE' unit kerning on mobile
+const MOBILE_WATCH_UNIT_SP_LEFT       = '0.90vw';                         // EDITABLE (m): +/- horizontal margin between number & 'GB FREE' on mobile
+const MOBILE_WATCH_RAM_SIZE           = '2.05vw';                         // EDITABLE (m): Bottom RAM readout size on mobile
+const MOBILE_WATCH_RAM_KERNING        = '0.12vw';                         // EDITABLE (m): Bottom RAM readout kerning on mobile
+const MOBILE_WATCH_SP_ABOVE_HERO      = '1.75vw';                         // EDITABLE (m): +/- ink-to-ink margin between eyebrow & hero storage row on mobile
+const MOBILE_WATCH_SP_BELOW_HERO      = '1.75vw';                         // EDITABLE (m): +/- ink-to-ink margin between hero storage row & RAM line on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -701,6 +762,59 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-movie-streamer-stroke-color',     MSD_MOVIE_STREAMER_STROKE_COLOR);
   root.setProperty('--msd-movie-streamer-opacity',          MSD_MOVIE_STREAMER_OPACITY);
   root.setProperty('--msd-movie-not-streaming-stroke-mult', MSD_MOVIE_NOT_STREAMING_STROKE_MULT);
+
+  // Module 9: Spontaneous Weather Alert Banner Popup Cells
+  root.setProperty('--desktop-banner-icon-size',            DESKTOP_BANNER_ICON_SIZE);
+  root.setProperty('--desktop-banner-title-size',           DESKTOP_BANNER_TITLE_SIZE);
+  root.setProperty('--desktop-banner-title-kerning',        DESKTOP_BANNER_TITLE_KERNING);
+  root.setProperty('--desktop-banner-title-sp-above',       DESKTOP_BANNER_TITLE_SP_ABOVE);
+  root.setProperty('--mobile-banner-icon-size',             MOBILE_BANNER_ICON_SIZE);
+  root.setProperty('--mobile-banner-title-size',            MOBILE_BANNER_TITLE_SIZE);
+  root.setProperty('--mobile-banner-title-kerning',         MOBILE_BANNER_TITLE_KERNING);
+  root.setProperty('--mobile-banner-title-sp-above',        MOBILE_BANNER_TITLE_SP_ABOVE);
+
+  // Module 9: Amazfit Active Max Watch Cell
+  root.setProperty('--msd-watch-stroke-color',          MSD_WATCH_STROKE_COLOR);
+  root.setProperty('--msd-watch-ring-tilt-deg',         MSD_WATCH_RING_TILT_DEG);
+  root.setProperty('--msd-watch-ring-opacity',          MSD_WATCH_RING_OPACITY);
+  root.setProperty('--msd-watch-ring-track-color',      MSD_WATCH_RING_TRACK_COLOR);
+  root.setProperty('--msd-watch-ring-arc-color',        MSD_WATCH_RING_ARC_COLOR);
+  root.setProperty('--msd-watch-eyebrow-font-style',    MSD_WATCH_EYEBROW_FONT_STYLE);
+  root.setProperty('--msd-watch-eyebrow-color',         MSD_WATCH_EYEBROW_COLOR);
+  root.setProperty('--msd-watch-val-font-style',        MSD_WATCH_VAL_FONT_STYLE);
+  root.setProperty('--msd-watch-val-color',             MSD_WATCH_VAL_COLOR);
+  root.setProperty('--msd-watch-unit-font-style',       MSD_WATCH_UNIT_FONT_STYLE);
+  root.setProperty('--msd-watch-unit-color',            MSD_WATCH_UNIT_COLOR);
+  root.setProperty('--msd-watch-ram-font-style',        MSD_WATCH_RAM_FONT_STYLE);
+  root.setProperty('--msd-watch-ram-color',             MSD_WATCH_RAM_COLOR);
+
+  root.setProperty('--desktop-watch-ring-height',       DESKTOP_WATCH_RING_HEIGHT);
+  root.setProperty('--desktop-watch-ring-width',        DESKTOP_WATCH_RING_WIDTH);
+  root.setProperty('--desktop-watch-eyebrow-size',      DESKTOP_WATCH_EYEBROW_SIZE);
+  root.setProperty('--desktop-watch-eyebrow-kerning',   DESKTOP_WATCH_EYEBROW_KERNING);
+  root.setProperty('--desktop-watch-val-size',          DESKTOP_WATCH_VAL_SIZE);
+  root.setProperty('--desktop-watch-val-kerning',       DESKTOP_WATCH_VAL_KERNING);
+  root.setProperty('--desktop-watch-unit-size',         DESKTOP_WATCH_UNIT_SIZE);
+  root.setProperty('--desktop-watch-unit-kerning',      DESKTOP_WATCH_UNIT_KERNING);
+  root.setProperty('--desktop-watch-unit-sp-left',      DESKTOP_WATCH_UNIT_SP_LEFT);
+  root.setProperty('--desktop-watch-ram-size',          DESKTOP_WATCH_RAM_SIZE);
+  root.setProperty('--desktop-watch-ram-kerning',       DESKTOP_WATCH_RAM_KERNING);
+  root.setProperty('--desktop-watch-sp-above-hero',     DESKTOP_WATCH_SP_ABOVE_HERO);
+  root.setProperty('--desktop-watch-sp-below-hero',     DESKTOP_WATCH_SP_BELOW_HERO);
+
+  root.setProperty('--mobile-watch-ring-height',        MOBILE_WATCH_RING_HEIGHT);
+  root.setProperty('--mobile-watch-ring-width',         MOBILE_WATCH_RING_WIDTH);
+  root.setProperty('--mobile-watch-eyebrow-size',       MOBILE_WATCH_EYEBROW_SIZE);
+  root.setProperty('--mobile-watch-eyebrow-kerning',    MOBILE_WATCH_EYEBROW_KERNING);
+  root.setProperty('--mobile-watch-val-size',           MOBILE_WATCH_VAL_SIZE);
+  root.setProperty('--mobile-watch-val-kerning',        MOBILE_WATCH_VAL_KERNING);
+  root.setProperty('--mobile-watch-unit-size',          MOBILE_WATCH_UNIT_SIZE);
+  root.setProperty('--mobile-watch-unit-kerning',       MOBILE_WATCH_UNIT_KERNING);
+  root.setProperty('--mobile-watch-unit-sp-left',       MOBILE_WATCH_UNIT_SP_LEFT);
+  root.setProperty('--mobile-watch-ram-size',           MOBILE_WATCH_RAM_SIZE);
+  root.setProperty('--mobile-watch-ram-kerning',        MOBILE_WATCH_RAM_KERNING);
+  root.setProperty('--mobile-watch-sp-above-hero',      MOBILE_WATCH_SP_ABOVE_HERO);
+  root.setProperty('--mobile-watch-sp-below-hero',      MOBILE_WATCH_SP_BELOW_HERO);
 }
 
 applyMsdJcvVariables();
@@ -1391,6 +1505,7 @@ if (typeof window !== 'undefined') {
 }
 
 let latestTulsaTemp = null;
+let weatherBannersController = null;
 
 function handleTulsaWeatherUpdate(weather) {
   if (!weather) return;
@@ -1400,6 +1515,11 @@ function handleTulsaWeatherUpdate(weather) {
     moonset: weather.moonset
   };
   updateDateMoonPhase(new Date());
+
+  // Update spontaneous Weather Alert Banner popup cells (bottom of grid)
+  if (weather?.rawData && weatherBannersController?.updateFromOneCall) {
+    weatherBannersController.updateFromOneCall(weather.rawData);
+  }
 
   // Update spontaneous Wind popup cell (live Tulsa data unless MSD_WIND_TEST_MODE is active)
   if (MSD_WIND_TEST_MODE) {
@@ -1434,6 +1554,14 @@ function handleTulsaWeatherUpdate(weather) {
 
 function initMsdDashboard() {
   applyFixedWeatherBackground();
+
+  // Module 10: Spontaneous Weather Alert Banner Popup Cells (bottom of grid)
+  weatherBannersController = initWeatherBannersModule({
+    enabled: MSD_WEATHER_BANNERS_ENABLED,
+    testMode: MSD_WEATHER_BANNERS_TEST_MODE,
+    weatherAppUrl: MSD_WEATHER_APP_URL
+  });
+
   const tulsaWeatherController = initTulsaTempHighlight({
     fallbackColor: MSD_HIGHLIGHT_FALLBACK_COLOR,
     refreshIntervalMs: MSD_TULSA_REFRESH_MIN * 60 * 1000,
@@ -1539,6 +1667,22 @@ function initMsdDashboard() {
     cycleIntervalMs: MSD_MOVIE_HERO_CYCLE_SEC * 1000,
     titleAnimEnabled: MSD_MOVIE_TITLE_ANIM_ENABLED,
     titleAnimDurationMs: MSD_MOVIE_TITLE_ANIM_MS
+  });
+
+  // Module 9: Amazfit Active Max Live Storage, RAM & Battery Cell
+  initWatchVitalsModule({
+    enabled: MSD_WATCH_ENABLED,
+    statusUrl: MSD_WATCH_STATUS_URL,
+    refreshIntervalMs: MSD_WATCH_REFRESH_SEC * 1000,
+    testMode: MSD_WATCH_TEST_MODE,
+    testPayload: {
+      batteryPct: 84,
+      storageFreeBytes: 26628797235,
+      storageTotalBytes: 34359738368,
+      watchfaceBytes: 21495808,
+      ramFreeBytes: 4404019,
+      ramTotalBytes: 8388608
+    }
   });
 
   if (MSD_WIND_TEST_MODE) {

@@ -200,13 +200,6 @@ export function initMovieHeroModule(config = {}) {
       box.setAttribute('aria-label', 'Not currently streaming');
       box.title = 'Not currently streaming';
 
-      const tvIcon = document.createElement('img');
-      tvIcon.className = 'msd-movie-not-streaming-icon';
-      tvIcon.src = `${moviesBase}img/no-streaming.png`;
-      tvIcon.alt = 'Not streaming';
-      tvIcon.draggable = false;
-      box.appendChild(tvIcon);
-
       const slash = document.createElement('span');
       slash.className = 'msd-movie-not-streaming-slash';
       slash.setAttribute('aria-hidden', 'true');

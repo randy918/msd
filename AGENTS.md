@@ -34,10 +34,11 @@ These rules establish the core architecture and JCV conventions for all cells an
 - Always enforce proper singular/plural grammar based on the **final displayed number** (`1 DAY AGO` / `2 DAYS AGO`, `1 MONTH AGO` / `1.2 MONTHS AGO`, `1 YEAR AGO` / `1.5 YEARS AGO`)—never broken English like `1 DAYS AGO` or `1 MONTHS AGO`.
 - Never display pointless trailing `.0` decimals (`1.0` → `1`, `2.0` → `2`) or raw floating-point noise (`.047778`); round sensibly and strip trailing zeros.
 
-## 8. Companion Hosted Apps (Important Reference URLs)
+## 8. Companion Hosted Apps & Abbreviations (Important Reference)
+- **Abbreviation `W` / `w`**: Always refers to the user's **Amazfit Active Max watch** (`zepp-1a`).
 - **Movies App**: `https://randymillerportfolio.com/movies/`
 - **Weather App**: `https://randymillerportfolio.com/weather/`
-- **Shared API Proxies**: `https://randymillerportfolio.com/api/onecall-proxy.php`, `https://randymillerportfolio.com/api/comic-cover-proxy.php`
+- **Shared API Proxies**: `https://randymillerportfolio.com/api/onecall-proxy.php`, `https://randymillerportfolio.com/api/comic-cover-proxy.php`, `https://randymillerportfolio.com/api/watch-status.php`
 
 
 

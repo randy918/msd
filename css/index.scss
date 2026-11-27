@@ -99,6 +99,27 @@
   --msd-movie-title-max-lines: var(--mobile-movie-title-max-lines, 8);
   --msd-movie-streamer-sp-above: var(--mobile-movie-streamer-sp-above, 2.0vw);
   --msd-movie-streamer-size: var(--mobile-movie-streamer-size, 9.5vw);
+
+  /* Module 9: Amazfit Active Max Watch Cell (m) */
+  --msd-watch-ring-height: var(--mobile-watch-ring-height, 82%);
+  --msd-watch-ring-width: var(--mobile-watch-ring-width, 4.8);
+  --msd-watch-eyebrow-size: var(--mobile-watch-eyebrow-size, 1.85vw);
+  --msd-watch-eyebrow-kerning: var(--mobile-watch-eyebrow-kerning, 0.18vw);
+  --msd-watch-val-size: var(--mobile-watch-val-size, 8.6vw);
+  --msd-watch-val-kerning: var(--mobile-watch-val-kerning, -0.32vw);
+  --msd-watch-unit-size: var(--mobile-watch-unit-size, 2.15vw);
+  --msd-watch-unit-kerning: var(--mobile-watch-unit-kerning, 0.18vw);
+  --msd-watch-unit-sp-left: var(--mobile-watch-unit-sp-left, 0.9vw);
+  --msd-watch-ram-size: var(--mobile-watch-ram-size, 2.05vw);
+  --msd-watch-ram-kerning: var(--mobile-watch-ram-kerning, 0.12vw);
+  --msd-watch-sp-above-hero: var(--mobile-watch-sp-above-hero, 1.75vw);
+  --msd-watch-sp-below-hero: var(--mobile-watch-sp-below-hero, 1.75vw);
+
+  /* Module 10: Spontaneous Weather Banner Popup Cells (m) */
+  --msd-banner-icon-size: var(--mobile-banner-icon-size, 7.8vw);
+  --msd-banner-title-size: var(--mobile-banner-title-size, 2.4vw);
+  --msd-banner-title-kerning: var(--mobile-banner-title-kerning, 0.16vw);
+  --msd-banner-title-sp-above: var(--mobile-banner-title-sp-above, 1.8vw);
 }
 
 @media (min-width: 1024px) {
@@ -199,6 +220,27 @@
     --msd-movie-title-max-lines: var(--desktop-movie-title-max-lines, 8);
     --msd-movie-streamer-sp-above: var(--desktop-movie-streamer-sp-above, 0.9vw);
     --msd-movie-streamer-size: var(--desktop-movie-streamer-size, 4.2vw);
+
+    /* Module 9: Amazfit Active Max Watch Cell (d) */
+    --msd-watch-ring-height: var(--desktop-watch-ring-height, 82%);
+    --msd-watch-ring-width: var(--desktop-watch-ring-width, 4.5);
+    --msd-watch-eyebrow-size: var(--desktop-watch-eyebrow-size, 0.88vw);
+    --msd-watch-eyebrow-kerning: var(--desktop-watch-eyebrow-kerning, 0.1vw);
+    --msd-watch-val-size: var(--desktop-watch-val-size, 4.2vw);
+    --msd-watch-val-kerning: var(--desktop-watch-val-kerning, -0.16vw);
+    --msd-watch-unit-size: var(--desktop-watch-unit-size, 1.05vw);
+    --msd-watch-unit-kerning: var(--desktop-watch-unit-kerning, 0.1vw);
+    --msd-watch-unit-sp-left: var(--desktop-watch-unit-sp-left, 0.45vw);
+    --msd-watch-ram-size: var(--desktop-watch-ram-size, 1vw);
+    --msd-watch-ram-kerning: var(--desktop-watch-ram-kerning, 0.06vw);
+    --msd-watch-sp-above-hero: var(--desktop-watch-sp-above-hero, 0.85vw);
+    --msd-watch-sp-below-hero: var(--desktop-watch-sp-below-hero, 0.85vw);
+
+    /* Module 10: Spontaneous Weather Banner Popup Cells (d) */
+    --msd-banner-icon-size: var(--desktop-banner-icon-size, 3.6vw);
+    --msd-banner-title-size: var(--desktop-banner-title-size, 1.15vw);
+    --msd-banner-title-kerning: var(--desktop-banner-title-kerning, 0.08vw);
+    --msd-banner-title-sp-above: var(--desktop-banner-title-sp-above, 0.85vw);
   }
 }
 
@@ -1587,4 +1629,215 @@
 .msd-movie-cross-img {
   z-index: 2;
   pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 9: AMAZFIT ACTIVE MAX LIVE STORAGE, RAM & BATTERY CELL
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-watch {
+  border-color: var(--msd-watch-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+.msd-module-watch.is-refreshing .msd-watch-stack {
+  opacity: 0.52;
+}
+
+.msd-watch-ring-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: var(--msd-watch-ring-height, 82%);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-watch-ring-wrap.is-loaded {
+  opacity: var(--msd-watch-ring-opacity, 0.72);
+}
+
+.msd-watch-ring-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  transform: rotate(calc(-90deg + var(--msd-watch-ring-tilt-deg, 12deg)));
+  transform-origin: 50% 50%;
+}
+
+.msd-watch-ring-track {
+  fill: none;
+  stroke: var(--msd-watch-ring-track-color, rgba(255, 255, 255, 0.1));
+  stroke-width: var(--msd-watch-ring-width, 4.5);
+}
+
+.msd-watch-ring-arc {
+  fill: none;
+  stroke: var(--msd-watch-ring-arc-color, var(--msd-highlight-color, #0f62fe));
+  stroke-width: var(--msd-watch-ring-width, 4.5);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.85s ease, stroke 0.45s ease;
+}
+
+.msd-watch-stack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: opacity 0.28s ease-in-out;
+}
+
+.msd-watch-eyebrow {
+  font-family: var(--msd-watch-eyebrow-font-style, "light"), sans-serif;
+  font-size: var(--msd-watch-eyebrow-size);
+  letter-spacing: var(--msd-watch-eyebrow-kerning, 0.1vw);
+  padding-left: var(--msd-watch-eyebrow-kerning, 0.1vw);
+  color: var(--msd-watch-eyebrow-color, rgba(255, 255, 255, 0.62));
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-watch-hero-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  margin-top: var(--msd-watch-sp-above-hero, 0.85vw);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.msd-watch-storage-val {
+  font-family: var(--msd-watch-val-font-style, "bold"), sans-serif;
+  font-size: var(--msd-watch-val-size);
+  letter-spacing: var(--msd-watch-val-kerning, -0.16vw);
+  margin-right: calc(var(--msd-watch-val-kerning, -0.16vw) * -1);
+  color: var(--msd-watch-val-color, var(--msd-highlight-color, #0f62fe));
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  transition: color 0.35s ease;
+}
+
+.msd-watch-storage-unit {
+  margin-left: var(--msd-watch-unit-sp-left, 0.45vw);
+  font-family: var(--msd-watch-unit-font-style, "wide"), sans-serif;
+  font-size: var(--msd-watch-unit-size);
+  letter-spacing: var(--msd-watch-unit-kerning, 0.1vw);
+  color: var(--msd-watch-unit-color, rgba(255, 255, 255, 0.85));
+  text-transform: uppercase;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-watch-storage-unit:empty {
+  display: none;
+  margin-left: 0;
+}
+
+.msd-watch-ram-line {
+  margin-top: var(--msd-watch-sp-below-hero, 0.85vw);
+  font-family: var(--msd-watch-ram-font-style, "mono"), monospace;
+  font-size: var(--msd-watch-ram-size);
+  letter-spacing: var(--msd-watch-ram-kerning, 0.06vw);
+  padding-left: var(--msd-watch-ram-kerning, 0.06vw);
+  color: var(--msd-watch-ram-color, rgba(255, 255, 255, 0.72));
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+@supports not (text-box-trim: trim-both) {
+  .msd-watch-eyebrow::before,
+  .msd-watch-storage-val::before,
+  .msd-watch-storage-unit::before,
+  .msd-watch-ram-line::before {
+    content: "";
+    display: table;
+    margin-bottom: -0.14em;
+  }
+
+  .msd-watch-eyebrow::after,
+  .msd-watch-storage-val::after,
+  .msd-watch-storage-unit::after,
+  .msd-watch-ram-line::after {
+    content: "";
+    display: table;
+    margin-top: -0.17em;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 10: SPONTANEOUS WEATHER ALERT BANNER POPUP CELLS (BOTTOM OF GRID)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-cell-weather-banner {
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-cell-weather-banner.is-visible {
+  opacity: 1;
+}
+
+.msd-module-weather-banner {
+  background: var(--msd-banner-bg, rgba(180, 28, 28, 0.85));
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.msd-banner-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
+
+.msd-banner-icon {
+  width: var(--msd-banner-icon-size, 3.6vw);
+  height: var(--msd-banner-icon-size, 3.6vw);
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-banner-icon.is-temp-drop {
+  transform: rotate(180deg);
+}
+
+.msd-banner-fa-icon {
+  font-size: calc(var(--msd-banner-icon-size, 3.6vw) * 0.88);
+  line-height: 1;
+  color: #ffffff;
+  display: block;
+}
+
+.msd-banner-title {
+  margin-top: var(--msd-banner-title-sp-above, 0.85vw);
+  font-family: "bold", sans-serif;
+  font-size: var(--msd-banner-title-size, 1.15vw);
+  letter-spacing: var(--msd-banner-title-kerning, 0.08vw);
+  line-height: 1.2;
+  color: #ffffff;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+  max-width: 100%;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  text-shadow: 0 0.12vw 0.45vw rgba(0, 0, 0, 0.35);
 }
