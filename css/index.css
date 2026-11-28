@@ -1992,3 +1992,30 @@
 .msd-alert-heavy-bullet {
   font-weight: 700;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 10: AMC 20 (#1 RANKED MOVIE AT AMC SOUTHROADS 20 TULSA)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-amc20 {
+  padding: 0;
+  background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
+  background-clip: padding-box;
+  border-color: var(--msd-amc20-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+.msd-amc20-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-amc20-img.is-loaded {
+  opacity: 1;
+}

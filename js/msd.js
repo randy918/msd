@@ -10,12 +10,13 @@ import { initComicCoverModule } from './comic-cover.js';
 import { initMovieHeroModule } from './movie-hero.js';
 import { initWeatherBannersModule } from './weather-banners.js';
 import { initWatchVitalsModule } from './watch-vitals.js';
+import { initAmc20TopModule } from './amc20-top.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '10e';
-const VERSION_DATE   = '2026-11-27';
+const VERSION_NUMBER = '11a';
+const VERSION_DATE   = '2026-11-28';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -244,7 +245,7 @@ const MOBILE_TIME_CLOCK_SEC_WIDTH    = '2';                              // EDIT
 const MOBILE_TIME_CLOCK_HOUR_INSET   = '2.5vw';                          // EDITABLE (m): Distance hour hand stops short of inside edge of cell stroke (all 360°)
 
 // 7. Module #4: Tulsa Temperature Odometer Cell ("°66°" Visual Centering at ~80% Height) (JCV)
-const MSD_TULSA_REFRESH_MIN          = 5;                                // EDITABLE: Auto-refresh interval for live Tulsa temp & moon data (minutes)
+const MSD_TULSA_REFRESH_MIN          = 1;                                // EDITABLE: Auto-refresh interval for live Tulsa temp, moon & weather advisories (minutes; GoDaddy proxy caches upstream so 1-min polling is free)
 const MSD_TEMP_FONT_STYLE            = 'bold';                           // EDITABLE: Very bold temperature font ('bold' = FiraSans-Black)
 const MSD_TEMP_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature color
 const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (npm run buildhighlights in Tulsa temp color on hover/click)
@@ -408,6 +409,13 @@ const MSD_MOVIE_STREAMER_OPACITY      = '1';                              // EDI
 const MSD_MOVIE_NOT_STREAMING_STROKE_MULT = '2';                          // EDITABLE: Multiplier for NO-STREAMER square border & diagonal slash thickness (2 = double)
 const MSD_MOVIE_TITLE_ANIM_ENABLED    = true;                             // EDITABLE: true = kerning->0 + 80% condense cross-dissolve, false = instant swap
 const MSD_MOVIE_TITLE_ANIM_MS         = 950;                              // EDITABLE: Total duration (ms) of title condense/overlap/expand transition
+
+// 11b. Module #10: AMC 20 (#1 Ranked Movie at AMC Southroads 20 Tulsa) (JCV)
+const MSD_AMC20_ENABLED               = true;                             // EDITABLE: Enable/disable AMC 20 #1 movie visual cell
+const MSD_AMC20_PROXY_URL             = 'https://randymillerportfolio.com/movies/amc20.php'; // EDITABLE: GoDaddy AMC 20 showtimes proxy (15-min cache)
+const MSD_AMC20_PLF_WEIGHT            = 2.0;                              // EDITABLE: 2x bias multiplier for PLF showings (matches Movies app)
+const MSD_AMC20_REFRESH_MIN           = 15;                               // EDITABLE: Auto-refresh interval (minutes; matches amc20.php 15-min cache)
+const MSD_AMC20_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
 const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
@@ -781,6 +789,9 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-movie-streamer-stroke-color',     MSD_MOVIE_STREAMER_STROKE_COLOR);
   root.setProperty('--msd-movie-streamer-opacity',          MSD_MOVIE_STREAMER_OPACITY);
   root.setProperty('--msd-movie-not-streaming-stroke-mult', MSD_MOVIE_NOT_STREAMING_STROKE_MULT);
+
+  // Module 10: AMC 20 (#1 Movie Visual Cell)
+  root.setProperty('--msd-amc20-stroke-color',              MSD_AMC20_STROKE_COLOR);
 
   // Module 9: Spontaneous Weather Alert Banner Popup Cells
   root.setProperty('--msd-banner-cell-title-opacity',       MSD_BANNER_CELL_TITLE_OPACITY);
@@ -1721,6 +1732,15 @@ function initMsdDashboard() {
       ramFreeBytes: 4404019,
       ramTotalBytes: 8388608
     }
+  });
+
+  // Module 10: AMC 20 (#1 Ranked Movie at AMC Southroads 20 Tulsa)
+  initAmc20TopModule({
+    enabled: MSD_AMC20_ENABLED,
+    proxyUrl: MSD_AMC20_PROXY_URL,
+    moviesAppUrl: MSD_MOVIES_APP_URL,
+    plfWeight: MSD_AMC20_PLF_WEIGHT,
+    refreshIntervalMs: MSD_AMC20_REFRESH_MIN * 60 * 1000
   });
 
   if (MSD_WIND_TEST_MODE) {

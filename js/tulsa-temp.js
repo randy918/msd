@@ -9,7 +9,7 @@ const ONECALL_PROXY_URL = 'https://randymillerportfolio.com/api/onecall-proxy.ph
 const OPENWEATHER_API_KEY = 'd1a7fcdb2d6f38c6b216b37322444de9';
 
 const CACHE_KEY = 'msd_tulsa_weather_cache_v2';
-const DEFAULT_REFRESH_MS = 5 * 60 * 1000; // 5 minutes
+const DEFAULT_REFRESH_MS = 60 * 1000; // 1 minute (GoDaddy onecall-proxy.php caches upstream, so 1-min client polling is free)
 
 // Curated 10° temperature degree range colors (exact Weather App palette)
 export const TEMP_COLORS = [
@@ -187,7 +187,9 @@ export function initTulsaTempHighlight({
     }
   };
 
-  refresh(false);
+  // Always fetch once on startup so live alerts/banners populate immediately
+  // (localStorage cache strips rawData; GoDaddy proxy caches upstream so this is free)
+  refresh(true);
   setInterval(() => refresh(true), refreshIntervalMs);
 
   // 3. Auto-refresh when returning to the tab/app after sleeping past the refresh interval

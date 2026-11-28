@@ -98,7 +98,7 @@ const NICE_WEATHER_HUMIDITY_MAX = 75;
 const NICE_WEATHER_WIND_MAX = 25;
 
 const DAYLIGHT_BUFFER_SEC = 3600; // 1 hr before sunrise / after sunset
-const TEMP_SWING_THRESHOLD_F = 20;
+const TEMP_CHANGE_ADVISORY_THRESHOLD_F = 15; // Exact Weather 4.0 rule: 15°F+ day-to-day High/Low shift (today vs tomorrow)
 
 function resolveBannerStyle(eventName, explicitColor = '', explicitIcon = '') {
   const upper = String(eventName || '').toUpperCase().trim();
@@ -392,25 +392,63 @@ export function evaluateLiveWeatherBanners(onecallData) {
     }
   }
 
-  // 3. Temperature Drop / Rise Advisories (20°F+ swing within next 24h)
-  const hourly = Array.isArray(onecallData.hourly) ? onecallData.hourly.slice(0, 24) : [];
-  if (typeof curr.temp === 'number' && hourly.length > 2) {
-    let minNext = curr.temp;
-    let maxNext = curr.temp;
-    hourly.forEach((h) => {
-      if (typeof h?.temp === 'number') {
-        if (h.temp < minNext) minNext = h.temp;
-        if (h.temp > maxNext) maxNext = h.temp;
+  // 3. Temperature Drop / Rise Advisories (exact Weather 4.0 rule: Tomorrow's High/Low differs 15°F+ from Today's High/Low)
+  const tomorrow = onecallData.daily?.[1];
+  if (today?.temp && tomorrow?.temp) {
+    const todayHigh = today.temp.max;
+    const todayLow = today.temp.min;
+    const tomorrowHigh = tomorrow.temp.max;
+    const tomorrowLow = tomorrow.temp.min;
+
+    if (
+      typeof todayHigh === 'number' && typeof todayLow === 'number' &&
+      typeof tomorrowHigh === 'number' && typeof tomorrowLow === 'number'
+    ) {
+      const diffHigh = tomorrowHigh - todayHigh;
+      const diffLow = tomorrowLow - todayLow;
+
+      const isHighDrop = diffHigh <= -TEMP_CHANGE_ADVISORY_THRESHOLD_F;
+      const isHighRise = diffHigh >= TEMP_CHANGE_ADVISORY_THRESHOLD_F;
+      const isLowDrop = diffLow <= -TEMP_CHANGE_ADVISORY_THRESHOLD_F;
+      const isLowRise = diffLow >= TEMP_CHANGE_ADVISORY_THRESHOLD_F;
+
+      const hasDrop = isHighDrop || isLowDrop;
+      const hasRise = isHighRise || isLowRise;
+
+      if (hasDrop || hasRise) {
+        let eventTitle = 'TEMPERATURE DROP ADVISORY';
+        if (hasDrop && hasRise) {
+          eventTitle = 'TEMPERATURE DROP/RISE ADVISORY';
+        } else if (hasRise) {
+          eventTitle = 'TEMPERATURE RISE ADVISORY';
+        }
+
+        const changesText = [];
+        if (isHighDrop) {
+          changesText.push(`• High Temperature: Drops by ${Math.abs(Math.round(diffHigh))}°F tomorrow (from ${Math.round(todayHigh)}°F to ${Math.round(tomorrowHigh)}°F)`);
+        } else if (isHighRise) {
+          changesText.push(`• High Temperature: Rises by ${Math.round(diffHigh)}°F tomorrow (from ${Math.round(todayHigh)}°F to ${Math.round(tomorrowHigh)}°F)`);
+        }
+
+        if (isLowDrop) {
+          changesText.push(`• Low Temperature: Drops by ${Math.abs(Math.round(diffLow))}°F tomorrow (from ${Math.round(todayLow)}°F to ${Math.round(tomorrowLow)}°F)`);
+        } else if (isLowRise) {
+          changesText.push(`• Low Temperature: Rises by ${Math.round(diffLow)}°F tomorrow (from ${Math.round(todayLow)}°F to ${Math.round(tomorrowLow)}°F)`);
+        }
+
+        pushBanner({
+          event: eventTitle,
+          sender_name: '24-Hour Forecast Analysis',
+          end: tomorrow.sunset || (nowSec + 86400),
+          description:
+            `Significant day-to-day temperature change expected tomorrow:\n\n` +
+            `• Today's Forecast: High ${Math.round(todayHigh)}°F / Low ${Math.round(todayLow)}°F\n` +
+            `• Tomorrow's Forecast: High ${Math.round(tomorrowHigh)}°F / Low ${Math.round(tomorrowLow)}°F\n\n` +
+            `Noteworthy Temperature Changes (${TEMP_CHANGE_ADVISORY_THRESHOLD_F}°F+ Shift):\n` +
+            `${changesText.join('\n')}\n\n` +
+            `Plan ahead for shifting weather conditions tomorrow!`
+        });
       }
-    });
-    const hasBigDrop = curr.temp - minNext >= TEMP_SWING_THRESHOLD_F;
-    const hasBigRise = maxNext - curr.temp >= TEMP_SWING_THRESHOLD_F;
-    if (hasBigDrop && hasBigRise) {
-      pushBanner({ event: 'TEMPERATURE DROP & RISE ADVISORY' });
-    } else if (hasBigDrop) {
-      pushBanner({ event: 'TEMPERATURE DROP ADVISORY' });
-    } else if (hasBigRise) {
-      pushBanner({ event: 'TEMPERATURE RISE ADVISORY' });
     }
   }
 
@@ -474,7 +512,7 @@ export function initWeatherBannersModule(config = {}) {
 
   function renderBanners(banners) {
     const list = Array.isArray(banners) ? banners : [];
-    const sig = list.map((b) => `${b.id}|${b.event}|${b.color}`).join(';;');
+    const sig = list.map((b) => `${b.id}|${b.event}|${b.subtitle}|${b.color}`).join(';;');
     if (sig === lastSignature) return;
     lastSignature = sig;
 
