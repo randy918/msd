@@ -1347,7 +1347,7 @@
 .msd-ctrl-series-btn:not(:disabled) {
   background: var(--msd-highlight-color, #0f62fe);
   border-color: rgba(255, 255, 255, 0.42);
-  color: #ffffff;
+  color: #000000;
   box-shadow: 0 0 0.45vw color-mix(in srgb, var(--msd-highlight-color, #0f62fe) 45%, transparent);
 }
 
@@ -1355,7 +1355,7 @@
   background: var(--msd-highlight-color, #0f62fe);
   filter: brightness(1.12);
   border-color: #ffffff;
-  color: #ffffff;
+  color: #000000;
   transform: scale(1.08);
   box-shadow: 0 0 0.65vw color-mix(in srgb, var(--msd-highlight-color, #0f62fe) 70%, transparent);
 }
