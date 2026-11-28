@@ -14,7 +14,7 @@ import { initWatchVitalsModule } from './watch-vitals.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '10c';
+const VERSION_NUMBER = '10e';
 const VERSION_DATE   = '2026-11-27';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -411,7 +411,7 @@ const MSD_MOVIE_TITLE_ANIM_MS         = 950;                              // EDI
 
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
 const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
-const MSD_WEATHER_BANNERS_TEST_MODE    = true;                            // EDITABLE: true = show 2 test examples (TORNADO WATCH & NICE WEATHER ADVISORY), false = live only
+const MSD_WEATHER_BANNERS_TEST_MODE    = false;                           // EDITABLE: true = show 2 test examples (TORNADO WATCH & NICE WEATHER ADVISORY), false = live only
 const MSD_BANNER_CELL_TITLE_OPACITY    = 'var(--msd-cell-title-opacity, 0.55)'; // EDITABLE: Banner referential cell title opacity (matches standard cell titles)
 const DESKTOP_BANNER_ICON_SIZE         = '3.20vw';                        // EDITABLE (d): Banner SVG/FA icon size inside 16:10 cell
 const DESKTOP_BANNER_TITLE_SIZE        = '2.30vw';                        // EDITABLE (d): Banner event title font size inside 16:10 cell (2x)

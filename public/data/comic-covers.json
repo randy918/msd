@@ -1,11 +1,25 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-11-25 07:35 am CST",
+    "lastUpdated": "2026-11-27 07:08 pm CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
   "series": [
+    {
+      "title": "1984",
+      "publisher": "Warren",
+      "startYear": 1978,
+      "startIssue": 1,
+      "endIssue": 10
+    },
+    {
+      "title": "1994",
+      "publisher": "Warren",
+      "startYear": 1980,
+      "startIssue": 11,
+      "endIssue": 29
+    },
     {
       "title": "80 Page Giant",
       "publisher": "DC",
@@ -49,11 +63,46 @@
       "endIssue": 260
     },
     {
+      "title": "Bizarre Adventures",
+      "publisher": "Marvel",
+      "startYear": 1981,
+      "startIssue": 25,
+      "endIssue": 34
+    },
+    {
+      "title": "Blazing Combat",
+      "publisher": "Warren",
+      "startYear": 1965,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
       "title": "Brave and the Bold",
       "publisher": "DC",
       "startYear": 1955,
       "startIssue": 28,
       "endIssue": 110
+    },
+    {
+      "title": "Comix International",
+      "publisher": "Warren",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "Crazy Magazine",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 50
+    },
+    {
+      "title": "Creepy",
+      "publisher": "Warren",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 145
     },
     {
       "title": "Daredevil",
@@ -84,11 +133,39 @@
       "endIssue": 450
     },
     {
+      "title": "Doc Savage",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 8
+    },
+    {
       "title": "Dracula Lives!",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 13
+    },
+    {
+      "title": "Eerie",
+      "publisher": "Warren",
+      "startYear": 1966,
+      "startIssue": 1,
+      "endIssue": 139
+    },
+    {
+      "title": "Epic Illustrated",
+      "publisher": "Marvel",
+      "startYear": 1980,
+      "startIssue": 1,
+      "endIssue": 34
+    },
+    {
+      "title": "Famous Monsters of Filmland",
+      "publisher": "Warren",
+      "startYear": 1958,
+      "startIssue": 1,
+      "endIssue": 150
     },
     {
       "title": "Fantastic Four",
@@ -119,6 +196,13 @@
       "endIssue": 89
     },
     {
+      "title": "Help!",
+      "publisher": "Warren",
+      "startYear": 1960,
+      "startIssue": 1,
+      "endIssue": 26
+    },
+    {
       "title": "House of Mystery",
       "publisher": "DC",
       "startYear": 1951,
@@ -131,6 +215,13 @@
       "startYear": 1956,
       "startIssue": 63,
       "endIssue": 142
+    },
+    {
+      "title": "Howard the Duck",
+      "publisher": "Marvel",
+      "startYear": 1979,
+      "startIssue": 1,
+      "endIssue": 9
     },
     {
       "title": "Incredible Hulk",
@@ -154,6 +245,13 @@
       "endIssue": 100
     },
     {
+      "title": "Kull and the Barbarians",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
       "title": "Limited Collectors' Edition",
       "publisher": "DC",
       "startYear": 1973,
@@ -174,6 +272,20 @@
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 21
+    },
+    {
+      "title": "Marvel Preview",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 24
+    },
+    {
+      "title": "Marvel Super Special",
+      "publisher": "Marvel",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 25
     },
     {
       "title": "Marvel Super-Heroes",
@@ -218,6 +330,13 @@
       "endIssue": 18
     },
     {
+      "title": "Monsters of the Movies",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
       "title": "Monsters Unleashed!",
       "publisher": "Marvel",
       "startYear": 1973,
@@ -225,11 +344,25 @@
       "endIssue": 11
     },
     {
+      "title": "Planet of the Apes",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 29
+    },
+    {
       "title": "Rima, the Jungle Girl",
       "publisher": "DC",
       "startYear": 1974,
       "startIssue": 1,
       "endIssue": 7
+    },
+    {
+      "title": "Savage Tales",
+      "publisher": "Marvel",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 11
     },
     {
       "title": "Showcase",
@@ -288,6 +421,13 @@
       "endIssue": 10
     },
     {
+      "title": "The Deadly Hands of Kung Fu",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 33
+    },
+    {
       "title": "The Flash",
       "publisher": "DC",
       "startYear": 1959,
@@ -302,11 +442,53 @@
       "endIssue": 11
     },
     {
+      "title": "The Haunt of Horror",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "The Hulk!",
+      "publisher": "Marvel",
+      "startYear": 1978,
+      "startIssue": 10,
+      "endIssue": 27
+    },
+    {
       "title": "The New Gods",
       "publisher": "DC",
       "startYear": 1971,
       "startIssue": 1,
       "endIssue": 11
+    },
+    {
+      "title": "The Rampaging Hulk",
+      "publisher": "Marvel",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
+      "title": "The Rook",
+      "publisher": "Warren",
+      "startYear": 1979,
+      "startIssue": 1,
+      "endIssue": 14
+    },
+    {
+      "title": "The Savage Sword of Conan",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 100
+    },
+    {
+      "title": "The Spirit",
+      "publisher": "Warren",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 41
     },
     {
       "title": "The Superman Family",
@@ -330,6 +512,27 @@
       "endIssue": 200
     },
     {
+      "title": "Unknown Worlds of Science Fiction",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 6
+    },
+    {
+      "title": "Vampire Tales",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
+      "title": "Vampirella",
+      "publisher": "Warren",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 112
+    },
+    {
       "title": "Wonder Woman",
       "publisher": "DC",
       "startYear": 1942,
@@ -349,6 +552,209 @@
       "startYear": 1963,
       "startIssue": 1,
       "endIssue": 66
+    },
+    {
+      "title": "1984",
+      "publisher": "Warren",
+      "startYear": 1978,
+      "startIssue": 1,
+      "endIssue": 10
+    },
+    {
+      "title": "1994",
+      "publisher": "Warren",
+      "startYear": 1980,
+      "startIssue": 11,
+      "endIssue": 29
+    },
+    {
+      "title": "Bizarre Adventures",
+      "publisher": "Marvel",
+      "startYear": 1981,
+      "startIssue": 25,
+      "endIssue": 34
+    },
+    {
+      "title": "Blazing Combat",
+      "publisher": "Warren",
+      "startYear": 1965,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
+      "title": "Comix International",
+      "publisher": "Warren",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "Crazy Magazine",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 50
+    },
+    {
+      "title": "Creepy",
+      "publisher": "Warren",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 145
+    },
+    {
+      "title": "Doc Savage",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 8
+    },
+    {
+      "title": "Eerie",
+      "publisher": "Warren",
+      "startYear": 1966,
+      "startIssue": 1,
+      "endIssue": 139
+    },
+    {
+      "title": "Epic Illustrated",
+      "publisher": "Marvel",
+      "startYear": 1980,
+      "startIssue": 1,
+      "endIssue": 34
+    },
+    {
+      "title": "Famous Monsters of Filmland",
+      "publisher": "Warren",
+      "startYear": 1958,
+      "startIssue": 1,
+      "endIssue": 150
+    },
+    {
+      "title": "Help!",
+      "publisher": "Warren",
+      "startYear": 1960,
+      "startIssue": 1,
+      "endIssue": 26
+    },
+    {
+      "title": "Howard the Duck",
+      "publisher": "Marvel",
+      "startYear": 1979,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
+      "title": "Kull and the Barbarians",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
+      "title": "Marvel Preview",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 24
+    },
+    {
+      "title": "Marvel Super Special",
+      "publisher": "Marvel",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 25
+    },
+    {
+      "title": "Monsters of the Movies",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
+      "title": "Planet of the Apes",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 29
+    },
+    {
+      "title": "Savage Tales",
+      "publisher": "Marvel",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
+      "title": "The Deadly Hands of Kung Fu",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 33
+    },
+    {
+      "title": "The Haunt of Horror",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "The Hulk!",
+      "publisher": "Marvel",
+      "startYear": 1978,
+      "startIssue": 10,
+      "endIssue": 27
+    },
+    {
+      "title": "The Rampaging Hulk",
+      "publisher": "Marvel",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
+      "title": "The Rook",
+      "publisher": "Warren",
+      "startYear": 1979,
+      "startIssue": 1,
+      "endIssue": 14
+    },
+    {
+      "title": "The Savage Sword of Conan",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 100
+    },
+    {
+      "title": "The Spirit",
+      "publisher": "Warren",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 41
+    },
+    {
+      "title": "Unknown Worlds of Science Fiction",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 6
+    },
+    {
+      "title": "Vampire Tales",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
+      "title": "Vampirella",
+      "publisher": "Warren",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 112
     }
   ]
 }
