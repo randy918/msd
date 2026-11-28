@@ -1343,20 +1343,21 @@
   cursor: default;
 }
 
-/* Center pair: bright blue same-series sequential issue arrows (-1 / +1) when actionable */
+/* Center pair: current-temp-colored same-series sequential issue arrows (-1 / +1) when actionable */
 .msd-ctrl-series-btn:not(:disabled) {
-  background: var(--msd-ctrl-liked-color, #3b9eff);
-  border-color: rgba(255, 255, 255, 0.55);
+  background: var(--msd-highlight-color, #0f62fe);
+  border-color: rgba(255, 255, 255, 0.42);
   color: #ffffff;
-  box-shadow: 0 0 0.45vw rgba(59, 158, 255, 0.45);
+  box-shadow: 0 0 0.45vw color-mix(in srgb, var(--msd-highlight-color, #0f62fe) 45%, transparent);
 }
 
 .msd-ctrl-series-btn:hover:not(:disabled) {
-  background: #5cb0ff;
+  background: var(--msd-highlight-color, #0f62fe);
+  filter: brightness(1.12);
   border-color: #ffffff;
   color: #ffffff;
   transform: scale(1.08);
-  box-shadow: 0 0 0.65vw rgba(59, 158, 255, 0.7);
+  box-shadow: 0 0 0.65vw color-mix(in srgb, var(--msd-highlight-color, #0f62fe) 70%, transparent);
 }
 
 /* Current-temp-colored "C" button — copies current cover image to clipboard */
