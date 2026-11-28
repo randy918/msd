@@ -170,16 +170,10 @@ export function initMovieHeroModule(config = {}) {
 
   const moviesBase = moviesAppUrl.endsWith('/') ? moviesAppUrl : `${moviesAppUrl}/`;
 
-  function renderMovieStreamers(providers, mediaType = 'movie') {
+  function renderMovieStreamers(providers) {
     if (!streamersEl) return;
     streamersEl.innerHTML = '';
-
-    // Match Movies app: red border for movies, subtle white/gray border for TV shows
-    if (mediaType === 'tv') {
-      streamersEl.style.setProperty('--msd-movie-streamer-stroke-color', STROKE_COLOR_TV);
-    } else {
-      streamersEl.style.removeProperty('--msd-movie-streamer-stroke-color');
-    }
+    streamersEl.style.removeProperty('--msd-movie-streamer-stroke-color');
 
     if (providers.length > 0) {
       providers.slice(0, MAX_STREAMERS).forEach((provider) => {

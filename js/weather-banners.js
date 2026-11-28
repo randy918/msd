@@ -138,6 +138,151 @@ function resolveBannerStyle(eventName, explicitColor = '', explicitIcon = '') {
   return { color, icon: iconUrl, category, isTempDrop: upper.includes('TEMPERATURE DROP') };
 }
 
+function formatNwsText(text, alertColor) {
+  if (!text) return '<p>No detailed description available.</p>';
+
+  let processed = String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  processed = processed.replace(/\n{2,}/g, ' @@@ ');
+  processed = processed.replace(/(?:\s|\n)*[•*]\s+/g, ' @@@ * ');
+  processed = processed.replace(/\n/g, ' ');
+  processed = processed.toLowerCase();
+  processed = processed.replace(/(^\s*|[.!?]\s+)([a-z])/g, (m, sep, letter) => sep + letter.toUpperCase());
+
+  const properNouns = [
+    'Oklahoma', 'Kansas', 'Arkansas', 'Missouri', 'Texas', 'Osage Nation', 'AR', 'KS', 'MO', 'TX',
+    'Tulsa', 'Osage', 'Washington', 'Nowata', 'Craig', 'Ottawa', 'Pawnee', 'Delaware', 'Adair',
+    'Creek', 'Mayes', 'Rogers', 'Cherokee', 'Wagoner', 'Okmulgee', 'Muskogee', 'McIntosh',
+    'Broken Arrow', 'Owasso', 'Bixby', 'Jenks', 'Sand Springs', 'Sapulpa', 'Claremore',
+    'Tulsa International Airport', 'Bartlesville', 'Tahlequah', 'Pryor', 'Pawhuska',
+    'NWS', 'CDT', 'CST', 'Doppler', 'National Weather Service', 'OK',
+    'NOAA', 'SWPC', 'GOES', 'NASA', 'GPS', 'CME', 'IMF', 'Bz', 'Kp',
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+    'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  properNouns.forEach((noun) => {
+    const regex = new RegExp(`\\b${noun}\\b`, 'gi');
+    processed = processed.replace(regex, noun);
+  });
+
+  processed = '<p>' + processed.replace(/\s*@@@\s*/g, '</p><p>') + '</p>';
+  processed = processed.replace(/<p>[\s\S]*?<\/p>/gi, (match) => {
+    const textOnly = match.replace(/<[^>]+>/g, '').replace(/&[a-zA-Z0-9#]+;/gi, '').trim();
+    return textOnly.replace(/[^a-zA-Z0-9]/g, '') === '' ? '' : match;
+  });
+  processed = processed.replace(/<p>([^a-zA-Z]*)([a-z])/g, (m, nonLetters, letter) => '<p>' + nonLetters + letter.toUpperCase());
+
+  const bulletStyle = alertColor ? ` style="color: ${alertColor};"` : '';
+  processed = processed.replace(
+    /<p>\s*[•*]+\s+/gi,
+    `<p class="msd-alert-bullet"><span class="msd-alert-heavy-bullet"${bulletStyle}>&bull;</span>&nbsp;&nbsp;`
+  );
+  processed = processed.replace(/\b([1-9]|1[0-2])([0-5][0-9])\s*(am|pm)\b/gi, '$1:$2 $3');
+  return processed;
+}
+
+function openWeatherAlertModal(banner) {
+  if (!banner) return;
+  let overlay = document.getElementById('msdAlertModalOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'msdAlertModalOverlay';
+    overlay.className = 'msd-alert-modal-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    document.body.appendChild(overlay);
+  }
+
+  let closeTimer = null;
+  const closeModal = () => {
+    overlay.classList.remove('is-active');
+    if (closeTimer) clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      overlay.style.display = 'none';
+      overlay.innerHTML = '';
+    }, 320);
+  };
+
+  overlay.onclick = (e) => {
+    if (Date.now() - (overlay._openedAt || 0) < 300) return;
+    if (e.target === overlay) closeModal();
+  };
+
+  overlay._closeModalFn = closeModal;
+  if (!overlay._hasEscListener) {
+    overlay._hasEscListener = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('is-active')) {
+        overlay._closeModalFn?.();
+      }
+    });
+  }
+
+  // Format title matching Weather 4.0 (pair word 2 & 3 with nbsp)
+  const rawTitle = String(banner.event || 'Weather Alert').toUpperCase().replace(/\bBZ\b/g, 'Bz');
+  const words = rawTitle.split(' ');
+  if (words.length > 2) {
+    words[1] = `${words[1]}&nbsp;${words[2]}`;
+    words.splice(2, 1);
+  }
+  const titleHtml = words.join(' ');
+  const color = banner.color || WEATHER_BANNER_COLORS.DEFAULT;
+  const icon = banner.icon || '';
+  const bodyHtml = formatNwsText(banner.description, color);
+
+  let iconHtml = '';
+  if (icon) {
+    if (icon.startsWith('fa-')) {
+      iconHtml = `<div class="msd-alert-modal-icon is-fa" style="color: ${color};"><i class="${icon}"></i></div>`;
+    } else {
+      const dropCls = banner.isTempDrop ? ' is-temp-drop' : '';
+      iconHtml = `<div class="msd-alert-modal-icon is-mask${dropCls}" style="background-color: ${color}; -webkit-mask-image: url('${icon}'); mask-image: url('${icon}');"></div>`;
+    }
+  }
+
+  overlay.innerHTML = `
+    <div class="msd-alert-modal-content" style="border-top-color: ${color};">
+      <button type="button" class="msd-alert-modal-close" aria-label="Close alert details">&times;</button>
+      ${iconHtml}
+      <div class="msd-alert-modal-title" style="color: ${color};">${titleHtml}</div>
+      ${banner.subtitle ? `<div class="msd-alert-modal-subtitle">${banner.subtitle}</div>` : ''}
+      <div class="msd-alert-modal-body">${bodyHtml}</div>
+    </div>
+  `;
+
+  const closeBtn = overlay.querySelector('.msd-alert-modal-close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeModal();
+    });
+  }
+
+  overlay._openedAt = Date.now();
+  overlay.style.display = 'flex';
+  void overlay.offsetWidth;
+  requestAnimationFrame(() => {
+    overlay.classList.add('is-active');
+  });
+}
+
+function formatUntilLabel(endUnixSec) {
+  if (typeof endUnixSec !== 'number' || Number.isNaN(endUnixSec) || endUnixSec <= 0) {
+    return 'ADVISORY';
+  }
+  const d = new Date(endUnixSec * 1000);
+  if (Number.isNaN(d.getTime())) return 'ADVISORY';
+  let h = d.getHours();
+  const m = d.getMinutes();
+  const ampm = h >= 12 ? 'pm' : 'am';
+  h = h % 12 || 12;
+  const timePart = m === 0 ? `${h}${ampm}` : `${h}:${String(m).padStart(2, '0')}${ampm}`;
+  return `Until ${timePart}`;
+}
+
 /**
  * Evaluate live Weather 4.0 banners from the shared OneCall payload.
  */
@@ -155,10 +300,11 @@ export function evaluateLiveWeatherBanners(onecallData) {
     if (seenEvents.has(key)) return;
     seenEvents.add(key);
     const style = resolveBannerStyle(event, raw.color, raw.icon);
+    const untilLabel = raw.untilLabel || formatUntilLabel(raw.end);
     banners.push({
       id: key.replace(/[^A-Z0-9]+/g, '-').toLowerCase(),
       event: key,
-      category: raw.category || style.category,
+      subtitle: untilLabel,
       color: style.color,
       icon: style.icon,
       isTempDrop: style.isTempDrop,
@@ -219,9 +365,30 @@ export function evaluateLiveWeatherBanners(onecallData) {
       windSpeed <= NICE_WEATHER_WIND_MAX;
 
     if (isGreat) {
-      pushBanner({ event: 'GREAT WEATHER ADVISORY' });
+      const endTs = typeof sunset === 'number' ? sunset + DAYLIGHT_BUFFER_SEC : null;
+      pushBanner({
+        event: 'GREAT WEATHER ADVISORY',
+        end: endTs,
+        description:
+          `Current conditions are exceptionally pleasant:\n` +
+          `• Feels Like: ${Math.round(feelsLike)}°F\n` +
+          `• Humidity: ${Math.round(humidity)}%\n` +
+          `• Wind Speed: ${Math.round(windSpeed)} mph\n` +
+          `• Sky: Cloud Shade\n\n` +
+          `Perfect shaded weather to head outdoors and enjoy the day!`
+      });
     } else if (isNice) {
-      pushBanner({ event: 'NICE WEATHER ADVISORY' });
+      const endTs = typeof sunset === 'number' ? sunset + DAYLIGHT_BUFFER_SEC : null;
+      pushBanner({
+        event: 'NICE WEATHER ADVISORY',
+        end: endTs,
+        description:
+          `Current conditions are nice and pleasant:\n` +
+          `• Feels Like: ${Math.round(feelsLike)}°F\n` +
+          `• Humidity: ${Math.round(humidity)}%\n` +
+          `• Wind Speed: ${Math.round(windSpeed)} mph\n\n` +
+          `Great conditions to spend some time outside.`
+      });
     }
   }
 
@@ -255,15 +422,34 @@ export function evaluateLiveWeatherBanners(onecallData) {
  */
 function buildTestWeatherBanners() {
   const samples = [
-    { event: 'TORNADO WATCH', category: 'WEATHER ALERT' },
-    { event: 'NICE WEATHER ADVISORY', category: 'ADVISORY' }
+    {
+      event: 'TORNADO WATCH',
+      subtitle: 'Until 8pm',
+      description:
+        'THE NATIONAL WEATHER SERVICE HAS ISSUED TORNADO WATCH FOR TULSA, OSAGE, ROGERS, AND WAGONER COUNTIES UNTIL 800 PM CST.\n\n' +
+        '* WHAT... Scattered severe thunderstorms capable of producing a few tornadoes, large hail up to ping pong ball size, and damaging wind gusts up to 70 mph.\n' +
+        '* WHERE... Tulsa, Broken Arrow, Owasso, Bixby, Jenks, and Sand Springs.\n' +
+        '* IMPACTS... Flying debris will be dangerous to those caught without shelter. Review your shelter plan and stay tuned to NWS updates.'
+    },
+    {
+      event: 'NICE WEATHER ADVISORY',
+      subtitle: 'ADVISORY',
+      description:
+        'Current conditions are nice and pleasant:\n' +
+        '• Feels Like: 72°F\n' +
+        '• Humidity: 46%\n' +
+        '• Wind Speed: 8 mph\n' +
+        '• Sky: Partly Cloudy\n\n' +
+        'Comfortable afternoon weather across Tulsa — ideal for getting outside.'
+    }
   ];
   return samples.map((s) => {
     const style = resolveBannerStyle(s.event);
     return {
       id: `test-${s.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
       event: s.event,
-      category: s.category || style.category,
+      subtitle: s.subtitle,
+      description: s.description,
       color: style.color,
       icon: style.icon,
       isTempDrop: style.isTempDrop,
@@ -303,10 +489,11 @@ export function initWeatherBannersModule(config = {}) {
       const card = document.createElement('section');
       card.className = 'msd-module msd-module-weather-banner';
       card.setAttribute('aria-label', banner.event);
-      card.title = `${banner.event} — Open Weather App`;
+      card.title = `${banner.event} — Click for details`;
       card.style.setProperty('--msd-banner-bg', banner.color);
-      card.addEventListener('click', () => {
-        window.location.href = weatherAppUrl;
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openWeatherAlertModal(banner);
       });
 
       const stack = document.createElement('div');
@@ -336,7 +523,7 @@ export function initWeatherBannersModule(config = {}) {
 
       const cellTitle = document.createElement('div');
       cellTitle.className = 'msd-cell-title';
-      cellTitle.textContent = banner.isTest ? `${banner.category} · TEST` : banner.category;
+      cellTitle.textContent = banner.subtitle || 'ADVISORY';
 
       cell.appendChild(card);
       cell.appendChild(cellTitle);

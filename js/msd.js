@@ -14,8 +14,8 @@ import { initWatchVitalsModule } from './watch-vitals.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '9d';
-const VERSION_DATE   = '2026-11-26';
+const VERSION_NUMBER = '10c';
+const VERSION_DATE   = '2026-11-27';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -412,14 +412,33 @@ const MSD_MOVIE_TITLE_ANIM_MS         = 950;                              // EDI
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
 const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
 const MSD_WEATHER_BANNERS_TEST_MODE    = true;                            // EDITABLE: true = show 2 test examples (TORNADO WATCH & NICE WEATHER ADVISORY), false = live only
-const DESKTOP_BANNER_ICON_SIZE         = '3.60vw';                        // EDITABLE (d): Banner SVG/FA icon size inside 16:10 cell
-const DESKTOP_BANNER_TITLE_SIZE        = '1.15vw';                        // EDITABLE (d): Banner title font size inside 16:10 cell
-const DESKTOP_BANNER_TITLE_KERNING     = '0.08vw';                        // EDITABLE (d): Banner title letter-spacing on desktop
-const DESKTOP_BANNER_TITLE_SP_ABOVE    = '0.85vw';                        // EDITABLE (d): Space between banner icon and title on desktop (+/-)
-const MOBILE_BANNER_ICON_SIZE          = '7.80vw';                        // EDITABLE (m): Banner SVG/FA icon size inside 16:10 cell on mobile
-const MOBILE_BANNER_TITLE_SIZE         = '2.40vw';                        // EDITABLE (m): Banner title font size inside 16:10 cell on mobile
-const MOBILE_BANNER_TITLE_KERNING      = '0.16vw';                        // EDITABLE (m): Banner title letter-spacing on mobile
-const MOBILE_BANNER_TITLE_SP_ABOVE     = '1.80vw';                        // EDITABLE (m): Space between banner icon and title on mobile (+/-)--
+const MSD_BANNER_CELL_TITLE_OPACITY    = 'var(--msd-cell-title-opacity, 0.55)'; // EDITABLE: Banner referential cell title opacity (matches standard cell titles)
+const DESKTOP_BANNER_ICON_SIZE         = '3.20vw';                        // EDITABLE (d): Banner SVG/FA icon size inside 16:10 cell
+const DESKTOP_BANNER_TITLE_SIZE        = '2.30vw';                        // EDITABLE (d): Banner event title font size inside 16:10 cell (2x)
+const DESKTOP_BANNER_TITLE_KERNING     = '0.06vw';                        // EDITABLE (d): Banner title letter-spacing on desktop
+const DESKTOP_BANNER_TITLE_SP_ABOVE    = '0.70vw';                        // EDITABLE (d): Space between banner icon and title on desktop (+/-)
+const MOBILE_BANNER_ICON_SIZE          = '7.00vw';                        // EDITABLE (m): Banner SVG/FA icon size inside 16:10 cell on mobile
+const MOBILE_BANNER_TITLE_SIZE         = '4.80vw';                        // EDITABLE (m): Banner event title font size inside 16:10 cell on mobile (2x)
+const MOBILE_BANNER_TITLE_KERNING      = '0.12vw';                        // EDITABLE (m): Banner title letter-spacing on mobile
+const MOBILE_BANNER_TITLE_SP_ABOVE     = '1.50vw';                        // EDITABLE (m): Space between banner icon and title on mobile (+/-)
+
+// 13b. Weather Alert Banner Modal (Weather 4.0 Design, Scaled for MSD m & d) (JCV)
+const DESKTOP_ALERT_MODAL_WIDTH        = '36vw';                          // EDITABLE (d): Modal card width on desktop
+const DESKTOP_ALERT_MODAL_PAD          = '2.4vw';                         // EDITABLE (d): Modal card inner padding on desktop
+const DESKTOP_ALERT_MODAL_RADIUS       = '1.25vw';                        // EDITABLE (d): Modal card corner radius on desktop
+const DESKTOP_ALERT_MODAL_ACCENT_BAR   = '0.65vw';                        // EDITABLE (d): Colored top accent border thickness on desktop
+const DESKTOP_ALERT_MODAL_ICON_SIZE    = '4.2vw';                         // EDITABLE (d): Colorized SVG/FA icon size inside modal on desktop
+const DESKTOP_ALERT_MODAL_TITLE_SIZE   = '1.85vw';                        // EDITABLE (d): Modal title font size on desktop
+const DESKTOP_ALERT_MODAL_BODY_SIZE    = '1.05vw';                        // EDITABLE (d): Modal body copy font size on desktop
+const DESKTOP_ALERT_MODAL_CLOSE_SIZE   = '1.85vw';                        // EDITABLE (d): Modal 'x' close button font size on desktop
+const MOBILE_ALERT_MODAL_WIDTH         = '86vw';                          // EDITABLE (m): Modal card width on mobile
+const MOBILE_ALERT_MODAL_PAD           = '5.5vw';                         // EDITABLE (m): Modal card inner padding on mobile
+const MOBILE_ALERT_MODAL_RADIUS        = '2.6vw';                         // EDITABLE (m): Modal card corner radius on mobile
+const MOBILE_ALERT_MODAL_ACCENT_BAR    = '1.4vw';                         // EDITABLE (m): Colored top accent border thickness on mobile
+const MOBILE_ALERT_MODAL_ICON_SIZE     = '10vw';                          // EDITABLE (m): Colorized SVG/FA icon size inside modal on mobile
+const MOBILE_ALERT_MODAL_TITLE_SIZE    = '4.4vw';                         // EDITABLE (m): Modal title font size on mobile
+const MOBILE_ALERT_MODAL_BODY_SIZE     = '2.8vw';                         // EDITABLE (m): Modal body copy font size on mobile
+const MOBILE_ALERT_MODAL_CLOSE_SIZE    = '4.8vw';                         // EDITABLE (m): Modal 'x' close button font size on mobile--
 
 // 13. Module #9: Amazfit Active Max Live Storage, RAM & Battery Cell (JCV)
 const MSD_WATCH_ENABLED               = true;                             // EDITABLE: Enable/disable Active Max Watch telemetry cell
@@ -764,6 +783,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-movie-not-streaming-stroke-mult', MSD_MOVIE_NOT_STREAMING_STROKE_MULT);
 
   // Module 9: Spontaneous Weather Alert Banner Popup Cells
+  root.setProperty('--msd-banner-cell-title-opacity',       MSD_BANNER_CELL_TITLE_OPACITY);
   root.setProperty('--desktop-banner-icon-size',            DESKTOP_BANNER_ICON_SIZE);
   root.setProperty('--desktop-banner-title-size',           DESKTOP_BANNER_TITLE_SIZE);
   root.setProperty('--desktop-banner-title-kerning',        DESKTOP_BANNER_TITLE_KERNING);
@@ -772,6 +792,24 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-banner-title-size',            MOBILE_BANNER_TITLE_SIZE);
   root.setProperty('--mobile-banner-title-kerning',         MOBILE_BANNER_TITLE_KERNING);
   root.setProperty('--mobile-banner-title-sp-above',        MOBILE_BANNER_TITLE_SP_ABOVE);
+
+  // Module 9b: Weather Alert Modal (m & d)
+  root.setProperty('--desktop-alert-modal-width',           DESKTOP_ALERT_MODAL_WIDTH);
+  root.setProperty('--desktop-alert-modal-pad',             DESKTOP_ALERT_MODAL_PAD);
+  root.setProperty('--desktop-alert-modal-radius',          DESKTOP_ALERT_MODAL_RADIUS);
+  root.setProperty('--desktop-alert-modal-accent-bar',      DESKTOP_ALERT_MODAL_ACCENT_BAR);
+  root.setProperty('--desktop-alert-modal-icon-size',       DESKTOP_ALERT_MODAL_ICON_SIZE);
+  root.setProperty('--desktop-alert-modal-title-size',      DESKTOP_ALERT_MODAL_TITLE_SIZE);
+  root.setProperty('--desktop-alert-modal-body-size',       DESKTOP_ALERT_MODAL_BODY_SIZE);
+  root.setProperty('--desktop-alert-modal-close-size',      DESKTOP_ALERT_MODAL_CLOSE_SIZE);
+  root.setProperty('--mobile-alert-modal-width',            MOBILE_ALERT_MODAL_WIDTH);
+  root.setProperty('--mobile-alert-modal-pad',              MOBILE_ALERT_MODAL_PAD);
+  root.setProperty('--mobile-alert-modal-radius',           MOBILE_ALERT_MODAL_RADIUS);
+  root.setProperty('--mobile-alert-modal-accent-bar',       MOBILE_ALERT_MODAL_ACCENT_BAR);
+  root.setProperty('--mobile-alert-modal-icon-size',        MOBILE_ALERT_MODAL_ICON_SIZE);
+  root.setProperty('--mobile-alert-modal-title-size',       MOBILE_ALERT_MODAL_TITLE_SIZE);
+  root.setProperty('--mobile-alert-modal-body-size',        MOBILE_ALERT_MODAL_BODY_SIZE);
+  root.setProperty('--mobile-alert-modal-close-size',       MOBILE_ALERT_MODAL_CLOSE_SIZE);
 
   // Module 9: Amazfit Active Max Watch Cell
   root.setProperty('--msd-watch-stroke-color',          MSD_WATCH_STROKE_COLOR);

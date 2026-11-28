@@ -117,9 +117,19 @@
 
   /* Module 10: Spontaneous Weather Banner Popup Cells (m) */
   --msd-banner-icon-size: var(--mobile-banner-icon-size, 7.8vw);
-  --msd-banner-title-size: var(--mobile-banner-title-size, 2.4vw);
-  --msd-banner-title-kerning: var(--mobile-banner-title-kerning, 0.16vw);
-  --msd-banner-title-sp-above: var(--mobile-banner-title-sp-above, 1.8vw);
+  --msd-banner-title-size: var(--mobile-banner-title-size, 4.8vw);
+  --msd-banner-title-kerning: var(--mobile-banner-title-kerning, 0.12vw);
+  --msd-banner-title-sp-above: var(--mobile-banner-title-sp-above, 1.5vw);
+
+  /* Module 10b: Weather Alert Modal (m) */
+  --msd-alert-modal-width: var(--mobile-alert-modal-width, 86vw);
+  --msd-alert-modal-pad: var(--mobile-alert-modal-pad, 5.5vw);
+  --msd-alert-modal-radius: var(--mobile-alert-modal-radius, 2.6vw);
+  --msd-alert-modal-accent-bar: var(--mobile-alert-modal-accent-bar, 1.4vw);
+  --msd-alert-modal-icon-size: var(--mobile-alert-modal-icon-size, 10vw);
+  --msd-alert-modal-title-size: var(--mobile-alert-modal-title-size, 4.4vw);
+  --msd-alert-modal-body-size: var(--mobile-alert-modal-body-size, 2.8vw);
+  --msd-alert-modal-close-size: var(--mobile-alert-modal-close-size, 4.8vw);
 }
 
 @media (min-width: 1024px) {
@@ -237,10 +247,20 @@
     --msd-watch-sp-below-hero: var(--desktop-watch-sp-below-hero, 0.85vw);
 
     /* Module 10: Spontaneous Weather Banner Popup Cells (d) */
-    --msd-banner-icon-size: var(--desktop-banner-icon-size, 3.6vw);
-    --msd-banner-title-size: var(--desktop-banner-title-size, 1.15vw);
-    --msd-banner-title-kerning: var(--desktop-banner-title-kerning, 0.08vw);
-    --msd-banner-title-sp-above: var(--desktop-banner-title-sp-above, 0.85vw);
+    --msd-banner-icon-size: var(--desktop-banner-icon-size, 3.2vw);
+    --msd-banner-title-size: var(--desktop-banner-title-size, 2.3vw);
+    --msd-banner-title-kerning: var(--desktop-banner-title-kerning, 0.06vw);
+    --msd-banner-title-sp-above: var(--desktop-banner-title-sp-above, 0.7vw);
+
+    /* Module 10b: Weather Alert Modal (d) */
+    --msd-alert-modal-width: var(--desktop-alert-modal-width, 36vw);
+    --msd-alert-modal-pad: var(--desktop-alert-modal-pad, 2.4vw);
+    --msd-alert-modal-radius: var(--desktop-alert-modal-radius, 1.25vw);
+    --msd-alert-modal-accent-bar: var(--desktop-alert-modal-accent-bar, 0.65vw);
+    --msd-alert-modal-icon-size: var(--desktop-alert-modal-icon-size, 4.2vw);
+    --msd-alert-modal-title-size: var(--desktop-alert-modal-title-size, 1.85vw);
+    --msd-alert-modal-body-size: var(--desktop-alert-modal-body-size, 1.05vw);
+    --msd-alert-modal-close-size: var(--desktop-alert-modal-close-size, 1.85vw);
   }
 }
 
@@ -272,6 +292,8 @@
 }
 
 .msd-cell-title {
+  position: relative;
+  z-index: 5;
   display: flex;
   justify-content: center;
   width: 100%;
@@ -896,6 +918,7 @@
 
 .msd-comic-title-wrap {
   position: relative;
+  z-index: 5;
   width: 100%;
   max-width: 100%;
 }
@@ -1793,7 +1816,12 @@
 
 .msd-module-weather-banner {
   background: var(--msd-banner-bg, rgba(180, 28, 28, 0.85));
-  border-color: rgba(255, 255, 255, 0.32);
+  background-clip: padding-box;
+  border-color: var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22));
+}
+
+.msd-cell-weather-banner .msd-cell-title {
+  opacity: var(--msd-banner-cell-title-opacity, var(--msd-cell-title-opacity, 0.55));
 }
 
 .msd-banner-stack {
@@ -1806,8 +1834,8 @@
 }
 
 .msd-banner-icon {
-  width: var(--msd-banner-icon-size, 3.6vw);
-  height: var(--msd-banner-icon-size, 3.6vw);
+  width: var(--msd-banner-icon-size, 3.2vw);
+  height: var(--msd-banner-icon-size, 3.2vw);
   object-fit: contain;
   display: block;
   flex-shrink: 0;
@@ -1820,18 +1848,18 @@
 }
 
 .msd-banner-fa-icon {
-  font-size: calc(var(--msd-banner-icon-size, 3.6vw) * 0.88);
+  font-size: calc(var(--msd-banner-icon-size, 3.2vw) * 0.88);
   line-height: 1;
   color: #ffffff;
   display: block;
 }
 
 .msd-banner-title {
-  margin-top: var(--msd-banner-title-sp-above, 0.85vw);
+  margin-top: var(--msd-banner-title-sp-above, 0.7vw);
   font-family: "bold", sans-serif;
-  font-size: var(--msd-banner-title-size, 1.15vw);
-  letter-spacing: var(--msd-banner-title-kerning, 0.08vw);
-  line-height: 1.2;
+  font-size: var(--msd-banner-title-size, 2.3vw);
+  letter-spacing: var(--msd-banner-title-kerning, 0.06vw);
+  line-height: 1.05;
   color: #ffffff;
   text-transform: uppercase;
   text-align: center;
@@ -1840,4 +1868,127 @@
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
   text-shadow: 0 0.12vw 0.45vw rgba(0, 0, 0, 0.35);
+}
+
+/* Weather 4.0-Style Alert Details Modal (JCV-scaled for MSD m & d) */
+.msd-alert-modal-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.msd-alert-modal-overlay.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.msd-alert-modal-content {
+  position: relative;
+  width: var(--msd-alert-modal-width, 36vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--msd-alert-modal-pad, 2.4vw);
+  border-radius: var(--msd-alert-modal-radius, 1.25vw);
+  border-top: var(--msd-alert-modal-accent-bar, 0.65vw) solid rgba(255, 255, 255, 0.4);
+  background: rgba(16, 18, 24, 0.96);
+  box-shadow: 0 1.4vw 4vw rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+}
+
+.msd-alert-modal-close {
+  position: absolute;
+  top: calc(var(--msd-alert-modal-pad, 2.4vw) * 0.55);
+  right: calc(var(--msd-alert-modal-pad, 2.4vw) * 0.7);
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: var(--msd-alert-modal-close-size, 1.85vw);
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.msd-alert-modal-close:hover {
+  color: #ffffff;
+  transform: scale(1.12);
+}
+
+.msd-alert-modal-icon {
+  width: var(--msd-alert-modal-icon-size, 4.2vw);
+  height: var(--msd-alert-modal-icon-size, 4.2vw);
+  margin: 0 auto calc(var(--msd-alert-modal-pad, 2.4vw) * 0.55) auto;
+}
+
+.msd-alert-modal-icon.is-mask {
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+.msd-alert-modal-icon.is-temp-drop {
+  transform: rotate(180deg);
+}
+
+.msd-alert-modal-icon.is-fa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--msd-alert-modal-icon-size, 4.2vw) * 0.88);
+}
+
+.msd-alert-modal-title {
+  font-family: "bold", sans-serif;
+  font-size: var(--msd-alert-modal-title-size, 1.85vw);
+  line-height: 1.12;
+  letter-spacing: 0.05vw;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.msd-alert-modal-subtitle {
+  margin-top: calc(var(--msd-alert-modal-pad, 2.4vw) * 0.35);
+  font-family: "wide", sans-serif;
+  font-size: calc(var(--msd-alert-modal-body-size, 1.05vw) * 0.85);
+  letter-spacing: 0.14vw;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.msd-alert-modal-body {
+  margin-top: calc(var(--msd-alert-modal-pad, 2.4vw) * 0.75);
+  font-family: "light", sans-serif;
+  font-size: var(--msd-alert-modal-body-size, 1.05vw);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: left;
+}
+
+.msd-alert-modal-body p {
+  margin: 0;
+}
+
+.msd-alert-modal-body p + p {
+  margin-top: calc(var(--msd-alert-modal-body-size, 1.05vw) * 0.72);
+}
+
+.msd-alert-heavy-bullet {
+  font-weight: 700;
 }
