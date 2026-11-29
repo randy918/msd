@@ -76,6 +76,7 @@ export function initWatchVitalsModule({
   statusUrl = DEFAULT_STATUS_URL,
   refreshIntervalMs = 60000,
   barOrientation = 'h',
+  barStyle = 'stacked',
   testMode = false,
   testPayload = null
 } = {}) {
@@ -204,50 +205,112 @@ export function initWatchVitalsModule({
     moduleEl.classList.add('is-loaded');
 
     const rows = buildWatchBarsData(snap);
+    const useStacked = orientation === 'h' && String(barStyle || 'stacked').toLowerCase() === 'stacked';
     if (barsEl) {
-      barsEl.innerHTML = rows
-        .map((r) => {
-          const fillStyle =
-            orientation === 'v'
-              ? `height: ${r.fillPct}%;`
-              : `width: ${r.fillPct}%;`;
-          if (orientation === 'v') {
-            return `
-              <div class="msd-wbar-item is-v is-bar-${r.key}" title="${r.tooltip}">
-                <span class="msd-wbar-pct">${r.valueText}</span>
-                <div class="msd-wbar-track">
-                  <div class="msd-wbar-fill" style="${fillStyle}"></div>
-                </div>
-                <span class="msd-wbar-label">${r.labelV}</span>
+      barsEl.classList.toggle('is-bars-stacked', useStacked);
+      if (useStacked) {
+        const bat   = rows.find((r) => r.key === 'bat');
+        const free  = rows.find((r) => r.key === 'free');
+        const faces = rows.find((r) => r.key === 'faces');
+        const sys   = rows.find((r) => r.key === 'sys');
+
+        const batPctVal = typeof snap.batteryPct === 'number' && !Number.isNaN(snap.batteryPct) ? Math.round(snap.batteryPct) : null;
+        const batWarnCls =
+          batPctVal !== null && batPctVal <= 15
+            ? ' is-warn-red'
+            : batPctVal !== null && batPctVal <= 25
+              ? ' is-warn-yellow'
+              : '';
+
+        const freePctVal = free && free.valueText !== '--' ? free.pct : null;
+        const freeWarnCls =
+          freePctVal !== null && freePctVal <= 8
+            ? ' is-warn-red'
+            : freePctVal !== null && freePctVal <= 15
+              ? ' is-warn-yellow'
+              : '';
+
+        const freeBytesText =
+          typeof snap.storageFreeBytes === 'number' && snap.storageFreeBytes >= 0
+            ? `${compactBytes(snap.storageFreeBytes)} FREE`
+            : free && free.valueText !== '--'
+              ? `${free.valueText} FREE`
+              : '-- FREE';
+
+        const sysW   = sys ? Math.max(0, Math.min(100, sys.fillPct)) : 0;
+        const facesW = faces ? Math.max(0, Math.min(100 - sysW, faces.fillPct)) : 0;
+
+        barsEl.innerHTML = `
+          <div class="msd-wbar-item is-h is-bar-bat${batWarnCls}" title="${bat ? bat.tooltip : 'Watch Battery'}">
+            <div class="msd-wbar-track">
+              <div class="msd-wbar-fill" style="width: ${bat ? bat.fillPct : 0}%;"></div>
+              <div class="msd-wbar-overlay">
+                <span class="msd-wbar-label">BATTERY</span>
               </div>
-            `;
-          }
-          if (r.key === 'bat') {
+            </div>
+            <span class="msd-wbar-pct">${bat ? bat.valueText : '--'}</span>
+          </div>
+          <div class="msd-wbar-storage">
+            <div class="msd-wbar-storage-head">
+              <span class="msd-wbar-storage-title">STORAGE</span>
+              <span class="msd-wbar-storage-free${freeWarnCls}">${freeBytesText}</span>
+            </div>
+            <div class="msd-wbar-storage-track" title="Storage breakdown">
+              <div class="msd-wbar-seg is-seg-sys" style="width: ${sysW}%;" title="${sys ? sys.tooltip : 'System'}"></div>
+              <div class="msd-wbar-seg is-seg-faces" style="width: ${facesW}%;" title="${faces ? faces.tooltip : 'Watchfaces'}"></div>
+            </div>
+            <div class="msd-wbar-storage-legend">
+              <span class="msd-wbar-leg-item" title="${sys ? sys.tooltip : 'System'}"><i class="msd-wbar-dot is-seg-sys"></i>SYS <b>${sys ? sys.valueText : '--'}</b></span>
+              <span class="msd-wbar-leg-item" title="${faces ? faces.tooltip : 'Watchfaces'}"><i class="msd-wbar-dot is-seg-faces"></i>FACES <b>${faces ? faces.valueText : '--'}</b></span>
+              <span class="msd-wbar-leg-item" title="${free ? free.tooltip : 'Free Storage'}"><i class="msd-wbar-dot is-seg-free"></i>FREE <b>${free ? free.valueText : '--'}</b></span>
+            </div>
+          </div>
+        `;
+      } else {
+        barsEl.innerHTML = rows
+          .map((r) => {
+            const fillStyle =
+              orientation === 'v'
+                ? `height: ${r.fillPct}%;`
+                : `width: ${r.fillPct}%;`;
+            if (orientation === 'v') {
+              return `
+                <div class="msd-wbar-item is-v is-bar-${r.key}" title="${r.tooltip}">
+                  <span class="msd-wbar-pct">${r.valueText}</span>
+                  <div class="msd-wbar-track">
+                    <div class="msd-wbar-fill" style="${fillStyle}"></div>
+                  </div>
+                  <span class="msd-wbar-label">${r.labelV}</span>
+                </div>
+              `;
+            }
+            if (r.key === 'bat') {
+              return `
+                <div class="msd-wbar-item is-h is-bar-${r.key}" title="${r.tooltip}">
+                  <div class="msd-wbar-track">
+                    <div class="msd-wbar-fill" style="${fillStyle}"></div>
+                    <div class="msd-wbar-overlay">
+                      <span class="msd-wbar-label">${r.labelH}</span>
+                    </div>
+                  </div>
+                  <span class="msd-wbar-pct">${r.valueText}</span>
+                </div>
+              `;
+            }
             return `
               <div class="msd-wbar-item is-h is-bar-${r.key}" title="${r.tooltip}">
                 <div class="msd-wbar-track">
                   <div class="msd-wbar-fill" style="${fillStyle}"></div>
                   <div class="msd-wbar-overlay">
                     <span class="msd-wbar-label">${r.labelH}</span>
+                    <span class="msd-wbar-pct">${r.valueText}</span>
                   </div>
                 </div>
-                <span class="msd-wbar-pct">${r.valueText}</span>
               </div>
             `;
-          }
-          return `
-            <div class="msd-wbar-item is-h is-bar-${r.key}" title="${r.tooltip}">
-              <div class="msd-wbar-track">
-                <div class="msd-wbar-fill" style="${fillStyle}"></div>
-                <div class="msd-wbar-overlay">
-                  <span class="msd-wbar-label">${r.labelH}</span>
-                  <span class="msd-wbar-pct">${r.valueText}</span>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
+          })
+          .join('');
+      }
     }
 
     // Referential Cell Title ("SYNCED JUST NOW" / "4 MINS AGO")

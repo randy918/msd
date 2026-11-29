@@ -1,0 +1,254 @@
+{
+    "superman|1939": {
+        "id": 773,
+        "name": "Superman",
+        "startYear": "1939",
+        "publisher": "DC Comics"
+    },
+    "fantastic four|1961": {
+        "id": 2045,
+        "name": "Fantastic Four",
+        "startYear": "1961",
+        "publisher": "Marvel"
+    },
+    "incredible hulk|1962": {
+        "id": 6558,
+        "name": "Incredible Hulk",
+        "startYear": "2000",
+        "publisher": "Marvel"
+    },
+    "world's finest comics|1941": {
+        "id": 18006,
+        "name": "World's Finest Comics",
+        "startYear": "1941",
+        "publisher": "DC Comics"
+    },
+    "brave and the bold|1955": {
+        "id": 1683,
+        "name": "The Brave and the Bold",
+        "startYear": "1955",
+        "publisher": "DC Comics"
+    },
+    "x-men|1963": {
+        "id": 2133,
+        "name": "The X-Men",
+        "startYear": "1963",
+        "publisher": "Marvel"
+    },
+    "showcase|1956": {
+        "id": 1770,
+        "name": "Showcase",
+        "startYear": "1956",
+        "publisher": "DC Comics"
+    },
+    "journey into mystery|1952": {
+        "id": 1497,
+        "name": "Journey into Mystery",
+        "startYear": "1952",
+        "publisher": "Marvel"
+    },
+    "amazing spider-man|1963": {
+        "id": 2127,
+        "name": "The Amazing Spider-Man",
+        "startYear": "1963",
+        "publisher": "Marvel"
+    },
+    "action comics|1938": {
+        "id": 18005,
+        "name": "Action Comics",
+        "startYear": "1938",
+        "publisher": "DC Comics"
+    },
+    "thor|1966": {
+        "id": 2294,
+        "name": "Thor",
+        "startYear": "1966",
+        "publisher": "Marvel"
+    },
+    "green lantern|1960": {
+        "id": 2839,
+        "name": "Green Lantern",
+        "startYear": "1960",
+        "publisher": "DC Comics"
+    },
+    "detective comics|1937": {
+        "id": 18058,
+        "name": "Detective Comics",
+        "startYear": "1937",
+        "publisher": "DC Comics"
+    },
+    "the flash|1959": {
+        "id": 1995,
+        "name": "The Flash",
+        "startYear": "1959",
+        "publisher": "DC Comics"
+    },
+    "daredevil|1964": {
+        "id": 2190,
+        "name": "Daredevil",
+        "startYear": "1964",
+        "publisher": "Marvel"
+    },
+    "tales of suspense|1959": {
+        "id": 2007,
+        "name": "Tales of Suspense",
+        "startYear": "1959",
+        "publisher": "Marvel"
+    },
+    "justice league of america|1960": {
+        "id": 2014,
+        "name": "Justice League of America",
+        "startYear": "1960",
+        "publisher": "DC Comics"
+    },
+    "avengers|1963": {
+        "id": 2128,
+        "name": "The Avengers",
+        "startYear": "1963",
+        "publisher": "Marvel"
+    },
+    "batman|1940": {
+        "id": 796,
+        "name": "Batman",
+        "startYear": "1940",
+        "publisher": "DC Comics"
+    },
+    "superman's girl friend, lois lane|1958": {
+        "id": 19245,
+        "name": "Superman's Girl Friend, Lois Lane",
+        "startYear": "1958",
+        "publisher": "DC Comics"
+    },
+    "monsters unleashed!|1973": {
+        "id": 2641,
+        "name": "Monsters Unleashed!",
+        "startYear": "1973",
+        "publisher": "Marvel"
+    },
+    "superman's pal, jimmy olsen|1954": {
+        "id": 19172,
+        "name": "Superman's Pal, Jimmy Olsen",
+        "startYear": "1954",
+        "publisher": "DC Comics"
+    },
+    "tales of the zombie|1973": {
+        "id": 2644,
+        "name": "Tales of the Zombie",
+        "startYear": "1973",
+        "publisher": "Marvel"
+    },
+    "superboy|1949": {
+        "id": 19154,
+        "name": "Superboy",
+        "startYear": "1949",
+        "publisher": "DC Comics"
+    },
+    "adventure comics|1938": {
+        "id": 3105,
+        "name": "Adventure Comics",
+        "startYear": "1938",
+        "publisher": "DC Comics"
+    },
+    "house of mystery|1951": {
+        "id": 19439,
+        "name": "House of Mystery",
+        "startYear": "1951",
+        "publisher": "DC Comics"
+    },
+    "house of secrets|1956": {
+        "id": 1768,
+        "name": "House of Secrets",
+        "startYear": "1956",
+        "publisher": "DC Comics"
+    },
+    "mister miracle|1971": {
+        "id": 2504,
+        "name": "Mister Miracle",
+        "startYear": "1971",
+        "publisher": "DC Comics"
+    },
+    "tales of the unexpected|1956": {
+        "id": 1772,
+        "name": "Tales of the Unexpected",
+        "startYear": "1956",
+        "publisher": "DC Comics"
+    },
+    "limited collectors' edition|1973": {
+        "id": 29993,
+        "name": "Limited Collectors' Edition",
+        "startYear": "1972",
+        "publisher": "DC Comics"
+    },
+    "the superman family|1974": {
+        "id": 2668,
+        "name": "The Superman Family",
+        "startYear": "1974",
+        "publisher": "DC Comics"
+    },
+    "dc 100-page super spectacular|1971": {
+        "id": 2500,
+        "name": "DC 100-Page Super Spectacular",
+        "startYear": "1971",
+        "publisher": "DC Comics"
+    },
+    "dc special|1968": {
+        "id": 2392,
+        "name": "DC Special",
+        "startYear": "1968",
+        "publisher": "DC Comics"
+    },
+    "the new gods|1971": {
+        "id": 2505,
+        "name": "The New Gods",
+        "startYear": "1971",
+        "publisher": "DC Comics"
+    },
+    "80 page giant|1964": {
+        "id": 2175,
+        "name": "80 Page Giant",
+        "startYear": "1964",
+        "publisher": "DC Comics"
+    },
+    "the unexpected|1968": {
+        "id": 2397,
+        "name": "The Unexpected",
+        "startYear": "1968",
+        "publisher": "DC Comics"
+    },
+    "ghosts|1971": {
+        "id": 2503,
+        "name": "Ghosts",
+        "startYear": "1971",
+        "publisher": "DC Comics"
+    },
+    "the forever people|1971": {
+        "id": 2501,
+        "name": "The Forever People",
+        "startYear": "1971",
+        "publisher": "DC Comics"
+    },
+    "marvel tales|1964": {
+        "id": 2293,
+        "name": "Marvel Tales",
+        "startYear": "1966",
+        "publisher": "Marvel"
+    },
+    "marvel collectors' item classics|1965": {
+        "id": 20664,
+        "name": "Marvel Collectors' Item Classics",
+        "startYear": "1965",
+        "publisher": "Marvel"
+    },
+    "marvel's greatest comics|1969": {
+        "id": 20665,
+        "name": "Marvel's Greatest Comics",
+        "startYear": "1969",
+        "publisher": "Marvel"
+    },
+    "marvel triple action|1972": {
+        "id": 2577,
+        "name": "Marvel Triple Action",
+        "startYear": "1972",
+        "publisher": "Marvel"
+    }
+}

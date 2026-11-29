@@ -2032,6 +2032,195 @@
   }
 }
 
+/* Battery & Free Storage warning thresholds (yellow <= 25% / 15%, red <= 15% / 8%) */
+.msd-wbar-item.is-warn-yellow .msd-wbar-fill {
+  background: #facc15;
+}
+
+.msd-wbar-item.is-warn-yellow > .msd-wbar-pct,
+.msd-wbar-storage-free.is-warn-yellow {
+  color: #facc15;
+}
+
+.msd-wbar-item.is-warn-red .msd-wbar-fill {
+  background: #ef4444;
+}
+
+.msd-wbar-item.is-warn-red > .msd-wbar-pct,
+.msd-wbar-storage-free.is-warn-red {
+  color: #ef4444;
+}
+
+/* Option 1 Stacked Mode (MSD_WATCH_BAR_STYLE = 'stacked'): Hero Battery + 1 Segmented Storage Bar */
+.msd-watch-bars.is-bars-stacked {
+  justify-content: center;
+}
+
+.msd-watch-bars.is-bars-stacked .msd-wbar-item.is-h.is-bar-bat {
+  flex: 0 0 38%;
+}
+
+.msd-wbar-storage {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 2.2vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.msd-wbar-storage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.0vw;
+}
+
+.msd-wbar-storage-title {
+  font-family: "wide", sans-serif;
+  font-size: 1.4vw;
+  letter-spacing: 0.14vw;
+  color: rgba(255, 255, 255, 0.56);
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-wbar-storage-free {
+  font-family: "medium", sans-serif;
+  font-weight: 400;
+  font-size: 1.85vw;
+  letter-spacing: 0.05vw;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  transition: color 0.35s ease;
+}
+
+.msd-wbar-storage-track {
+  width: 100%;
+  height: 2.8vw;
+  border-radius: 0.75vw;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.08vw solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+}
+
+.msd-wbar-seg {
+  height: 100%;
+  transition: width 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.msd-wbar-seg.is-seg-sys {
+  background: rgba(148, 163, 184, 0.68);
+}
+
+.msd-wbar-seg.is-seg-faces {
+  background: #38bdf8;
+}
+
+.msd-wbar-seg + .msd-wbar-seg {
+  border-left: 0.12vw solid rgba(0, 0, 0, 0.45);
+}
+
+.msd-wbar-storage-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.15vw;
+}
+
+.msd-wbar-leg-item {
+  display: inline-flex;
+  align-items: center;
+  font-family: "wide", sans-serif;
+  font-size: 1.32vw;
+  letter-spacing: 0.06vw;
+  color: rgba(255, 255, 255, 0.64);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.msd-wbar-leg-item b {
+  font-family: "medium", sans-serif;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.92);
+  margin-left: 0.55vw;
+}
+
+.msd-wbar-dot {
+  display: inline-block;
+  width: 1.05vw;
+  height: 1.05vw;
+  border-radius: 50%;
+  margin-right: 0.55vw;
+  flex-shrink: 0;
+}
+
+.msd-wbar-dot.is-seg-sys {
+  background: rgba(148, 163, 184, 0.85);
+}
+
+.msd-wbar-dot.is-seg-faces {
+  background: #38bdf8;
+}
+
+.msd-wbar-dot.is-seg-free {
+  background: rgba(255, 255, 255, 0.1);
+  border: 0.14vw solid rgba(255, 255, 255, 0.52);
+}
+
+@media (min-width: 1024px) {
+  .msd-wbar-storage {
+    margin-top: 1.0vw;
+  }
+
+  .msd-wbar-storage-head {
+    margin-bottom: 0.48vw;
+  }
+
+  .msd-wbar-storage-title {
+    font-size: 0.66vw;
+    letter-spacing: 0.09vw;
+  }
+
+  .msd-wbar-storage-free {
+    font-size: 0.88vw;
+    letter-spacing: 0.03vw;
+  }
+
+  .msd-wbar-storage-track {
+    height: 1.32vw;
+    border-radius: 0.38vw;
+  }
+
+  .msd-wbar-storage-legend {
+    margin-top: 0.55vw;
+  }
+
+  .msd-wbar-leg-item {
+    font-size: 0.62vw;
+    letter-spacing: 0.04vw;
+  }
+
+  .msd-wbar-leg-item b {
+    margin-left: 0.25vw;
+  }
+
+  .msd-wbar-dot {
+    width: 0.5vw;
+    height: 0.5vw;
+    margin-right: 0.28vw;
+  }
+
+  .msd-wbar-dot.is-seg-free {
+    border-width: 0.07vw;
+  }
+}
+
 .msd-watch-ring-wrap {
   position: absolute;
   top: 50%;
