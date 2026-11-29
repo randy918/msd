@@ -299,6 +299,28 @@
   min-width: 0;
 }
 
+/* Indivisible 2-cell horizontal pair (guarantees two paired cells stay side-by-side on d & m) */
+.msd-cell-pair {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--msd-grid-col-gap);
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Indivisible vertical column stack using CSS subgrid (keeps Movies Hero + AMC 20 vertically adjacent & row-aligned) */
+.msd-cell-stack {
+  grid-column: span 1;
+  grid-row: span 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
 .msd-cell-title {
   position: relative;
   z-index: 5;
