@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12m';
+const VERSION_NUMBER = '12o';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -397,10 +397,10 @@ const MSD_MOVIES_APP_URL              = 'https://randymillerportfolio.com/movies
 const MSD_MOVIE_HERO_ENABLED          = true;                             // EDITABLE: Enable/disable horizontal hero movie cell
 const MSD_MOVIE_HERO_CYCLE_SEC        = 45;                               // EDITABLE: Seconds between hero movie swaps (0 = stay on initial hero)
 const MSD_MOVIE_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
-const DESKTOP_MOVIE_TITLE_LINE_HEIGHT = '1.35';                           // EDITABLE (d): Line-height for 1-to-2-line movie title on desktop
-const DESKTOP_MOVIE_TITLE_MAX_LINES   = '2';                              // EDITABLE (d): Max lines before '...' cutoff (image shortens automatically on 2nd line)
-const MOBILE_MOVIE_TITLE_LINE_HEIGHT  = '1.35';                           // EDITABLE (m): Line-height for 1-to-2-line movie title on mobile
-const MOBILE_MOVIE_TITLE_MAX_LINES    = '2';                              // EDITABLE (m): Max lines before '...' cutoff on mobile
+const DESKTOP_MOVIE_TITLE_LINE_HEIGHT = '1.35';                           // EDITABLE (d): Line-height for 1-to-3-line movie title on desktop
+const DESKTOP_MOVIE_TITLE_MAX_LINES   = '3';                              // EDITABLE (d): Max lines before '...' cutoff (image shortens automatically on 2nd/3rd line)
+const MOBILE_MOVIE_TITLE_LINE_HEIGHT  = '1.35';                           // EDITABLE (m): Line-height for 1-to-3-line movie title on mobile
+const MOBILE_MOVIE_TITLE_MAX_LINES    = '3';                              // EDITABLE (m): Max lines before '...' cutoff on mobile
 const DESKTOP_MOVIE_STREAMER_SP_ABOVE = '1.5vw';                          // EDITABLE (d): Space above streamer badge row underneath title (+/-)
 const MOBILE_MOVIE_STREAMER_SP_ABOVE  = '4.0vw';                          // EDITABLE (m): Space above streamer badge row underneath title (+/-)
 const DESKTOP_MOVIE_STREAMER_SIZE     = '4.2vw';                          // EDITABLE (d): Master streamer badge size (scales box, stroke, radius, gap, logo & slash together)

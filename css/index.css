@@ -1640,7 +1640,7 @@
 .msd-movie-title-incoming {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--msd-movie-title-max-lines, 2);
+  -webkit-line-clamp: var(--msd-movie-title-max-lines, 3);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
