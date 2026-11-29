@@ -340,6 +340,7 @@
   position: relative;
   z-index: 2;
   width: 100%;
+  min-height: 0;
   aspect-ratio: var(--msd-module-aspect-ratio, 16 / 10);
   border-radius: var(--msd-module-radius);
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
@@ -1047,6 +1048,9 @@
 .msd-module-comic-ctrl {
   align-items: stretch;
   justify-content: center;
+  min-height: 0;
+  padding-top: calc(var(--msd-module-pad) * 0.78);
+  padding-bottom: calc(var(--msd-module-pad) * 0.78);
   overflow: visible;
 }
 
