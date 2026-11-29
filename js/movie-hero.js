@@ -393,7 +393,7 @@ export function initMovieHeroModule(config = {}) {
 
       const [backdropUrl, providers] = await Promise.all([
         fetchEnglishHeroBackdrop(item),
-        fetchFlatrateProviders(item)
+        streamersEl ? fetchFlatrateProviders(item) : Promise.resolve([])
       ]);
       if (!backdropUrl) return;
 

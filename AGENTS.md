@@ -46,7 +46,7 @@ These rules establish the core architecture and JCV conventions for all cells an
 - **Wind cells adjacency**: `#msdCellWind` (25+ mph + wind `dir` stem) and any active Wind weather alert banner (`WIND ADVISORY`, `HIGH WIND WARNING`, etc.) always sit **immediately adjacent** to each other right after the VERSION cell.
 - **Comic Cover (`#msdCellComic`)**: Permanently centered on desktop (`>= 1024px`) at **Columns 2–3, Row 2** (`grid-column: 2 / span 2; grid-row: 2 / span ...`).
 - **SkyCam pair (`#msdCellSkycamA` + `#msdCellSkycamB`)**: Kept adjacent (either horizontal `2×1` or vertical `1×2`) by `packMsdDesktopGrid()` in `js/msd.js`, choosing whichever orientation fills the earliest open slot with zero avoidable gaps.
-- **Movies + AMC 20 pair (`#msdCellMovie` + `#msdCellAmc20`)**: Kept adjacent (either vertical `1×3` or horizontal `2×2`) by `packMsdDesktopGrid()` in `js/msd.js`, choosing whichever orientation fills the earliest open slot with zero avoidable gaps.
+- **Movies + AMC 20 pair (`#msdCellMovie` + `#msdCellAmc20`)**: Both strict `1×1` cells kept adjacent (either horizontal `2×1` or vertical `1×2`) by `packMsdDesktopGrid()` in `js/msd.js`, choosing whichever orientation fills the earliest open slot with zero avoidable gaps.
 
 
 

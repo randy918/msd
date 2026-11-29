@@ -1584,13 +1584,45 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 8: MOVIES HERO CELL (16:10 CARD + 2-VERTICAL-CELLS-WORTH TITLE ROOM)
+   MODULE 8: MOVIES HERO CELL (STRICT 1x1 STANDARD CELL — AUTO-SHRINKS IMAGE ON 2-LINE TITLE)
    ═══════════════════════════════════════════════════════════════════════════════ */
 #msdCellMovie {
-  grid-row: span 2;
+  position: relative;
+  display: block;
+}
+
+.msd-movie-cell-sizer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.msd-movie-module-sizer {
+  width: 100%;
+  aspect-ratio: var(--msd-module-aspect-ratio, 16 / 10);
+  box-sizing: border-box;
+}
+
+.msd-movie-cell-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .msd-module-movie {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  height: auto;
   padding: 0;
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
   background-clip: padding-box;
@@ -1599,6 +1631,7 @@
 
 .msd-movie-title-wrap {
   position: relative;
+  flex: 0 0 auto;
   width: 100%;
   max-width: 100%;
 }

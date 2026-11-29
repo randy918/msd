@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12j';
+const VERSION_NUMBER = '12l';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -397,10 +397,10 @@ const MSD_MOVIES_APP_URL              = 'https://randymillerportfolio.com/movies
 const MSD_MOVIE_HERO_ENABLED          = true;                             // EDITABLE: Enable/disable horizontal hero movie cell
 const MSD_MOVIE_HERO_CYCLE_SEC        = 45;                               // EDITABLE: Seconds between hero movie swaps (0 = stay on initial hero)
 const MSD_MOVIE_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
-const DESKTOP_MOVIE_TITLE_LINE_HEIGHT = '1.6';                            // EDITABLE (d): Line-height for multi-line movie title on desktop
-const DESKTOP_MOVIE_TITLE_MAX_LINES   = '8';                              // EDITABLE (d): Max lines before '...' cutoff (fits inside phantom 2nd cell's title floor)
-const MOBILE_MOVIE_TITLE_LINE_HEIGHT  = '1.6';                            // EDITABLE (m): Line-height for multi-line movie title on mobile
-const MOBILE_MOVIE_TITLE_MAX_LINES    = '8';                              // EDITABLE (m): Max lines before '...' cutoff on mobile
+const DESKTOP_MOVIE_TITLE_LINE_HEIGHT = '1.35';                           // EDITABLE (d): Line-height for 1-to-2-line movie title on desktop
+const DESKTOP_MOVIE_TITLE_MAX_LINES   = '2';                              // EDITABLE (d): Max lines before '...' cutoff (image shortens automatically on 2nd line)
+const MOBILE_MOVIE_TITLE_LINE_HEIGHT  = '1.35';                           // EDITABLE (m): Line-height for 1-to-2-line movie title on mobile
+const MOBILE_MOVIE_TITLE_MAX_LINES    = '2';                              // EDITABLE (m): Max lines before '...' cutoff on mobile
 const DESKTOP_MOVIE_STREAMER_SP_ABOVE = '1.5vw';                          // EDITABLE (d): Space above streamer badge row underneath title (+/-)
 const MOBILE_MOVIE_STREAMER_SP_ABOVE  = '4.0vw';                          // EDITABLE (m): Space above streamer badge row underneath title (+/-)
 const DESKTOP_MOVIE_STREAMER_SIZE     = '4.2vw';                          // EDITABLE (d): Master streamer badge size (scales box, stroke, radius, gap, logo & slash together)
@@ -425,10 +425,10 @@ const MSD_AMC20_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDI
 //        - Jenks River:         3890f91647afe95eb5f73e40bb08cfa9
 const MSD_SKYCAM_A_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam A (Osage Casino -> Downtown Tulsa)
 const MSD_SKYCAM_A_UID                = '4889bd6bde9a9c81b8a2afef04535311'; // EDITABLE: WetMet UID for SkyCam A
-const MSD_SKYCAM_A_TITLE              = 'DOWNTOWN A';                     // EDITABLE: Cell title under SkyCam A
-const MSD_SKYCAM_B_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam B (STL Tower -> Downtown Tulsa)
-const MSD_SKYCAM_B_UID                = 'd61adeaf60d1db22f841bff77c8b4c35'; // EDITABLE: WetMet UID for SkyCam B
-const MSD_SKYCAM_B_TITLE              = 'DOWNTOWN B';                     // EDITABLE: Cell title under SkyCam B
+const MSD_SKYCAM_A_TITLE              = 'DOWNTOWN';                       // EDITABLE: Cell title under SkyCam A
+const MSD_SKYCAM_B_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam B (Tulsa International Airport)
+const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // EDITABLE: WetMet UID for SkyCam B (Tulsa Intl. Airport)
+const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cell title under SkyCam B
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
 const MSD_SKYCAM_REFRESH_MIN          = 20;                               // EDITABLE: Auto-reload stream before WetMet's 30-min signed token expires (minutes)
@@ -1796,7 +1796,7 @@ function initMsdDashboard() {
         if (placed.has(el) || !isVisible(el)) continue;
 
         if (el === movieEl && isVisible(amc20El) && !placed.has(amc20El)) {
-          placeAdaptivePair(movieEl, 1, 2, amc20El, 1, 1, true);
+          placeAdaptivePair(movieEl, 1, 1, amc20El, 1, 1, false);
           placed.add(movieEl);
           placed.add(amc20El);
           continue;
@@ -1815,9 +1815,8 @@ function initMsdDashboard() {
           continue; // Placed together with skycamAEl
         }
 
-        const h = el === movieEl ? 2 : 1;
-        const pos = findFirstFit(1, h, 1);
-        placeCell(el, pos.r, pos.c, 1, h);
+        const pos = findFirstFit(1, 1, 1);
+        placeCell(el, pos.r, pos.c, 1, 1);
         placed.add(el);
       }
     } finally {
