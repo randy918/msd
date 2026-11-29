@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12v';
+const VERSION_NUMBER = '12x';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -1797,21 +1797,14 @@ function initMsdDashboard() {
 
       const placed = new Set();
 
-      // 1. Pinned Rulings: VERSION at (Row 1, Col 1), Comic Cover centered at (Rows 2..5, Cols 2..3)
+      // 1. Pinned Ruling: VERSION is ALWAYS permanently locked at (Row 1, Col 1)
       const versionEl = document.getElementById('msdCellVersion');
       if (isVisible(versionEl)) {
         placeCell(versionEl, 1, 1, 1, 1);
         placed.add(versionEl);
       }
 
-      const comicEl = document.getElementById('msdCellComic');
-      if (isVisible(comicEl)) {
-        placeCell(comicEl, 2, 2, 2, COMIC_ROWS);
-        placed.add(comicEl);
-      }
-
-      // 2. Walk remaining visible cells in DOM order, resolving declared adjacency pairs
-      //    (Wind + Wind Banner, Movies + AMC 20, SkyCam A + SkyCam B) adaptively (H or V).
+      const comicEl   = document.getElementById('msdCellComic');
       const movieEl   = document.getElementById('msdCellMovie');
       const amc20El   = document.getElementById('msdCellAmc20');
       const skycamAEl = document.getElementById('msdCellSkycamA');
@@ -1824,10 +1817,10 @@ function initMsdDashboard() {
       };
 
       // Upward-growth anchor placement for expanded 2x2 / 3x3 cameras:
-      // Grows upward from the camera's 1x1 base cell (topRow = baseRow - (span - 1)),
-      // falling back to the nearest non-colliding row only if pinned cells (VERSION/Comic) block it.
+      // Placed BEFORE Comic Cover so the camera ALWAYS grows upward from its clicked 1x1 base cell
+      // (topRow = baseRow - (span - 1)) instead of being pushed below by the Comic Cover.
       const findUpwardAnchoredFit = (el, span) => {
-        const baseRow = parseInt(el.dataset.baseRow || '6', 10) || 6;
+        const baseRow = parseInt(el.dataset.baseRow || '5', 10) || 5;
         const baseCol = parseInt(el.dataset.baseCol || '1', 10) || 1;
         const idealRow = Math.max(1, baseRow - (span - 1));
         const idealCol = Math.max(1, Math.min(COLS - span + 1, baseCol));
@@ -1850,16 +1843,59 @@ function initMsdDashboard() {
         return findFirstFit(span, span, 1);
       };
 
-      // 1b. Place any currently expanded (2x2 or 3x3) live cameras right after pinned cells
-      //     so they grow predictably upward from their clicked base cell.
+      // 2. Place any expanded (2x2 or 3x3) live cameras first so they grow upward predictably.
+      //    General anti-gap rule: when a second 2x2 camera is expanded, snap it into the
+      //    open complementary 2x2 quad beside an existing 2x2 camera (forming a full 4-col
+      //    twin 2x2 row with zero trapped 3-blank quads!).
       const expandedCams = cells
         .filter((el) => !placed.has(el) && isVisible(el) && getCamSpan(el) > 1)
         .sort((a, b) => getCamSpan(b) - getCamSpan(a));
+      const placed2x2Rows = [];
       for (const camEl of expandedCams) {
         const span = getCamSpan(camEl);
-        const pos = findUpwardAnchoredFit(camEl, span);
+        let pos = null;
+        if (span === 2 && placed2x2Rows.length > 0) {
+          for (const row2 of placed2x2Rows) {
+            if (isFree(row2, 3, 2, 2)) {
+              pos = { r: row2, c: 3 };
+              break;
+            }
+            if (isFree(row2, 1, 2, 2)) {
+              pos = { r: row2, c: 1 };
+              break;
+            }
+          }
+        }
+        if (!pos) pos = findUpwardAnchoredFit(camEl, span);
         placeCell(camEl, pos.r, pos.c, span, span);
+        if (span === 2) placed2x2Rows.push(pos.r);
         placed.add(camEl);
+      }
+
+      // 3. Place Comic Cover (2x4) using smart yield priority:
+      //    P1: Centered at (Row 2, Cols 2..3) — permanent default whenever no expanded cam clashes
+      //    P2: Shift right (Row 2, Cols 3..4) or left (Row 2, Cols 1..2) to accommodate 2x2 cam
+      //    P3: Keep centered (Cols 2..3) directly below the expanded cam(s) (e.g. for 3x3)
+      //    P4: First available 2x4 slot anywhere
+      if (isVisible(comicEl)) {
+        let comicPos = null;
+        if (isFree(2, 2, 2, COMIC_ROWS)) {
+          comicPos = { r: 2, c: 2 };
+        } else if (isFree(2, 3, 2, COMIC_ROWS)) {
+          comicPos = { r: 2, c: 3 };
+        } else if (isFree(2, 1, 2, COMIC_ROWS)) {
+          comicPos = { r: 2, c: 1 };
+        } else {
+          for (let r = 3; r < 60; r++) {
+            if (isFree(r, 2, 2, COMIC_ROWS)) {
+              comicPos = { r, c: 2 };
+              break;
+            }
+          }
+        }
+        if (!comicPos) comicPos = findFirstFit(2, COMIC_ROWS, 2);
+        placeCell(comicEl, comicPos.r, comicPos.c, 2, COMIC_ROWS);
+        placed.add(comicEl);
       }
 
       // If one Tulsa SkyCam is expanded and its 1x1 partner isn't placed yet, keep partner adjacent
