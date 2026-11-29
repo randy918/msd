@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12x';
+const VERSION_NUMBER = '13-b';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -1816,18 +1816,43 @@ function initMsdDashboard() {
         return 1;
       };
 
+      // Count remaining 1x1 cells (excluding VERSION, Comic Cover, and expanded cameras) so we
+      // never leave an empty or 1-cell-only row (3-blank horizontal gap) above expanded cameras.
+      const expandedCams = cells
+        .filter((el) => !placed.has(el) && isVisible(el) && getCamSpan(el) > 1)
+        .sort((a, b) => {
+          const spanDiff = getCamSpan(b) - getCamSpan(a);
+          if (spanDiff !== 0) return spanDiff;
+          const rowA = parseInt(a.dataset.baseRow || '5', 10) || 5;
+          const rowB = parseInt(b.dataset.baseRow || '5', 10) || 5;
+          return rowA - rowB;
+        });
+      const expandedCamSet = new Set(expandedCams);
+      const count1x1Other = cells.filter(
+        (el) => !placed.has(el) && isVisible(el) && el !== comicEl && !expandedCamSet.has(el)
+      ).length;
+      const fullTopRows = Math.floor(((isVisible(versionEl) ? 1 : 0) + count1x1Other) / COLS);
+      const maxCompactStartRow = Math.max(2, fullTopRows + 1);
+
       // Upward-growth anchor placement for expanded 2x2 / 3x3 cameras:
       // Placed BEFORE Comic Cover so the camera ALWAYS grows upward from its clicked 1x1 base cell
-      // (topRow = baseRow - (span - 1)) instead of being pushed below by the Comic Cover.
+      // (topRow = baseRow - (span - 1)), clamped to maxCompactStartRow so no 3-blank horizontal
+      // gap can form above it. On a 4-col desktop grid, 2x2 cameras always snap to left half
+      // (Cols 1-2) or right half (Cols 3-4) before ever using the middle (Cols 2-3).
       const findUpwardAnchoredFit = (el, span) => {
         const baseRow = parseInt(el.dataset.baseRow || '5', 10) || 5;
         const baseCol = parseInt(el.dataset.baseCol || '1', 10) || 1;
-        const idealRow = Math.max(1, baseRow - (span - 1));
+        const rawIdealRow = Math.max(1, baseRow - (span - 1));
+        const idealRow = Math.min(rawIdealRow, maxCompactStartRow);
         const idealCol = Math.max(1, Math.min(COLS - span + 1, baseCol));
 
-        const colOrder = [];
-        for (let c = 1; c <= COLS - span + 1; c++) colOrder.push(c);
-        colOrder.sort((a, b) => Math.abs(a - idealCol) - Math.abs(b - idealCol));
+        let colOrder = [];
+        if (span === 2 && COLS === 4) {
+          colOrder = baseCol <= 2 ? [1, 3, 2] : [3, 1, 2];
+        } else {
+          for (let c = 1; c <= COLS - span + 1; c++) colOrder.push(c);
+          colOrder.sort((a, b) => Math.abs(a - idealCol) - Math.abs(b - idealCol));
+        }
 
         const rowOrder = [idealRow];
         for (let delta = 1; delta < 40; delta++) {
@@ -1844,12 +1869,8 @@ function initMsdDashboard() {
       };
 
       // 2. Place any expanded (2x2 or 3x3) live cameras first so they grow upward predictably.
-      //    General anti-gap rule: when a second 2x2 camera is expanded, snap it into the
-      //    open complementary 2x2 quad beside an existing 2x2 camera (forming a full 4-col
-      //    twin 2x2 row with zero trapped 3-blank quads!).
-      const expandedCams = cells
-        .filter((el) => !placed.has(el) && isVisible(el) && getCamSpan(el) > 1)
-        .sort((a, b) => getCamSpan(b) - getCamSpan(a));
+      //    When a second 2x2 camera is expanded, snap it into the open complementary 2x2 quad
+      //    beside an existing 2x2 camera (forming a solid 4-col twin 2x2 wall with zero gaps!).
       const placed2x2Rows = [];
       for (const camEl of expandedCams) {
         const span = getCamSpan(camEl);
@@ -1872,24 +1893,29 @@ function initMsdDashboard() {
         placed.add(camEl);
       }
 
-      // 3. Place Comic Cover (2x4) using smart yield priority:
+      // 3. Place Comic Cover (2x4) using smart anti-gap yield priority:
       //    P1: Centered at (Row 2, Cols 2..3) — permanent default whenever no expanded cam clashes
-      //    P2: Shift right (Row 2, Cols 3..4) or left (Row 2, Cols 1..2) to accommodate 2x2 cam
-      //    P3: Keep centered (Cols 2..3) directly below the expanded cam(s) (e.g. for 3x3)
-      //    P4: First available 2x4 slot anywhere
+      //    P2: Shift right (Row 2, Cols 3..4) or left (Row 2, Cols 1..2) on Row 2
+      //    P3: Scan downward from Row 3+, preferring centered (Cols 2..3) on a row, then left
+      //        (Cols 1..2) or right (Cols 3..4) on that SAME row before dropping lower — so it
+      //        slides straight up into any open 2x4 half beside a 3rd 2x2 camera with zero gaps!
       if (isVisible(comicEl)) {
         let comicPos = null;
-        if (isFree(2, 2, 2, COMIC_ROWS)) {
-          comicPos = { r: 2, c: 2 };
-        } else if (isFree(2, 3, 2, COMIC_ROWS)) {
-          comicPos = { r: 2, c: 3 };
-        } else if (isFree(2, 1, 2, COMIC_ROWS)) {
-          comicPos = { r: 2, c: 1 };
-        } else {
-          for (let r = 3; r < 60; r++) {
-            if (isFree(r, 2, 2, COMIC_ROWS)) {
-              comicPos = { r, c: 2 };
-              break;
+        const row2Cols = [2, 3, 1];
+        for (const c of row2Cols) {
+          if (isFree(2, c, 2, COMIC_ROWS)) {
+            comicPos = { r: 2, c };
+            break;
+          }
+        }
+        if (!comicPos) {
+          const lowerCols = [2, 1, 3];
+          for (let r = 3; r < 60 && !comicPos; r++) {
+            for (const c of lowerCols) {
+              if (isFree(r, c, 2, COMIC_ROWS)) {
+                comicPos = { r, c };
+                break;
+              }
             }
           }
         }
