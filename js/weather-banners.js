@@ -86,6 +86,43 @@ export const WEATHER_BANNER_ICONS = {
   'SOLAR WIND GALE':                  'fa-solid fa-wind'
 };
 
+// Punchy 2-line poster titles inside the colored card so verbose NWS/forecast names
+// never wrap to 3-4 lines or stretch card height (full official name still shows in modal)
+const COMPACT_CARD_TITLES = {
+  'TEMPERATURE DROP & RISE ADVISORY': ['TEMP SWING', 'ADVISORY'],
+  'TEMPERATURE DROP/RISE ADVISORY':   ['TEMP SWING', 'ADVISORY'],
+  'TEMPERATURE DROP ADVISORY':        ['TEMP DROP', 'ADVISORY'],
+  'TEMPERATURE RISE ADVISORY':        ['TEMP RISE', 'ADVISORY'],
+  'GREAT WEATHER ADVISORY':           ['GREAT DAY', 'ADVISORY'],
+  'NICE WEATHER ADVISORY':            ['NICE DAY', 'ADVISORY'],
+  'WINTER WEATHER ADVISORY':          ['WINTER', 'ADVISORY'],
+  'WINTER STORM WARNING':             ['WINTER STORM', 'WARNING'],
+  'SEVERE THUNDERSTORM WARNING':      ['SEVERE STORM', 'WARNING'],
+  'SEVERE THUNDERSTORM WATCH':        ['SEVERE STORM', 'WATCH'],
+  'SPECIAL WEATHER STATEMENT':        ['WEATHER', 'STATEMENT'],
+  'EXTREME HEAT WARNING':             ['EXTREME HEAT', 'WARNING'],
+  'EXTREME HEAT WATCH':               ['EXTREME HEAT', 'WATCH'],
+  'FLASH FLOOD WARNING':              ['FLASH FLOOD', 'WARNING'],
+  'HIGH WIND WARNING':                ['HIGH WIND', 'WARNING'],
+  'DENSE FOG ADVISORY':               ['DENSE FOG', 'ADVISORY'],
+  'SOLAR RADIATION STORM':            ['RADIATION', 'STORM'],
+  'GEOMAGNETIC STORM':                ['GEOMAGNETIC', 'STORM'],
+  'SOLAR WIND GALE':                  ['SOLAR WIND', 'GALE']
+};
+
+function formatCompactCardLines(eventName) {
+  const upper = String(eventName || 'WEATHER ALERT').toUpperCase().trim().replace(/\s+/g, ' ');
+  if (COMPACT_CARD_TITLES[upper]) {
+    return COMPACT_CARD_TITLES[upper];
+  }
+  // Automatically split into 2 balanced lines if possible so card height stays crisp
+  const words = upper.split(' ');
+  if (words.length <= 1) return [upper];
+  if (words.length === 2) return [words[0], words[1]];
+  const last = words[words.length - 1];
+  const firstPart = words.slice(0, -1).join(' ');
+  return [firstPart, last];
+}
 // Weather 4.0 Great/Nice Weather thresholds
 const GREAT_WEATHER_TEMP_MIN = 68;
 const GREAT_WEATHER_TEMP_MAX = 80;
@@ -248,7 +285,7 @@ function openWeatherAlertModal(banner) {
       <button type="button" class="msd-alert-modal-close" aria-label="Close alert details">&times;</button>
       ${iconHtml}
       <div class="msd-alert-modal-title" style="color: ${color};">${titleHtml}</div>
-      ${banner.subtitle ? `<div class="msd-alert-modal-subtitle">${banner.subtitle}</div>` : ''}
+      ${banner.modalSubtitle || banner.subtitle ? `<div class="msd-alert-modal-subtitle">${banner.modalSubtitle || banner.subtitle}</div>` : ''}
       <div class="msd-alert-modal-body">${bodyHtml}</div>
     </div>
   `;
@@ -269,18 +306,67 @@ function openWeatherAlertModal(banner) {
   });
 }
 
-function formatUntilLabel(endUnixSec) {
+const WEEKDAY_NAMES_FULL = [
+  'SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'
+];
+const MONTH_NAMES_SHORT = [
+  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+];
+
+function startOfLocalDayMs(d) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+export function formatBannerTiming(endUnixSec, nowSec = Math.floor(Date.now() / 1000)) {
   if (typeof endUnixSec !== 'number' || Number.isNaN(endUnixSec) || endUnixSec <= 0) {
-    return 'ADVISORY';
+    return {
+      lines: ['ADVISORY'],
+      modalSubtitle: 'ACTIVE ADVISORY'
+    };
   }
-  const d = new Date(endUnixSec * 1000);
-  if (Number.isNaN(d.getTime())) return 'ADVISORY';
-  let h = d.getHours();
-  const m = d.getMinutes();
-  const ampm = h >= 12 ? 'pm' : 'am';
+  const endDate = new Date(endUnixSec * 1000);
+  if (Number.isNaN(endDate.getTime())) {
+    return {
+      lines: ['ADVISORY'],
+      modalSubtitle: 'ACTIVE ADVISORY'
+    };
+  }
+
+  const nowDate = new Date(nowSec * 1000);
+  const dayDiff = Math.round((startOfLocalDayMs(endDate) - startOfLocalDayMs(nowDate)) / 86400000);
+
+  let h = endDate.getHours();
+  const m = endDate.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
   h = h % 12 || 12;
   const timePart = m === 0 ? `${h}${ampm}` : `${h}:${String(m).padStart(2, '0')}${ampm}`;
-  return `Until ${timePart}`;
+  const line1 = `UNTIL ${timePart}`;
+
+  const weekday = WEEKDAY_NAMES_FULL[endDate.getDay()];
+  const monthDay = `${MONTH_NAMES_SHORT[endDate.getMonth()]} ${endDate.getDate()}`;
+
+  if (dayDiff <= 0) {
+    return {
+      lines: [line1],
+      modalSubtitle: `${line1} TODAY`
+    };
+  }
+  if (dayDiff === 1) {
+    return {
+      lines: [line1, 'TOMORROW'],
+      modalSubtitle: `${line1} TOMORROW · ${weekday.slice(0, 3)} ${monthDay}`
+    };
+  }
+  if (dayDiff <= 6) {
+    return {
+      lines: [line1, weekday],
+      modalSubtitle: `${line1} ${weekday} · ${monthDay}`
+    };
+  }
+  return {
+    lines: [line1, monthDay],
+    modalSubtitle: `${line1} · ${weekday.slice(0, 3)} ${monthDay}`
+  };
 }
 
 /**
@@ -300,11 +386,22 @@ export function evaluateLiveWeatherBanners(onecallData) {
     if (seenEvents.has(key)) return;
     seenEvents.add(key);
     const style = resolveBannerStyle(event, raw.color, raw.icon);
-    const untilLabel = raw.untilLabel || formatUntilLabel(raw.end);
+    const timing = Array.isArray(raw.subtitleLines) && raw.subtitleLines.length > 0
+      ? {
+          lines: raw.subtitleLines,
+          modalSubtitle: raw.modalSubtitle || raw.subtitleLines.join(' · ')
+        }
+      : raw.untilLabel
+        ? { lines: [String(raw.untilLabel).toUpperCase()], modalSubtitle: raw.untilLabel }
+        : formatBannerTiming(raw.end, nowSec);
+
     banners.push({
       id: key.replace(/[^A-Z0-9]+/g, '-').toLowerCase(),
       event: key,
-      subtitle: untilLabel,
+      cardLines: formatCompactCardLines(key),
+      subtitleLines: timing.lines,
+      subtitle: timing.lines.join(' '),
+      modalSubtitle: timing.modalSubtitle,
       color: style.color,
       icon: style.icon,
       isTempDrop: style.isTempDrop,
@@ -439,7 +536,8 @@ export function evaluateLiveWeatherBanners(onecallData) {
         pushBanner({
           event: eventTitle,
           sender_name: '24-Hour Forecast Analysis',
-          end: tomorrow.sunset || (nowSec + 86400),
+          subtitleLines: ['TOMORROW'],
+          modalSubtitle: 'TOMORROW FORECAST SHIFT',
           description:
             `Significant day-to-day temperature change expected tomorrow:\n\n` +
             `• Today's Forecast: High ${Math.round(todayHigh)}°F / Low ${Math.round(todayLow)}°F\n` +
@@ -459,34 +557,43 @@ export function evaluateLiveWeatherBanners(onecallData) {
  * Two realistic test examples so you can immediately preview and tune banner cells on MSD.
  */
 function buildTestWeatherBanners() {
+  const now = new Date();
+  const twoDaysOut3pm = Math.floor(
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 15, 0, 0).getTime() / 1000
+  );
+  const today8pm = Math.floor(
+    new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0).getTime() / 1000
+  );
   const samples = [
     {
+      event: 'WIND ADVISORY',
+      end: twoDaysOut3pm,
+      description:
+        'THE NATIONAL WEATHER SERVICE IN TULSA HAS ISSUED A WIND ADVISORY.\n\n' +
+        '* WINDS... South winds 20 to 30 mph with gusts up to 45 mph expected.\n' +
+        '* WHERE... Tulsa, Osage, Rogers, Creek, and Wagoner Counties.\n' +
+        '* IMPACTS... Gusty winds will blow around unsecured outdoor objects.'
+    },
+    {
       event: 'TORNADO WATCH',
-      subtitle: 'Until 8pm',
+      end: today8pm,
       description:
         'THE NATIONAL WEATHER SERVICE HAS ISSUED TORNADO WATCH FOR TULSA, OSAGE, ROGERS, AND WAGONER COUNTIES UNTIL 800 PM CST.\n\n' +
         '* WHAT... Scattered severe thunderstorms capable of producing a few tornadoes, large hail up to ping pong ball size, and damaging wind gusts up to 70 mph.\n' +
         '* WHERE... Tulsa, Broken Arrow, Owasso, Bixby, Jenks, and Sand Springs.\n' +
         '* IMPACTS... Flying debris will be dangerous to those caught without shelter. Review your shelter plan and stay tuned to NWS updates.'
-    },
-    {
-      event: 'NICE WEATHER ADVISORY',
-      subtitle: 'ADVISORY',
-      description:
-        'Current conditions are nice and pleasant:\n' +
-        '• Feels Like: 72°F\n' +
-        '• Humidity: 46%\n' +
-        '• Wind Speed: 8 mph\n' +
-        '• Sky: Partly Cloudy\n\n' +
-        'Comfortable afternoon weather across Tulsa — ideal for getting outside.'
     }
   ];
   return samples.map((s) => {
     const style = resolveBannerStyle(s.event);
+    const timing = formatBannerTiming(s.end);
     return {
       id: `test-${s.event.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
       event: s.event,
-      subtitle: s.subtitle,
+      cardLines: formatCompactCardLines(s.event),
+      subtitleLines: timing.lines,
+      subtitle: timing.lines.join(' '),
+      modalSubtitle: timing.modalSubtitle,
       description: s.description,
       color: style.color,
       icon: style.icon,
@@ -512,7 +619,9 @@ export function initWeatherBannersModule(config = {}) {
 
   function renderBanners(banners) {
     const list = Array.isArray(banners) ? banners : [];
-    const sig = list.map((b) => `${b.id}|${b.event}|${b.subtitle}|${b.color}`).join(';;');
+    const sig = list
+      .map((b) => `${b.id}|${b.event}|${(b.subtitleLines || [b.subtitle]).join('/')}|${b.color}`)
+      .join(';;');
     if (sig === lastSignature) return;
     lastSignature = sig;
 
@@ -520,9 +629,32 @@ export function initWeatherBannersModule(config = {}) {
     gridEl.querySelectorAll('.msd-cell-weather-banner').forEach((el) => el.remove());
 
     list.forEach((banner) => {
+      const subLines = Array.isArray(banner.subtitleLines) && banner.subtitleLines.length > 0
+        ? banner.subtitleLines
+        : [String(banner.subtitle || 'ADVISORY').toUpperCase()];
+      const isTwoLine = subLines.length > 1;
+
       const cell = document.createElement('div');
-      cell.className = 'msd-cell msd-cell-weather-banner';
+      cell.className = `msd-cell msd-cell-weather-banner${isTwoLine ? ' is-two-line-title' : ''}`;
       cell.dataset.bannerId = banner.id;
+
+      // 1) Invisible standard-cell sizer (16:10 card + 1-line title) locks max Y-size to 100.00%
+      //    of a normal row cell; when isTwoLine is true, the real card automatically shortens by
+      //    the exact pixel height of the 2nd title line + gap!
+      const sizer = document.createElement('div');
+      sizer.className = 'msd-banner-cell-sizer';
+      sizer.setAttribute('aria-hidden', 'true');
+      const moduleSizer = document.createElement('div');
+      moduleSizer.className = 'msd-banner-module-sizer';
+      const titleSizer = document.createElement('div');
+      titleSizer.className = 'msd-cell-title';
+      titleSizer.textContent = 'UNTIL';
+      sizer.appendChild(moduleSizer);
+      sizer.appendChild(titleSizer);
+
+      // 2) Real interactive flex column constrained to exact sizer height
+      const bodyCol = document.createElement('div');
+      bodyCol.className = 'msd-banner-cell-body';
 
       const card = document.createElement('section');
       card.className = 'msd-module msd-module-weather-banner';
@@ -554,17 +686,34 @@ export function initWeatherBannersModule(config = {}) {
 
       const title = document.createElement('div');
       title.className = 'msd-banner-title';
-      title.textContent = banner.event;
+      const cardLines = Array.isArray(banner.cardLines) && banner.cardLines.length > 0
+        ? banner.cardLines
+        : formatCompactCardLines(banner.event);
+      cardLines.forEach((lineText) => {
+        const lineSpan = document.createElement('span');
+        lineSpan.className = 'msd-banner-card-line';
+        lineSpan.textContent = lineText;
+        title.appendChild(lineSpan);
+      });
       stack.appendChild(title);
 
       card.appendChild(stack);
 
       const cellTitle = document.createElement('div');
-      cellTitle.className = 'msd-cell-title';
-      cellTitle.textContent = banner.subtitle || 'ADVISORY';
+      cellTitle.className = 'msd-cell-title msd-banner-cell-title';
+      subLines.forEach((lineStr) => {
+        const span = document.createElement('span');
+        const cleanStr = String(lineStr || '').trim();
+        span.className = `msd-banner-subtitle-line${cleanStr.length > 10 ? ' is-long-line' : ''}`;
+        span.textContent = cleanStr;
+        cellTitle.appendChild(span);
+      });
 
-      cell.appendChild(card);
-      cell.appendChild(cellTitle);
+      bodyCol.appendChild(card);
+      bodyCol.appendChild(cellTitle);
+
+      cell.appendChild(sizer);
+      cell.appendChild(bodyCol);
       gridEl.appendChild(cell);
 
       // Smooth opacity fade-in (Rule #5)

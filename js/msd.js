@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '11f';
+const VERSION_NUMBER = '11h';
 const VERSION_DATE   = '2026-11-28';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -419,16 +419,24 @@ const MSD_AMC20_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDI
 
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
 const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
-const MSD_WEATHER_BANNERS_TEST_MODE    = false;                           // EDITABLE: true = show 2 test examples (TORNADO WATCH & NICE WEATHER ADVISORY), false = live only
+const MSD_WEATHER_BANNERS_TEST_MODE    = false;                           // EDITABLE: true = show 2 test examples (multi-day 2-line & same-day 1-line), false = live only
 const MSD_BANNER_CELL_TITLE_OPACITY    = 'var(--msd-cell-title-opacity, 0.55)'; // EDITABLE: Banner referential cell title opacity (matches standard cell titles)
-const DESKTOP_BANNER_ICON_SIZE         = '3.20vw';                        // EDITABLE (d): Banner SVG/FA icon size inside 16:10 cell
-const DESKTOP_BANNER_TITLE_SIZE        = '2.30vw';                        // EDITABLE (d): Banner event title font size inside 16:10 cell (2x)
+const DESKTOP_BANNER_ICON_SIZE         = '3.00vw';                        // EDITABLE (d): Banner SVG/FA icon size inside 1-line-title 16:10 cell
+const DESKTOP_BANNER_TITLE_SIZE        = '2.20vw';                        // EDITABLE (d): Banner event title font size inside 1-line-title 16:10 cell
 const DESKTOP_BANNER_TITLE_KERNING     = '0.06vw';                        // EDITABLE (d): Banner title letter-spacing on desktop
-const DESKTOP_BANNER_TITLE_SP_ABOVE    = '0.70vw';                        // EDITABLE (d): Space between banner icon and title on desktop (+/-)
-const MOBILE_BANNER_ICON_SIZE          = '7.00vw';                        // EDITABLE (m): Banner SVG/FA icon size inside 16:10 cell on mobile
-const MOBILE_BANNER_TITLE_SIZE         = '4.80vw';                        // EDITABLE (m): Banner event title font size inside 16:10 cell on mobile (2x)
+const DESKTOP_BANNER_TITLE_SP_ABOVE    = '0.65vw';                        // EDITABLE (d): Space between banner icon and title on desktop (+/-)
+const DESKTOP_BANNER_SHORT_ICON_SIZE   = '2.50vw';                        // EDITABLE (d): Icon size when card Y-height shortens for a 2-line title underneath
+const DESKTOP_BANNER_SHORT_TITLE_SIZE  = '1.90vw';                        // EDITABLE (d): Event title size when card Y-height shortens for a 2-line title underneath
+const DESKTOP_BANNER_SHORT_SP_ABOVE    = '0.45vw';                        // EDITABLE (d): Space between icon & title in shortened 2-line-title card (+/-)
+const DESKTOP_BANNER_SUBTITLE_LINE_SP  = '0.65vw';                        // EDITABLE (d): +/- margin between Line 1 ('UNTIL 3PM') & Line 2 ('SUNDAY') underneath card
+const MOBILE_BANNER_ICON_SIZE          = '6.60vw';                        // EDITABLE (m): Banner SVG/FA icon size inside 1-line-title 16:10 cell on mobile
+const MOBILE_BANNER_TITLE_SIZE         = '4.55vw';                        // EDITABLE (m): Banner event title font size inside 1-line-title 16:10 cell on mobile
 const MOBILE_BANNER_TITLE_KERNING      = '0.12vw';                        // EDITABLE (m): Banner title letter-spacing on mobile
-const MOBILE_BANNER_TITLE_SP_ABOVE     = '1.50vw';                        // EDITABLE (m): Space between banner icon and title on mobile (+/-)
+const MOBILE_BANNER_TITLE_SP_ABOVE     = '1.40vw';                        // EDITABLE (m): Space between banner icon and title on mobile (+/-)
+const MOBILE_BANNER_SHORT_ICON_SIZE    = '5.40vw';                        // EDITABLE (m): Icon size when card Y-height shortens for a 2-line title on mobile
+const MOBILE_BANNER_SHORT_TITLE_SIZE   = '3.95vw';                        // EDITABLE (m): Event title size when card Y-height shortens for a 2-line title on mobile
+const MOBILE_BANNER_SHORT_SP_ABOVE     = '0.95vw';                        // EDITABLE (m): Space between icon & title in shortened card on mobile (+/-)
+const MOBILE_BANNER_SUBTITLE_LINE_SP   = '1.15vw';                        // EDITABLE (m): +/- margin between Line 1 & Line 2 underneath card on mobile
 
 // 13b. Weather Alert Banner Modal (Weather 4.0 Design, Scaled for MSD m & d) (JCV)
 const DESKTOP_ALERT_MODAL_WIDTH        = '36vw';                          // EDITABLE (d): Modal card width on desktop
@@ -799,10 +807,18 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-banner-title-size',           DESKTOP_BANNER_TITLE_SIZE);
   root.setProperty('--desktop-banner-title-kerning',        DESKTOP_BANNER_TITLE_KERNING);
   root.setProperty('--desktop-banner-title-sp-above',       DESKTOP_BANNER_TITLE_SP_ABOVE);
+  root.setProperty('--desktop-banner-short-icon-size',      DESKTOP_BANNER_SHORT_ICON_SIZE);
+  root.setProperty('--desktop-banner-short-title-size',     DESKTOP_BANNER_SHORT_TITLE_SIZE);
+  root.setProperty('--desktop-banner-short-sp-above',       DESKTOP_BANNER_SHORT_SP_ABOVE);
+  root.setProperty('--desktop-banner-subtitle-line-sp',     DESKTOP_BANNER_SUBTITLE_LINE_SP);
   root.setProperty('--mobile-banner-icon-size',             MOBILE_BANNER_ICON_SIZE);
   root.setProperty('--mobile-banner-title-size',            MOBILE_BANNER_TITLE_SIZE);
   root.setProperty('--mobile-banner-title-kerning',         MOBILE_BANNER_TITLE_KERNING);
   root.setProperty('--mobile-banner-title-sp-above',        MOBILE_BANNER_TITLE_SP_ABOVE);
+  root.setProperty('--mobile-banner-short-icon-size',       MOBILE_BANNER_SHORT_ICON_SIZE);
+  root.setProperty('--mobile-banner-short-title-size',      MOBILE_BANNER_SHORT_TITLE_SIZE);
+  root.setProperty('--mobile-banner-short-sp-above',        MOBILE_BANNER_SHORT_SP_ABOVE);
+  root.setProperty('--mobile-banner-subtitle-line-sp',      MOBILE_BANNER_SUBTITLE_LINE_SP);
 
   // Module 9b: Weather Alert Modal (m & d)
   root.setProperty('--desktop-alert-modal-width',           DESKTOP_ALERT_MODAL_WIDTH);
