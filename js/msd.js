@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12e';
+const VERSION_NUMBER = '12f';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -478,6 +478,7 @@ const MSD_WATCH_ENABLED               = true;                             // EDI
 const MSD_WATCH_STATUS_URL            = 'https://randymillerportfolio.com/api/watch-status.php'; // EDITABLE: GoDaddy watch telemetry JSON endpoint
 const MSD_WATCH_REFRESH_SEC           = 60;                               // EDITABLE: Poll interval (seconds) for live watch storage, RAM & battery
 const MSD_WATCH_TEST_MODE             = false;                            // EDITABLE: Set true to preview sample Active Max numbers anytime; false for live GoDaddy
+const MSD_WATCH_BAR_ORIENTATION       = 'h';                              // EDITABLE: 'h' = horizontal lengthened bars, 'v' = vertical bars
 const MSD_WATCH_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_WATCH_RING_TILT_DEG         = '12deg';                          // EDITABLE: +12° CW battery start tilt matching face-3a on wrist ('0deg' = straight 12 o'clock)
 const MSD_WATCH_RING_OPACITY          = '0.72';                           // EDITABLE: Centered circular battery backdrop opacity (o)
@@ -1779,11 +1780,12 @@ function initMsdDashboard() {
     titleAnimDurationMs: MSD_MOVIE_TITLE_ANIM_MS
   });
 
-  // Module 9: Amazfit Active Max Live Storage, RAM & Battery Cell
+  // Module 9: Amazfit Active Max Live Storage & Battery Bars Cell
   initWatchVitalsModule({
     enabled: MSD_WATCH_ENABLED,
     statusUrl: MSD_WATCH_STATUS_URL,
     refreshIntervalMs: MSD_WATCH_REFRESH_SEC * 1000,
+    barOrientation: MSD_WATCH_BAR_ORIENTATION,
     testMode: MSD_WATCH_TEST_MODE,
     testPayload: {
       batteryPct: 84,

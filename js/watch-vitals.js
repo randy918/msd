@@ -75,18 +75,14 @@ export function initWatchVitalsModule({
   enabled = true,
   statusUrl = DEFAULT_STATUS_URL,
   refreshIntervalMs = 60000,
+  barOrientation = 'h',
   testMode = false,
   testPayload = null
 } = {}) {
-  const cellEl      = document.getElementById('msdCellWatch');
-  const moduleEl    = document.getElementById('msdModuleWatch');
-  const ringWrapEl  = document.getElementById('msdWatchRingWrap');
-  const ringArcEl   = document.getElementById('msdWatchRingArc');
-  const eyebrowEl   = document.getElementById('msdWatchEyebrow');
-  const valEl       = document.getElementById('msdWatchStorageVal');
-  const unitEl      = document.getElementById('msdWatchStorageUnit');
-  const ramLineEl   = document.getElementById('msdWatchRamLine');
-  const titleEl     = document.getElementById('msdWatchTitle');
+  const cellEl   = document.getElementById('msdCellWatch');
+  const moduleEl = document.getElementById('msdModuleWatch');
+  const barsEl   = document.getElementById('msdWatchBars');
+  const titleEl  = document.getElementById('msdWatchTitle');
 
   if (!cellEl || !moduleEl) return null;
 
@@ -95,9 +91,10 @@ export function initWatchVitalsModule({
     return null;
   }
 
-  if (ringArcEl) {
-    ringArcEl.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
-    ringArcEl.style.strokeDashoffset = `${RING_CIRCUMFERENCE}`;
+  const orientation = String(barOrientation || 'h').toLowerCase() === 'v' ? 'v' : 'h';
+  if (barsEl) {
+    barsEl.classList.toggle('is-bars-h', orientation === 'h');
+    barsEl.classList.toggle('is-bars-v', orientation === 'v');
   }
 
   let latestSnapshot = null;
@@ -116,13 +113,85 @@ export function initWatchVitalsModule({
     return 0;
   }
 
+  function compactBytes(bytes) {
+    const sp = formatBytesSplit(bytes);
+    if (!sp) return '';
+    return `${sp.value}${sp.unit[0]}`;
+  }
+
+  function buildWatchBarsData(snap) {
+    const batPct =
+      typeof snap.batteryPct === 'number' && !Number.isNaN(snap.batteryPct)
+        ? Math.max(0, Math.min(100, Math.round(snap.batteryPct)))
+        : null;
+
+    const total = typeof snap.storageTotalBytes === 'number' && snap.storageTotalBytes > 0 ? snap.storageTotalBytes : null;
+    const free  = typeof snap.storageFreeBytes === 'number' && snap.storageFreeBytes >= 0 ? snap.storageFreeBytes : null;
+    const wf    = typeof snap.watchfaceBytes === 'number' && snap.watchfaceBytes >= 0 ? snap.watchfaceBytes : null;
+    const sysExplicit = typeof snap.systemBytes === 'number' && snap.systemBytes >= 0 ? snap.systemBytes : null;
+    const apps  = typeof snap.appBytes === 'number' && snap.appBytes >= 0 ? snap.appBytes : 0;
+    const music = typeof snap.musicBytes === 'number' && snap.musicBytes >= 0 ? snap.musicBytes : 0;
+
+    const freePct = total && free !== null ? Math.max(0, Math.min(100, Math.round((free / total) * 100))) : null;
+    const wfPctRaw = total && wf !== null ? (wf / total) * 100 : null;
+    const wfPct = wfPctRaw !== null ? Math.max(0, Math.min(100, Math.round(wfPctRaw))) : null;
+
+    let sysBytes = null;
+    if (total && free !== null) {
+      const usedExcludingWf = Math.max(0, total - free - (wf || 0));
+      sysBytes = sysExplicit !== null ? Math.max(sysExplicit + apps + music, usedExcludingWf) : usedExcludingWf;
+    } else if (sysExplicit !== null) {
+      sysBytes = sysExplicit + apps + music;
+    }
+    const sysPct = total && sysBytes !== null ? Math.max(0, Math.min(100, Math.round((sysBytes / total) * 100))) : null;
+
+    const rows = [
+      {
+        key: 'bat',
+        labelH: 'BATTERY',
+        labelV: 'BAT',
+        pct: batPct !== null ? batPct : 0,
+        fillPct: batPct !== null ? batPct : 0,
+        valueText: batPct !== null ? `${batPct}%` : '--',
+        tooltip: batPct !== null ? `Watch Battery: ${batPct}%` : 'Watch Battery'
+      },
+      {
+        key: 'free',
+        labelH: free !== null ? `FREE · ${compactBytes(free)}` : 'FREE',
+        labelV: 'FREE',
+        pct: freePct !== null ? freePct : 0,
+        fillPct: freePct !== null ? freePct : 0,
+        valueText: freePct !== null ? `${freePct}%` : '--',
+        tooltip: free !== null && total ? `Free Storage: ${compactBytes(free)} of ${compactBytes(total)} (${freePct}%)` : 'Free Storage'
+      },
+      {
+        key: 'faces',
+        labelH: wf !== null ? `FACES · ${compactBytes(wf)}` : 'FACES',
+        labelV: 'FACE',
+        pct: wfPct !== null ? wfPct : 0,
+        fillPct: wfPctRaw !== null && wf > 0 ? Math.max(4, Math.min(100, wfPctRaw)) : 0,
+        valueText: wfPct !== null ? `${wfPct}%` : '--',
+        tooltip: wf !== null && total ? `Watchfaces: ${compactBytes(wf)} (${wfPct}% of ${compactBytes(total)})` : 'Watchfaces'
+      },
+      {
+        key: 'sys',
+        labelH: sysBytes !== null ? `SYS · ${compactBytes(sysBytes)}` : 'SYSTEM',
+        labelV: 'SYS',
+        pct: sysPct !== null ? sysPct : 0,
+        fillPct: sysPct !== null ? sysPct : 0,
+        valueText: sysPct !== null ? `${sysPct}%` : '--',
+        tooltip: sysBytes !== null && total ? `System, Maps & Apps: ${compactBytes(sysBytes)} (${sysPct}% of ${compactBytes(total)})` : 'System & Maps'
+      }
+    ];
+    return rows;
+  }
+
   function renderSnapshot(snap) {
     if (!snap || !snap.hasData) {
       moduleEl.classList.add('is-waiting');
-      if (eyebrowEl) eyebrowEl.textContent = 'ZEPP ECO SYNC';
-      if (valEl) valEl.textContent = 'READY';
-      if (unitEl) unitEl.textContent = '';
-      if (ramLineEl) ramLineEl.textContent = 'AWAITING FIRST SYNC';
+      if (barsEl) {
+        barsEl.innerHTML = `<div class="msd-watch-waiting">AWAITING SYNC</div>`;
+      }
       if (titleEl) {
         titleEl.textContent = 'ACTIVE MAX';
         titleEl.classList.remove('is-today');
@@ -134,52 +203,41 @@ export function initWatchVitalsModule({
     moduleEl.classList.remove('is-waiting');
     moduleEl.classList.add('is-loaded');
 
-    // 1. Battery Ring + Top Eyebrow ("84% BAT · FACES 21 MB")
-    const batPct =
-      typeof snap.batteryPct === 'number' && !Number.isNaN(snap.batteryPct)
-        ? Math.max(0, Math.min(100, Math.round(snap.batteryPct)))
-        : null;
-
-    if (ringWrapEl && ringArcEl && batPct !== null) {
-      const offset = RING_CIRCUMFERENCE * (1 - batPct / 100);
-      ringArcEl.style.strokeDashoffset = `${offset}`;
-      ringWrapEl.classList.add('is-loaded');
+    const rows = buildWatchBarsData(snap);
+    if (barsEl) {
+      barsEl.innerHTML = rows
+        .map((r) => {
+          const fillStyle =
+            orientation === 'v'
+              ? `height: ${r.fillPct}%;`
+              : `width: ${r.fillPct}%;`;
+          if (orientation === 'v') {
+            return `
+              <div class="msd-wbar-item is-v is-bar-${r.key}" title="${r.tooltip}">
+                <span class="msd-wbar-pct">${r.valueText}</span>
+                <div class="msd-wbar-track">
+                  <div class="msd-wbar-fill" style="${fillStyle}"></div>
+                </div>
+                <span class="msd-wbar-label">${r.labelV}</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="msd-wbar-item is-h is-bar-${r.key}" title="${r.tooltip}">
+              <div class="msd-wbar-track">
+                <div class="msd-wbar-fill" style="${fillStyle}"></div>
+                <div class="msd-wbar-overlay">
+                  <span class="msd-wbar-label">${r.labelH}</span>
+                  <span class="msd-wbar-pct">${r.valueText}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
     }
 
-    const wfSplit = formatBytesSplit(snap.watchfaceBytes);
-    const batPart = batPct !== null ? `${batPct}% BAT` : 'ACTIVE MAX';
-    const wfPart  = wfSplit ? `FACES ${wfSplit.value} ${wfSplit.unit}` : null;
-    if (eyebrowEl) {
-      eyebrowEl.textContent = wfPart ? `${batPart} · ${wfPart}` : batPart;
-    }
-
-    // 2. Hero Free Storage ("24.8" + "GB FREE")
-    const freeDisk = formatBytesSplit(snap.storageFreeBytes);
-    if (freeDisk) {
-      if (valEl) valEl.textContent = freeDisk.value;
-      if (unitEl) unitEl.textContent = `${freeDisk.unit} FREE`;
-    } else if (batPct !== null) {
-      if (valEl) valEl.textContent = `${batPct}%`;
-      if (unitEl) unitEl.textContent = 'BATTERY';
-    } else {
-      if (valEl) valEl.textContent = 'SYNCED';
-      if (unitEl) unitEl.textContent = '';
-    }
-
-    // 3. Bottom RAM Line ("RAM 4.2 MB FREE", or Total Disk fallback if RAM unavailable)
-    const freeRam   = formatBytesSplit(snap.ramFreeBytes);
-    const totalDisk = formatBytesSplit(snap.storageTotalBytes);
-    if (ramLineEl) {
-      if (freeRam) {
-        ramLineEl.textContent = `RAM ${freeRam.value} ${freeRam.unit} FREE`;
-      } else if (freeDisk && totalDisk) {
-        ramLineEl.textContent = `OF ${totalDisk.value} ${totalDisk.unit} STORAGE`;
-      } else {
-        ramLineEl.textContent = 'ZEPP ECO SYNC';
-      }
-    }
-
-    // 4. Referential Cell Title ("SYNCED JUST NOW" / "4 MINS AGO")
+    // Referential Cell Title ("SYNCED JUST NOW" / "4 MINS AGO")
     if (titleEl) {
       const ageSec = computeLiveAgeSec(snap);
       const { text, isFresh } = formatSyncAgeLabel(ageSec);
