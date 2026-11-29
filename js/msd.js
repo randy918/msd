@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '13-e';
+const VERSION_NUMBER = '13-h';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -1950,6 +1950,47 @@ function initMsdDashboard() {
       if (placed.has(skycamAEl) && !placed.has(skycamBEl)) placePartnerAdjacent(skycamAEl, skycamBEl);
       if (placed.has(skycamBEl) && !placed.has(skycamAEl)) placePartnerAdjacent(skycamBEl, skycamAEl);
 
+      // 3b. High-Priority Side-Caption Lock for Comic Controller (#msdCellComicCtrl):
+      //     Whenever Comic Cover shifts below Row 2 (e.g. under a 3x3 or twin 2x2 cameras),
+      //     place #msdCellComicCtrl directly to the RIGHT or LEFT of Comic Cover BEFORE
+      //     loose 1x1 cells fill the top — preferring the side column that is open above it
+      //     (so it clusters cleanly under the single-cell column, e.g. Col 4 beside a 3x3 cam).
+      const comicCtrlEl = document.getElementById('msdCellComicCtrl');
+      if (isVisible(comicEl) && isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
+        const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
+        const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
+        if (comicR > 2) {
+          let sidePos = null;
+          for (let r = comicR; r < comicR + COMIC_ROWS && !sidePos; r++) {
+            const rightC = comicC + 2;
+            const leftC  = comicC - 1;
+            const canR = rightC <= COLS && isFree(r, rightC, 1, 1);
+            const canL = leftC >= 1 && isFree(r, leftC, 1, 1);
+            if (canR && canL) {
+              // Prefer the side whose column above (r - 1) is NOT occupied by a wide expanded cam,
+              // so COMICS clusters right underneath the single-cell column (e.g. Col 4 under Watch/SkyCams)
+              const rightOpenAbove = !occ.has(`${r - 1},${rightC}`);
+              const leftOpenAbove  = !occ.has(`${r - 1},${leftC}`);
+              if (rightOpenAbove && !leftOpenAbove) {
+                sidePos = { r, c: rightC };
+              } else if (leftOpenAbove && !rightOpenAbove) {
+                sidePos = { r, c: leftC };
+              } else {
+                sidePos = { r, c: rightC };
+              }
+            } else if (canR) {
+              sidePos = { r, c: rightC };
+            } else if (canL) {
+              sidePos = { r, c: leftC };
+            }
+          }
+          if (sidePos) {
+            placeCell(comicCtrlEl, sidePos.r, sidePos.c, 1, 1);
+            placed.add(comicCtrlEl);
+          }
+        }
+      }
+
       const loose1x1Placements = [];
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
@@ -2010,11 +2051,8 @@ function initMsdDashboard() {
       }
 
       // 5. Comic Controller Affinity Pass (Desktop only — mobile may place above/below):
-      //    Treat #msdCellComicCtrl as a side caption to #msdCellComic — always positioned
-      //    strictly to the LEFT or RIGHT of the Comic Cover (never above or below on desktop).
-      //    If separated (or only above/below), swap cleanly (1x1 <-> 1x1, zero new gaps) with
-      //    a loose 1x1 cell nestled to the left or right of the Comic Cover.
-      const comicCtrlEl = document.getElementById('msdCellComicCtrl');
+      //    Fallback safety net if Comic Cover is on Row 2 and #msdCellComicCtrl ended up
+      //    separated from it — swap cleanly (1x1 <-> 1x1) with a loose 1x1 cell flanking it.
       if (isVisible(comicEl) && isVisible(comicCtrlEl)) {
         const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
         const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;

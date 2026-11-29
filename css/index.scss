@@ -374,10 +374,12 @@
   transform-origin: center top;
 }
 
-#msdNatureTitle {
+#msdNatureTitle.is-fit-s3 {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-box-trim: normal;
+  line-height: 1.15;
 }
 
 .msd-cell-title.is-resettable {
