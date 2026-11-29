@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '13-j';
+const VERSION_NUMBER = '13-l';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -431,7 +431,7 @@ const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // E
 const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cell title under SkyCam B
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
-const MSD_SKYCAM_REFRESH_MIN          = 20;                               // EDITABLE: Auto-reload stream before WetMet's 30-min signed token expires (minutes)
+const MSD_SKYCAM_REFRESH_MIN          = 4.2;                              // EDITABLE: Auto-reload stream before WetMet's ~5-min player auto-pause cutoff (minutes)
 const MSD_SKYCAM_WAKE_STALE_MIN       = 3;                                // EDITABLE: Reload stream on tab wake/return if older than N minutes
 
 // 11d. Module #13: Live Worldwide Street Cam (Deep Shuffled Pool — Click Image for 2x2, Title for Next City) (JCV)
@@ -2316,7 +2316,7 @@ function initMsdDashboard() {
   // Modules 11 & 12: Live Downtown Tulsa SkyCams (NewsOn6 / WetMet HD Streams)
   // WetMet signs each HLS stream token for 30 minutes (validminutes=30), so we proactively
   // refresh every 20 min while awake and unload completely when unfocused/idle.
-  const mountSkycamCell = ({ enabled, cellId, frameId, titleId, uid, titleText }) => {
+  const mountSkycamCell = ({ enabled, cellId, frameId, titleId, uid, titleText, refreshStaggerMs = 0 }) => {
     const cellEl = document.getElementById(cellId);
     const moduleEl = cellEl?.querySelector('.msd-module');
     const frameEl = document.getElementById(frameId);
@@ -2362,11 +2362,24 @@ function initMsdDashboard() {
     }
 
     if (MSD_SKYCAM_REFRESH_MIN > 0) {
-      setInterval(() => {
-        if (!camsSleeping && document.visibilityState === 'visible') {
-          reloadStream();
-        }
-      }, MSD_SKYCAM_REFRESH_MIN * 60 * 1000);
+      const intervalMs = MSD_SKYCAM_REFRESH_MIN * 60 * 1000;
+      const startRefreshLoop = () => {
+        setInterval(() => {
+          if (!camsSleeping && document.visibilityState === 'visible') {
+            reloadStream();
+          }
+        }, intervalMs);
+      };
+      if (refreshStaggerMs > 0) {
+        setTimeout(() => {
+          if (!camsSleeping && document.visibilityState === 'visible') {
+            reloadStream();
+          }
+          startRefreshLoop();
+        }, Math.max(1000, intervalMs - refreshStaggerMs));
+      } else {
+        startRefreshLoop();
+      }
     }
 
     window.addEventListener('online', () => {
@@ -2397,7 +2410,8 @@ function initMsdDashboard() {
     frameId: 'msdSkycamBFrame',
     titleId: 'msdSkycamBTitle',
     uid: MSD_SKYCAM_B_UID,
-    titleText: MSD_SKYCAM_B_TITLE
+    titleText: MSD_SKYCAM_B_TITLE,
+    refreshStaggerMs: 12000
   });
 
   // Independent single-click cycle for all 3 live camera cells:
