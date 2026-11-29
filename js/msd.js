@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '13-h';
+const VERSION_NUMBER = '13-j';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2461,11 +2461,38 @@ function initMsdDashboard() {
       .join(' ');
   };
 
+  const observedTitleCells = new WeakSet();
+  const titleFitResizeObserver =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            const cell = entry.target;
+            const w = Math.round(cell.getBoundingClientRect().width);
+            if (w <= 0 || String(w) === cell.dataset.lastTitleFitW) continue;
+            cell.dataset.lastTitleFitW = String(w);
+            cell.querySelectorAll('.msd-cell-title[data-raw-title]').forEach((titleEl) => {
+              const ml = parseInt(titleEl.dataset.fitMaxLines || '1', 10) || 1;
+              fitCellTitleEscalation(titleEl, { maxLines: ml, rawText: titleEl.dataset.rawTitle });
+            });
+          }
+        })
+      : null;
+
   const fitCellTitleEscalation = (el, { maxLines = 1, rawText = null } = {}) => {
     if (!el) return;
     const baseText = rawText !== null ? String(rawText) : (el.dataset.rawTitle || el.textContent || '');
     el.dataset.rawTitle = baseText;
     el.dataset.fitMaxLines = String(maxLines);
+
+    // Observe the parent .msd-cell so ANY width change (1x1 -> 2x2 -> 3x3 -> 1x1,
+    // grid reflow, or viewport resize) automatically re-evaluates title fitting
+    // without risking a ResizeObserver loop from .is-fit-s3's width: 125%.
+    const parentCell = el.closest('.msd-cell') || el.parentElement;
+    if (titleFitResizeObserver && parentCell && !observedTitleCells.has(parentCell)) {
+      observedTitleCells.add(parentCell);
+      parentCell.dataset.lastTitleFitW = String(Math.round(parentCell.getBoundingClientRect().width));
+      titleFitResizeObserver.observe(parentCell);
+    }
 
     el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3');
     el.textContent = baseText;
@@ -2497,16 +2524,21 @@ function initMsdDashboard() {
     el.classList.add('is-fit-s3');
   };
 
-  if (typeof window !== 'undefined') {
-    window.msdFitCellTitle = fitCellTitleEscalation;
-  }
-
-  window.addEventListener('resize', () => {
+  const refitAllCellTitles = () => {
     document.querySelectorAll('.msd-cell-title[data-raw-title]').forEach((el) => {
       const ml = parseInt(el.dataset.fitMaxLines || '1', 10) || 1;
       fitCellTitleEscalation(el, { maxLines: ml, rawText: el.dataset.rawTitle });
     });
-  });
+  };
+
+  if (typeof window !== 'undefined') {
+    window.msdFitCellTitle = fitCellTitleEscalation;
+  }
+
+  window.addEventListener('resize', refitAllCellTitles);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(refitAllCellTitles).catch(() => {});
+  }
 
   // Module 13: Live Worldwide Street Cam (Deep Shuffled Pool — random start, auto-hop, click title for next city)
   const initNatureCamCell = async () => {
