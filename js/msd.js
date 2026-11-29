@@ -348,6 +348,7 @@ const MSD_COMIC_GLOW_BLEND_MODE      = 'lighten';                        // EDIT
 const DESKTOP_COMIC_GLOW_BLUR        = '3.0vw';                          // EDITABLE (d): External BlowGlow blur radius on desktop
 const DESKTOP_COMIC_GLOW_OPACITY     = '0.85';                           // EDITABLE (d): External BlowGlow opacity on desktop
 const DESKTOP_COMIC_TITLE_LINE_HEIGHT = '1.6';                           // EDITABLE (d): Line-height for 2-line comic cell title on desktop
+const DESKTOP_COMIC_ROW_SPAN          = '4';                             // EDITABLE (d): Exact standard cell-row height of centered comic cover (2 wide x 4 tall)
 const MOBILE_COMIC_GLOW_BLUR         = '4.5vw';                          // EDITABLE (m): External BlowGlow blur radius on mobile
 const MOBILE_COMIC_GLOW_OPACITY      = '0.85';                           // EDITABLE (m): External BlowGlow opacity on mobile
 const MOBILE_COMIC_TITLE_LINE_HEIGHT = '1.6';                            // EDITABLE (m): Line-height for 2-line comic cell title on mobile
@@ -430,6 +431,8 @@ const MSD_SKYCAM_B_UID                = 'd61adeaf60d1db22f841bff77c8b4c35'; // E
 const MSD_SKYCAM_B_TITLE              = 'DOWNTOWN B';                     // EDITABLE: Cell title under SkyCam B
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
+const MSD_SKYCAM_REFRESH_MIN          = 20;                               // EDITABLE: Auto-reload stream before WetMet's 30-min signed token expires (minutes)
+const MSD_SKYCAM_WAKE_STALE_MIN       = 3;                                // EDITABLE: Reload stream on tab wake/return if older than N minutes
 
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
 const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
@@ -756,6 +759,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-comic-glow-blur',        DESKTOP_COMIC_GLOW_BLUR);
   root.setProperty('--desktop-comic-glow-opacity',     DESKTOP_COMIC_GLOW_OPACITY);
   root.setProperty('--desktop-comic-title-line-height', DESKTOP_COMIC_TITLE_LINE_HEIGHT);
+  root.setProperty('--desktop-comic-row-span',          DESKTOP_COMIC_ROW_SPAN);
   root.setProperty('--mobile-comic-glow-blur',         MOBILE_COMIC_GLOW_BLUR);
   root.setProperty('--mobile-comic-glow-opacity',      MOBILE_COMIC_GLOW_OPACITY);
   root.setProperty('--mobile-comic-title-line-height', MOBILE_COMIC_TITLE_LINE_HEIGHT);
@@ -1666,6 +1670,29 @@ function initMsdDashboard() {
   updateTimeModule();
   startClockSecondSweep();
 
+  // Enforce a rigid standard 1x1 cell row height on desktop (>= 1024px) by measuring
+  // the permanent Slot 1 VERSION cell, so all rows share identical cell height & uniform row-gap
+  // and multi-row cells (2x4 Comic Cover, 1x2 Movies Hero) never stretch neighboring rows.
+  const gridEl = document.getElementById('msdGrid');
+  const standardCellEl = document.getElementById('msdCellVersion');
+  const syncStandardRowHeight = () => {
+    if (!gridEl || !standardCellEl) return;
+    if (window.innerWidth < 1024) {
+      gridEl.style.removeProperty('--msd-standard-row-h');
+      return;
+    }
+    const h = standardCellEl.getBoundingClientRect().height;
+    if (h > 20) {
+      gridEl.style.setProperty('--msd-standard-row-h', `${h.toFixed(2)}px`);
+    }
+  };
+  requestAnimationFrame(syncStandardRowHeight);
+  window.addEventListener('resize', syncStandardRowHeight);
+  if (typeof ResizeObserver === 'function' && standardCellEl) {
+    const stdRowObserver = new ResizeObserver(syncStandardRowHeight);
+    stdRowObserver.observe(standardCellEl);
+  }
+
   // Module 5: Live NOAA GOES-19 SUVI Sun Sizzle movie (ever-updated)
   const sunSizzleController = initSunSizzleModule({
     enabled: MSD_SUN_SIZZLE_ENABLED,
@@ -1778,6 +1805,8 @@ function initMsdDashboard() {
   });
 
   // Modules 11 & 12: Live Downtown Tulsa SkyCams (NewsOn6 / WetMet HD Streams)
+  // WetMet signs each HLS stream token for 30 minutes (validminutes=30), so we proactively
+  // refresh every 20 min and on tab wake/online to prevent streams from ever going black.
   const mountSkycamCell = ({ enabled, cellId, frameId, titleId, uid, titleText }) => {
     const cellEl = document.getElementById(cellId);
     const frameEl = document.getElementById(frameId);
@@ -1786,10 +1815,47 @@ function initMsdDashboard() {
       if (cellEl) cellEl.style.display = 'none';
       return;
     }
-    if (titleEl && titleText) titleEl.textContent = titleText;
-    if (frameEl) {
-      frameEl.addEventListener('load', () => frameEl.classList.add('is-loaded'), { once: true });
-      frameEl.src = `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(uid)}`;
+    if (titleEl && titleText) {
+      titleEl.textContent = titleText;
+      titleEl.style.cursor = 'pointer';
+      titleEl.title = `Click to refresh ${titleText} live stream`;
+    }
+    if (!frameEl) return;
+
+    let lastLoadedAt = 0;
+    const reloadStream = () => {
+      lastLoadedAt = Date.now();
+      frameEl.classList.remove('is-loaded');
+      frameEl.src = `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(uid)}&_t=${lastLoadedAt}`;
+    };
+
+    frameEl.addEventListener('load', () => {
+      requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+    });
+
+    reloadStream();
+
+    if (MSD_SKYCAM_REFRESH_MIN > 0) {
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          reloadStream();
+        }
+      }, MSD_SKYCAM_REFRESH_MIN * 60 * 1000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastLoadedAt >= MSD_SKYCAM_WAKE_STALE_MIN * 60 * 1000) {
+        reloadStream();
+      }
+    });
+
+    window.addEventListener('online', reloadStream);
+
+    if (titleEl) {
+      titleEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        reloadStream();
+      });
     }
   };
   mountSkycamCell({

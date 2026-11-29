@@ -480,25 +480,12 @@ export function initComicCoverModule(config = {}) {
   let historyIndex = -1;
 
   /**
-   * Dynamically size `grid-row: span N` on desktop so the naturally tall
-   * 2-wide comic cover packs cleanly beside 1x1 cells with zero row gaps.
+   * Desktop comic cover is locked to an exact standard cell multiple (2 wide x 4 tall)
+   * via --desktop-comic-row-span so neighbor rows never stretch unevenly.
    */
   function syncComicGridRowSpan() {
     if (!cellEl) return;
-    if (window.innerWidth < 1024) {
-      cellEl.style.removeProperty('--msd-comic-row-span');
-      return;
-    }
-
-    const sampleSingleCell = document.querySelector('.msd-cell:not(.msd-cell-comic):not(.is-hidden)');
-    if (!sampleSingleCell) return;
-
-    const singleHeight = sampleSingleCell.getBoundingClientRect().height;
-    const comicHeight  = cellEl.getBoundingClientRect().height;
-    if (singleHeight > 20 && comicHeight > 20) {
-      const span = Math.max(1, Math.round(comicHeight / singleHeight));
-      cellEl.style.setProperty('--msd-comic-row-span', String(span));
-    }
+    cellEl.style.removeProperty('--msd-comic-row-span');
   }
 
   function triggerColorShift(el) {

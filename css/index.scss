@@ -292,6 +292,13 @@
   box-sizing: border-box;
 }
 
+@media (min-width: 1024px) {
+  .msd-grid {
+    /* Lock every desktop row to the exact measured height of a standard 1x1 cell */
+    grid-auto-rows: var(--msd-standard-row-h, auto);
+  }
+}
+
 .msd-cell {
   display: flex;
   flex-direction: column;
@@ -942,7 +949,37 @@
 @media (min-width: 1024px) {
   .msd-cell-comic {
     grid-column: 2 / span 2;
-    grid-row: 2 / span var(--msd-comic-row-span, 1);
+    grid-row: 2 / span var(--desktop-comic-row-span, 4);
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .msd-cell-comic .msd-comic-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+  }
+
+  .msd-cell-comic .msd-module-comic {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .msd-cell-comic .msd-comic-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .msd-cell-comic .msd-comic-title-wrap {
+    flex: 0 0 auto;
   }
 }
 
