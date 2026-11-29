@@ -36,9 +36,15 @@ These rules establish the core architecture and JCV conventions for all cells an
 
 ## 8. Companion Hosted Apps & Abbreviations (Important Reference)
 - **Abbreviation `W` / `w`**: Always refers to the user's **Amazfit Active Max watch** (`zepp-1a`).
+- **Abbreviation `dir` / `DIR`**: Always refers to **wind direction** (not directory).
 - **Movies App**: `https://randymillerportfolio.com/movies/`
 - **Weather App**: `https://randymillerportfolio.com/weather/`
 - **Shared API Proxies**: `https://randymillerportfolio.com/api/onecall-proxy.php`, `https://randymillerportfolio.com/api/comic-cover-proxy.php`, `https://randymillerportfolio.com/api/watch-status.php`
+
+## 9. Preserved Cell Placement Rulings
+- **VERSION cell (`#msdCellVersion`)**: Permanently preserved in the **upper-left cell (Slot 1)** — spontaneous popups never displace it.
+- **Wind cells adjacency**: `#msdCellWind` (25+ mph + wind `dir` stem) and any active Wind weather alert banner (`WIND ADVISORY`, `HIGH WIND WARNING`, etc.) always sit **immediately adjacent** to each other right after the VERSION cell.
+- **Comic Cover (`#msdCellComic`)**: Permanently centered on desktop (`>= 1024px`) at **Columns 2–3, Row 2** (`grid-column: 2 / span 2; grid-row: 2 / span ...`).
 
 
 

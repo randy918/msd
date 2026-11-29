@@ -917,6 +917,13 @@
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
 }
 
+@media (min-width: 1024px) {
+  .msd-cell-comic {
+    grid-column: 2 / span 2;
+    grid-row: 2 / span var(--msd-comic-row-span, 1);
+  }
+}
+
 .msd-cell-comic.is-visible {
   opacity: 1;
 }
@@ -2128,5 +2135,32 @@
 }
 
 .msd-amc20-img.is-loaded {
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULES 11 & 12: LIVE DOWNTOWN TULSA SKYCAMS (NEWSON6 / WETMET HD STREAMS)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-skycam {
+  padding: 0;
+  background: #000000;
+  background-clip: padding-box;
+  border-color: var(--msd-skycam-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+.msd-skycam-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000000;
+  transform: translate(-50%, -50%) scale(var(--msd-skycam-zoom-scale, 1.14));
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-skycam-frame.is-loaded {
   opacity: 1;
 }

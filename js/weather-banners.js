@@ -628,6 +628,9 @@ export function initWeatherBannersModule(config = {}) {
     // Remove any previously injected banner cells
     gridEl.querySelectorAll('.msd-cell-weather-banner').forEach((el) => el.remove());
 
+    // Keep Wind weather banners (e.g. WIND ADVISORY / HIGH WIND WARNING) adjacent to #msdCellWind
+    let windAnchor = document.getElementById('msdCellWind');
+
     list.forEach((banner) => {
       const subLines = Array.isArray(banner.subtitleLines) && banner.subtitleLines.length > 0
         ? banner.subtitleLines
@@ -714,7 +717,15 @@ export function initWeatherBannersModule(config = {}) {
 
       cell.appendChild(sizer);
       cell.appendChild(bodyCol);
-      gridEl.appendChild(cell);
+
+      const isWindWeatherBanner =
+        /\bWIND\b/i.test(banner.event) && !/\bSOLAR\s+WIND\b/i.test(banner.event);
+      if (isWindWeatherBanner && windAnchor && windAnchor.parentNode === gridEl) {
+        windAnchor.after(cell);
+        windAnchor = cell;
+      } else {
+        gridEl.appendChild(cell);
+      }
 
       // Smooth opacity fade-in (Rule #5)
       void cell.offsetWidth;

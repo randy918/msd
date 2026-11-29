@@ -15,8 +15,8 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '11h';
-const VERSION_DATE   = '2026-11-28';
+const VERSION_NUMBER = '12c';
+const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -417,6 +417,20 @@ const MSD_AMC20_PLF_WEIGHT            = 2.0;                              // EDI
 const MSD_AMC20_REFRESH_MIN           = 15;                               // EDITABLE: Auto-refresh interval (minutes; matches amc20.php 15-min cache)
 const MSD_AMC20_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 
+// 11c. Modules #11 & #12: Live Downtown Tulsa SkyCams (NewsOn6 / WetMet HD Streams) (JCV)
+//      Other Tulsa UIDs ready to swap anytime:
+//        - Tulsa Intl. Airport: eaa6c0b21213445a24b6a100380a10ee
+//        - Gathering Place:     a4ead85bfd1666284b393f31b6a26c31
+//        - Jenks River:         3890f91647afe95eb5f73e40bb08cfa9
+const MSD_SKYCAM_A_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam A (Osage Casino -> Downtown Tulsa)
+const MSD_SKYCAM_A_UID                = '4889bd6bde9a9c81b8a2afef04535311'; // EDITABLE: WetMet UID for SkyCam A
+const MSD_SKYCAM_A_TITLE              = 'DOWNTOWN A';                     // EDITABLE: Cell title under SkyCam A
+const MSD_SKYCAM_B_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam B (STL Tower -> Downtown Tulsa)
+const MSD_SKYCAM_B_UID                = 'd61adeaf60d1db22f841bff77c8b4c35'; // EDITABLE: WetMet UID for SkyCam B
+const MSD_SKYCAM_B_TITLE              = 'DOWNTOWN B';                     // EDITABLE: Cell title under SkyCam B
+const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
+
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
 const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
 const MSD_WEATHER_BANNERS_TEST_MODE    = false;                           // EDITABLE: true = show 2 test examples (multi-day 2-line & same-day 1-line), false = live only
@@ -800,6 +814,10 @@ function applyMsdJcvVariables() {
 
   // Module 10: AMC 20 (#1 Movie Visual Cell)
   root.setProperty('--msd-amc20-stroke-color',              MSD_AMC20_STROKE_COLOR);
+
+  // Modules 11 & 12: Live Downtown Tulsa SkyCams
+  root.setProperty('--msd-skycam-stroke-color',             MSD_SKYCAM_STROKE_COLOR);
+  root.setProperty('--msd-skycam-zoom-scale',               MSD_SKYCAM_ZOOM_SCALE);
 
   // Module 9: Spontaneous Weather Alert Banner Popup Cells
   root.setProperty('--msd-banner-cell-title-opacity',       MSD_BANNER_CELL_TITLE_OPACITY);
@@ -1757,6 +1775,38 @@ function initMsdDashboard() {
     moviesAppUrl: MSD_MOVIES_APP_URL,
     plfWeight: MSD_AMC20_PLF_WEIGHT,
     refreshIntervalMs: MSD_AMC20_REFRESH_MIN * 60 * 1000
+  });
+
+  // Modules 11 & 12: Live Downtown Tulsa SkyCams (NewsOn6 / WetMet HD Streams)
+  const mountSkycamCell = ({ enabled, cellId, frameId, titleId, uid, titleText }) => {
+    const cellEl = document.getElementById(cellId);
+    const frameEl = document.getElementById(frameId);
+    const titleEl = document.getElementById(titleId);
+    if (!enabled || !uid) {
+      if (cellEl) cellEl.style.display = 'none';
+      return;
+    }
+    if (titleEl && titleText) titleEl.textContent = titleText;
+    if (frameEl) {
+      frameEl.addEventListener('load', () => frameEl.classList.add('is-loaded'), { once: true });
+      frameEl.src = `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(uid)}`;
+    }
+  };
+  mountSkycamCell({
+    enabled: MSD_SKYCAM_A_ENABLED,
+    cellId: 'msdCellSkycamA',
+    frameId: 'msdSkycamAFrame',
+    titleId: 'msdSkycamATitle',
+    uid: MSD_SKYCAM_A_UID,
+    titleText: MSD_SKYCAM_A_TITLE
+  });
+  mountSkycamCell({
+    enabled: MSD_SKYCAM_B_ENABLED,
+    cellId: 'msdCellSkycamB',
+    frameId: 'msdSkycamBFrame',
+    titleId: 'msdSkycamBTitle',
+    uid: MSD_SKYCAM_B_UID,
+    titleText: MSD_SKYCAM_B_TITLE
   });
 
   if (MSD_WIND_TEST_MODE) {
