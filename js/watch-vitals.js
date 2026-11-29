@@ -267,7 +267,19 @@ export function initWatchVitalsModule({
       if (!res.ok) return false;
       const json = await res.json();
       if (json && json.hasData) {
-        const enriched = { ...json, clientSavedMs: Date.now() };
+        const prev = latestSnapshot || readCachedVitals() || {};
+        const keepDisk = (k) =>
+          typeof json[k] === 'number' && !Number.isNaN(json[k]) ? json[k] : (prev[k] ?? null);
+        const enriched = {
+          ...json,
+          storageFreeBytes: keepDisk('storageFreeBytes'),
+          storageTotalBytes: keepDisk('storageTotalBytes'),
+          watchfaceBytes: keepDisk('watchfaceBytes'),
+          appBytes: keepDisk('appBytes'),
+          musicBytes: keepDisk('musicBytes'),
+          systemBytes: keepDisk('systemBytes'),
+          clientSavedMs: Date.now()
+        };
         writeCachedVitals(enriched);
         renderSnapshot(enriched);
         return true;

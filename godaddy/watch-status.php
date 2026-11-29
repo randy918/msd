@@ -60,25 +60,45 @@ function pickNumericInt(array $src, array $keys, bool $roundFloat = false): ?int
 
 function buildAndSaveRecord(array $src, string $statusFile): array {
     $nowSec = time();
+    $prev = [];
+    if (is_file($statusFile)) {
+        $rawPrev = @file_get_contents($statusFile);
+        $decoded = is_string($rawPrev) ? json_decode($rawPrev, true) : null;
+        if (is_array($decoded)) {
+            $prev = $decoded;
+        }
+    }
+
     $batPct = pickNumericInt($src, ['batteryPct', 'bat'], true);
     if ($batPct !== null) {
         $batPct = max(0, min(100, $batPct));
+    } elseif (isset($prev['batteryPct']) && is_numeric($prev['batteryPct'])) {
+        $batPct = (int)$prev['batteryPct'];
     }
+
+    // Preserve last known disk/RAM metrics when Zepp OS background sync_service omits getDiskInfo()
+    $pickOrPrev = static function (array $keys, string $prevKey) use ($src, $prev): ?int {
+        $fresh = pickNumericInt($src, $keys);
+        if ($fresh !== null) {
+            return $fresh;
+        }
+        return (isset($prev[$prevKey]) && is_numeric($prev[$prevKey])) ? (int)$prev[$prevKey] : null;
+    };
 
     $record = [
         'ok'               => true,
         'version'          => ENDPOINT_VERSION,
-        'device'           => (string)($src['device'] ?? 'Amazfit Active Max'),
+        'device'           => (string)($src['device'] ?? ($prev['device'] ?? 'Amazfit Active Max')),
         'batteryPct'       => $batPct,
-        'storageFreeBytes' => pickNumericInt($src, ['storageFreeBytes', 'free']),
-        'storageTotalBytes'=> pickNumericInt($src, ['storageTotalBytes', 'total']),
-        'watchfaceBytes'   => pickNumericInt($src, ['watchfaceBytes', 'wf']),
-        'appBytes'         => pickNumericInt($src, ['appBytes', 'app']),
-        'musicBytes'       => pickNumericInt($src, ['musicBytes', 'music']),
-        'systemBytes'      => pickNumericInt($src, ['systemBytes', 'sys']),
-        'ramFreeBytes'     => pickNumericInt($src, ['ramFreeBytes', 'ramFree']),
-        'ramUsedBytes'     => pickNumericInt($src, ['ramUsedBytes', 'ramUsed']),
-        'ramTotalBytes'    => pickNumericInt($src, ['ramTotalBytes', 'ramTotal']),
+        'storageFreeBytes' => $pickOrPrev(['storageFreeBytes', 'free'], 'storageFreeBytes'),
+        'storageTotalBytes'=> $pickOrPrev(['storageTotalBytes', 'total'], 'storageTotalBytes'),
+        'watchfaceBytes'   => $pickOrPrev(['watchfaceBytes', 'wf'], 'watchfaceBytes'),
+        'appBytes'         => $pickOrPrev(['appBytes', 'app'], 'appBytes'),
+        'musicBytes'       => $pickOrPrev(['musicBytes', 'music'], 'musicBytes'),
+        'systemBytes'      => $pickOrPrev(['systemBytes', 'sys'], 'systemBytes'),
+        'ramFreeBytes'     => $pickOrPrev(['ramFreeBytes', 'ramFree'], 'ramFreeBytes'),
+        'ramUsedBytes'     => $pickOrPrev(['ramUsedBytes', 'ramUsed'], 'ramUsedBytes'),
+        'ramTotalBytes'    => $pickOrPrev(['ramTotalBytes', 'ramTotal'], 'ramTotalBytes'),
         'watchTsMs'        => pickNumericInt($src, ['watchTsMs', 'ts']) ?? ($nowSec * 1000),
         'receivedAtSec'    => $nowSec,
         'receivedAtHuman'  => date('Y-m-d h:i:s a T', $nowSec)
