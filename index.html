@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>12g MSD</title>
+  <title>12j MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -111,7 +111,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">12g</span>
+            <span id="msdVersionValue" class="msd-version-value">12j</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -340,26 +340,23 @@
         <div id="msdComicCtrlTitle" class="msd-cell-title">COMICS</div>
       </div>
 
-      <!-- MODULES 8 & 10: MOVIES HERO + AMC 20 (PAIRED — ALWAYS ADJACENT VIA SUBGRID STACK) -->
-      <div id="msdStackMovies" class="msd-cell-stack">
-        <!-- MODULE 8: MOVIES HERO CELL (SAME HORIZONTAL HERO MOVIE AS MOVIES APP) -->
-        <div id="msdCellMovie" class="msd-cell">
-          <section id="msdModuleMovie" class="msd-module msd-module-movie" aria-label="Featured Movie">
-            <img id="msdMovieImg" class="msd-movie-img" alt="Featured Movie" draggable="false">
-          </section>
-          <div class="msd-movie-title-wrap">
-            <div id="msdMovieTitle" class="msd-cell-title">MOVIES</div>
-          </div>
-          <div id="msdMovieStreamers" class="msd-movie-streamers" aria-label="Streaming providers"></div>
+      <!-- MODULE 8: MOVIES HERO CELL (PAIRED WITH AMC 20 BY ADAPTIVE GRID PACKER) -->
+      <div id="msdCellMovie" class="msd-cell">
+        <section id="msdModuleMovie" class="msd-module msd-module-movie" aria-label="Featured Movie">
+          <img id="msdMovieImg" class="msd-movie-img" alt="Featured Movie" draggable="false">
+        </section>
+        <div class="msd-movie-title-wrap">
+          <div id="msdMovieTitle" class="msd-cell-title">MOVIES</div>
         </div>
+        <div id="msdMovieStreamers" class="msd-movie-streamers" aria-label="Streaming providers"></div>
+      </div>
 
-        <!-- MODULE 10: AMC 20 (#1 RANKED MOVIE AT AMC SOUTHROADS 20 TULSA) -->
-        <div id="msdCellAmc20" class="msd-cell">
-          <section id="msdModuleAmc20" class="msd-module msd-module-amc20" aria-label="AMC 20 #1 Movie">
-            <img id="msdAmc20Img" class="msd-amc20-img" alt="AMC 20 #1 Movie" draggable="false">
-          </section>
-          <div id="msdAmc20Title" class="msd-cell-title">AMC 20</div>
-        </div>
+      <!-- MODULE 10: AMC 20 (#1 RANKED MOVIE — PAIRED WITH MOVIES HERO) -->
+      <div id="msdCellAmc20" class="msd-cell">
+        <section id="msdModuleAmc20" class="msd-module msd-module-amc20" aria-label="AMC 20 #1 Movie">
+          <img id="msdAmc20Img" class="msd-amc20-img" alt="AMC 20 #1 Movie" draggable="false">
+        </section>
+        <div id="msdAmc20Title" class="msd-cell-title">AMC 20</div>
       </div>
 
       <!-- MODULE 9: AMAZFIT ACTIVE MAX LIVE STORAGE & BATTERY BARS CELL -->
@@ -370,37 +367,35 @@
         <div id="msdWatchTitle" class="msd-cell-title">ACTIVE MAX</div>
       </div>
 
-      <!-- MODULES 11 & 12: TULSA SKYCAM A + B (PAIRED — ALWAYS HORIZONTALLY ADJACENT) -->
-      <div id="msdPairSkycams" class="msd-cell-pair">
-        <div id="msdCellSkycamA" class="msd-cell">
-          <section id="msdModuleSkycamA" class="msd-module msd-module-skycam" aria-label="Downtown Tulsa SkyCam A">
-            <iframe
-              id="msdSkycamAFrame"
-              class="msd-skycam-frame"
-              title="Downtown Tulsa SkyCam A"
-              frameborder="0"
-              scrolling="no"
-              allow="autoplay; fullscreen"
-              allowfullscreen
-            ></iframe>
-          </section>
-          <div id="msdSkycamATitle" class="msd-cell-title">SKYCAM A</div>
-        </div>
+      <!-- MODULES 11 & 12: TULSA SKYCAM A + B (PAIRED BY ADAPTIVE GRID PACKER — H OR V) -->
+      <div id="msdCellSkycamA" class="msd-cell">
+        <section id="msdModuleSkycamA" class="msd-module msd-module-skycam" aria-label="Downtown Tulsa SkyCam A">
+          <iframe
+            id="msdSkycamAFrame"
+            class="msd-skycam-frame"
+            title="Downtown Tulsa SkyCam A"
+            frameborder="0"
+            scrolling="no"
+            allow="autoplay; fullscreen"
+            allowfullscreen
+          ></iframe>
+        </section>
+        <div id="msdSkycamATitle" class="msd-cell-title">SKYCAM A</div>
+      </div>
 
-        <div id="msdCellSkycamB" class="msd-cell">
-          <section id="msdModuleSkycamB" class="msd-module msd-module-skycam" aria-label="Downtown Tulsa SkyCam B">
-            <iframe
-              id="msdSkycamBFrame"
-              class="msd-skycam-frame"
-              title="Downtown Tulsa SkyCam B"
-              frameborder="0"
-              scrolling="no"
-              allow="autoplay; fullscreen"
-              allowfullscreen
-            ></iframe>
-          </section>
-          <div id="msdSkycamBTitle" class="msd-cell-title">SKYCAM B</div>
-        </div>
+      <div id="msdCellSkycamB" class="msd-cell">
+        <section id="msdModuleSkycamB" class="msd-module msd-module-skycam" aria-label="Downtown Tulsa SkyCam B">
+          <iframe
+            id="msdSkycamBFrame"
+            class="msd-skycam-frame"
+            title="Downtown Tulsa SkyCam B"
+            frameborder="0"
+            scrolling="no"
+            allow="autoplay; fullscreen"
+            allowfullscreen
+          ></iframe>
+        </section>
+        <div id="msdSkycamBTitle" class="msd-cell-title">SKYCAM B</div>
       </div>
 
     </div>

@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12g';
+const VERSION_NUMBER = '12j';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -1672,26 +1672,196 @@ function initMsdDashboard() {
   startClockSecondSweep();
 
   // Enforce a rigid standard 1x1 cell row height on desktop (>= 1024px) by measuring
-  // the permanent Slot 1 VERSION cell, so all rows share identical cell height & uniform row-gap
-  // and multi-row cells (2x4 Comic Cover, 1x2 Movies Hero) never stretch neighboring rows.
+  // the permanent Slot 1 VERSION cell, AND run a general-purpose constraint-aware
+  // desktop grid packer that obeys all placement & adjacency rulings while choosing
+  // horizontal OR vertical adjacency for paired cells to eliminate avoidable gaps.
   const gridEl = document.getElementById('msdGrid');
   const standardCellEl = document.getElementById('msdCellVersion');
+
+  let isPackingGrid = false;
+  const packMsdDesktopGrid = () => {
+    if (!gridEl || isPackingGrid) return;
+    isPackingGrid = true;
+    try {
+      const cells = Array.from(gridEl.children).filter((el) => el.classList.contains('msd-cell'));
+
+      // Mobile (< 1024px): clear explicit desktop grid coordinates so 2-wide flows naturally
+      if (window.innerWidth < 1024) {
+        cells.forEach((el) => {
+          el.style.removeProperty('grid-column');
+          el.style.removeProperty('grid-row');
+        });
+        return;
+      }
+
+      const COLS = Math.max(1, parseInt(DESKTOP_GRID_COLS, 10) || 4);
+      const COMIC_ROWS = Math.max(1, parseInt(DESKTOP_COMIC_ROW_SPAN, 10) || 4);
+      const isVisible = (el) =>
+        el && !el.classList.contains('is-hidden') && el.style.display !== 'none';
+
+      const occ = new Map(); // key `${r},${c}` -> true (1-indexed rows & cols)
+      const isFree = (r, c, w = 1, h = 1) => {
+        if (c < 1 || c + w - 1 > COLS || r < 1) return false;
+        for (let dr = 0; dr < h; dr++) {
+          for (let dc = 0; dc < w; dc++) {
+            if (occ.has(`${r + dr},${c + dc}`)) return false;
+          }
+        }
+        return true;
+      };
+      const occupy = (r, c, w = 1, h = 1) => {
+        for (let dr = 0; dr < h; dr++) {
+          for (let dc = 0; dc < w; dc++) {
+            occ.set(`${r + dr},${c + dc}`, true);
+          }
+        }
+      };
+      const placeCell = (el, r, c, w = 1, h = 1) => {
+        occupy(r, c, w, h);
+        el.style.gridColumn = w > 1 ? `${c} / span ${w}` : `${c}`;
+        el.style.gridRow = h > 1 ? `${r} / span ${h}` : `${r}`;
+      };
+      const findFirstFit = (w = 1, h = 1, startRow = 1) => {
+        for (let r = startRow; r < 60; r++) {
+          for (let c = 1; c <= COLS - w + 1; c++) {
+            if (isFree(r, c, w, h)) return { r, c };
+          }
+        }
+        return { r: startRow, c: 1 };
+      };
+      // Place a pair of cells (A + B) using whichever orientation (horizontal or vertical)
+      // fills the earliest available grid position with zero avoidable gaps.
+      const placeAdaptivePair = (elA, wA, hA, elB, wB, hB, preferVerticalFirst = false) => {
+        const candidates = [];
+        for (let r = 1; r < 60; r++) {
+          for (let c = 1; c <= COLS; c++) {
+            // Option H: A at (r, c), B immediately to the right at (r, c + wA)
+            const canH =
+              isFree(r, c, wA, hA) &&
+              isFree(r, c + wA, wB, hB);
+            // Option V: A at (r, c), B immediately below at (r + hA, c)
+            const canV =
+              isFree(r, c, wA, hA) &&
+              isFree(r + hA, c, wB, hB);
+
+            if (canH && canV) {
+              candidates.push({
+                r,
+                c,
+                orient: preferVerticalFirst ? 'v' : 'h'
+              });
+              break;
+            } else if (canH) {
+              candidates.push({ r, c, orient: 'h' });
+              break;
+            } else if (canV) {
+              candidates.push({ r, c, orient: 'v' });
+              break;
+            }
+          }
+          if (candidates.length > 0) break;
+        }
+        const best = candidates[0] || { r: 1, c: 1, orient: 'h' };
+        placeCell(elA, best.r, best.c, wA, hA);
+        if (best.orient === 'h') {
+          placeCell(elB, best.r, best.c + wA, wB, hB);
+        } else {
+          placeCell(elB, best.r + hA, best.c, wB, hB);
+        }
+      };
+
+      const placed = new Set();
+
+      // 1. Pinned Rulings: VERSION at (Row 1, Col 1), Comic Cover centered at (Rows 2..5, Cols 2..3)
+      const versionEl = document.getElementById('msdCellVersion');
+      if (isVisible(versionEl)) {
+        placeCell(versionEl, 1, 1, 1, 1);
+        placed.add(versionEl);
+      }
+
+      const comicEl = document.getElementById('msdCellComic');
+      if (isVisible(comicEl)) {
+        placeCell(comicEl, 2, 2, 2, COMIC_ROWS);
+        placed.add(comicEl);
+      }
+
+      // 2. Walk remaining visible cells in DOM order, resolving declared adjacency pairs
+      //    (Wind + Wind Banner, Movies + AMC 20, SkyCam A + SkyCam B) adaptively (H or V).
+      const movieEl   = document.getElementById('msdCellMovie');
+      const amc20El   = document.getElementById('msdCellAmc20');
+      const skycamAEl = document.getElementById('msdCellSkycamA');
+      const skycamBEl = document.getElementById('msdCellSkycamB');
+
+      for (const el of cells) {
+        if (placed.has(el) || !isVisible(el)) continue;
+
+        if (el === movieEl && isVisible(amc20El) && !placed.has(amc20El)) {
+          placeAdaptivePair(movieEl, 1, 2, amc20El, 1, 1, true);
+          placed.add(movieEl);
+          placed.add(amc20El);
+          continue;
+        }
+        if (el === amc20El && isVisible(movieEl) && !placed.has(movieEl)) {
+          continue; // Placed together with movieEl
+        }
+
+        if (el === skycamAEl && isVisible(skycamBEl) && !placed.has(skycamBEl)) {
+          placeAdaptivePair(skycamAEl, 1, 1, skycamBEl, 1, 1, false);
+          placed.add(skycamAEl);
+          placed.add(skycamBEl);
+          continue;
+        }
+        if (el === skycamBEl && isVisible(skycamAEl) && !placed.has(skycamAEl)) {
+          continue; // Placed together with skycamAEl
+        }
+
+        const h = el === movieEl ? 2 : 1;
+        const pos = findFirstFit(1, h, 1);
+        placeCell(el, pos.r, pos.c, 1, h);
+        placed.add(el);
+      }
+    } finally {
+      isPackingGrid = false;
+    }
+  };
+
   const syncStandardRowHeight = () => {
     if (!gridEl || !standardCellEl) return;
     if (window.innerWidth < 1024) {
       gridEl.style.removeProperty('--msd-standard-row-h');
+      packMsdDesktopGrid();
       return;
     }
     const h = standardCellEl.getBoundingClientRect().height;
     if (h > 20) {
       gridEl.style.setProperty('--msd-standard-row-h', `${h.toFixed(2)}px`);
     }
+    packMsdDesktopGrid();
   };
   requestAnimationFrame(syncStandardRowHeight);
   window.addEventListener('resize', syncStandardRowHeight);
   if (typeof ResizeObserver === 'function' && standardCellEl) {
     const stdRowObserver = new ResizeObserver(syncStandardRowHeight);
     stdRowObserver.observe(standardCellEl);
+  }
+  if (typeof MutationObserver === 'function' && gridEl) {
+    const gridPackObserver = new MutationObserver((mutations) => {
+      if (isPackingGrid) return;
+      const relevant = mutations.some(
+        (m) =>
+          (m.type === 'childList' && m.target === gridEl) ||
+          (m.type === 'attributes' && m.target && m.target.parentNode === gridEl)
+      );
+      if (relevant) {
+        requestAnimationFrame(packMsdDesktopGrid);
+      }
+    });
+    gridPackObserver.observe(gridEl, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
   }
 
   // Module 5: Live NOAA GOES-19 SUVI Sun Sizzle movie (ever-updated)
