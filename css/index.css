@@ -1620,9 +1620,9 @@
 
 .msd-module-movie {
   flex: 1 1 0;
+  height: 0;
   min-height: 0;
   aspect-ratio: auto;
-  height: auto;
   padding: 0;
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
   background-clip: padding-box;
@@ -1640,7 +1640,7 @@
 .msd-movie-title-incoming {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--msd-movie-title-max-lines, 8);
+  -webkit-line-clamp: var(--msd-movie-title-max-lines, 2);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -1649,8 +1649,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;
-  line-height: var(--msd-movie-title-line-height, 1.6);
-  margin-bottom: 0;
+  line-height: var(--msd-movie-title-line-height, 1.35);
+  margin-bottom: var(--msd-cell-title-sp-below, 0vw);
   text-box-trim: normal;
   transform-origin: center top;
   will-change: transform, opacity, letter-spacing;

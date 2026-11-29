@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>12l MSD</title>
+  <title>12m MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,8 +85,8 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-DvjXq3n9.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-DEUHQuAe.css">
+  <script type="module" crossorigin src="./assets/main-B9X1DVpB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-DCb9QS0X.css">
 </head>
 
 <body>
@@ -110,7 +110,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">12l</span>
+            <span id="msdVersionValue" class="msd-version-value">12m</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -339,15 +339,20 @@
         <div id="msdComicCtrlTitle" class="msd-cell-title">COMICS</div>
       </div>
 
-      <!-- MODULE 8: MOVIES HERO CELL (PAIRED WITH AMC 20 BY ADAPTIVE GRID PACKER) -->
-      <div id="msdCellMovie" class="msd-cell">
-        <section id="msdModuleMovie" class="msd-module msd-module-movie" aria-label="Featured Movie">
-          <img id="msdMovieImg" class="msd-movie-img" alt="Featured Movie" draggable="false">
-        </section>
-        <div class="msd-movie-title-wrap">
-          <div id="msdMovieTitle" class="msd-cell-title">MOVIES</div>
+      <!-- MODULE 8: MOVIES HERO CELL (STRICT 1x1 STANDARD CELL — AUTO-SHRINKS IMAGE ON 2-LINE TITLE) -->
+      <div id="msdCellMovie" class="msd-cell msd-cell-movie">
+        <div class="msd-movie-cell-sizer" aria-hidden="true">
+          <div class="msd-movie-module-sizer"></div>
+          <div class="msd-cell-title">MOVIES</div>
         </div>
-        <div id="msdMovieStreamers" class="msd-movie-streamers" aria-label="Streaming providers"></div>
+        <div class="msd-movie-cell-body">
+          <section id="msdModuleMovie" class="msd-module msd-module-movie" aria-label="Featured Movie">
+            <img id="msdMovieImg" class="msd-movie-img" alt="Featured Movie" draggable="false">
+          </section>
+          <div class="msd-movie-title-wrap">
+            <div id="msdMovieTitle" class="msd-cell-title">MOVIES</div>
+          </div>
+        </div>
       </div>
 
       <!-- MODULE 10: AMC 20 (#1 RANKED MOVIE — PAIRED WITH MOVIES HERO) -->
