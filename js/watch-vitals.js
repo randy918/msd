@@ -222,6 +222,19 @@ export function initWatchVitalsModule({
               </div>
             `;
           }
+          if (r.key === 'bat') {
+            return `
+              <div class="msd-wbar-item is-h is-bar-${r.key}" title="${r.tooltip}">
+                <div class="msd-wbar-track">
+                  <div class="msd-wbar-fill" style="${fillStyle}"></div>
+                  <div class="msd-wbar-overlay">
+                    <span class="msd-wbar-label">${r.labelH}</span>
+                  </div>
+                </div>
+                <span class="msd-wbar-pct">${r.valueText}</span>
+              </div>
+            `;
+          }
           return `
             <div class="msd-wbar-item is-h is-bar-${r.key}" title="${r.tooltip}">
               <div class="msd-wbar-track">

@@ -37,6 +37,7 @@ These rules establish the core architecture and JCV conventions for all cells an
 ## 8. Companion Hosted Apps & Abbreviations (Important Reference)
 - **Abbreviation `W` / `w`**: Always refers to the user's **Amazfit Active Max watch** (`zepp-1a`).
 - **Abbreviation `dir` / `DIR`**: Always refers to **wind direction** (not directory).
+- **Abbreviation `ie` / `IE` / `i.e.`**: Signals a **representative example for a general rule** — apply the rule broadly across all matching cases, never hardcoding to just the single example cited.
 - **Movies App**: `https://randymillerportfolio.com/movies/`
 - **Weather App**: `https://randymillerportfolio.com/weather/`
 - **Shared API Proxies**: `https://randymillerportfolio.com/api/onecall-proxy.php`, `https://randymillerportfolio.com/api/comic-cover-proxy.php`, `https://randymillerportfolio.com/api/watch-status.php`
@@ -47,6 +48,14 @@ These rules establish the core architecture and JCV conventions for all cells an
 - **Comic Cover (`#msdCellComic`)**: Permanently centered on desktop (`>= 1024px`) at **Columns 2–3, Row 2** (`grid-column: 2 / span 2; grid-row: 2 / span ...`).
 - **SkyCam pair (`#msdCellSkycamA` + `#msdCellSkycamB`)**: Kept adjacent (either horizontal `2×1` or vertical `1×2`) by `packMsdDesktopGrid()` in `js/msd.js`, choosing whichever orientation fills the earliest open slot with zero avoidable gaps.
 - **Movies + AMC 20 pair (`#msdCellMovie` + `#msdCellAmc20`)**: Both strict `1×1` cells kept adjacent (either horizontal `2×1` or vertical `1×2`) by `packMsdDesktopGrid()` in `js/msd.js`, choosing whichever orientation fills the earliest open slot with zero avoidable gaps.
+- **Blank cells & Upward Camera Expansion**: Blank cells are permitted **only** when rules create a mathematically unavoidable layout gap. When any of the 3 live cameras (`DOWNTOWN`, `TULSA AIRPORT`, `WORLD CAM`) expands (`1×1` → `2×2` → `3×3`), it anchors to its clicked `1×1` base cell and grows **upward** by 1 row per step (`topRow = baseRow - (span - 1)`), falling back to the nearest non-colliding row only if pinned cells (`VERSION` / `Comic Cover`) block it.
+
+## 10. 3-Stage Gradual Title Fitting Escalation (Avoid `...` Whenever Possible)
+Whenever a `.msd-cell-title` overflows its target line budget (1, 2, or 3 lines), apply these three gradual stages in order via `window.msdFitCellTitle(el, { maxLines, rawText })` before ever resorting to `...` ellipsis truncation:
+1. **Stage 1 — Kern to `0`**: Drop letter-spacing to `0` (`.is-fit-s1`).
+2. **Stage 2 — Upper/Lower Title Case**: If still too wide/tall, switch from ALL CAPS to Title Case (`.is-fit-s2`, `text-transform: none`) for narrower glyph widths.
+3. **Stage 3 — Condense X-scale to `80%`**: If still overflowing, condense horizontally to `scaleX(0.8)` at `width: 125%` centered (`.is-fit-s3`), gaining 25% more character capacity.
+4. **Final fallback**: Only use `...` (`text-overflow: ellipsis`) if the title still overflows after all 3 stages.
 
 
 

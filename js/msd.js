@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12q';
+const VERSION_NUMBER = '12v';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -424,7 +424,7 @@ const MSD_AMC20_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDI
 //        - Gathering Place:     a4ead85bfd1666284b393f31b6a26c31
 //        - Jenks River:         3890f91647afe95eb5f73e40bb08cfa9
 const MSD_SKYCAM_A_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam A (Osage Casino -> Downtown Tulsa)
-const MSD_SKYCAM_A_UID                = '4889bd6bde9a9c81b8a2afef04535311'; // EDITABLE: WetMet UID for SkyCam A
+const MSD_SKYCAM_A_UID                = '4889bd6bde9a9c81b8a2afef04535311'; // EDITABLE: WetMet UID for SkyCam A--
 const MSD_SKYCAM_A_TITLE              = 'DOWNTOWN';                       // EDITABLE: Cell title under SkyCam A
 const MSD_SKYCAM_B_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam B (Tulsa International Airport)
 const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // EDITABLE: WetMet UID for SkyCam B (Tulsa Intl. Airport)
@@ -443,11 +443,12 @@ const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDI
 const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Slight overscan so 16:9 YouTube stream fills 16:10 cell with zero black bars
 const MSD_CAM_BLUR_SLEEP_SEC          = 45;                               // EDITABLE: Unload all 3 live video feeds N seconds after window loses focus (0 = immediate on tab hide only)
 const MSD_CAM_IDLE_SLEEP_MIN          = 30;                               // EDITABLE: Long-term idle auto-sleep for all 3 live video feeds after N minutes of no interaction (0 = never)
+const MSD_CAM_2X2_RESET_MIN           = 2;                                // EDITABLE: After N minutes in 2x2 mode, next click returns to 1x1 instead of advancing to 3x3
 const MSD_NATURE_CAMS_FALLBACK        = [                                 // EDITABLE: Fallback if world-cams.json fails to load
-  { id: 'ZxCeWQ3Lcig', title: 'TIMES SQUARE, NYC' },
-  { id: 'dfVK7ld38Ys', title: 'SHIBUYA, TOKYO'    },
-  { id: 'nviU2HYj-Jc', title: 'RIALTO, VENICE'    },
-  { id: 'zMCea32gpmg', title: 'ABBEY RD, LONDON'  }
+  { id: 'ZxCeWQ3Lcig', title: 'TIMES SQUARE' },
+  { id: 'dfVK7ld38Ys', title: 'SHIBUYA'      },
+  { id: 'nviU2HYj-Jc', title: 'RIALTO'       },
+  { id: 'zMCea32gpmg', title: 'ABBEY ROAD'   }
 ];
 
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
@@ -1740,6 +1741,10 @@ function initMsdDashboard() {
         occupy(r, c, w, h);
         el.style.gridColumn = w > 1 ? `${c} / span ${w}` : `${c}`;
         el.style.gridRow = h > 1 ? `${r} / span ${h}` : `${r}`;
+        if (w === 1 && h === 1) {
+          el.dataset.baseRow = String(r);
+          el.dataset.baseCol = String(c);
+        }
       };
       const findFirstFit = (w = 1, h = 1, startRow = 1) => {
         for (let r = startRow; r < 60; r++) {
@@ -1818,23 +1823,69 @@ function initMsdDashboard() {
         return 1;
       };
 
-      // Place an expanded camera (2x2 or 3x3) + keep its partner adjacent when possible
-      const placeExpandedPair = (firstEl, s1, secondEl, s2) => {
-        const p1 = findFirstFit(s1, s1, 1);
-        placeCell(firstEl, p1.r, p1.c, s1, s1);
-        const adjCandidates = [
-          { r: p1.r,      c: p1.c + s1 },
-          { r: p1.r + 1,  c: p1.c + s1 },
-          { r: p1.r,      c: p1.c - s2 },
-          { r: p1.r + 1,  c: p1.c - s2 },
-          { r: p1.r + s1, c: p1.c      },
-          { r: p1.r + s1, c: p1.c + 1  },
-          { r: p1.r - s2, c: p1.c      },
-          { r: p1.r - s2, c: p1.c + 1  }
-        ];
-        const adj = adjCandidates.find((p) => isFree(p.r, p.c, s2, s2)) || findFirstFit(s2, s2, 1);
-        placeCell(secondEl, adj.r, adj.c, s2, s2);
+      // Upward-growth anchor placement for expanded 2x2 / 3x3 cameras:
+      // Grows upward from the camera's 1x1 base cell (topRow = baseRow - (span - 1)),
+      // falling back to the nearest non-colliding row only if pinned cells (VERSION/Comic) block it.
+      const findUpwardAnchoredFit = (el, span) => {
+        const baseRow = parseInt(el.dataset.baseRow || '6', 10) || 6;
+        const baseCol = parseInt(el.dataset.baseCol || '1', 10) || 1;
+        const idealRow = Math.max(1, baseRow - (span - 1));
+        const idealCol = Math.max(1, Math.min(COLS - span + 1, baseCol));
+
+        const colOrder = [];
+        for (let c = 1; c <= COLS - span + 1; c++) colOrder.push(c);
+        colOrder.sort((a, b) => Math.abs(a - idealCol) - Math.abs(b - idealCol));
+
+        const rowOrder = [idealRow];
+        for (let delta = 1; delta < 40; delta++) {
+          if (idealRow + delta < 60) rowOrder.push(idealRow + delta);
+          if (idealRow - delta >= 1) rowOrder.push(idealRow - delta);
+        }
+
+        for (const r of rowOrder) {
+          for (const c of colOrder) {
+            if (isFree(r, c, span, span)) return { r, c };
+          }
+        }
+        return findFirstFit(span, span, 1);
       };
+
+      // 1b. Place any currently expanded (2x2 or 3x3) live cameras right after pinned cells
+      //     so they grow predictably upward from their clicked base cell.
+      const expandedCams = cells
+        .filter((el) => !placed.has(el) && isVisible(el) && getCamSpan(el) > 1)
+        .sort((a, b) => getCamSpan(b) - getCamSpan(a));
+      for (const camEl of expandedCams) {
+        const span = getCamSpan(camEl);
+        const pos = findUpwardAnchoredFit(camEl, span);
+        placeCell(camEl, pos.r, pos.c, span, span);
+        placed.add(camEl);
+      }
+
+      // If one Tulsa SkyCam is expanded and its 1x1 partner isn't placed yet, keep partner adjacent
+      const placePartnerAdjacent = (bigEl, partnerEl) => {
+        if (!bigEl || !partnerEl || placed.has(partnerEl) || !isVisible(partnerEl)) return;
+        const s1 = getCamSpan(bigEl);
+        const r1 = parseInt(String(bigEl.style.gridRow).split('/')[0], 10) || 1;
+        const c1 = parseInt(String(bigEl.style.gridColumn).split('/')[0], 10) || 1;
+        const adjCandidates = [
+          { r: r1,          c: c1 + s1 },
+          { r: r1 + s1 - 1, c: c1 + s1 },
+          { r: r1,          c: c1 - 1  },
+          { r: r1 + s1 - 1, c: c1 - 1  },
+          { r: r1 + s1,     c: c1      },
+          { r: r1 + s1,     c: c1 + 1  },
+          { r: r1 - 1,      c: c1      },
+          { r: r1 - 1,      c: c1 + 1  }
+        ];
+        const adj = adjCandidates.find((p) => isFree(p.r, p.c, 1, 1));
+        if (adj) {
+          placeCell(partnerEl, adj.r, adj.c, 1, 1);
+          placed.add(partnerEl);
+        }
+      };
+      if (placed.has(skycamAEl) && !placed.has(skycamBEl)) placePartnerAdjacent(skycamAEl, skycamBEl);
+      if (placed.has(skycamBEl) && !placed.has(skycamAEl)) placePartnerAdjacent(skycamBEl, skycamAEl);
 
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
@@ -1850,15 +1901,7 @@ function initMsdDashboard() {
         }
 
         if (el === skycamAEl && isVisible(skycamBEl) && !placed.has(skycamBEl)) {
-          const sA = getCamSpan(skycamAEl);
-          const sB = getCamSpan(skycamBEl);
-          if (sA === 1 && sB === 1) {
-            placeAdaptivePair(skycamAEl, 1, 1, skycamBEl, 1, 1, false);
-          } else if (sB > sA) {
-            placeExpandedPair(skycamBEl, sB, skycamAEl, sA);
-          } else {
-            placeExpandedPair(skycamAEl, sA, skycamBEl, sB);
-          }
+          placeAdaptivePair(skycamAEl, 1, 1, skycamBEl, 1, 1, false);
           placed.add(skycamAEl);
           placed.add(skycamBEl);
           continue;
@@ -1867,9 +1910,8 @@ function initMsdDashboard() {
           continue; // Placed together with skycamAEl
         }
 
-        const span = getCamSpan(el);
-        const pos = findFirstFit(span, span, 1);
-        placeCell(el, pos.r, pos.c, span, span);
+        const pos = findFirstFit(1, 1, 1);
+        placeCell(el, pos.r, pos.c, 1, 1);
         placed.add(el);
       }
     } finally {
@@ -2191,13 +2233,21 @@ function initMsdDashboard() {
     titleText: MSD_SKYCAM_B_TITLE
   });
 
-  // Independent click (2x2) & double-click (3x3) expand for all 3 live camera cells
+  // Independent single-click cycle for all 3 live camera cells:
+  //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 1x1 (if 2+ min elapsed in 2x2, click returns directly to 1x1)
+  //   Mobile  (<  1024px): 1x1 -> 2x2 -> 1x1 (2x2 max on mobile; no 3x3)
   const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellNature'];
+  const cam2x2EnteredAt = new Map();
   const setCameraExpandMode = (cellId, mode) => {
     const target = document.getElementById(cellId);
     if (!target) return;
     target.classList.toggle('is-expanded-2x2', mode === 2);
     target.classList.toggle('is-expanded-3x3', mode === 3);
+    if (mode === 2) {
+      cam2x2EnteredAt.set(cellId, Date.now());
+    } else {
+      cam2x2EnteredAt.delete(cellId);
+    }
     requestAnimationFrame(packMsdDesktopGrid);
   };
   EXPANDABLE_CAM_IDS.forEach((cellId) => {
@@ -2205,29 +2255,89 @@ function initMsdDashboard() {
     const shieldEl = cellEl?.querySelector('.msd-cam-click-shield');
     if (!shieldEl) return;
 
-    shieldEl.title = 'Click: 2×2 · Double-click: 3×3';
-    let clickTimer = null;
-
+    shieldEl.title = 'Click to cycle size';
     shieldEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (clickTimer) clearTimeout(clickTimer);
-      clickTimer = setTimeout(() => {
-        clickTimer = null;
-        const isBig =
-          cellEl.classList.contains('is-expanded-2x2') ||
-          cellEl.classList.contains('is-expanded-3x3');
-        setCameraExpandMode(cellId, isBig ? 1 : 2);
-      }, 240);
-    });
-
-    shieldEl.addEventListener('dblclick', (e) => {
-      e.stopPropagation();
-      if (clickTimer) {
-        clearTimeout(clickTimer);
-        clickTimer = null;
-      }
+      const isDesktop = window.innerWidth >= 1024;
+      const is2x2 = cellEl.classList.contains('is-expanded-2x2');
       const is3x3 = cellEl.classList.contains('is-expanded-3x3');
-      setCameraExpandMode(cellId, is3x3 ? 1 : 3);
+
+      if (is3x3) {
+        setCameraExpandMode(cellId, 1);
+      } else if (is2x2) {
+        const enteredAt = cam2x2EnteredAt.get(cellId) || 0;
+        const expiredTo1x1 =
+          MSD_CAM_2X2_RESET_MIN > 0 &&
+          Date.now() - enteredAt >= MSD_CAM_2X2_RESET_MIN * 60 * 1000;
+        setCameraExpandMode(cellId, !isDesktop || expiredTo1x1 ? 1 : 3);
+      } else {
+        setCameraExpandMode(cellId, 2);
+      }
+    });
+  });
+
+  // Rule #10: Reusable 3-Stage Gradual Title Fitting Escalation
+  //   Stage 1: Kern to 0 (.is-fit-s1)
+  //   Stage 2: Upper/Lower Title Case (.is-fit-s2)
+  //   Stage 3: Condense X-scale to 80% at 125% width (.is-fit-s3)
+  //   Fallback: CSS ellipsis (...) only if still overflowing after all 3 stages
+  const toTitleCaseText = (str) => {
+    const minor = new Set(['of', 'the', 'and', 'in', 'on', 'at', 'to', 'for', 'a', 'an', 'vs', 'vs.']);
+    return String(str || '')
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w, idx) => {
+        if (!w) return w;
+        if (idx > 0 && minor.has(w)) return w;
+        return w.replace(/^([^a-z]*)([a-z])/, (_, pre, ch) => pre + ch.toUpperCase());
+      })
+      .join(' ');
+  };
+
+  const fitCellTitleEscalation = (el, { maxLines = 1, rawText = null } = {}) => {
+    if (!el) return;
+    const baseText = rawText !== null ? String(rawText) : (el.dataset.rawTitle || el.textContent || '');
+    el.dataset.rawTitle = baseText;
+    el.dataset.fitMaxLines = String(maxLines);
+
+    el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3');
+    el.textContent = baseText;
+
+    const isOverflowing = () => {
+      if (maxLines <= 1) {
+        return el.scrollWidth > el.clientWidth + 3;
+      }
+      const cs = getComputedStyle(el);
+      const fontSize = parseFloat(cs.fontSize) || 14;
+      const lineH = parseFloat(cs.lineHeight) || fontSize * 1.35;
+      const maxAllowedH = lineH * maxLines + 4;
+      return el.scrollHeight > maxAllowedH;
+    };
+
+    if (!el.clientWidth) return;
+    if (!isOverflowing()) return;
+
+    // Stage 1: Kern to 0
+    el.classList.add('is-fit-s1');
+    if (!isOverflowing()) return;
+
+    // Stage 2: Upper/Lower Title Case
+    el.classList.add('is-fit-s2');
+    el.textContent = toTitleCaseText(baseText);
+    if (!isOverflowing()) return;
+
+    // Stage 3: Condense X-scale to 80%
+    el.classList.add('is-fit-s3');
+  };
+
+  if (typeof window !== 'undefined') {
+    window.msdFitCellTitle = fitCellTitleEscalation;
+  }
+
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('.msd-cell-title[data-raw-title]').forEach((el) => {
+      const ml = parseInt(el.dataset.fitMaxLines || '1', 10) || 1;
+      fitCellTitleEscalation(el, { maxLines: ml, rawText: el.dataset.rawTitle });
     });
   });
 
@@ -2283,9 +2393,9 @@ function initMsdDashboard() {
       if (!cam) return;
       currentCam = cam;
       if (titleEl) {
-        titleEl.textContent = cam.title;
         titleEl.style.cursor = 'pointer';
         titleEl.title = `${cam.title} — Click title for another random world street cam`;
+        fitCellTitleEscalation(titleEl, { maxLines: 1, rawText: cam.title });
       }
       if (camsSleeping) return;
       moduleEl?.classList.remove('is-cam-sleeping');

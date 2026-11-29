@@ -356,6 +356,30 @@
   color: var(--msd-highlight-color, #0f62fe);
 }
 
+/* 3-Stage Gradual Title Fitting Escalation (Rule #10): S1 Kern 0 -> S2 Title Case -> S3 80% Condense -> Ellipsis */
+.msd-cell-title.is-fit-s1 {
+  letter-spacing: 0 !important;
+  padding-left: 0 !important;
+}
+
+.msd-cell-title.is-fit-s2 {
+  text-transform: none !important;
+}
+
+.msd-cell-title.is-fit-s3 {
+  width: 125% !important;
+  max-width: none !important;
+  margin-left: -12.5% !important;
+  transform: scaleX(0.8);
+  transform-origin: center top;
+}
+
+#msdNatureTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .msd-cell-title.is-resettable {
   cursor: pointer;
 }
@@ -1811,20 +1835,30 @@
   color: rgba(255, 255, 255, 0.52);
 }
 
-/* Horizontal lengthened percentage bars */
+/* Horizontal lengthened percentage bars — hero Battery gauge + 3 slimmer storage bars */
 .msd-wbar-item.is-h {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
+  align-items: center;
+}
+
+.msd-wbar-item.is-h.is-bar-bat {
+  flex: 2.1 1 0;
 }
 
 .msd-wbar-item.is-h + .msd-wbar-item.is-h {
-  margin-top: 0.9vw;
+  margin-top: 0.72vw;
+}
+
+.msd-wbar-item.is-h.is-bar-bat + .msd-wbar-item.is-h {
+  margin-top: 1.25vw;
 }
 
 .msd-wbar-item.is-h .msd-wbar-track {
   position: relative;
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
   border-radius: 0.8vw;
   background: rgba(255, 255, 255, 0.08);
@@ -1832,6 +1866,10 @@
   overflow: hidden;
   display: flex;
   align-items: center;
+}
+
+.msd-wbar-item.is-h.is-bar-bat .msd-wbar-track {
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .msd-wbar-item.is-h .msd-wbar-fill {
@@ -1842,6 +1880,10 @@
   background: var(--msd-highlight-color, #0f62fe);
   opacity: 0.78;
   transition: width 0.7s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.45s ease;
+}
+
+.msd-wbar-item.is-h.is-bar-bat .msd-wbar-fill {
+  opacity: 0.88;
 }
 
 .msd-wbar-item.is-h .msd-wbar-overlay {
@@ -1857,23 +1899,46 @@
 
 .msd-wbar-label {
   font-family: "wide", sans-serif;
-  font-size: 1.65vw;
-  letter-spacing: 0.14vw;
-  color: rgba(255, 255, 255, 0.92);
+  font-size: 1.45vw;
+  letter-spacing: 0.13vw;
+  color: rgba(255, 255, 255, 0.86);
   text-transform: uppercase;
   line-height: 1;
   text-shadow: 0 0.08vw 0.35vw rgba(0, 0, 0, 0.75);
   white-space: nowrap;
 }
 
+.msd-wbar-item.is-h.is-bar-bat .msd-wbar-label {
+  font-family: "bold", sans-serif;
+  font-size: 2.35vw;
+  letter-spacing: 0.14vw;
+  color: #ffffff;
+}
+
 .msd-wbar-pct {
   font-family: "bold", sans-serif;
-  font-size: 1.8vw;
+  font-size: 2.32vw;
   letter-spacing: 0.04vw;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.92);
   line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
   text-shadow: 0 0.08vw 0.35vw rgba(0, 0, 0, 0.75);
   white-space: nowrap;
+}
+
+.msd-wbar-item.is-h.is-bar-bat > .msd-wbar-pct {
+  flex: 0 0 auto;
+  margin-left: 1.4vw;
+  font-family: "bold", sans-serif;
+  font-size: 4.4vw;
+  letter-spacing: -0.06vw;
+  color: var(--msd-highlight-color, #0f62fe);
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  text-shadow: none;
+  transition: color 0.35s ease;
 }
 
 /* Vertical lengthened percentage bars (when MSD_WATCH_BAR_ORIENTATION = 'v') */
@@ -1920,7 +1985,11 @@
   }
 
   .msd-wbar-item.is-h + .msd-wbar-item.is-h {
-    margin-top: 0.42vw;
+    margin-top: 0.34vw;
+  }
+
+  .msd-wbar-item.is-h.is-bar-bat + .msd-wbar-item.is-h {
+    margin-top: 0.62vw;
   }
 
   .msd-wbar-item.is-h .msd-wbar-track,
@@ -1933,12 +2002,23 @@
   }
 
   .msd-wbar-label {
-    font-size: 0.76vw;
+    font-size: 0.68vw;
+    letter-spacing: 0.08vw;
+  }
+
+  .msd-wbar-item.is-h.is-bar-bat .msd-wbar-label {
+    font-size: 1.12vw;
     letter-spacing: 0.09vw;
   }
 
   .msd-wbar-pct {
-    font-size: 0.84vw;
+    font-size: 1.11vw;
+  }
+
+  .msd-wbar-item.is-h.is-bar-bat > .msd-wbar-pct {
+    margin-left: 0.68vw;
+    font-size: 2.15vw;
+    letter-spacing: -0.04vw;
   }
 
   .msd-wbar-item.is-v + .msd-wbar-item.is-v {

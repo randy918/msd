@@ -417,7 +417,11 @@ export function initMovieHeroModule(config = {}) {
 
       if (!hasShownInitial) {
         if (titleEl) {
-          titleEl.textContent = itemTitle;
+          if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
+            window.msdFitCellTitle(titleEl, { maxLines: 3, rawText: itemTitle });
+          } else {
+            titleEl.textContent = itemTitle;
+          }
         }
         renderMovieStreamers(providers, mediaType);
         imgEl.src = backdropUrl;
@@ -510,7 +514,11 @@ export function initMovieHeroModule(config = {}) {
             inAnim.finished.catch(() => {}),
             streamerPromise
           ]).then(() => {
-            titleEl.textContent = itemTitle;
+            if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
+              window.msdFitCellTitle(titleEl, { maxLines: 3, rawText: itemTitle });
+            } else {
+              titleEl.textContent = itemTitle;
+            }
             outAnim.cancel();
             inAnim.cancel();
             incomingEl.remove();
