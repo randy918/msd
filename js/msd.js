@@ -1949,6 +1949,7 @@ function initMsdDashboard() {
       if (placed.has(skycamAEl) && !placed.has(skycamBEl)) placePartnerAdjacent(skycamAEl, skycamBEl);
       if (placed.has(skycamBEl) && !placed.has(skycamAEl)) placePartnerAdjacent(skycamBEl, skycamAEl);
 
+      const loose1x1Placements = [];
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
 
@@ -1975,6 +1976,36 @@ function initMsdDashboard() {
         const pos = findFirstFit(1, 1, 1);
         placeCell(el, pos.r, pos.c, 1, 1);
         placed.add(el);
+        loose1x1Placements.push({ el, r: pos.r, c: pos.c });
+      }
+
+      // 4. Hug-Neighbor Polish Pass: if a loose 1x1 cell sits on a row (>= 2) with an empty
+      //    interior gap between it and another occupied cell on that same row (e.g. [WATCH][ ][COMIC]),
+      //    slide it horizontally to hug its neighbor so no interior blank is trapped.
+      for (const item of loose1x1Placements) {
+        const { el, r, c } = item;
+        if (r < 2) continue;
+        const hasLeft  = c > 1 && occ.has(`${r},${c - 1}`);
+        const hasRight = c < COLS && occ.has(`${r},${c + 1}`);
+        if (hasLeft || hasRight) continue;
+
+        const candidates = [];
+        for (let tc = 1; tc <= COLS; tc++) {
+          if (tc === c || occ.has(`${r},${tc}`)) continue;
+          const adjLeft  = tc > 1 && tc - 1 !== c && occ.has(`${r},${tc - 1}`);
+          const adjRight = tc < COLS && tc + 1 !== c && occ.has(`${r},${tc + 1}`);
+          if (adjLeft || adjRight) {
+            const hasAbove = occ.has(`${r - 1},${tc}`) ? 1 : 0;
+            candidates.push({ tc, dist: Math.abs(tc - c), hasAbove });
+          }
+        }
+        if (candidates.length > 0) {
+          candidates.sort((a, b) => (b.hasAbove - a.hasAbove) || (a.dist - b.dist));
+          const bestC = candidates[0].tc;
+          occ.delete(`${r},${c}`);
+          placeCell(el, r, bestC, 1, 1);
+          item.c = bestC;
+        }
       }
     } finally {
       isPackingGrid = false;
