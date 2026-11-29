@@ -2430,3 +2430,30 @@
 .msd-skycam-frame.is-loaded {
   opacity: 1;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 13: LIVE YOUTUBE OUTDOOR & NATURE CAM (SINGLE CELL)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-nature {
+  padding: 0;
+  background: #000000;
+  background-clip: padding-box;
+  border-color: var(--msd-nature-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+}
+
+.msd-nature-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000000;
+  transform: translate(-50%, -50%) scale(var(--msd-nature-zoom-scale, 1.14));
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-nature-frame.is-loaded {
+  opacity: 1;
+}

@@ -434,6 +434,18 @@ const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDI
 const MSD_SKYCAM_REFRESH_MIN          = 20;                               // EDITABLE: Auto-reload stream before WetMet's 30-min signed token expires (minutes)
 const MSD_SKYCAM_WAKE_STALE_MIN       = 3;                                // EDITABLE: Reload stream on tab wake/return if older than N minutes
 
+// 11d. Module #13: Live Worldwide Street Cam (Single Cell — Click Title to Cycle) (JCV)
+const MSD_NATURE_CAM_ENABLED          = true;                             // EDITABLE: Enable/disable single YouTube Live worldwide street cam cell
+const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Slight overscan so 16:9 YouTube stream fills 16:10 cell with zero black bars
+const MSD_NATURE_CAMS                 = [                                 // EDITABLE: Verified 24/7 embeddable worldwide live cams (click title to cycle)
+  { id: 'HfgIFGbdGJ0', title: 'THE WORLD LIVE' },                         // earthTV®: 24/7 perpetual live stream auto-switching world cities
+  { id: 'HmAwns9C5iw', title: 'WORLD TOUR'     },                         // TravelTV: 24/7 rotating live webcams from top destinations worldwide
+  { id: 'dfVK7ld38Ys', title: 'TOKYO SHIBUYA'  },                         // Shibuya Scramble Crossing, Tokyo, Japan
+  { id: 'hWcg3CuCEYA', title: 'NYC HERALD SQ'  },                         // EarthCam Live: Herald Square, New York City
+  { id: 'nviU2HYj-Jc', title: 'VENICE RIALTO'  }                          // 4K Rialto Bridge & Grand Canal, Venice, Italy
+];
+
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
 const MSD_WEATHER_BANNERS_ENABLED      = true;                            // EDITABLE: Show active Weather 4.0 banners as temporary bottom cells
 const MSD_WEATHER_BANNERS_TEST_MODE    = false;                           // EDITABLE: true = show 2 test examples (multi-day 2-line & same-day 1-line), false = live only
@@ -823,6 +835,10 @@ function applyMsdJcvVariables() {
   // Modules 11 & 12: Live Downtown Tulsa SkyCams
   root.setProperty('--msd-skycam-stroke-color',             MSD_SKYCAM_STROKE_COLOR);
   root.setProperty('--msd-skycam-zoom-scale',               MSD_SKYCAM_ZOOM_SCALE);
+
+  // Module 13: Live YouTube Outdoor & Nature Cam
+  root.setProperty('--msd-nature-stroke-color',             MSD_NATURE_CAM_STROKE_COLOR);
+  root.setProperty('--msd-nature-zoom-scale',               MSD_NATURE_CAM_ZOOM_SCALE);
 
   // Module 9: Spontaneous Weather Alert Banner Popup Cells
   root.setProperty('--msd-banner-cell-title-opacity',       MSD_BANNER_CELL_TITLE_OPACITY);
@@ -2045,6 +2061,57 @@ function initMsdDashboard() {
     uid: MSD_SKYCAM_B_UID,
     titleText: MSD_SKYCAM_B_TITLE
   });
+
+  // Module 13: Single Live YouTube Outdoor & Nature Cam (click title to cycle presets)
+  const initNatureCamCell = () => {
+    const cellEl  = document.getElementById('msdCellNature');
+    const frameEl = document.getElementById('msdNatureFrame');
+    const titleEl = document.getElementById('msdNatureTitle');
+    if (!MSD_NATURE_CAM_ENABLED || !Array.isArray(MSD_NATURE_CAMS) || MSD_NATURE_CAMS.length === 0) {
+      if (cellEl) cellEl.style.display = 'none';
+      return;
+    }
+    if (!frameEl) return;
+
+    const STORAGE_KEY = 'msd_nature_cam_idx_v2';
+    let camIdx = 0;
+    try {
+      const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+      if (!Number.isNaN(saved) && saved >= 0 && saved < MSD_NATURE_CAMS.length) {
+        camIdx = saved;
+      }
+    } catch (_) {}
+
+    const loadNatureCam = (idx) => {
+      const cam = MSD_NATURE_CAMS[idx % MSD_NATURE_CAMS.length];
+      if (!cam) return;
+      if (titleEl) {
+        titleEl.textContent = cam.title;
+        titleEl.style.cursor = 'pointer';
+        titleEl.title = `${cam.title} — Click to switch live nature cam`;
+      }
+      frameEl.classList.remove('is-loaded');
+      frameEl.src =
+        `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cam.id)}` +
+        `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3`;
+    };
+
+    frameEl.addEventListener('load', () => {
+      requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+    });
+
+    loadNatureCam(camIdx);
+
+    if (titleEl) {
+      titleEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        camIdx = (camIdx + 1) % MSD_NATURE_CAMS.length;
+        try { localStorage.setItem(STORAGE_KEY, String(camIdx)); } catch (_) {}
+        loadNatureCam(camIdx);
+      });
+    }
+  };
+  initNatureCamCell();
 
   if (MSD_WIND_TEST_MODE) {
     updateWindPopupCell(MSD_WIND_TEST_SPEED, MSD_WIND_TEST_GUST, MSD_WIND_TEST_DEG);
