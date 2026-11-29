@@ -2457,3 +2457,69 @@
 .msd-nature-frame.is-loaded {
   opacity: 1;
 }
+
+/* Transparent click-capture overlay so clicking any live camera toggles 2x2 expand/restore */
+.msd-cam-click-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: zoom-in;
+  background: transparent;
+}
+
+.msd-cell.is-expanded-2x2 .msd-cam-click-shield,
+.msd-cell.is-expanded-3x3 .msd-cam-click-shield {
+  cursor: zoom-out;
+}
+
+/* Minimal sleep indicator when all 3 live video feeds unload while unfocused or idle */
+.msd-module.is-cam-sleeping::after {
+  content: "PAUSED";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "wide", sans-serif;
+  font-size: 1.6vw;
+  letter-spacing: 0.22vw;
+  color: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .msd-module.is-cam-sleeping::after {
+    font-size: 0.8vw;
+    letter-spacing: 0.16vw;
+  }
+}
+
+.msd-cell.is-expanded-2x2,
+.msd-cell.is-expanded-3x3 {
+  grid-column: span 2;
+}
+
+@media (min-width: 1024px) {
+  .msd-cell.is-expanded-2x2,
+  .msd-cell.is-expanded-3x3 {
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .msd-cell.is-expanded-2x2 .msd-module,
+  .msd-cell.is-expanded-3x3 .msd-module {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .msd-cell.is-expanded-2x2 .msd-cell-title,
+  .msd-cell.is-expanded-3x3 .msd-cell-title {
+    flex: 0 0 auto;
+  }
+}

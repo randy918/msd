@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '12o';
+const VERSION_NUMBER = '12q';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -434,16 +434,20 @@ const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDI
 const MSD_SKYCAM_REFRESH_MIN          = 20;                               // EDITABLE: Auto-reload stream before WetMet's 30-min signed token expires (minutes)
 const MSD_SKYCAM_WAKE_STALE_MIN       = 3;                                // EDITABLE: Reload stream on tab wake/return if older than N minutes
 
-// 11d. Module #13: Live Worldwide Street Cam (Single Cell — Click Title to Cycle) (JCV)
+// 11d. Module #13: Live Worldwide Street Cam (Deep Shuffled Pool — Click Image for 2x2, Title for Next City) (JCV)
 const MSD_NATURE_CAM_ENABLED          = true;                             // EDITABLE: Enable/disable single YouTube Live worldwide street cam cell
+const MSD_NATURE_CAM_JSON_URL         = './data/world-cams.json';         // EDITABLE: Deep shuffled pool of verified 24/7 worldwide street cams
+const MSD_NATURE_CAM_CYCLE_MIN        = 3;                                // EDITABLE: Auto-hop to a fresh random city every N minutes (0 = manual only)
+const MSD_NATURE_CAM_NO_DUP_WINDOW    = 20;                               // EDITABLE: Avoid repeating the last N cities when shuffling
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Slight overscan so 16:9 YouTube stream fills 16:10 cell with zero black bars
-const MSD_NATURE_CAMS                 = [                                 // EDITABLE: Verified 24/7 embeddable worldwide live cams (click title to cycle)
-  { id: 'HfgIFGbdGJ0', title: 'THE WORLD LIVE' },                         // earthTV®: 24/7 perpetual live stream auto-switching world cities
-  { id: 'HmAwns9C5iw', title: 'WORLD TOUR'     },                         // TravelTV: 24/7 rotating live webcams from top destinations worldwide
-  { id: 'dfVK7ld38Ys', title: 'TOKYO SHIBUYA'  },                         // Shibuya Scramble Crossing, Tokyo, Japan
-  { id: 'hWcg3CuCEYA', title: 'NYC HERALD SQ'  },                         // EarthCam Live: Herald Square, New York City
-  { id: 'nviU2HYj-Jc', title: 'VENICE RIALTO'  }                          // 4K Rialto Bridge & Grand Canal, Venice, Italy
+const MSD_CAM_BLUR_SLEEP_SEC          = 45;                               // EDITABLE: Unload all 3 live video feeds N seconds after window loses focus (0 = immediate on tab hide only)
+const MSD_CAM_IDLE_SLEEP_MIN          = 30;                               // EDITABLE: Long-term idle auto-sleep for all 3 live video feeds after N minutes of no interaction (0 = never)
+const MSD_NATURE_CAMS_FALLBACK        = [                                 // EDITABLE: Fallback if world-cams.json fails to load
+  { id: 'ZxCeWQ3Lcig', title: 'TIMES SQUARE, NYC' },
+  { id: 'dfVK7ld38Ys', title: 'SHIBUYA, TOKYO'    },
+  { id: 'nviU2HYj-Jc', title: 'RIALTO, VENICE'    },
+  { id: 'zMCea32gpmg', title: 'ABBEY RD, LONDON'  }
 ];
 
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
@@ -1807,6 +1811,30 @@ function initMsdDashboard() {
       const amc20El   = document.getElementById('msdCellAmc20');
       const skycamAEl = document.getElementById('msdCellSkycamA');
       const skycamBEl = document.getElementById('msdCellSkycamB');
+      const getCamSpan = (el) => {
+        if (!el) return 1;
+        if (el.classList.contains('is-expanded-3x3')) return Math.min(3, COLS);
+        if (el.classList.contains('is-expanded-2x2')) return Math.min(2, COLS);
+        return 1;
+      };
+
+      // Place an expanded camera (2x2 or 3x3) + keep its partner adjacent when possible
+      const placeExpandedPair = (firstEl, s1, secondEl, s2) => {
+        const p1 = findFirstFit(s1, s1, 1);
+        placeCell(firstEl, p1.r, p1.c, s1, s1);
+        const adjCandidates = [
+          { r: p1.r,      c: p1.c + s1 },
+          { r: p1.r + 1,  c: p1.c + s1 },
+          { r: p1.r,      c: p1.c - s2 },
+          { r: p1.r + 1,  c: p1.c - s2 },
+          { r: p1.r + s1, c: p1.c      },
+          { r: p1.r + s1, c: p1.c + 1  },
+          { r: p1.r - s2, c: p1.c      },
+          { r: p1.r - s2, c: p1.c + 1  }
+        ];
+        const adj = adjCandidates.find((p) => isFree(p.r, p.c, s2, s2)) || findFirstFit(s2, s2, 1);
+        placeCell(secondEl, adj.r, adj.c, s2, s2);
+      };
 
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
@@ -1822,7 +1850,15 @@ function initMsdDashboard() {
         }
 
         if (el === skycamAEl && isVisible(skycamBEl) && !placed.has(skycamBEl)) {
-          placeAdaptivePair(skycamAEl, 1, 1, skycamBEl, 1, 1, false);
+          const sA = getCamSpan(skycamAEl);
+          const sB = getCamSpan(skycamBEl);
+          if (sA === 1 && sB === 1) {
+            placeAdaptivePair(skycamAEl, 1, 1, skycamBEl, 1, 1, false);
+          } else if (sB > sA) {
+            placeExpandedPair(skycamBEl, sB, skycamAEl, sA);
+          } else {
+            placeExpandedPair(skycamAEl, sA, skycamBEl, sB);
+          }
           placed.add(skycamAEl);
           placed.add(skycamBEl);
           continue;
@@ -1831,8 +1867,9 @@ function initMsdDashboard() {
           continue; // Placed together with skycamAEl
         }
 
-        const pos = findFirstFit(1, 1, 1);
-        placeCell(el, pos.r, pos.c, 1, 1);
+        const span = getCamSpan(el);
+        const pos = findFirstFit(span, span, 1);
+        placeCell(el, pos.r, pos.c, span, span);
         placed.add(el);
       }
     } finally {
@@ -1991,11 +2028,88 @@ function initMsdDashboard() {
     refreshIntervalMs: MSD_AMC20_REFRESH_MIN * 60 * 1000
   });
 
+  // Shared Power & Bandwidth Manager for all 3 live video feeds (DOWNTOWN, TULSA AIRPORT, WORLD CAM):
+  //   - Tab hidden (visibilitychange)      -> unload all 3 video iframes immediately (0% CPU/GPU/bandwidth)
+  //   - Window unfocused (blur)            -> unload after MSD_CAM_BLUR_SLEEP_SEC (default 45s)
+  //   - Long-term idle (no mouse/key/tap)  -> unload after MSD_CAM_IDLE_SLEEP_MIN (default 30m)
+  //   - Return / focus / mouse move / tap  -> instantly restore all 3 live streams with smooth fade-in
+  const camPowerHooks = [];
+  let camsSleeping = false;
+  let blurSleepTimer = null;
+  let lastUserActivityMs = Date.now();
+
+  const sleepAllCameras = (reason = 'idle') => {
+    if (camsSleeping) return;
+    camsSleeping = true;
+    camPowerHooks.forEach((h) => h.sleep(reason));
+  };
+
+  const wakeAllCameras = () => {
+    if (blurSleepTimer) {
+      clearTimeout(blurSleepTimer);
+      blurSleepTimer = null;
+    }
+    lastUserActivityMs = Date.now();
+    if (!camsSleeping) return;
+    if (document.visibilityState !== 'visible') return;
+    camsSleeping = false;
+    camPowerHooks.forEach((h) => h.wake());
+  };
+
+  const markUserActive = () => {
+    lastUserActivityMs = Date.now();
+    if (camsSleeping && document.visibilityState === 'visible') {
+      wakeAllCameras();
+    }
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (blurSleepTimer) {
+        clearTimeout(blurSleepTimer);
+        blurSleepTimer = null;
+      }
+      sleepAllCameras('hidden');
+    } else {
+      wakeAllCameras();
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (MSD_CAM_BLUR_SLEEP_SEC > 0 && !camsSleeping && !blurSleepTimer) {
+      blurSleepTimer = setTimeout(() => {
+        blurSleepTimer = null;
+        if (!document.hasFocus()) {
+          sleepAllCameras('unfocused');
+        }
+      }, MSD_CAM_BLUR_SLEEP_SEC * 1000);
+    }
+  });
+
+  window.addEventListener('focus', wakeAllCameras);
+
+  ['pointermove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, markUserActive, { passive: true });
+  });
+
+  if (MSD_CAM_IDLE_SLEEP_MIN > 0) {
+    setInterval(() => {
+      if (
+        !camsSleeping &&
+        document.visibilityState === 'visible' &&
+        Date.now() - lastUserActivityMs >= MSD_CAM_IDLE_SLEEP_MIN * 60 * 1000
+      ) {
+        sleepAllCameras('idle');
+      }
+    }, 30000);
+  }
+
   // Modules 11 & 12: Live Downtown Tulsa SkyCams (NewsOn6 / WetMet HD Streams)
   // WetMet signs each HLS stream token for 30 minutes (validminutes=30), so we proactively
-  // refresh every 20 min and on tab wake/online to prevent streams from ever going black.
+  // refresh every 20 min while awake and unload completely when unfocused/idle.
   const mountSkycamCell = ({ enabled, cellId, frameId, titleId, uid, titleText }) => {
     const cellEl = document.getElementById(cellId);
+    const moduleEl = cellEl?.querySelector('.msd-module');
     const frameEl = document.getElementById(frameId);
     const titleEl = document.getElementById(titleId);
     if (!enabled || !uid) {
@@ -2011,36 +2125,51 @@ function initMsdDashboard() {
 
     let lastLoadedAt = 0;
     const reloadStream = () => {
+      if (camsSleeping) return;
       lastLoadedAt = Date.now();
+      moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
       frameEl.src = `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(uid)}&_t=${lastLoadedAt}`;
     };
 
+    const sleepStream = () => {
+      frameEl.classList.remove('is-loaded');
+      frameEl.src = 'about:blank';
+      moduleEl?.classList.add('is-cam-sleeping');
+    };
+
+    camPowerHooks.push({ sleep: sleepStream, wake: reloadStream });
+
     frameEl.addEventListener('load', () => {
-      requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+      if (!camsSleeping && frameEl.src && !frameEl.src.startsWith('about:blank')) {
+        requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+      }
     });
 
-    reloadStream();
+    if (document.visibilityState === 'visible') {
+      reloadStream();
+    } else {
+      sleepStream();
+    }
 
     if (MSD_SKYCAM_REFRESH_MIN > 0) {
       setInterval(() => {
-        if (document.visibilityState === 'visible') {
+        if (!camsSleeping && document.visibilityState === 'visible') {
           reloadStream();
         }
       }, MSD_SKYCAM_REFRESH_MIN * 60 * 1000);
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastLoadedAt >= MSD_SKYCAM_WAKE_STALE_MIN * 60 * 1000) {
+    window.addEventListener('online', () => {
+      if (!camsSleeping && document.visibilityState === 'visible') {
         reloadStream();
       }
     });
 
-    window.addEventListener('online', reloadStream);
-
     if (titleEl) {
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
+        wakeAllCameras();
         reloadStream();
       });
     }
@@ -2062,52 +2191,149 @@ function initMsdDashboard() {
     titleText: MSD_SKYCAM_B_TITLE
   });
 
-  // Module 13: Single Live YouTube Outdoor & Nature Cam (click title to cycle presets)
-  const initNatureCamCell = () => {
-    const cellEl  = document.getElementById('msdCellNature');
-    const frameEl = document.getElementById('msdNatureFrame');
-    const titleEl = document.getElementById('msdNatureTitle');
-    if (!MSD_NATURE_CAM_ENABLED || !Array.isArray(MSD_NATURE_CAMS) || MSD_NATURE_CAMS.length === 0) {
+  // Independent click (2x2) & double-click (3x3) expand for all 3 live camera cells
+  const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellNature'];
+  const setCameraExpandMode = (cellId, mode) => {
+    const target = document.getElementById(cellId);
+    if (!target) return;
+    target.classList.toggle('is-expanded-2x2', mode === 2);
+    target.classList.toggle('is-expanded-3x3', mode === 3);
+    requestAnimationFrame(packMsdDesktopGrid);
+  };
+  EXPANDABLE_CAM_IDS.forEach((cellId) => {
+    const cellEl = document.getElementById(cellId);
+    const shieldEl = cellEl?.querySelector('.msd-cam-click-shield');
+    if (!shieldEl) return;
+
+    shieldEl.title = 'Click: 2×2 · Double-click: 3×3';
+    let clickTimer = null;
+
+    shieldEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (clickTimer) clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        clickTimer = null;
+        const isBig =
+          cellEl.classList.contains('is-expanded-2x2') ||
+          cellEl.classList.contains('is-expanded-3x3');
+        setCameraExpandMode(cellId, isBig ? 1 : 2);
+      }, 240);
+    });
+
+    shieldEl.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      if (clickTimer) {
+        clearTimeout(clickTimer);
+        clickTimer = null;
+      }
+      const is3x3 = cellEl.classList.contains('is-expanded-3x3');
+      setCameraExpandMode(cellId, is3x3 ? 1 : 3);
+    });
+  });
+
+  // Module 13: Live Worldwide Street Cam (Deep Shuffled Pool — random start, auto-hop, click title for next city)
+  const initNatureCamCell = async () => {
+    const cellEl   = document.getElementById('msdCellNature');
+    const moduleEl = cellEl?.querySelector('.msd-module');
+    const frameEl  = document.getElementById('msdNatureFrame');
+    const titleEl  = document.getElementById('msdNatureTitle');
+    if (!MSD_NATURE_CAM_ENABLED) {
       if (cellEl) cellEl.style.display = 'none';
       return;
     }
     if (!frameEl) return;
 
-    const STORAGE_KEY = 'msd_nature_cam_idx_v2';
-    let camIdx = 0;
+    let pool = [...MSD_NATURE_CAMS_FALLBACK];
     try {
-      const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
-      if (!Number.isNaN(saved) && saved >= 0 && saved < MSD_NATURE_CAMS.length) {
-        camIdx = saved;
+      const res = await fetch(`${MSD_NATURE_CAM_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json) && json.length > 0) {
+          pool = json.filter((c) => c && c.id && c.title);
+        }
       }
     } catch (_) {}
 
-    const loadNatureCam = (idx) => {
-      const cam = MSD_NATURE_CAMS[idx % MSD_NATURE_CAMS.length];
+    const RECENT_KEY = 'msd_world_cam_recent_v1';
+    let recentIds = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      if (Array.isArray(saved)) recentIds = saved.map(String);
+    } catch (_) {}
+
+    let currentCam = null;
+
+    const pickRandomCam = () => {
+      const windowSize = Math.min(MSD_NATURE_CAM_NO_DUP_WINDOW, Math.max(1, pool.length - 1));
+      const blocked = new Set(recentIds.slice(-windowSize));
+      let eligible = pool.filter((c) => !blocked.has(c.id));
+      if (eligible.length === 0) {
+        recentIds = recentIds.slice(-1);
+        eligible = pool.filter((c) => !recentIds.includes(c.id));
+        if (eligible.length === 0) eligible = pool;
+      }
+      const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+      recentIds.push(chosen.id);
+      if (recentIds.length > pool.length) recentIds = recentIds.slice(-pool.length);
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentIds)); } catch (_) {}
+      return chosen;
+    };
+
+    const loadCam = (cam) => {
       if (!cam) return;
+      currentCam = cam;
       if (titleEl) {
         titleEl.textContent = cam.title;
         titleEl.style.cursor = 'pointer';
-        titleEl.title = `${cam.title} — Click to switch live nature cam`;
+        titleEl.title = `${cam.title} — Click title for another random world street cam`;
       }
+      if (camsSleeping) return;
+      moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
       frameEl.src =
         `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cam.id)}` +
         `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3`;
     };
 
+    const sleepNatureCam = () => {
+      frameEl.classList.remove('is-loaded');
+      frameEl.src = 'about:blank';
+      moduleEl?.classList.add('is-cam-sleeping');
+    };
+
+    const wakeNatureCam = () => {
+      loadCam(currentCam || pickRandomCam());
+    };
+
+    camPowerHooks.push({ sleep: sleepNatureCam, wake: wakeNatureCam });
+
     frameEl.addEventListener('load', () => {
-      requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+      if (!camsSleeping && frameEl.src && !frameEl.src.startsWith('about:blank')) {
+        requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+      }
     });
 
-    loadNatureCam(camIdx);
+    currentCam = pickRandomCam();
+    if (document.visibilityState === 'visible' && !camsSleeping) {
+      loadCam(currentCam);
+    } else {
+      if (titleEl && currentCam) titleEl.textContent = currentCam.title;
+      sleepNatureCam();
+    }
+
+    if (MSD_NATURE_CAM_CYCLE_MIN > 0) {
+      setInterval(() => {
+        if (!camsSleeping && document.visibilityState === 'visible') {
+          loadCam(pickRandomCam());
+        }
+      }, MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000);
+    }
 
     if (titleEl) {
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        camIdx = (camIdx + 1) % MSD_NATURE_CAMS.length;
-        try { localStorage.setItem(STORAGE_KEY, String(camIdx)); } catch (_) {}
-        loadNatureCam(camIdx);
+        wakeAllCameras();
+        loadCam(pickRandomCam());
       });
     }
   };
