@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '13-b';
+const VERSION_NUMBER = '13-d';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -441,7 +441,7 @@ const MSD_NATURE_CAM_CYCLE_MIN        = 3;                                // EDI
 const MSD_NATURE_CAM_NO_DUP_WINDOW    = 20;                               // EDITABLE: Avoid repeating the last N cities when shuffling
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Slight overscan so 16:9 YouTube stream fills 16:10 cell with zero black bars
-const MSD_CAM_BLUR_SLEEP_SEC          = 45;                               // EDITABLE: Unload all 3 live video feeds N seconds after window loses focus (0 = immediate on tab hide only)
+const MSD_CAM_BLUR_SLEEP_SEC          = 900;                              // EDITABLE: Unload all 3 live video feeds N seconds after tab/window loses focus (900 = 15 min, 0 = never)
 const MSD_CAM_IDLE_SLEEP_MIN          = 30;                               // EDITABLE: Long-term idle auto-sleep for all 3 live video feeds after N minutes of no interaction (0 = never)
 const MSD_CAM_2X2_RESET_MIN           = 2;                                // EDITABLE: After N minutes in 2x2 mode, next click returns to 1x1 instead of advancing to 3x3
 const MSD_NATURE_CAMS_FALLBACK        = [                                 // EDITABLE: Fallback if world-cams.json fails to load
@@ -2007,6 +2007,40 @@ function initMsdDashboard() {
           item.c = bestC;
         }
       }
+
+      // 5. Comic Controller Affinity Pass (Desktop only — mobile may place above/below):
+      //    Treat #msdCellComicCtrl as a side caption to #msdCellComic — always positioned
+      //    strictly to the LEFT or RIGHT of the Comic Cover (never above or below on desktop).
+      //    If separated (or only above/below), swap cleanly (1x1 <-> 1x1, zero new gaps) with
+      //    a loose 1x1 cell nestled to the left or right of the Comic Cover.
+      const comicCtrlEl = document.getElementById('msdCellComicCtrl');
+      if (isVisible(comicEl) && isVisible(comicCtrlEl)) {
+        const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
+        const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
+        const isBesideComic = (r, c) =>
+          r >= comicR &&
+          r < comicR + COMIC_ROWS &&
+          (c === comicC - 1 || c === comicC + 2);
+        const ctrlItem = loose1x1Placements.find((item) => item.el === comicCtrlEl);
+        if (ctrlItem && !isBesideComic(ctrlItem.r, ctrlItem.c)) {
+          const swapCandidates = loose1x1Placements
+            .filter((item) => item.el !== comicCtrlEl && item.r >= 2 && isBesideComic(item.r, item.c))
+            .sort((a, b) => b.r - a.r);
+          if (swapCandidates.length > 0) {
+            const target = swapCandidates[0];
+            const oldCtrlR = ctrlItem.r;
+            const oldCtrlC = ctrlItem.c;
+            const oldTgtR  = target.r;
+            const oldTgtC  = target.c;
+            placeCell(comicCtrlEl, oldTgtR, oldTgtC, 1, 1);
+            placeCell(target.el, oldCtrlR, oldCtrlC, 1, 1);
+            ctrlItem.r = oldTgtR;
+            ctrlItem.c = oldTgtC;
+            target.r = oldCtrlR;
+            target.c = oldCtrlC;
+          }
+        }
+      }
     } finally {
       isPackingGrid = false;
     }
@@ -2198,27 +2232,27 @@ function initMsdDashboard() {
     }
   };
 
+  const scheduleAwaySleep = (reason) => {
+    if (MSD_CAM_BLUR_SLEEP_SEC > 0 && !camsSleeping && !blurSleepTimer) {
+      blurSleepTimer = setTimeout(() => {
+        blurSleepTimer = null;
+        if (document.visibilityState === 'hidden' || !document.hasFocus()) {
+          sleepAllCameras(reason);
+        }
+      }, MSD_CAM_BLUR_SLEEP_SEC * 1000);
+    }
+  };
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      if (blurSleepTimer) {
-        clearTimeout(blurSleepTimer);
-        blurSleepTimer = null;
-      }
-      sleepAllCameras('hidden');
+      scheduleAwaySleep('hidden');
     } else {
       wakeAllCameras();
     }
   });
 
   window.addEventListener('blur', () => {
-    if (MSD_CAM_BLUR_SLEEP_SEC > 0 && !camsSleeping && !blurSleepTimer) {
-      blurSleepTimer = setTimeout(() => {
-        blurSleepTimer = null;
-        if (!document.hasFocus()) {
-          sleepAllCameras('unfocused');
-        }
-      }, MSD_CAM_BLUR_SLEEP_SEC * 1000);
-    }
+    scheduleAwaySleep('unfocused');
   });
 
   window.addEventListener('focus', wakeAllCameras);
