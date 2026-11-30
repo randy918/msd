@@ -10,13 +10,14 @@ import { initComicCoverModule } from './comic-cover.js';
 import { initMovieHeroModule } from './movie-hero.js';
 import { initWeatherBannersModule } from './weather-banners.js';
 import { initWatchVitalsModule } from './watch-vitals.js';
+import { initIphoneBatteryModule } from './iphone-battery.js';
 import { initAmc20TopModule } from './amc20-top.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '13-n';
-const VERSION_DATE   = '2026-11-29';
+const VERSION_NUMBER = '14d';
+const VERSION_DATE   = '2026-11-30';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -541,6 +542,24 @@ const MOBILE_WATCH_RAM_KERNING        = '0.12vw';                         // EDI
 const MOBILE_WATCH_SP_ABOVE_HERO      = '1.75vw';                         // EDITABLE (m): +/- ink-to-ink margin between eyebrow & hero storage row on mobile
 const MOBILE_WATCH_SP_BELOW_HERO      = '1.75vw';                         // EDITABLE (m): +/- ink-to-ink margin between hero storage row & RAM line on mobile
 
+// 13c. Module #9b: Dedicated iPhone Battery Cell (iphone-battery) (JCV)
+const MSD_IPHONE_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated iPhone Battery cell
+const MSD_IPHONE_STATUS_URL           = 'https://randymillerportfolio.com/api/watch-status.php?phone=1'; // EDITABLE: GoDaddy iPhone battery JSON endpoint
+const MSD_IPHONE_REFRESH_SEC          = 60;                               // EDITABLE: Poll interval (seconds) for live iPhone battery
+const MSD_IPHONE_TEST_MODE            = false;                            // EDITABLE: true = preview sample 86% iPhone battery; false = live GoDaddy Shortcut data
+const MSD_IPHONE_CUSTOM_BOLT_SVG      = '';                               // EDITABLE: Optional path to custom energy spike SVG (e.g. './img/iphone-bolt.svg'); '' = built-in white bolt
+const MSD_IPHONE_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_IPHONE_BOLT_COLOR           = '#ffffff';                        // EDITABLE: Energy spike color
+const MSD_IPHONE_BOLT_OPACITY         = '0.96';                           // EDITABLE: Energy spike opacity (o) (0-1)
+
+const DESKTOP_IPHONE_BOLT_SIZE        = '4.8vw';                          // EDITABLE (d): White energy spike height on desktop
+const DESKTOP_IPHONE_BOLT_SP_ABOVE    = '-1.35vw';                        // EDITABLE (d): +/- space above energy spike (negative extends up over the green battery bar; 0vw = centered)
+const DESKTOP_IPHONE_BOLT_SP_BELOW    = '0vw';                            // EDITABLE (d): +/- space below energy spike (0vw = centered unless overridden)
+
+const MOBILE_IPHONE_BOLT_SIZE         = '10.0vw';                         // EDITABLE (m): White energy spike height on mobile
+const MOBILE_IPHONE_BOLT_SP_ABOVE     = '-2.8vw';                         // EDITABLE (m): +/- space above energy spike on mobile (negative extends up over battery bar)
+const MOBILE_IPHONE_BOLT_SP_BELOW     = '0vw';                            // EDITABLE (m): +/- space below energy spike on mobile
+
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
 function applyMsdJcvVariables() {
@@ -929,6 +948,17 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-watch-ram-kerning',        MOBILE_WATCH_RAM_KERNING);
   root.setProperty('--mobile-watch-sp-above-hero',      MOBILE_WATCH_SP_ABOVE_HERO);
   root.setProperty('--mobile-watch-sp-below-hero',      MOBILE_WATCH_SP_BELOW_HERO);
+
+  // Module 9b: Dedicated iPhone Battery Cell (iphone-battery)
+  root.setProperty('--msd-iphone-stroke-color',         MSD_IPHONE_STROKE_COLOR);
+  root.setProperty('--msd-iphone-bolt-color',           MSD_IPHONE_BOLT_COLOR);
+  root.setProperty('--msd-iphone-bolt-opacity',         MSD_IPHONE_BOLT_OPACITY);
+  root.setProperty('--desktop-iphone-bolt-size',        DESKTOP_IPHONE_BOLT_SIZE);
+  root.setProperty('--desktop-iphone-bolt-sp-above',    DESKTOP_IPHONE_BOLT_SP_ABOVE);
+  root.setProperty('--desktop-iphone-bolt-sp-below',    DESKTOP_IPHONE_BOLT_SP_BELOW);
+  root.setProperty('--mobile-iphone-bolt-size',         MOBILE_IPHONE_BOLT_SIZE);
+  root.setProperty('--mobile-iphone-bolt-sp-above',     MOBILE_IPHONE_BOLT_SP_ABOVE);
+  root.setProperty('--mobile-iphone-bolt-sp-below',     MOBILE_IPHONE_BOLT_SP_BELOW);
 }
 
 applyMsdJcvVariables();
@@ -1816,6 +1846,7 @@ function initMsdDashboard() {
       const skycamBEl = document.getElementById('msdCellSkycamB');
       const getCamSpan = (el) => {
         if (!el) return 1;
+        if (el.classList.contains('is-expanded-4x4')) return Math.min(4, COLS);
         if (el.classList.contains('is-expanded-3x3')) return Math.min(3, COLS);
         if (el.classList.contains('is-expanded-2x2')) return Math.min(2, COLS);
         return 1;
@@ -2254,6 +2285,19 @@ function initMsdDashboard() {
     }
   });
 
+  // Module 9b: Dedicated iPhone Battery Cell (iphone-battery)
+  initIphoneBatteryModule({
+    enabled: MSD_IPHONE_ENABLED,
+    statusUrl: MSD_IPHONE_STATUS_URL,
+    refreshIntervalMs: MSD_IPHONE_REFRESH_SEC * 1000,
+    customBoltSvgUrl: MSD_IPHONE_CUSTOM_BOLT_SVG,
+    testMode: MSD_IPHONE_TEST_MODE,
+    testPayload: {
+      batteryPct: 86,
+      charging: true
+    }
+  });
+
   // Module 10: AMC 20 (#1 Ranked Movie at AMC Southroads 20 Tulsa)
   initAmc20TopModule({
     enabled: MSD_AMC20_ENABLED,
@@ -2441,19 +2485,20 @@ function initMsdDashboard() {
   });
 
   // Independent single-click cycle for all 3 live camera cells:
-  //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 1x1 (if 2+ min elapsed in 2x2, click returns directly to 1x1)
-  //   Mobile  (<  1024px): 1x1 -> 2x2 -> 1x1 (2x2 max on mobile; no 3x3)
+  //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1 (if 2+ min elapsed in 2x2/3x3, click returns directly to 1x1)
+  //   Mobile  (<  1024px): 1x1 -> 2x2 -> 1x1 (2x2 max on mobile; no 3x3 or 4x4)
   const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellNature'];
-  const cam2x2EnteredAt = new Map();
+  const camExpandedEnteredAt = new Map();
   const setCameraExpandMode = (cellId, mode) => {
     const target = document.getElementById(cellId);
     if (!target) return;
     target.classList.toggle('is-expanded-2x2', mode === 2);
     target.classList.toggle('is-expanded-3x3', mode === 3);
-    if (mode === 2) {
-      cam2x2EnteredAt.set(cellId, Date.now());
+    target.classList.toggle('is-expanded-4x4', mode === 4);
+    if (mode === 2 || mode === 3) {
+      camExpandedEnteredAt.set(cellId, Date.now());
     } else {
-      cam2x2EnteredAt.delete(cellId);
+      camExpandedEnteredAt.delete(cellId);
     }
     requestAnimationFrame(packMsdDesktopGrid);
   };
@@ -2468,14 +2513,18 @@ function initMsdDashboard() {
       const isDesktop = window.innerWidth >= 1024;
       const is2x2 = cellEl.classList.contains('is-expanded-2x2');
       const is3x3 = cellEl.classList.contains('is-expanded-3x3');
+      const is4x4 = cellEl.classList.contains('is-expanded-4x4');
 
-      if (is3x3) {
+      const enteredAt = camExpandedEnteredAt.get(cellId) || 0;
+      const expiredTo1x1 =
+        MSD_CAM_2X2_RESET_MIN > 0 &&
+        Date.now() - enteredAt >= MSD_CAM_2X2_RESET_MIN * 60 * 1000;
+
+      if (is4x4) {
         setCameraExpandMode(cellId, 1);
+      } else if (is3x3) {
+        setCameraExpandMode(cellId, !isDesktop || expiredTo1x1 ? 1 : 4);
       } else if (is2x2) {
-        const enteredAt = cam2x2EnteredAt.get(cellId) || 0;
-        const expiredTo1x1 =
-          MSD_CAM_2X2_RESET_MIN > 0 &&
-          Date.now() - enteredAt >= MSD_CAM_2X2_RESET_MIN * 60 * 1000;
         setCameraExpandMode(cellId, !isDesktop || expiredTo1x1 ? 1 : 3);
       } else {
         setCameraExpandMode(cellId, 2);

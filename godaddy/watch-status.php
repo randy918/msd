@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-const ENDPOINT_VERSION = '1.1';
+const ENDPOINT_VERSION = '1.2';
 const SHARED_TOKEN     = 'rm_zepp_active_max_v1';
 const LOCAL_TIMEZONE   = 'America/Chicago';
 
@@ -33,8 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-$cacheDir   = __DIR__ . '/cache';
-$statusFile = $cacheDir . '/watch_status.json';
+$cacheDir        = __DIR__ . '/cache';
+$statusFile      = $cacheDir . '/watch_status.json';
+$phoneStatusFile = $cacheDir . '/phone_status.json';
 
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
@@ -113,6 +114,61 @@ function buildAndSaveRecord(array $src, string $statusFile): array {
     $record['hasData']    = true;
     $record['ageSeconds'] = 0;
     return $record;
+}
+
+// 0) iPhone Battery endpoints (?phoneWrite=1&token=...&bat=82&charging=1  and  ?phone=1)
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['phoneWrite'] ?? '') === '1') {
+    $queryToken  = (string)($_GET['token'] ?? '');
+    $headerToken = (string)($_SERVER['HTTP_X_WATCH_TOKEN'] ?? '');
+    if ($queryToken !== SHARED_TOKEN && $headerToken !== SHARED_TOKEN) {
+        respondJson(403, ['ok' => false, 'error' => 'Invalid token']);
+    }
+    $nowSec = time();
+    $batPct = pickNumericInt($_GET, ['batteryPct', 'battery', 'bat'], true);
+    if ($batPct !== null) {
+        $batPct = max(0, min(100, $batPct));
+    }
+    $chargingRaw = strtolower(trim((string)($_GET['charging'] ?? '')));
+    $charging = ($chargingRaw === '1' || $chargingRaw === 'true' || $chargingRaw === 'yes');
+    $record = [
+        'ok'              => true,
+        'version'         => ENDPOINT_VERSION,
+        'device'          => (string)($_GET['device'] ?? 'iPhone'),
+        'batteryPct'      => $batPct,
+        'charging'        => $charging,
+        'receivedAtSec'   => $nowSec,
+        'receivedAtHuman' => date('Y-m-d h:i:s a T', $nowSec),
+    ];
+    $written = @file_put_contents(
+        $phoneStatusFile,
+        json_encode($record, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT),
+        LOCK_EX
+    );
+    $record['written']    = ($written !== false && $written > 0);
+    $record['hasData']    = ($batPct !== null);
+    $record['ageSeconds'] = 0;
+    respondJson($record['written'] ? 200 : 500, $record);
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['phone'] ?? '') === '1') {
+    if (!file_exists($phoneStatusFile)) {
+        respondJson(200, [
+            'ok'      => true,
+            'version' => ENDPOINT_VERSION,
+            'hasData' => false,
+            'device'  => 'iPhone',
+            'message' => 'Waiting for first sync from iPhone Shortcut'
+        ]);
+    }
+    $rawPhone = @file_get_contents($phoneStatusFile);
+    $dataPhone = is_string($rawPhone) ? json_decode($rawPhone, true) : null;
+    if (!is_array($dataPhone)) {
+        respondJson(200, ['ok' => true, 'version' => ENDPOINT_VERSION, 'hasData' => false, 'device' => 'iPhone']);
+    }
+    $rx = isset($dataPhone['receivedAtSec']) && is_numeric($dataPhone['receivedAtSec']) ? (int)$dataPhone['receivedAtSec'] : time();
+    $dataPhone['hasData']    = isset($dataPhone['batteryPct']) && is_numeric($dataPhone['batteryPct']);
+    $dataPhone['ageSeconds'] = max(0, time() - $rx);
+    respondJson(200, $dataPhone);
 }
 
 // 1) Firewall-safe GET write (?write=1&token=...&bat=...&free=...) — same proven path as onecall-proxy.php

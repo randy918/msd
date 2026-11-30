@@ -3,9 +3,24 @@
 // Reads 5-min telemetry pushed by eco-sync -> GoDaddy /api/watch-status.php
 // =============================================================================
 
+import { tempToColor } from './tulsa-temp.js';
+
 const DEFAULT_STATUS_URL = 'https://randymillerportfolio.com/api/watch-status.php';
 const CACHE_KEY          = 'msd_active_max_vitals_v1';
 const RING_CIRCUMFERENCE = 2 * Math.PI * 45; // r=45 in 100x100 viewBox -> 282.743
+
+export function batteryPctToTempColor(pct) {
+  if (typeof pct !== 'number' || Number.isNaN(pct)) {
+    return tempToColor(50) || 'hsl(120, 80%, 35%)';
+  }
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  if (p <= 5)  return tempToColor(100) || 'hsl(0, 100%, 37%)';   // 0-5%   -> 100°
+  if (p <= 10) return tempToColor(90)  || 'hsl(0, 90%, 55%)';    // 5-10%  -> 90°
+  if (p <= 15) return tempToColor(80)  || 'hsl(30, 100%, 50%)';  // 10-15% -> 80°
+  if (p <= 20) return tempToColor(70)  || 'hsl(45, 100%, 50%)';  // 15-20% -> 70°
+  if (p < 95)  return tempToColor(50)  || 'hsl(120, 80%, 35%)';  // 20-95% -> 50°
+  return tempToColor(60) || 'hsl(83, 90%, 43%)';                 // 95-100%-> 60°
+}
 
 function cleanNumber(val, decimals = 1) {
   return Number(val.toFixed(decimals)).toString();
@@ -215,12 +230,7 @@ export function initWatchVitalsModule({
         const sys   = rows.find((r) => r.key === 'sys');
 
         const batPctVal = typeof snap.batteryPct === 'number' && !Number.isNaN(snap.batteryPct) ? Math.round(snap.batteryPct) : null;
-        const batWarnCls =
-          batPctVal !== null && batPctVal <= 15
-            ? ' is-warn-red'
-            : batPctVal !== null && batPctVal <= 25
-              ? ' is-warn-yellow'
-              : '';
+        const batColor  = batteryPctToTempColor(batPctVal);
 
         const freePctVal = free && free.valueText !== '--' ? free.pct : null;
         const freeWarnCls =
@@ -241,14 +251,14 @@ export function initWatchVitalsModule({
         const facesW = faces ? Math.max(0, Math.min(100 - sysW, faces.fillPct)) : 0;
 
         barsEl.innerHTML = `
-          <div class="msd-wbar-item is-h is-bar-bat${batWarnCls}" title="${bat ? bat.tooltip : 'Watch Battery'}">
+          <div class="msd-wbar-item is-h is-bar-bat" title="${bat ? bat.tooltip : 'Watch Battery'}">
             <div class="msd-wbar-track">
-              <div class="msd-wbar-fill" style="width: ${bat ? bat.fillPct : 0}%;"></div>
+              <div class="msd-wbar-fill" style="width: ${bat ? bat.fillPct : 0}%; background: ${batColor};"></div>
               <div class="msd-wbar-overlay">
                 <span class="msd-wbar-label">BATTERY</span>
               </div>
             </div>
-            <span class="msd-wbar-pct">${bat ? bat.valueText : '--'}</span>
+            <span class="msd-wbar-pct" style="color: ${batColor};">${bat ? bat.valueText : '--'}</span>
           </div>
           <div class="msd-wbar-storage">
             <div class="msd-wbar-storage-head">
@@ -285,15 +295,16 @@ export function initWatchVitalsModule({
               `;
             }
             if (r.key === 'bat') {
+              const bColor = batteryPctToTempColor(r.pct);
               return `
                 <div class="msd-wbar-item is-h is-bar-${r.key}" title="${r.tooltip}">
                   <div class="msd-wbar-track">
-                    <div class="msd-wbar-fill" style="${fillStyle}"></div>
+                    <div class="msd-wbar-fill" style="${fillStyle} background: ${bColor};"></div>
                     <div class="msd-wbar-overlay">
                       <span class="msd-wbar-label">${r.labelH}</span>
                     </div>
                   </div>
-                  <span class="msd-wbar-pct">${r.valueText}</span>
+                  <span class="msd-wbar-pct" style="color: ${bColor};">${r.valueText}</span>
                 </div>
               `;
             }
