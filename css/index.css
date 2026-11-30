@@ -24,6 +24,7 @@
   /* Cell Referential Titles (m) */
   --msd-cell-title-size: var(--mobile-cell-title-size, 2vw);
   --msd-cell-title-kerning: var(--mobile-cell-title-kerning, 0.28vw);
+  --msd-cell-title-fit-kerning: var(--mobile-cell-title-fit-kerning, 0.26vw);
   --msd-cell-title-sp-above: var(--mobile-cell-title-sp-above, 1.7vw);
   --msd-cell-title-sp-below: var(--mobile-cell-title-sp-below, 3.6vw);
 
@@ -159,6 +160,7 @@
     /* Cell Referential Titles (d) */
     --msd-cell-title-size: var(--desktop-cell-title-size, 0.95vw);
     --msd-cell-title-kerning: var(--desktop-cell-title-kerning, 0.14vw);
+    --msd-cell-title-fit-kerning: var(--desktop-cell-title-fit-kerning, 0.32vw);
     --msd-cell-title-sp-above: var(--desktop-cell-title-sp-above, 0.85vw);
     --msd-cell-title-sp-below: var(--desktop-cell-title-sp-below, 1.8vw);
 
@@ -356,10 +358,10 @@
   color: var(--msd-highlight-color, #0f62fe);
 }
 
-/* 3-Stage Gradual Title Fitting Escalation (Rule #10): S1 Kern 0 -> S2 Title Case -> S3 80% Condense -> Ellipsis */
+/* 3-Stage Gradual Title Fitting Escalation (Rule #10): S1 Loosened Fit Kern -> S2 Title Case -> S3 80% Condense -> Ellipsis */
 .msd-cell-title.is-fit-s1 {
-  letter-spacing: 0 !important;
-  padding-left: 0 !important;
+  letter-spacing: var(--msd-cell-title-fit-kerning, 0.32vw) !important;
+  padding-left: var(--msd-cell-title-fit-kerning, 0.32vw) !important;
 }
 
 .msd-cell-title.is-fit-s2 {

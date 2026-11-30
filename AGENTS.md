@@ -52,11 +52,12 @@ These rules establish the core architecture and JCV conventions for all cells an
 - **Blank cells, Hug-Neighbor & Upward Camera Expansion**: Blank cells are permitted **only** when rules create a mathematically unavoidable layout gap — never a 3-cell gap (H, V, or square) and never an interior neighbor gap where a loose `1×1` cell can slide left/right to hug its neighbor on the same row. When any of the 3 live cameras (`DOWNTOWN`, `TULSA AIRPORT`, `WORLD CAM`) expands (`1×1` → `2×2` → `3×3`), it grows **upward** (`2×2` snapped to left/right halves so twins pair wall-to-wall with zero gaps).
 
 ## 10. 3-Stage Gradual Title Fitting Escalation (Avoid `...` Whenever Possible)
-Whenever a `.msd-cell-title` overflows its target line budget (1, 2, or 3 lines), apply these three gradual stages in order via `window.msdFitCellTitle(el, { maxLines, rawText })` before ever resorting to `...` ellipsis truncation:
-1. **Stage 1 — Kern to `0`**: Drop letter-spacing to `0` (`.is-fit-s1`).
-2. **Stage 2 — Upper/Lower Title Case**: If still too wide/tall, switch from ALL CAPS to Title Case (`.is-fit-s2`, `text-transform: none`) for narrower glyph widths.
+Whenever a `.msd-cell-title` overflows its target line budget (1, 2, or 3 lines), apply these three gradual stages in order via `window.msdFitCellTitle(el, { maxLines, rawText, fullText })` before ever resorting to `...` ellipsis truncation:
+1. **Stage 1 — Loosened Fit Kerning (Never Crushed to `0`)**: Tighten letter-spacing to the JCV-configurable loosened fit kerning (`DESKTOP_CELL_TITLE_FIT_KERNING` / `MOBILE_CELL_TITLE_FIT_KERNING`, `--msd-cell-title-fit-kerning`, `.is-fit-s1`) rather than crushing all the way to `0`.
+2. **Stage 2 — Upper/Lower Title Case**: If still too wide/tall, switch from ALL CAPS to Title Case (`.is-fit-s2`, `text-transform: none`) with that same loosened kerning for narrower glyph widths.
 3. **Stage 3 — Condense X-scale to `80%`**: If still overflowing, condense horizontally to `scaleX(0.8)` at `width: 125%` centered (`.is-fit-s3`), gaining 25% more character capacity.
-4. **Final fallback**: Only use `...` (`text-overflow: ellipsis`) if the title still overflows after all 3 stages.
+4. **Full vs. Short Title Promotion**: When a cell has both a `fullText` (e.g. `CLEARWATER BEACH, FL`) and a short `rawText` (`CLEARWATER`), always prefer `fullText` whenever it fits cleanly at the current cell size (`1×1`, `2×2`, or `3×3`, re-evaluated automatically via cell `ResizeObserver`).
+5. **Final fallback**: Only use `...` (`text-overflow: ellipsis`) if the title still overflows after all 3 stages.
 
 
 

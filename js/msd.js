@@ -15,7 +15,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '13-l';
+const VERSION_NUMBER = '13-n';
 const VERSION_DATE   = '2026-11-29';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -135,11 +135,13 @@ const MSD_CELL_TITLE_TRANSFORM       = 'uppercase';                      // EDIT
 
 const DESKTOP_CELL_TITLE_SIZE        = '1vw';                         // EDITABLE (d): Referential title font size on desktop
 const DESKTOP_CELL_TITLE_KERNING     = '1vw';                         // EDITABLE (d): Referential title letter-spacing on desktop
+const DESKTOP_CELL_TITLE_FIT_KERNING = '0.32vw';                      // EDITABLE (d): Loosened Stage-1 kerning for long fitted titles (never crushed to 0)
 const DESKTOP_CELL_TITLE_SP_ABOVE    = '1.5vw';                         // EDITABLE (d): Exact sp above title (between cell card & title) on desktop
 const DESKTOP_CELL_TITLE_SP_BELOW    = '1.80vw';                         // EDITABLE (d): Exact sp below title (before next row) on desktop
 
 const MOBILE_CELL_TITLE_SIZE         = '1.33vw';                         // EDITABLE (m): Referential title font size on mobile
 const MOBILE_CELL_TITLE_KERNING      = '.75vw';                         // EDITABLE (m): Referential title letter-spacing on mobile
+const MOBILE_CELL_TITLE_FIT_KERNING  = '0.26vw';                        // EDITABLE (m): Loosened Stage-1 kerning for long fitted titles on mobile
 const MOBILE_CELL_TITLE_SP_ABOVE     = '2vw';                         // EDITABLE (m): Exact sp above title (between cell card & title) on mobile
 const MOBILE_CELL_TITLE_SP_BELOW     = '3.60vw';                         // EDITABLE (m): Exact sp below title (before next row) on mobile
 
@@ -622,6 +624,8 @@ function applyMsdJcvVariables() {
 
   root.setProperty('--mobile-cell-title-size',      MOBILE_CELL_TITLE_SIZE);
   root.setProperty('--mobile-cell-title-kerning',   MOBILE_CELL_TITLE_KERNING);
+  root.setProperty('--desktop-cell-title-fit-kerning', DESKTOP_CELL_TITLE_FIT_KERNING);
+  root.setProperty('--mobile-cell-title-fit-kerning',  MOBILE_CELL_TITLE_FIT_KERNING);
   root.setProperty('--mobile-cell-title-sp-above',  MOBILE_CELL_TITLE_SP_ABOVE);
   root.setProperty('--mobile-cell-title-sp-below',  MOBILE_CELL_TITLE_SP_BELOW);
 
@@ -2486,16 +2490,31 @@ function initMsdDashboard() {
             cell.dataset.lastTitleFitW = String(w);
             cell.querySelectorAll('.msd-cell-title[data-raw-title]').forEach((titleEl) => {
               const ml = parseInt(titleEl.dataset.fitMaxLines || '1', 10) || 1;
-              fitCellTitleEscalation(titleEl, { maxLines: ml, rawText: titleEl.dataset.rawTitle });
+              fitCellTitleEscalation(titleEl, {
+                maxLines: ml,
+                rawText: titleEl.dataset.rawTitle,
+                fullText: titleEl.dataset.fullTitle || null
+              });
             });
           }
         })
       : null;
 
-  const fitCellTitleEscalation = (el, { maxLines = 1, rawText = null } = {}) => {
+  const fitCellTitleEscalation = (el, { maxLines = 1, rawText = null, fullText = null } = {}) => {
     if (!el) return;
     const baseText = rawText !== null ? String(rawText) : (el.dataset.rawTitle || el.textContent || '');
+    const completeText =
+      fullText !== null
+        ? String(fullText)
+        : el.dataset.fullTitle
+          ? String(el.dataset.fullTitle)
+          : '';
     el.dataset.rawTitle = baseText;
+    if (completeText) {
+      el.dataset.fullTitle = completeText;
+    } else if (fullText === '') {
+      delete el.dataset.fullTitle;
+    }
     el.dataset.fitMaxLines = String(maxLines);
 
     // Observe the parent .msd-cell so ANY width change (1x1 -> 2x2 -> 3x3 -> 1x1,
@@ -2508,9 +2527,6 @@ function initMsdDashboard() {
       titleFitResizeObserver.observe(parentCell);
     }
 
-    el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3');
-    el.textContent = baseText;
-
     const isOverflowing = () => {
       if (maxLines <= 1) {
         return el.scrollWidth > el.clientWidth + 3;
@@ -2522,26 +2538,45 @@ function initMsdDashboard() {
       return el.scrollHeight > maxAllowedH;
     };
 
-    if (!el.clientWidth) return;
-    if (!isOverflowing()) return;
+    const tryFitString = (text, allowStage3 = true) => {
+      el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3');
+      el.textContent = text;
+      if (!el.clientWidth) return true;
+      if (!isOverflowing()) return true;
 
-    // Stage 1: Kern to 0
-    el.classList.add('is-fit-s1');
-    if (!isOverflowing()) return;
+      // Stage 1: Loosened fit kerning (JCV --msd-cell-title-fit-kerning)
+      el.classList.add('is-fit-s1');
+      if (!isOverflowing()) return true;
 
-    // Stage 2: Upper/Lower Title Case
-    el.classList.add('is-fit-s2');
-    el.textContent = toTitleCaseText(baseText);
-    if (!isOverflowing()) return;
+      // Stage 2: Upper/Lower Title Case + loosened kerning
+      el.classList.add('is-fit-s2');
+      el.textContent = toTitleCaseText(text);
+      if (!isOverflowing()) return true;
 
-    // Stage 3: Condense X-scale to 80%
-    el.classList.add('is-fit-s3');
+      if (!allowStage3) return false;
+
+      // Stage 3: Condense X-scale to 80%
+      el.classList.add('is-fit-s3');
+      return !isOverflowing();
+    };
+
+    // If a complete/full title is available (e.g. "CLEARWATER BEACH, FL" vs "CLEARWATER"),
+    // prefer the complete title whenever it fits cleanly at the current cell size (1x1, 2x2, or 3x3)!
+    if (completeText && completeText !== baseText) {
+      if (tryFitString(completeText, false)) return;
+    }
+
+    tryFitString(baseText, true);
   };
 
   const refitAllCellTitles = () => {
     document.querySelectorAll('.msd-cell-title[data-raw-title]').forEach((el) => {
       const ml = parseInt(el.dataset.fitMaxLines || '1', 10) || 1;
-      fitCellTitleEscalation(el, { maxLines: ml, rawText: el.dataset.rawTitle });
+      fitCellTitleEscalation(el, {
+        maxLines: ml,
+        rawText: el.dataset.rawTitle,
+        fullText: el.dataset.fullTitle || null
+      });
     });
   };
 
@@ -2607,15 +2642,21 @@ function initMsdDashboard() {
       currentCam = cam;
       if (titleEl) {
         titleEl.style.cursor = 'pointer';
-        titleEl.title = `${cam.title} — Click title for another random world street cam`;
-        fitCellTitleEscalation(titleEl, { maxLines: 1, rawText: cam.title });
+        titleEl.title = `${cam.fullTitle || cam.title} — Click title for another random world street cam`;
+        fitCellTitleEscalation(titleEl, {
+          maxLines: 1,
+          rawText: cam.title,
+          fullText: cam.fullTitle || ''
+        });
       }
       if (camsSleeping) return;
       moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
       frameEl.src =
-        `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cam.id)}` +
-        `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3`;
+        cam.type === 'wetmet'
+          ? `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(cam.id)}&_t=${Date.now()}`
+          : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cam.id)}` +
+            `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3`;
     };
 
     const sleepNatureCam = () => {
