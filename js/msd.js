@@ -16,7 +16,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '14d';
+const VERSION_NUMBER = '14g';
 const VERSION_DATE   = '2026-11-30';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)

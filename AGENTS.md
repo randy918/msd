@@ -25,9 +25,10 @@ These rules establish the core architecture and JCV conventions for all cells an
 - In general, UI elements, startup screens, cells, overlays, and state reveals should **fade gradually** using CSS **`opacity` (`o`)** transitions when appearing and disappearing—never popping or snapping abruptly in/out.
 - Drive fade durations via JCV (`--msd-fade-duration`, `--msd-startup-fade-in`, `--msd-dashboard-fade-in`, etc.) with smooth `ease-in-out` timing.
 
-## 6. Passive Versioning Rollover Protocol (`-` Instead of `.`)
+## 6. Passive Versioning Rollover Protocol (`-` Instead of `.`) & Version Citation
 - Same-day builds increment `1a` → `1b` → … → `1z`. When rolling past `z` on the same calendar day, use a **hyphen (`-`)** instead of a period (`1z` → `2-a` → `2-b`) so generated files like `Version_2-a.txt` never contain multiple periods.
 - A new calendar day resets to the next number without a hyphen (`1k` → `2a`, or `2-c` → `3a`).
+- **Lead with Version Number**: Whenever a new build/version number is produced or referenced, state it right at the **beginning** of the reply (e.g., `**Version 14f**`) so past conversations are easy to match to specific builds.
 
 ## 7. Human-Friendly English & Clean Number Formatting Rule
 - Always present user-facing copy, labels, and metrics in natural, friendly, plain English—never robotic or over-teched.

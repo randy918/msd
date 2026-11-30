@@ -3062,12 +3062,13 @@
   width: auto;
   display: block;
   color: var(--msd-iphone-bolt-color, #ffffff);
-  opacity: var(--msd-iphone-bolt-opacity, 0.96);
+  opacity: 0;
   filter: drop-shadow(0 0.25vw 0.65vw rgba(0, 0, 0, 0.72));
-  transition: transform 0.35s ease, filter 0.35s ease, opacity 0.35s ease;
+  transition: transform 0.35s ease, filter 0.35s ease, opacity var(--msd-fade-duration, 0.65s) ease-in-out;
 }
 
 .msd-module-iphone.is-charging .msd-iphone-bolt-svg,
 .msd-module-iphone.is-charging .msd-iphone-bolt-img {
+  opacity: var(--msd-iphone-bolt-opacity, 0.96);
   filter: drop-shadow(0 0 0.75vw rgba(255, 255, 255, 0.6)) drop-shadow(0 0.2vw 0.55vw rgba(0, 0, 0, 0.75));
 }
