@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-const PROXY_VERSION      = '1.4';
+const PROXY_VERSION      = '1.5';
 const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
 const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
 const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
@@ -30,7 +30,7 @@ const LOCAL_TIMEZONE     = 'America/Chicago';
 date_default_timezone_set(LOCAL_TIMEZONE);
 
 header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, OPTIONS');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -41,12 +41,100 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 $cacheDir           = __DIR__ . '/cache/comics';
+$customDir          = $cacheDir . '/custom';
 $volumesFile        = $cacheDir . '/volumes.json';
 $blackballFile      = $cacheDir . '/blackball.json';
 $whitelistFile      = $cacheDir . '/whitelist.json';
 $superWhitelistFile = $cacheDir . '/super-whitelist.json';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
+}
+if (!is_dir($customDir)) {
+    @mkdir($customDir, 0755, true);
+}
+
+function makeCustomSlug(string $title, string $issue): string {
+    $raw = strtolower(trim($title) . '_' . trim($issue));
+    $slug = preg_replace('/[^a-z0-9]+/', '-', $raw);
+    return trim((string)$slug, '-');
+}
+
+function findCustomCoverInfo(string $customDir, string $title, string $issue): ?array {
+    $slug = makeCustomSlug($title, $issue);
+    if ($slug === '') return null;
+    foreach (['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'] as $ext => $mime) {
+        $path = $customDir . '/' . $slug . '.' . $ext;
+        if (is_file($path) && filesize($path) > 100) {
+            $mtime = (int)@filemtime($path);
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'https';
+            $host = $_SERVER['HTTP_HOST'] ?? 'randymillerportfolio.com';
+            $script = $_SERVER['SCRIPT_NAME'] ?? '/api/comic-cover-proxy.php';
+            return [
+                'slug'     => $slug,
+                'ext'      => $ext,
+                'mime'     => $mime,
+                'path'     => $path,
+                'mtime'    => $mtime,
+                'imageUrl' => $scheme . '://' . $host . $script . '?customImage=' . rawurlencode($slug) . '&v=' . $mtime,
+            ];
+        }
+    }
+    return null;
+}
+
+function applyCustomOverride(array $payload, string $customDir): array {
+    $t = (string)($payload['title'] ?? '');
+    $i = (string)($payload['issueNumber'] ?? '');
+    if ($t !== '' && $i !== '') {
+        $custom = findCustomCoverInfo($customDir, $t, $i);
+        if ($custom !== null) {
+            $payload['originalImageUrl'] = $payload['imageUrl'] ?? '';
+            $payload['imageUrl']         = $custom['imageUrl'];
+            $payload['thumbUrl']         = $custom['imageUrl'];
+            $payload['remastered']       = true;
+            $payload['customSlug']       = $custom['slug'];
+            return $payload;
+        }
+    }
+    $payload['remastered'] = false;
+    return $payload;
+}
+
+function hydrateWhitelistWithCustom(array $list, string $customDir): array {
+    foreach ($list as &$item) {
+        $k = (string)($item['key'] ?? '');
+        if ($k !== '' && strpos($k, '#') !== false) {
+            [$t, $i] = explode('#', $k, 2);
+            $custom = findCustomCoverInfo($customDir, $t, $i);
+            if ($custom !== null) {
+                $item['imageUrl']   = $custom['imageUrl'];
+                $item['remastered'] = true;
+            }
+        }
+    }
+    unset($item);
+    return $list;
+}
+
+// Serve a custom remastered cover image directly from GoDaddy /cache/comics/custom/
+if (isset($_GET['customImage'])) {
+    $slug = preg_replace('/[^a-z0-9-]+/', '', strtolower(trim((string)$_GET['customImage'])));
+    if ($slug === '') {
+        http_response_code(400);
+        exit('Invalid customImage slug');
+    }
+    foreach (['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'] as $ext => $mime) {
+        $path = $customDir . '/' . $slug . '.' . $ext;
+        if (is_file($path) && filesize($path) > 100) {
+            header('Content-Type: ' . $mime);
+            header('Cross-Origin-Resource-Policy: cross-origin');
+            header('Cache-Control: public, max-age=31536000, immutable');
+            readfile($path);
+            exit;
+        }
+    }
+    http_response_code(404);
+    exit('Custom cover not found');
 }
 
 // CORS-safe Image Proxy for copying Comic Vine cover images straight to clipboard
@@ -184,9 +272,104 @@ if (isset($_GET['randomCached'])) {
     $picked = pickRandomCachedIssue($cacheDir, $excludeKeys);
     if ($picked !== null) {
         $picked['rateLimited'] = true;
-        jsonOut($picked);
+        jsonOut(applyCustomOverride($picked, $customDir));
     }
     jsonOut(['ok' => false, 'rateLimited' => true, 'error' => 'No cached comic covers available yet'], 404);
+}
+
+// Custom Remastered Cover management endpoints (upload / delete / list) — 0 Comic Vine API calls
+if (isset($_GET['customCover'])) {
+    $action = strtolower(trim((string)$_GET['customCover']));
+
+    if ($action === 'list') {
+        $items = [];
+        $files = glob($customDir . '/*.{jpg,png,webp}', GLOB_BRACE) ?: [];
+        sort($files);
+        foreach ($files as $f) {
+            $base = basename($f);
+            $slug = pathinfo($base, PATHINFO_FILENAME);
+            $info = @getimagesize($f);
+            $items[] = [
+                'slug'      => $slug,
+                'file'      => $base,
+                'bytes'     => (int)@filesize($f),
+                'width'     => is_array($info) ? (int)$info[0] : 0,
+                'height'    => is_array($info) ? (int)$info[1] : 0,
+                'updatedAt' => date('Y-m-d h:i a T', (int)@filemtime($f)),
+            ];
+        }
+        jsonOut(['ok' => true, 'count' => count($items), 'customCovers' => $items]);
+    }
+
+    $cTitle = trim((string)($_POST['title'] ?? $_GET['title'] ?? ''));
+    $cIssue = trim((string)($_POST['issue'] ?? $_GET['issue'] ?? ''));
+    $slug   = makeCustomSlug($cTitle, $cIssue);
+    if ($slug === '') {
+        jsonOut(['ok' => false, 'error' => 'Missing title or issue'], 400);
+    }
+
+    if ($action === 'delete') {
+        $removed = false;
+        foreach (['jpg', 'png', 'webp'] as $ext) {
+            $p = $customDir . '/' . $slug . '.' . $ext;
+            if (is_file($p)) {
+                @unlink($p);
+                $removed = true;
+            }
+        }
+        jsonOut(['ok' => true, 'slug' => $slug, 'removed' => $removed]);
+    }
+
+    if ($action === 'upload') {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_FILES['file']['tmp_name'])) {
+            jsonOut(['ok' => false, 'error' => 'Expected POST multipart image file'], 400);
+        }
+        $tmpPath = $_FILES['file']['tmp_name'];
+        $size    = (int)($_FILES['file']['size'] ?? 0);
+        if ($size <= 100 || $size > 15 * 1024 * 1024) {
+            jsonOut(['ok' => false, 'error' => 'Image must be between 100 bytes and 15 MB'], 400);
+        }
+        $imgInfo = @getimagesize($tmpPath);
+        if (!is_array($imgInfo) || empty($imgInfo['mime'])) {
+            jsonOut(['ok' => false, 'error' => 'Uploaded file is not a valid JPG, PNG, or WebP image'], 400);
+        }
+        $mimeMap = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+        ];
+        $mime = strtolower((string)$imgInfo['mime']);
+        if (!isset($mimeMap[$mime])) {
+            jsonOut(['ok' => false, 'error' => 'Unsupported format (' . $mime . ') — please upload JPG, PNG, or WebP'], 400);
+        }
+        $ext = $mimeMap[$mime];
+
+        // Clear any older extension for this slug so only one canonical file exists
+        foreach (['jpg', 'png', 'webp'] as $oldExt) {
+            $oldPath = $customDir . '/' . $slug . '.' . $oldExt;
+            if (is_file($oldPath)) @unlink($oldPath);
+        }
+
+        $destPath = $customDir . '/' . $slug . '.' . $ext;
+        if (!@move_uploaded_file($tmpPath, $destPath)) {
+            if (!@copy($tmpPath, $destPath)) {
+                jsonOut(['ok' => false, 'error' => 'Failed to save custom cover on GoDaddy'], 500);
+            }
+        }
+
+        $saved = findCustomCoverInfo($customDir, $cTitle, $cIssue);
+        jsonOut([
+            'ok'         => true,
+            'slug'       => $slug,
+            'remastered' => true,
+            'imageUrl'   => $saved ? $saved['imageUrl'] : '',
+            'width'      => (int)$imgInfo[0],
+            'height'     => (int)$imgInfo[1],
+            'bytes'      => (int)@filesize($destPath),
+        ]);
+    }
+
+    jsonOut(['ok' => false, 'error' => 'Unknown customCover action'], 400);
 }
 
 // Persistent Liked Covers Whitelist endpoints (list / add / remove) — 0 API calls
@@ -222,7 +405,7 @@ if (isset($_GET['whitelist'])) {
     jsonOut([
         'ok'        => true,
         'count'     => count($list),
-        'whitelist' => $list,
+        'whitelist' => hydrateWhitelistWithCustom($list, $customDir),
     ]);
 }
 
@@ -259,7 +442,7 @@ if (isset($_GET['superWhitelist'])) {
     jsonOut([
         'ok'             => true,
         'count'          => count($superList),
-        'superWhitelist' => $superList,
+        'superWhitelist' => hydrateWhitelistWithCustom($superList, $customDir),
     ]);
 }
 
@@ -379,7 +562,7 @@ if (is_file($issueCacheFile)) {
     $cached = json_decode((string)file_get_contents($issueCacheFile), true);
     if (is_array($cached) && !empty($cached['imageUrl'])) {
         $cached['cached'] = true;
-        jsonOut($cached);
+        jsonOut(applyCustomOverride($cached, $customDir));
     }
 }
 
@@ -450,7 +633,7 @@ if (!$picked || empty($picked['image'])) {
 }
 
 $img = $picked['image'];
-$imageUrl = $img['super_url'] ?? $img['original_url'] ?? $img['medium_url'] ?? '';
+$imageUrl = $img['original_url'] ?? $img['super_url'] ?? $img['medium_url'] ?? '';
 if ($imageUrl === '') {
     jsonOut(['ok' => false, 'error' => "No usable cover URL for {$title} #{$issue}"], 404);
 }
@@ -470,4 +653,4 @@ $payload = [
 ];
 
 @file_put_contents($issueCacheFile, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-jsonOut($payload);
+jsonOut(applyCustomOverride($payload, $customDir));

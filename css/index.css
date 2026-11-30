@@ -2797,3 +2797,199 @@
     flex: 0 0 auto;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   COMIC COVER REMASTER OVERLAY (Download -> Photoshop -> Drag & Drop to GoDaddy)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-comic-remaster-dot {
+  position: absolute;
+  top: 1.4vw;
+  left: 1.4vw;
+  z-index: 6;
+  width: 1.2vw;
+  height: 1.2vw;
+  border-radius: 50%;
+  background: #facc15;
+  box-shadow: 0 0 0.8vw rgba(250, 204, 21, 0.85), 0 0.15vw 0.4vw rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--msd-fade-duration, 0.45s) ease-in-out;
+}
+
+.msd-module-comic.is-remastered .msd-comic-remaster-dot {
+  opacity: 0.92;
+}
+
+.msd-comic-remaster-bar {
+  position: absolute;
+  top: 1.2vw;
+  right: 1.2vw;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  padding: 0.5vw;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.72);
+  backdrop-filter: blur(0.6vw);
+  border: 0.08vw solid rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease-in-out;
+}
+
+.msd-module-comic:hover .msd-comic-remaster-bar,
+.msd-module-comic:focus-within .msd-comic-remaster-bar {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.msd-comic-rm-btn {
+  width: 4.4vw;
+  height: 4.4vw;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 2.3vw;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.msd-comic-rm-btn + .msd-comic-rm-btn {
+  margin-left: 0.65vw;
+}
+
+.msd-comic-rm-btn:hover {
+  background: var(--msd-highlight-color, #0f62fe);
+  color: #000000;
+  transform: scale(1.06);
+}
+
+.msd-comic-rm-btn.is-rv {
+  display: none;
+}
+
+.msd-module-comic.is-remastered .msd-comic-rm-btn.is-rv {
+  display: inline-flex;
+}
+
+.msd-comic-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 20, 0.82);
+  backdrop-filter: blur(0.6vw);
+  border: 0.25vw dashed var(--msd-highlight-color, #0f62fe);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-in-out;
+}
+
+.msd-module-comic.is-drag-over .msd-comic-drop-overlay {
+  opacity: 1;
+}
+
+.msd-comic-drop-inner {
+  text-align: center;
+  padding: 2vw;
+}
+
+.msd-comic-drop-title {
+  font-family: "bold", sans-serif;
+  font-size: 2.6vw;
+  letter-spacing: 0.14vw;
+  color: #ffffff;
+}
+
+.msd-comic-drop-sub {
+  margin-top: 1.0vw;
+  font-family: "wide", sans-serif;
+  font-size: 1.7vw;
+  letter-spacing: 0.12vw;
+  color: var(--msd-highlight-color, #0f62fe);
+}
+
+.msd-comic-remaster-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 1.6vw;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 0.9vw 1.8vw;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.88);
+  border: 0.1vw solid var(--msd-highlight-color, #0f62fe);
+  color: #ffffff;
+  font-family: "wide", sans-serif;
+  font-size: 1.45vw;
+  letter-spacing: 0.1vw;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease-in-out;
+}
+
+.msd-comic-remaster-toast.is-shown {
+  opacity: 1;
+}
+
+.msd-comic-remaster-toast.is-error {
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+@media (min-width: 1024px) {
+  .msd-comic-remaster-dot {
+    top: 0.7vw;
+    left: 0.7vw;
+    width: 0.58vw;
+    height: 0.58vw;
+    box-shadow: 0 0 0.45vw rgba(250, 204, 21, 0.85), 0 0.08vw 0.22vw rgba(0, 0, 0, 0.75);
+  }
+
+  .msd-comic-remaster-bar {
+    top: 0.65vw;
+    right: 0.65vw;
+    padding: 0.25vw;
+  }
+
+  .msd-comic-rm-btn {
+    width: 2.0vw;
+    height: 2.0vw;
+    font-size: 1.05vw;
+  }
+
+  .msd-comic-rm-btn + .msd-comic-rm-btn {
+    margin-left: 0.3vw;
+  }
+
+  .msd-comic-drop-overlay {
+    border-width: 0.14vw;
+  }
+
+  .msd-comic-drop-title {
+    font-size: 1.25vw;
+    letter-spacing: 0.09vw;
+  }
+
+  .msd-comic-drop-sub {
+    margin-top: 0.5vw;
+    font-size: 0.82vw;
+    letter-spacing: 0.08vw;
+  }
+
+  .msd-comic-remaster-toast {
+    bottom: 0.85vw;
+    padding: 0.45vw 0.95vw;
+    font-size: 0.7vw;
+    letter-spacing: 0.07vw;
+  }
+}

@@ -2083,6 +2083,28 @@ function initMsdDashboard() {
             target.c = oldCtrlC;
           }
         }
+
+        // 5b. Anti-Trapped-1x1-Pocket Polish: if #msdCellComicCtrl sits beside Comic Cover
+        //     with an empty 1x1 cell trapped directly above it (e.g. between TIA and COMICS),
+        //     and the opposite side of Comic Cover on that same row is free AND backed by an
+        //     occupied cell directly above it, flip COMICS to that side so zero 1x1 pocket is trapped!
+        const finalCtrlR = parseInt(String(comicCtrlEl.style.gridRow).split('/')[0], 10) || 0;
+        const finalCtrlC = parseInt(String(comicCtrlEl.style.gridColumn).split('/')[0], 10) || 0;
+        if (finalCtrlR > 2 && isBesideComic(finalCtrlR, finalCtrlC)) {
+          const trappedEmptyAbove = !occ.has(`${finalCtrlR - 1},${finalCtrlC}`);
+          if (trappedEmptyAbove) {
+            const altC = finalCtrlC === comicC + 2 ? comicC - 1 : comicC + 2;
+            if (
+              altC >= 1 &&
+              altC <= COLS &&
+              !occ.has(`${finalCtrlR},${altC}`) &&
+              occ.has(`${finalCtrlR - 1},${altC}`)
+            ) {
+              occ.delete(`${finalCtrlR},${finalCtrlC}`);
+              placeCell(comicCtrlEl, finalCtrlR, altC, 1, 1);
+            }
+          }
+        }
       }
     } finally {
       isPackingGrid = false;

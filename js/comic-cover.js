@@ -880,6 +880,8 @@ export function initComicCoverModule(config = {}) {
     if (blackballBtn) {
       blackballBtn.disabled = !isHeroVisible || !current;
     }
+    const isRemastered = Boolean(current && current.imageUrl && String(current.imageUrl).includes('customImage='));
+    moduleEl.classList.toggle('is-remastered', isRemastered);
   }
 
   async function syncServerLists() {
@@ -1837,6 +1839,212 @@ export function initComicCoverModule(config = {}) {
       scheduleAutoAdvance();
     }
   }
+
+  // ── GoDaddy Custom Cover Remaster Workflow (Download → Photoshop → Drag & Drop) ──
+  const splitCurrentTitleAndIssue = () => {
+    const current = historyIndex >= 0 ? displayHistory[historyIndex] : null;
+    if (!current || !current.key) return null;
+    const hashIdx = String(current.key).lastIndexOf('#');
+    if (hashIdx <= 0) return null;
+    const rawTitle = String(current.key).slice(0, hashIdx).trim();
+    const rawIssue = String(current.key).slice(hashIdx + 1).trim();
+    if (!rawTitle || !rawIssue) return null;
+    const parsed = parseSeriesAndIssue(current.key);
+    const niceTitle = parsed?.series?.title || rawTitle;
+    const slug = `${niceTitle}_${rawIssue}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return { current, title: niceTitle, issue: rawIssue, slug };
+  };
+
+  // Inject subtle remastered dot, hover action pill (↓ / ↑ / ↺), drag-drop overlay & toast
+  const remasterDotEl = document.createElement('span');
+  remasterDotEl.className = 'msd-comic-remaster-dot';
+  remasterDotEl.title = 'GoDaddy Remastered Cover';
+  moduleEl.appendChild(remasterDotEl);
+
+  const remasterBarEl = document.createElement('div');
+  remasterBarEl.className = 'msd-comic-remaster-bar';
+  remasterBarEl.innerHTML = `
+    <button type="button" class="msd-comic-rm-btn is-dl" title="Download cover for Photoshop (ideal: 1000×1440 JPG)">&#8595;</button>
+    <button type="button" class="msd-comic-rm-btn is-ul" title="Upload remastered JPG / PNG to GoDaddy (or drag & drop onto cover)">&#8593;</button>
+    <button type="button" class="msd-comic-rm-btn is-rv" title="Revert to original Comic Vine scan">&#8634;</button>
+  `;
+  moduleEl.appendChild(remasterBarEl);
+
+  const remasterFileInput = document.createElement('input');
+  remasterFileInput.type = 'file';
+  remasterFileInput.accept = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
+  remasterFileInput.style.display = 'none';
+  moduleEl.appendChild(remasterFileInput);
+
+  const dropOverlayEl = document.createElement('div');
+  dropOverlayEl.className = 'msd-comic-drop-overlay';
+  dropOverlayEl.innerHTML = `
+    <div class="msd-comic-drop-inner">
+      <div class="msd-comic-drop-title">DROP JPG / PNG TO REMASTER</div>
+      <div class="msd-comic-drop-sub"></div>
+    </div>
+  `;
+  moduleEl.appendChild(dropOverlayEl);
+
+  const remasterToastEl = document.createElement('div');
+  remasterToastEl.className = 'msd-comic-remaster-toast';
+  moduleEl.appendChild(remasterToastEl);
+
+  let toastTimerId = null;
+  const showRemasterToast = (msg, isError = false) => {
+    remasterToastEl.textContent = msg;
+    remasterToastEl.classList.toggle('is-error', isError);
+    remasterToastEl.classList.add('is-shown');
+    if (toastTimerId) clearTimeout(toastTimerId);
+    toastTimerId = setTimeout(() => {
+      remasterToastEl.classList.remove('is-shown');
+      toastTimerId = null;
+    }, 2800);
+  };
+
+  const downloadCurrentCover = async () => {
+    const info = splitCurrentTitleAndIssue();
+    if (!info || !info.current.imageUrl) return;
+    const srcUrl = info.current.imageUrl;
+    const fetchUrl = srcUrl.includes('customImage=')
+      ? srcUrl
+      : `${proxyUrl}?imageProxy=${encodeURIComponent(srcUrl)}`;
+    try {
+      showRemasterToast('DOWNLOADING...');
+      const res = await fetch(fetchUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `msd-comic-${info.slug}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+      showRemasterToast(`SAVED msd-comic-${info.slug}.${ext}`);
+    } catch (err) {
+      showRemasterToast('DOWNLOAD FAILED', true);
+    }
+  };
+
+  const uploadRemasteredCover = async (file) => {
+    const info = splitCurrentTitleAndIssue();
+    if (!info || !file) return;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name || '')) {
+      showRemasterToast('PLEASE USE JPG OR PNG', true);
+      return;
+    }
+    try {
+      showRemasterToast('UPLOADING TO GODADDY...');
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('title', info.title);
+      fd.append('issue', info.issue);
+      const res = await fetch(`${proxyUrl}?customCover=upload`, {
+        method: 'POST',
+        body: fd
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.ok || !json?.imageUrl) {
+        throw new Error(json?.error || `HTTP ${res.status}`);
+      }
+      const newUrl = json.imageUrl;
+      info.current.imageUrl = newUrl;
+      if (whitelistMap.has(info.current.key)) {
+        whitelistMap.set(info.current.key, { ...whitelistMap.get(info.current.key), imageUrl: newUrl });
+        saveWhitelistLocal();
+      }
+      if (superWhitelistMap.has(info.current.key)) {
+        superWhitelistMap.set(info.current.key, { ...superWhitelistMap.get(info.current.key), imageUrl: newUrl });
+        saveSuperWhitelistLocal();
+      }
+      await displayCoverWithColorShift(newUrl, info.current.label);
+      syncNavButtons();
+      const dims = json.width && json.height ? ` · ${json.width}×${json.height}` : '';
+      showRemasterToast(`REMASTERED${dims}`);
+    } catch (err) {
+      showRemasterToast(err?.message ? String(err.message).toUpperCase().slice(0, 38) : 'UPLOAD FAILED', true);
+    }
+  };
+
+  const revertRemasteredCover = async () => {
+    const info = splitCurrentTitleAndIssue();
+    if (!info) return;
+    try {
+      showRemasterToast('REVERTING...');
+      const qs = new URLSearchParams({ customCover: 'delete', title: info.title, issue: info.issue });
+      const res = await fetch(`${proxyUrl}?${qs.toString()}`);
+      const json = await res.json();
+      if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+
+      // Re-fetch original Comic Vine URL from GoDaddy cache (0 API calls)
+      const parsed = parseSeriesAndIssue(info.current.key);
+      if (parsed?.series) {
+        const fresh = await fetchIssueFromProxy(parsed.series, info.issue, { allowFallback: false });
+        if (fresh?.imageUrl) {
+          info.current.imageUrl = fresh.imageUrl;
+          await displayCoverWithColorShift(fresh.imageUrl, info.current.label);
+        }
+      }
+      syncNavButtons();
+      showRemasterToast('REVERTED TO ORIGINAL');
+    } catch (err) {
+      showRemasterToast('REVERT FAILED', true);
+    }
+  };
+
+  remasterBarEl.addEventListener('click', (e) => e.stopPropagation());
+  remasterBarEl.querySelector('.is-dl')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    downloadCurrentCover();
+  });
+  remasterBarEl.querySelector('.is-ul')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    remasterFileInput.value = '';
+    remasterFileInput.click();
+  });
+  remasterBarEl.querySelector('.is-rv')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    revertRemasteredCover();
+  });
+  remasterFileInput.addEventListener('change', () => {
+    const file = remasterFileInput.files && remasterFileInput.files[0];
+    if (file) uploadRemasteredCover(file);
+  });
+
+  // Drag-and-drop JPG/PNG directly onto the Comic Cover card
+  let dragDepth = 0;
+  moduleEl.addEventListener('dragenter', (e) => {
+    if (!isHeroVisible) return;
+    e.preventDefault();
+    dragDepth++;
+    const info = splitCurrentTitleAndIssue();
+    const subEl = dropOverlayEl.querySelector('.msd-comic-drop-sub');
+    if (subEl) subEl.textContent = info ? `${info.title.toUpperCase()} #${info.issue}` : '';
+    moduleEl.classList.add('is-drag-over');
+  });
+  moduleEl.addEventListener('dragover', (e) => {
+    if (!isHeroVisible) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  moduleEl.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      moduleEl.classList.remove('is-drag-over');
+    }
+  });
+  moduleEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepth = 0;
+    moduleEl.classList.remove('is-drag-over');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) uploadRemasteredCover(file);
+  });
 
   // Click cover to cycle immediately to a random Silver Age cover & reset the 30s timer
   moduleEl.addEventListener('click', () => {
