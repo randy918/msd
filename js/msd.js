@@ -16,8 +16,8 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '14l';
-const VERSION_DATE   = '2026-11-30';
+const VERSION_NUMBER = '15a';
+const VERSION_DATE   = '2026-12-01';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -2844,16 +2844,48 @@ function initMsdDashboard() {
       if (nextBtn) nextBtn.disabled = !isWorldVisible;
     };
 
+    let natureTimerDotAnim = null;
+
+    const stopNatureTimerDot = () => {
+      if (natureTimerDotAnim) {
+        try { natureTimerDotAnim.cancel(); } catch (_) {}
+        natureTimerDotAnim = null;
+      }
+      if (timerDotEl) {
+        timerDotEl.style.opacity = '0';
+        timerDotEl.style.transform = 'translate3d(0px, -50%, 0)';
+      }
+    };
+
     const resetTimerDot = () => {
-      if (!timerDotEl) return;
-      timerDotEl.style.transition = 'none';
-      timerDotEl.style.transform = 'translateX(0%)';
-      timerDotEl.style.opacity = isWorldVisible && isAutoHopOn && MSD_NATURE_CAM_CYCLE_MIN > 0 ? '1' : '0';
-      if (isWorldVisible && isAutoHopOn && MSD_NATURE_CAM_CYCLE_MIN > 0 && !camsSleeping) {
-        void timerDotEl.offsetWidth;
-        const ms = MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000;
-        timerDotEl.style.transition = `transform ${ms}ms linear`;
-        timerDotEl.style.transform = 'translateX(calc(100% - var(--msd-ctrl-timer-dot-size, 0.45vw)))';
+      stopNatureTimerDot();
+      if (!timerDotEl || !timerDotEl.parentElement) return;
+      if (!isWorldVisible || !isAutoHopOn || MSD_NATURE_CAM_CYCLE_MIN <= 0 || camsSleeping) return;
+      const ms = MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000;
+      const startGlide = () => {
+        const trackW = timerDotEl.parentElement.getBoundingClientRect().width;
+        if (trackW <= 0) return;
+        const p03  = (trackW * 0.03).toFixed(2);
+        const p97  = (trackW * 0.97).toFixed(2);
+        const p100 = trackW.toFixed(2);
+        natureTimerDotAnim = timerDotEl.animate(
+          [
+            { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 0 },
+            { transform: `translate3d(${p97}px, -50%, 0)`,  opacity: 1, offset: 0.03 },
+            { transform: `translate3d(${p03}px, -50%, 0)`,  opacity: 1, offset: 0.97 },
+            { transform: 'translate3d(0px, -50%, 0)',       opacity: 0, offset: 1 }
+          ],
+          {
+            duration: ms,
+            easing: 'linear',
+            fill: 'forwards'
+          }
+        );
+      };
+      if (timerDotEl.parentElement.getBoundingClientRect().width > 0) {
+        startGlide();
+      } else {
+        requestAnimationFrame(startGlide);
       }
     };
 
@@ -2958,7 +2990,7 @@ function initMsdDashboard() {
       frameEl.classList.remove('is-loaded');
       frameEl.src = 'about:blank';
       moduleEl?.classList.add('is-cam-sleeping');
-      if (timerDotEl) timerDotEl.style.opacity = '0';
+      stopNatureTimerDot();
     };
 
     const wakeNatureCam = () => {

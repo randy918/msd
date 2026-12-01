@@ -1624,13 +1624,13 @@ export function initComicCoverModule(config = {}) {
     const p97 = (trackW * 0.97).toFixed(2);
     const p100 = trackW.toFixed(2);
 
-    // GPU-composited translate3d for sub-pixel buttery-smooth glide (zero integer-px chunkiness)
+    // GPU-composited translate3d for sub-pixel buttery-smooth RIGHT -> LEFT countdown glide
     timerDotAnim = timerDotEl.animate(
       [
-        { transform: 'translate3d(0px, -50%, 0)',      opacity: 0, offset: 0 },
-        { transform: `translate3d(${p03}px, -50%, 0)`, opacity: 1, offset: 0.03 },
-        { transform: `translate3d(${p97}px, -50%, 0)`, opacity: 1, offset: 0.97 },
-        { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 1 }
+        { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 0 },
+        { transform: `translate3d(${p97}px, -50%, 0)`,  opacity: 1, offset: 0.03 },
+        { transform: `translate3d(${p03}px, -50%, 0)`,  opacity: 1, offset: 0.97 },
+        { transform: 'translate3d(0px, -50%, 0)',       opacity: 0, offset: 1 }
       ],
       {
         duration: durationMs,
