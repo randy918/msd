@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-const ENDPOINT_VERSION = '1.2';
+const ENDPOINT_VERSION = '1.3';
 const SHARED_TOKEN     = 'rm_zepp_active_max_v1';
 const LOCAL_TIMEZONE   = 'America/Chicago';
 
@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $cacheDir        = __DIR__ . '/cache';
 $statusFile      = $cacheDir . '/watch_status.json';
 $phoneStatusFile = $cacheDir . '/phone_status.json';
+$ipadStatusFile  = $cacheDir . '/ipad_status.json';
 
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
@@ -116,8 +117,29 @@ function buildAndSaveRecord(array $src, string $statusFile): array {
     return $record;
 }
 
-// 0) iPhone Battery endpoints (?phoneWrite=1&token=...&bat=82&charging=1  and  ?phone=1)
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['phoneWrite'] ?? '') === '1') {
+function readAppleDeviceStatus(string $filePath, string $defaultDevice): array {
+    if (!file_exists($filePath)) {
+        return [
+            'ok'      => true,
+            'version' => ENDPOINT_VERSION,
+            'hasData' => false,
+            'device'  => $defaultDevice,
+            'message' => 'Waiting for first sync from ' . $defaultDevice . ' Shortcut'
+        ];
+    }
+    $raw = @file_get_contents($filePath);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($data)) {
+        return ['ok' => true, 'version' => ENDPOINT_VERSION, 'hasData' => false, 'device' => $defaultDevice];
+    }
+    $rx = isset($data['receivedAtSec']) && is_numeric($data['receivedAtSec']) ? (int)$data['receivedAtSec'] : time();
+    $data['hasData']    = isset($data['batteryPct']) && is_numeric($data['batteryPct']);
+    $data['ageSeconds'] = max(0, time() - $rx);
+    return $data;
+}
+
+// 0) iPhone & iPad Battery endpoints (?phoneWrite=1, ?ipadWrite=1, ?phone=1, ?ipad=1, ?apple=1)
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && ((string)($_GET['phoneWrite'] ?? '') === '1' || (string)($_GET['ipadWrite'] ?? '') === '1')) {
     $queryToken  = (string)($_GET['token'] ?? '');
     $headerToken = (string)($_SERVER['HTTP_X_WATCH_TOKEN'] ?? '');
     if ($queryToken !== SHARED_TOKEN && $headerToken !== SHARED_TOKEN) {
@@ -130,17 +152,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['phoneWrite'] ?? '') 
     }
     $chargingRaw = strtolower(trim((string)($_GET['charging'] ?? '')));
     $charging = ($chargingRaw === '1' || $chargingRaw === 'true' || $chargingRaw === 'yes');
+    $deviceParam = trim((string)($_GET['device'] ?? ''));
+    $isIpad = ((string)($_GET['ipadWrite'] ?? '') === '1') || (stripos($deviceParam, 'ipad') !== false);
+    $targetFile = $isIpad ? $ipadStatusFile : $phoneStatusFile;
+    $deviceLabel = $deviceParam !== '' ? $deviceParam : ($isIpad ? 'iPad' : 'iPhone');
+
     $record = [
         'ok'              => true,
         'version'         => ENDPOINT_VERSION,
-        'device'          => (string)($_GET['device'] ?? 'iPhone'),
+        'device'          => $deviceLabel,
         'batteryPct'      => $batPct,
         'charging'        => $charging,
         'receivedAtSec'   => $nowSec,
         'receivedAtHuman' => date('Y-m-d h:i:s a T', $nowSec),
     ];
     $written = @file_put_contents(
-        $phoneStatusFile,
+        $targetFile,
         json_encode($record, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT),
         LOCK_EX
     );
@@ -151,24 +178,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['phoneWrite'] ?? '') 
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['phone'] ?? '') === '1') {
-    if (!file_exists($phoneStatusFile)) {
-        respondJson(200, [
-            'ok'      => true,
-            'version' => ENDPOINT_VERSION,
-            'hasData' => false,
-            'device'  => 'iPhone',
-            'message' => 'Waiting for first sync from iPhone Shortcut'
-        ]);
-    }
-    $rawPhone = @file_get_contents($phoneStatusFile);
-    $dataPhone = is_string($rawPhone) ? json_decode($rawPhone, true) : null;
-    if (!is_array($dataPhone)) {
-        respondJson(200, ['ok' => true, 'version' => ENDPOINT_VERSION, 'hasData' => false, 'device' => 'iPhone']);
-    }
-    $rx = isset($dataPhone['receivedAtSec']) && is_numeric($dataPhone['receivedAtSec']) ? (int)$dataPhone['receivedAtSec'] : time();
-    $dataPhone['hasData']    = isset($dataPhone['batteryPct']) && is_numeric($dataPhone['batteryPct']);
-    $dataPhone['ageSeconds'] = max(0, time() - $rx);
-    respondJson(200, $dataPhone);
+    respondJson(200, readAppleDeviceStatus($phoneStatusFile, 'iPhone'));
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['ipad'] ?? '') === '1') {
+    respondJson(200, readAppleDeviceStatus($ipadStatusFile, 'iPad'));
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && (string)($_GET['apple'] ?? '') === '1') {
+    respondJson(200, [
+        'ok'      => true,
+        'version' => ENDPOINT_VERSION,
+        'phone'   => readAppleDeviceStatus($phoneStatusFile, 'iPhone'),
+        'ipad'    => readAppleDeviceStatus($ipadStatusFile, 'iPad'),
+    ]);
 }
 
 // 1) Firewall-safe GET write (?write=1&token=...&bat=...&free=...) — same proven path as onecall-proxy.php

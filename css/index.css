@@ -116,9 +116,10 @@
   --msd-watch-sp-above-hero: var(--mobile-watch-sp-above-hero, 1.75vw);
   --msd-watch-sp-below-hero: var(--mobile-watch-sp-below-hero, 1.75vw);
 
-  /* Module 9b: Dedicated iPhone Battery Cell (m) */
-  --msd-iphone-bolt-size: var(--mobile-iphone-bolt-size, 10vw);
-  --msd-iphone-bolt-sp-above: var(--mobile-iphone-bolt-sp-above, -2.8vw);
+  /* Module 9b: Split-Height iPhone + iPad Battery Cell (m) */
+  --msd-apple-stack-gap: var(--mobile-apple-stack-gap, 1.7vw);
+  --msd-iphone-bolt-size: var(--mobile-iphone-bolt-size, 6.8vw);
+  --msd-iphone-bolt-sp-above: var(--mobile-iphone-bolt-sp-above, 0vw);
   --msd-iphone-bolt-sp-below: var(--mobile-iphone-bolt-sp-below, 0vw);
 
   /* Module 10: Spontaneous Weather Banner Popup Cells (m) */
@@ -257,9 +258,10 @@
     --msd-watch-sp-above-hero: var(--desktop-watch-sp-above-hero, 0.85vw);
     --msd-watch-sp-below-hero: var(--desktop-watch-sp-below-hero, 0.85vw);
 
-    /* Module 9b: Dedicated iPhone Battery Cell (d) */
-    --msd-iphone-bolt-size: var(--desktop-iphone-bolt-size, 4.8vw);
-    --msd-iphone-bolt-sp-above: var(--desktop-iphone-bolt-sp-above, -1.35vw);
+    /* Module 9b: Split-Height iPhone + iPad Battery Cell (d) */
+    --msd-apple-stack-gap: var(--desktop-apple-stack-gap, 0.85vw);
+    --msd-iphone-bolt-size: var(--desktop-iphone-bolt-size, 3.3vw);
+    --msd-iphone-bolt-sp-above: var(--desktop-iphone-bolt-sp-above, 0vw);
     --msd-iphone-bolt-sp-below: var(--desktop-iphone-bolt-sp-below, 0vw);
 
     /* Module 10: Spontaneous Weather Banner Popup Cells (d) */
@@ -3010,13 +3012,55 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 9b: DEDICATED IPHONE BATTERY CELL (iphone-battery)
-   Top half duplicates Watch hero Battery bar; bottom half holds centered white
-   energy spike that can overlap upward over the green bar via +/- JCV SP_ABOVE.
+   MODULE 9b: SPLIT-HEIGHT IPHONE + IPAD BATTERY CELL (2 Half-Cards = 1x1 Cell)
+   Two half-height rounded cards stacked cleanly inside a single 16:10 cell footprint
+   with ONE shared title underneath, independent charging bolts, and independent 0-5%
+   deep-red / pulsating-red critical alerts.
    ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-apple-stack {
+  width: 100%;
+  aspect-ratio: var(--msd-module-aspect-ratio, 16 / 10);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.msd-apple-half {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto !important;
+  padding: 1.6vw 2.2vw;
+  overflow: visible;
+}
+
+.msd-apple-half + .msd-apple-half {
+  margin-top: var(--msd-apple-stack-gap, 1.7vw);
+}
+
+@media (min-width: 1024px) {
+  .msd-apple-half {
+    padding: 0.78vw 1.1vw;
+  }
+}
+
 .msd-module-iphone {
   border-color: var(--msd-iphone-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
   cursor: pointer;
+  transition: background-color var(--msd-fade-duration, 0.65s) ease-in-out, border-color 0.35s ease;
+}
+
+@keyframes msdIphoneCritStrokePulse {
+  0%, 100% {
+    border-color: var(--msd-iphone-crit-stroke-dark, #660708);
+  }
+  50% {
+    border-color: var(--msd-iphone-crit-stroke-light, #ef233c);
+  }
+}
+
+.msd-module-iphone.is-critical {
+  background: var(--msd-iphone-crit-bg, rgba(92, 6, 12, 0.88));
+  animation: msdIphoneCritStrokePulse var(--msd-iphone-crit-pulse-sec, 1.8s) ease-in-out infinite;
 }
 
 .msd-iphone-body {
@@ -3026,7 +3070,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: stretch;
   opacity: 0;
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
@@ -3038,27 +3082,41 @@
 }
 
 .msd-iphone-body .msd-wbar-item.is-h.is-bar-bat.is-iphone-bat {
-  flex: 0 0 38%;
+  flex: 1 1 0;
+  height: 100%;
   position: relative;
   z-index: 2;
 }
 
+.msd-iphone-body .msd-wbar-item.is-h.is-bar-bat.is-iphone-bat .msd-wbar-track {
+  overflow: visible;
+}
+
+.msd-iphone-body .msd-wbar-item.is-h.is-bar-bat.is-iphone-bat .msd-wbar-fill {
+  border-radius: inherit;
+}
+
+.msd-iphone-body .msd-wbar-pct.is-empty {
+  color: rgba(255, 255, 255, 0.32);
+}
+
 .msd-iphone-bolt-wrap {
-  position: relative;
-  z-index: 4;
-  flex: 1 1 0;
-  min-height: 0;
+  position: absolute;
+  top: 50%;
+  left: 68%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: var(--msd-iphone-bolt-sp-above, -2.8vw);
+  margin-top: var(--msd-iphone-bolt-sp-above, 0vw);
   margin-bottom: var(--msd-iphone-bolt-sp-below, 0vw);
   pointer-events: none;
 }
 
 .msd-iphone-bolt-svg,
 .msd-iphone-bolt-img {
-  height: var(--msd-iphone-bolt-size, 10vw);
+  height: var(--msd-iphone-bolt-size, 6.8vw);
   width: auto;
   display: block;
   color: var(--msd-iphone-bolt-color, #ffffff);

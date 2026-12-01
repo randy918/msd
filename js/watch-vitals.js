@@ -164,8 +164,8 @@ export function initWatchVitalsModule({
     const rows = [
       {
         key: 'bat',
-        labelH: 'BATTERY',
-        labelV: 'BAT',
+        labelH: 'WATCH',
+        labelV: 'WATCH',
         pct: batPct !== null ? batPct : 0,
         fillPct: batPct !== null ? batPct : 0,
         valueText: batPct !== null ? `${batPct}%` : '--',
@@ -255,7 +255,7 @@ export function initWatchVitalsModule({
             <div class="msd-wbar-track">
               <div class="msd-wbar-fill" style="width: ${bat ? bat.fillPct : 0}%; background: ${batColor};"></div>
               <div class="msd-wbar-overlay">
-                <span class="msd-wbar-label">BATTERY</span>
+                <span class="msd-wbar-label">WATCH</span>
               </div>
             </div>
             <span class="msd-wbar-pct" style="color: ${batColor};">${bat ? bat.valueText : '--'}</span>

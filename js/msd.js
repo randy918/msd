@@ -16,7 +16,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '14g';
+const VERSION_NUMBER = '14j';
 const VERSION_DATE   = '2026-11-30';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -542,23 +542,30 @@ const MOBILE_WATCH_RAM_KERNING        = '0.12vw';                         // EDI
 const MOBILE_WATCH_SP_ABOVE_HERO      = '1.75vw';                         // EDITABLE (m): +/- ink-to-ink margin between eyebrow & hero storage row on mobile
 const MOBILE_WATCH_SP_BELOW_HERO      = '1.75vw';                         // EDITABLE (m): +/- ink-to-ink margin between hero storage row & RAM line on mobile
 
-// 13c. Module #9b: Dedicated iPhone Battery Cell (iphone-battery) (JCV)
-const MSD_IPHONE_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated iPhone Battery cell
-const MSD_IPHONE_STATUS_URL           = 'https://randymillerportfolio.com/api/watch-status.php?phone=1'; // EDITABLE: GoDaddy iPhone battery JSON endpoint
-const MSD_IPHONE_REFRESH_SEC          = 60;                               // EDITABLE: Poll interval (seconds) for live iPhone battery
-const MSD_IPHONE_TEST_MODE            = false;                            // EDITABLE: true = preview sample 86% iPhone battery; false = live GoDaddy Shortcut data
+// 13c. Module #9b: Split-Height iPhone + iPad Battery Cell (2 half-cards = 1x1 cell) (JCV)
+const MSD_IPHONE_ENABLED              = true;                             // EDITABLE: Enable/disable split iPhone + iPad Battery cell
+const MSD_IPHONE_STATUS_URL           = 'https://randymillerportfolio.com/api/watch-status.php?apple=1'; // EDITABLE: Combined GoDaddy iPhone + iPad JSON endpoint
+const MSD_IPHONE_REFRESH_SEC          = 10;                               // EDITABLE: Poll interval (seconds) for live iPhone + iPad battery (10s = near-instant bolt response)
+const MSD_IPHONE_TEST_MODE            = false;                            // EDITABLE: true = preview sample 84% iPhone + iPad; false = live GoDaddy Shortcut data
 const MSD_IPHONE_CUSTOM_BOLT_SVG      = '';                               // EDITABLE: Optional path to custom energy spike SVG (e.g. './img/iphone-bolt.svg'); '' = built-in white bolt
 const MSD_IPHONE_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
+const MSD_IPHONE_CRIT_THRESHOLD       = 5;                                // EDITABLE: 0-5% triggers critical deep-red background + pulsating red stroke
+const MSD_IPHONE_CRIT_BG              = 'rgba(92, 6, 12, 0.88)';          // EDITABLE: Deep rich red half-card background at 0-5%
+const MSD_IPHONE_CRIT_STROKE_LIGHT    = '#ef233c';                        // EDITABLE: Critical pulsating border peak (bright red)
+const MSD_IPHONE_CRIT_STROKE_DARK     = '#660708';                        // EDITABLE: Critical pulsating border trough (dark red)
+const MSD_IPHONE_CRIT_PULSE_SEC       = '1.8s';                           // EDITABLE: Critical red border pulse cycle duration
 const MSD_IPHONE_BOLT_COLOR           = '#ffffff';                        // EDITABLE: Energy spike color
 const MSD_IPHONE_BOLT_OPACITY         = '0.96';                           // EDITABLE: Energy spike opacity (o) (0-1)
 
-const DESKTOP_IPHONE_BOLT_SIZE        = '4.8vw';                          // EDITABLE (d): White energy spike height on desktop
-const DESKTOP_IPHONE_BOLT_SP_ABOVE    = '-1.35vw';                        // EDITABLE (d): +/- space above energy spike (negative extends up over the green battery bar; 0vw = centered)
-const DESKTOP_IPHONE_BOLT_SP_BELOW    = '0vw';                            // EDITABLE (d): +/- space below energy spike (0vw = centered unless overridden)
+const DESKTOP_APPLE_STACK_GAP         = '0.85vw';                         // EDITABLE (d): +/- vertical margin between top (IPHONE) and bottom (IPAD) half-cards
+const DESKTOP_IPHONE_BOLT_SIZE        = '3.3vw';                          // EDITABLE (d): White energy spike height on desktop (extends cleanly over bar)
+const DESKTOP_IPHONE_BOLT_SP_ABOVE    = '0vw';                            // EDITABLE (d): +/- vertical nudge above energy spike (0vw = centered over bar)
+const DESKTOP_IPHONE_BOLT_SP_BELOW    = '0vw';                            // EDITABLE (d): +/- vertical nudge below energy spike (0vw = centered over bar)
 
-const MOBILE_IPHONE_BOLT_SIZE         = '10.0vw';                         // EDITABLE (m): White energy spike height on mobile
-const MOBILE_IPHONE_BOLT_SP_ABOVE     = '-2.8vw';                         // EDITABLE (m): +/- space above energy spike on mobile (negative extends up over battery bar)
-const MOBILE_IPHONE_BOLT_SP_BELOW     = '0vw';                            // EDITABLE (m): +/- space below energy spike on mobile
+const MOBILE_APPLE_STACK_GAP          = '1.7vw';                          // EDITABLE (m): +/- vertical margin between top (IPHONE) and bottom (IPAD) half-cards on mobile
+const MOBILE_IPHONE_BOLT_SIZE         = '6.8vw';                          // EDITABLE (m): White energy spike height on mobile
+const MOBILE_IPHONE_BOLT_SP_ABOVE     = '0vw';                            // EDITABLE (m): +/- vertical nudge above energy spike on mobile
+const MOBILE_IPHONE_BOLT_SP_BELOW     = '0vw';                            // EDITABLE (m): +/- vertical nudge below energy spike on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -951,11 +958,17 @@ function applyMsdJcvVariables() {
 
   // Module 9b: Dedicated iPhone Battery Cell (iphone-battery)
   root.setProperty('--msd-iphone-stroke-color',         MSD_IPHONE_STROKE_COLOR);
+  root.setProperty('--msd-iphone-crit-bg',              MSD_IPHONE_CRIT_BG);
+  root.setProperty('--msd-iphone-crit-stroke-light',    MSD_IPHONE_CRIT_STROKE_LIGHT);
+  root.setProperty('--msd-iphone-crit-stroke-dark',     MSD_IPHONE_CRIT_STROKE_DARK);
+  root.setProperty('--msd-iphone-crit-pulse-sec',       MSD_IPHONE_CRIT_PULSE_SEC);
   root.setProperty('--msd-iphone-bolt-color',           MSD_IPHONE_BOLT_COLOR);
   root.setProperty('--msd-iphone-bolt-opacity',         MSD_IPHONE_BOLT_OPACITY);
+  root.setProperty('--desktop-apple-stack-gap',         DESKTOP_APPLE_STACK_GAP);
   root.setProperty('--desktop-iphone-bolt-size',        DESKTOP_IPHONE_BOLT_SIZE);
   root.setProperty('--desktop-iphone-bolt-sp-above',    DESKTOP_IPHONE_BOLT_SP_ABOVE);
   root.setProperty('--desktop-iphone-bolt-sp-below',    DESKTOP_IPHONE_BOLT_SP_BELOW);
+  root.setProperty('--mobile-apple-stack-gap',          MOBILE_APPLE_STACK_GAP);
   root.setProperty('--mobile-iphone-bolt-size',         MOBILE_IPHONE_BOLT_SIZE);
   root.setProperty('--mobile-iphone-bolt-sp-above',     MOBILE_IPHONE_BOLT_SP_ABOVE);
   root.setProperty('--mobile-iphone-bolt-sp-below',     MOBILE_IPHONE_BOLT_SP_BELOW);
@@ -2290,6 +2303,7 @@ function initMsdDashboard() {
     enabled: MSD_IPHONE_ENABLED,
     statusUrl: MSD_IPHONE_STATUS_URL,
     refreshIntervalMs: MSD_IPHONE_REFRESH_SEC * 1000,
+    criticalThreshold: MSD_IPHONE_CRIT_THRESHOLD,
     customBoltSvgUrl: MSD_IPHONE_CUSTOM_BOLT_SVG,
     testMode: MSD_IPHONE_TEST_MODE,
     testPayload: {
