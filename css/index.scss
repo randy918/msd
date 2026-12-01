@@ -3130,3 +3130,29 @@
   opacity: var(--msd-iphone-bolt-opacity, 0.96);
   filter: drop-shadow(0 0 0.75vw rgba(255, 255, 255, 0.6)) drop-shadow(0 0.2vw 0.55vw rgba(0, 0, 0, 0.75));
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 13b: WORLD VIDEO CONTROLLER CELL (Duplicate of Comic Controller)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-ctrl-spacer-row {
+  height: var(--msd-ctrl-switch-h, 3.4vw);
+  min-height: var(--msd-ctrl-switch-h, 3.4vw);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.msd-ctrl-sound-btn {
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1;
+}
+
+.msd-ctrl-sound-btn.is-sound-on {
+  background: var(--msd-highlight-color, #0f62fe);
+  border-color: var(--msd-highlight-color, #0f62fe);
+  color: #000000;
+}
+
+.msd-ctrl-sound-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}

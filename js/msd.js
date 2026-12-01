@@ -16,7 +16,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '14j';
+const VERSION_NUMBER = '14l';
 const VERSION_DATE   = '2026-11-30';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2150,6 +2150,67 @@ function initMsdDashboard() {
           }
         }
       }
+
+      // 5c. World Controller Side-Caption Affinity Pass (Desktop only — mobile stacks cleanly):
+      //     Prefer #msdCellNatureCtrl left or right of #msdCellNature (without creating single gaps
+      //     or displacing #msdCellComicCtrl); when #msdCellNature is 4x4, sits cleanly above/below.
+      const natureEl     = document.getElementById('msdCellNature');
+      const natureCtrlEl = document.getElementById('msdCellNatureCtrl');
+      if (isVisible(natureEl) && isVisible(natureCtrlEl)) {
+        const natSpan = getCamSpan(natureEl);
+        const natR = parseInt(String(natureEl.style.gridRow).split('/')[0], 10) || 1;
+        const natC = parseInt(String(natureEl.style.gridColumn).split('/')[0], 10) || 1;
+        const isBesideNature = (r, c) =>
+          natSpan < COLS &&
+          r >= natR &&
+          r < natR + natSpan &&
+          (c === natC - 1 || c === natC + natSpan);
+        const isAdjAboveBelowNature = (r, c) =>
+          c >= natC &&
+          c < natC + natSpan &&
+          (r === natR - 1 || r === natR + natSpan);
+
+        const natCtrlItem = loose1x1Placements.find((item) => item.el === natureCtrlEl);
+        if (natCtrlItem && !isBesideNature(natCtrlItem.r, natCtrlItem.c)) {
+          // 1st choice: swap cleanly (1x1 <-> 1x1, zero new gaps) with a loose cell beside World Cam
+          let swapCandidates = loose1x1Placements
+            .filter(
+              (item) =>
+                item.el !== natureCtrlEl &&
+                item.el !== comicCtrlEl &&
+                item.r >= 2 &&
+                isBesideNature(item.r, item.c)
+            )
+            .sort((a, b) => a.r - b.r);
+
+          // 2nd choice (e.g. when World Cam is 4x4 or flanked by Comic Cover): swap with an adjacent above/below cell
+          if (swapCandidates.length === 0 && !isAdjAboveBelowNature(natCtrlItem.r, natCtrlItem.c)) {
+            swapCandidates = loose1x1Placements
+              .filter(
+                (item) =>
+                  item.el !== natureCtrlEl &&
+                  item.el !== comicCtrlEl &&
+                  item.r >= 2 &&
+                  isAdjAboveBelowNature(item.r, item.c)
+              )
+              .sort((a, b) => b.r - a.r);
+          }
+
+          if (swapCandidates.length > 0) {
+            const target = swapCandidates[0];
+            const oldCtrlR = natCtrlItem.r;
+            const oldCtrlC = natCtrlItem.c;
+            const oldTgtR  = target.r;
+            const oldTgtC  = target.c;
+            placeCell(natureCtrlEl, oldTgtR, oldTgtC, 1, 1);
+            placeCell(target.el, oldCtrlR, oldCtrlC, 1, 1);
+            natCtrlItem.r = oldTgtR;
+            natCtrlItem.c = oldTgtC;
+            target.r = oldCtrlR;
+            target.c = oldCtrlC;
+          }
+        }
+      }
     } finally {
       isPackingGrid = false;
     }
@@ -2539,7 +2600,9 @@ function initMsdDashboard() {
       } else if (is3x3) {
         setCameraExpandMode(cellId, !isDesktop || expiredTo1x1 ? 1 : 4);
       } else if (is2x2) {
-        setCameraExpandMode(cellId, !isDesktop || expiredTo1x1 ? 1 : 3);
+        // World Cam defaults to 2x2, so clicking it at 2x2 on desktop always steps up to 3x3
+        const shouldExpire2x2 = cellId !== 'msdCellNature' && expiredTo1x1;
+        setCameraExpandMode(cellId, !isDesktop || shouldExpire2x2 ? 1 : 3);
       } else {
         setCameraExpandMode(cellId, 2);
       }
@@ -2674,17 +2737,34 @@ function initMsdDashboard() {
     document.fonts.ready.then(refitAllCellTitles).catch(() => {});
   }
 
-  // Module 13: Live Worldwide Street Cam (Deep Shuffled Pool — random start, auto-hop, click title for next city)
+  // Module 13 & 13b: Live Worldwide Street Cam + World Controller Cell (Default 2x2, Sound, History, Weighted Random)
   const initNatureCamCell = async () => {
-    const cellEl   = document.getElementById('msdCellNature');
-    const moduleEl = cellEl?.querySelector('.msd-module');
-    const frameEl  = document.getElementById('msdNatureFrame');
-    const titleEl  = document.getElementById('msdNatureTitle');
+    const cellEl       = document.getElementById('msdCellNature');
+    const ctrlCellEl   = document.getElementById('msdCellNatureCtrl');
+    const moduleEl     = cellEl?.querySelector('.msd-module');
+    const frameEl      = document.getElementById('msdNatureFrame');
+    const titleEl      = document.getElementById('msdNatureTitle');
+    const heroToggle   = document.getElementById('msdNatureHeroToggle');
+    const heroRow      = document.getElementById('msdNatureHeroToggleRow');
+    const autoToggle   = document.getElementById('msdNatureAutoToggle');
+    const autoRow      = document.getElementById('msdNatureAutoToggleRow');
+    const autoLabelEl  = document.getElementById('msdNatureAutoLabel');
+    const soundBtn     = document.getElementById('msdNatureSoundBtn');
+    const prevBtn      = document.getElementById('msdNaturePrevBtn');
+    const nextBtn      = document.getElementById('msdNatureNextBtn');
+    const timerDotEl   = document.getElementById('msdNatureTimerDot');
+
     if (!MSD_NATURE_CAM_ENABLED) {
       if (cellEl) cellEl.style.display = 'none';
+      if (ctrlCellEl) ctrlCellEl.style.display = 'none';
       return;
     }
     if (!frameEl) return;
+
+    if (autoLabelEl) {
+      const m = Number(MSD_NATURE_CAM_CYCLE_MIN) || 3;
+      autoLabelEl.textContent = `${m} MINUTE`;
+    }
 
     let pool = [...MSD_NATURE_CAMS_FALLBACK];
     try {
@@ -2692,19 +2772,105 @@ function initMsdDashboard() {
       if (res.ok) {
         const json = await res.json();
         if (Array.isArray(json) && json.length > 0) {
-          pool = json.filter((c) => c && c.id && c.title);
+          pool = json.filter((c) => c && c.id && c.title && c.enabled !== false);
         }
       }
     } catch (_) {}
 
-    const RECENT_KEY = 'msd_world_cam_recent_v1';
+    const RECENT_KEY   = 'msd_world_cam_recent_v1';
+    const VISIBLE_KEY  = 'msd_world_cam_visible_v1';
+    const AUTO_KEY     = 'msd_world_cam_auto_v1';
+
     let recentIds = [];
     try {
       const saved = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
       if (Array.isArray(saved)) recentIds = saved.map(String);
     } catch (_) {}
 
-    let currentCam = null;
+    let isWorldVisible = true;
+    let isAutoHopOn    = MSD_NATURE_CAM_CYCLE_MIN > 0;
+    let isSoundOn      = false; // Always starts muted per browser autoplay policy
+    let camHistory     = [];
+    let historyIdx     = -1;
+    let currentCam     = null;
+    let autoTimerId    = null;
+
+    try {
+      if (localStorage.getItem(VISIBLE_KEY) === '0') isWorldVisible = false;
+      if (localStorage.getItem(AUTO_KEY) === '0') isAutoHopOn = false;
+    } catch (_) {}
+
+    const sendYtCommand = (func, args = []) => {
+      if (!frameEl?.contentWindow) return;
+      try {
+        frameEl.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args }),
+          '*'
+        );
+      } catch (_) {}
+    };
+
+    const applySoundStateToIframe = () => {
+      if (!currentCam || currentCam.type === 'wetmet') return;
+      if (isSoundOn) {
+        sendYtCommand('unMute');
+        sendYtCommand('setVolume', [45]);
+      } else {
+        sendYtCommand('mute');
+      }
+    };
+
+    const syncWorldCtrlUI = () => {
+      if (heroToggle) {
+        heroToggle.classList.toggle('is-on', isWorldVisible);
+        heroToggle.setAttribute('aria-checked', String(isWorldVisible));
+      }
+      if (autoToggle) {
+        autoToggle.classList.toggle('is-on', isAutoHopOn);
+        autoToggle.setAttribute('aria-checked', String(isAutoHopOn));
+      }
+      if (soundBtn) {
+        const canAudio = Boolean(isWorldVisible && currentCam && currentCam.type !== 'wetmet');
+        soundBtn.disabled = !canAudio;
+        soundBtn.classList.toggle('is-sound-on', isSoundOn && canAudio);
+        soundBtn.innerHTML = isSoundOn && canAudio ? '&#128266;' : '&#128263;';
+        soundBtn.title = !canAudio
+          ? 'Audio unavailable on silent Tulsa SkyCam'
+          : isSoundOn
+            ? 'Mute World Channel audio'
+            : 'Unmute World Channel audio';
+      }
+      if (prevBtn) prevBtn.disabled = !isWorldVisible || historyIdx <= 0;
+      if (nextBtn) nextBtn.disabled = !isWorldVisible;
+    };
+
+    const resetTimerDot = () => {
+      if (!timerDotEl) return;
+      timerDotEl.style.transition = 'none';
+      timerDotEl.style.transform = 'translateX(0%)';
+      timerDotEl.style.opacity = isWorldVisible && isAutoHopOn && MSD_NATURE_CAM_CYCLE_MIN > 0 ? '1' : '0';
+      if (isWorldVisible && isAutoHopOn && MSD_NATURE_CAM_CYCLE_MIN > 0 && !camsSleeping) {
+        void timerDotEl.offsetWidth;
+        const ms = MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000;
+        timerDotEl.style.transition = `transform ${ms}ms linear`;
+        timerDotEl.style.transform = 'translateX(calc(100% - var(--msd-ctrl-timer-dot-size, 0.45vw)))';
+      }
+    };
+
+    const scheduleAutoHop = () => {
+      if (autoTimerId) {
+        clearTimeout(autoTimerId);
+        autoTimerId = null;
+      }
+      resetTimerDot();
+      if (!isWorldVisible || !isAutoHopOn || MSD_NATURE_CAM_CYCLE_MIN <= 0 || camsSleeping) return;
+      autoTimerId = setTimeout(() => {
+        autoTimerId = null;
+        if (!camsSleeping && isWorldVisible && isAutoHopOn && document.visibilityState === 'visible') {
+          goNextRandomCam();
+        }
+      }, MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000);
+    };
 
     const pickRandomCam = () => {
       const windowSize = Math.min(MSD_NATURE_CAM_NO_DUP_WINDOW, Math.max(1, pool.length - 1));
@@ -2715,16 +2881,34 @@ function initMsdDashboard() {
         eligible = pool.filter((c) => !recentIds.includes(c.id));
         if (eligible.length === 0) eligible = pool;
       }
-      const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+      // Weighted random draw (supports optional "weight": 2 / 4 in world-cams.json)
+      const totalWeight = eligible.reduce((sum, c) => sum + Math.max(0.1, Number(c.weight) || 1), 0);
+      let roll = Math.random() * totalWeight;
+      let chosen = eligible[eligible.length - 1];
+      for (const c of eligible) {
+        roll -= Math.max(0.1, Number(c.weight) || 1);
+        if (roll <= 0) {
+          chosen = c;
+          break;
+        }
+      }
       recentIds.push(chosen.id);
       if (recentIds.length > pool.length) recentIds = recentIds.slice(-pool.length);
       try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentIds)); } catch (_) {}
       return chosen;
     };
 
-    const loadCam = (cam) => {
+    const loadCam = (cam, { pushHistory = false } = {}) => {
       if (!cam) return;
       currentCam = cam;
+      if (pushHistory) {
+        if (historyIdx < camHistory.length - 1) {
+          camHistory = camHistory.slice(0, historyIdx + 1);
+        }
+        camHistory.push(cam);
+        if (camHistory.length > 50) camHistory = camHistory.slice(-50);
+        historyIdx = camHistory.length - 1;
+      }
       if (titleEl) {
         titleEl.style.cursor = 'pointer';
         titleEl.title = `${cam.fullTitle || cam.title} — Click title for another random world street cam`;
@@ -2734,56 +2918,159 @@ function initMsdDashboard() {
           fullText: cam.fullTitle || ''
         });
       }
-      if (camsSleeping) return;
+      syncWorldCtrlUI();
+      if (camsSleeping || !isWorldVisible) return;
       moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
+      const originParam =
+        typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : '';
       frameEl.src =
         cam.type === 'wetmet'
           ? `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(cam.id)}&_t=${Date.now()}`
           : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cam.id)}` +
-            `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3`;
+            `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1${originParam}`;
+      scheduleAutoHop();
+    };
+
+    const goNextRandomCam = () => {
+      if (historyIdx < camHistory.length - 1) {
+        historyIdx++;
+        loadCam(camHistory[historyIdx], { pushHistory: false });
+      } else {
+        loadCam(pickRandomCam(), { pushHistory: true });
+      }
+    };
+
+    const goPrevCam = () => {
+      if (historyIdx > 0) {
+        historyIdx--;
+        loadCam(camHistory[historyIdx], { pushHistory: false });
+      }
     };
 
     const sleepNatureCam = () => {
+      if (autoTimerId) {
+        clearTimeout(autoTimerId);
+        autoTimerId = null;
+      }
       frameEl.classList.remove('is-loaded');
       frameEl.src = 'about:blank';
       moduleEl?.classList.add('is-cam-sleeping');
+      if (timerDotEl) timerDotEl.style.opacity = '0';
     };
 
     const wakeNatureCam = () => {
-      loadCam(currentCam || pickRandomCam());
+      if (!isWorldVisible) return;
+      loadCam(currentCam || pickRandomCam(), { pushHistory: !currentCam });
+    };
+
+    const setWorldVisible = (visible) => {
+      isWorldVisible = Boolean(visible);
+      try { localStorage.setItem(VISIBLE_KEY, isWorldVisible ? '1' : '0'); } catch (_) {}
+      if (cellEl) {
+        cellEl.style.display = isWorldVisible ? '' : 'none';
+      }
+      if (!isWorldVisible) {
+        isSoundOn = false;
+        sleepNatureCam();
+      } else if (!camsSleeping && document.visibilityState === 'visible') {
+        loadCam(currentCam || pickRandomCam(), { pushHistory: !currentCam });
+      }
+      syncWorldCtrlUI();
+      requestAnimationFrame(packMsdDesktopGrid);
+    };
+
+    const setAutoHop = (on) => {
+      isAutoHopOn = Boolean(on);
+      try { localStorage.setItem(AUTO_KEY, isAutoHopOn ? '1' : '0'); } catch (_) {}
+      syncWorldCtrlUI();
+      scheduleAutoHop();
     };
 
     camPowerHooks.push({ sleep: sleepNatureCam, wake: wakeNatureCam });
 
     frameEl.addEventListener('load', () => {
-      if (!camsSleeping && frameEl.src && !frameEl.src.startsWith('about:blank')) {
+      if (!camsSleeping && isWorldVisible && frameEl.src && !frameEl.src.startsWith('about:blank')) {
         requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+        if (isSoundOn) {
+          setTimeout(applySoundStateToIframe, 450);
+          setTimeout(applySoundStateToIframe, 1200);
+        }
       }
     });
 
-    currentCam = pickRandomCam();
-    if (document.visibilityState === 'visible' && !camsSleeping) {
-      loadCam(currentCam);
-    } else {
-      if (titleEl && currentCam) titleEl.textContent = currentCam.title;
-      sleepNatureCam();
+    if (heroToggle) {
+      heroToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setWorldVisible(!isWorldVisible);
+      });
     }
-
-    if (MSD_NATURE_CAM_CYCLE_MIN > 0) {
-      setInterval(() => {
-        if (!camsSleeping && document.visibilityState === 'visible') {
-          loadCam(pickRandomCam());
-        }
-      }, MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000);
+    if (heroRow) {
+      heroRow.addEventListener('click', (e) => {
+        if (e.target === heroToggle || heroToggle?.contains(e.target)) return;
+        e.stopPropagation();
+        setWorldVisible(!isWorldVisible);
+      });
     }
-
+    if (autoToggle) {
+      autoToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setAutoHop(!isAutoHopOn);
+      });
+    }
+    if (autoRow) {
+      autoRow.addEventListener('click', (e) => {
+        if (e.target === autoToggle || autoToggle?.contains(e.target)) return;
+        e.stopPropagation();
+        setAutoHop(!isAutoHopOn);
+      });
+    }
+    if (soundBtn) {
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isSoundOn = !isSoundOn;
+        applySoundStateToIframe();
+        syncWorldCtrlUI();
+      });
+    }
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wakeAllCameras();
+        goPrevCam();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wakeAllCameras();
+        goNextRandomCam();
+      });
+    }
     if (titleEl) {
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
         wakeAllCameras();
-        loadCam(pickRandomCam());
+        goNextRandomCam();
       });
+    }
+
+    currentCam = pickRandomCam();
+    camHistory = [currentCam];
+    historyIdx = 0;
+
+    if (!isWorldVisible) {
+      if (cellEl) cellEl.style.display = 'none';
+      sleepNatureCam();
+      syncWorldCtrlUI();
+    } else if (document.visibilityState === 'visible' && !camsSleeping) {
+      loadCam(currentCam, { pushHistory: false });
+    } else {
+      if (titleEl && currentCam) titleEl.textContent = currentCam.title;
+      sleepNatureCam();
+      syncWorldCtrlUI();
     }
   };
   initNatureCamCell();

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>14j MSD</title>
+  <title>14l MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -111,7 +111,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">14j</span>
+            <span id="msdVersionValue" class="msd-version-value">14l</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -418,8 +418,8 @@
         <div id="msdSkycamBTitle" class="msd-cell-title">TULSA AIRPORT</div>
       </div>
 
-      <!-- MODULE 13: LIVE WORLDWIDE STREET CAM (DEEP SHUFFLED POOL — CLICK IMAGE FOR 2x2, TITLE FOR NEXT CITY) -->
-      <div id="msdCellNature" class="msd-cell">
+      <!-- MODULE 13: LIVE WORLDWIDE STREET CAM (DEFAULT 2x2 — CYCLES 2x2 -> 3x3 -> 4x4 -> 1x1 ON d, 2x2 <-> 1x1 ON m) -->
+      <div id="msdCellNature" class="msd-cell is-expanded-2x2">
         <section id="msdModuleNature" class="msd-module msd-module-nature" aria-label="Live Worldwide Street Cam">
           <iframe
             id="msdNatureFrame"
@@ -431,9 +431,80 @@
             allowfullscreen
             referrerpolicy="strict-origin-when-cross-origin"
           ></iframe>
-          <div class="msd-cam-click-shield" title="Click to expand 2×2 / restore"></div>
+          <div class="msd-cam-click-shield" title="Click to cycle size"></div>
         </section>
         <div id="msdNatureTitle" class="msd-cell-title">WORLD CAM</div>
+      </div>
+
+      <!-- MODULE 13b: WORLD VIDEO CONTROLLER CELL (DUPLICATE OF COMIC CONTROLLER; NO CACHE LIGHT; ROW 3 RESERVED) -->
+      <div id="msdCellNatureCtrl" class="msd-cell">
+        <section id="msdModuleNatureCtrl" class="msd-module msd-module-comic-ctrl msd-module-nature-ctrl" aria-label="World Channel Controller">
+          <div class="msd-ctrl-list">
+            <div class="msd-ctrl-row msd-ctrl-toggle-row msd-ctrl-col1" id="msdNatureHeroToggleRow">
+              <span class="msd-ctrl-label">ON / OFF</span>
+              <button
+                id="msdNatureHeroToggle"
+                class="msd-toggle-switch is-on"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label="Toggle live World Channel video"
+              >
+                <span class="msd-toggle-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="msd-ctrl-top-right msd-ctrl-col2">
+              <button
+                id="msdNatureSoundBtn"
+                class="msd-ctrl-copy-btn msd-ctrl-sound-btn"
+                type="button"
+                aria-label="Toggle World Channel audio"
+                title="Unmute / mute World Channel audio"
+              >&#128263;</button>
+            </div>
+
+            <div class="msd-ctrl-row msd-ctrl-toggle-row msd-ctrl-col1" id="msdNatureAutoToggleRow">
+              <span id="msdNatureAutoLabel" class="msd-ctrl-label">3 MINUTE</span>
+              <button
+                id="msdNatureAutoToggle"
+                class="msd-toggle-switch is-on"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label="Toggle automatic World Channel switching"
+              >
+                <span class="msd-toggle-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="msd-ctrl-row msd-ctrl-spacer-row msd-ctrl-col1" aria-hidden="true"></div>
+
+            <div class="msd-ctrl-bottom-row" aria-label="World Channel navigation">
+              <div class="msd-ctrl-arrows" aria-label="Browse World Channel history and next random channel">
+                <button
+                  id="msdNaturePrevBtn"
+                  class="msd-ctrl-arrow-btn"
+                  type="button"
+                  aria-label="Previous World Channel"
+                  title="Previous channel"
+                  disabled
+                >&#8592;</button>
+                <button
+                  id="msdNatureNextBtn"
+                  class="msd-ctrl-arrow-btn"
+                  type="button"
+                  aria-label="Next random World Channel"
+                  title="Next random channel"
+                >&#8594;</button>
+              </div>
+            </div>
+          </div>
+          <div class="msd-ctrl-timer-track" aria-hidden="true">
+            <span id="msdNatureTimerDot" class="msd-ctrl-timer-dot"></span>
+          </div>
+        </section>
+        <div id="msdNatureCtrlTitle" class="msd-cell-title">WORLD</div>
       </div>
 
     </div>
