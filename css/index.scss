@@ -3191,7 +3191,8 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 9c: TRAVERSE CITY WEATHER CELL (Top 1/3: "TC 42°", Bottom 2/3 reserved)
+   MODULE 9c & 9e: TRAVERSE CITY + TULSA SNOW WEATHER CELLS
+   (Top 1/3: "TC 42°" / "TUL 48°", Bottom 2/3: Live Snow Rate & Accumulated Depth)
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-module-tc {
   display: flex;
@@ -3212,6 +3213,10 @@
 .msd-tc-bottom {
   flex: 2 1 0;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .msd-tc-label {
@@ -3236,6 +3241,41 @@
   transition: color 0.35s ease;
 }
 
+.msd-snow-rate {
+  font-family: "regular", sans-serif;
+  font-size: 2.8vw;
+  letter-spacing: 0.22vw;
+  color: rgba(255, 255, 255, 0.36);
+  line-height: 1;
+  white-space: nowrap;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.msd-snow-rate.is-snow-active {
+  color: #d8f3ff;
+  text-shadow: 0 0 1.6vw rgba(145, 224, 255, 0.55);
+}
+
+.msd-snow-depth {
+  margin-top: 2.4vw;
+  font-family: "bold", sans-serif;
+  font-size: 4.1vw;
+  letter-spacing: 0.16vw;
+  color: rgba(255, 255, 255, 0.36);
+  line-height: 1;
+  white-space: nowrap;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.msd-snow-depth.is-snow-active {
+  color: #ffffff;
+  text-shadow: 0 0 2.0vw rgba(180, 232, 255, 0.5);
+}
+
 @media (min-width: 1024px) {
   .msd-tc-label {
     font-size: 1.65vw;
@@ -3247,6 +3287,25 @@
     font-size: 3.1vw;
     letter-spacing: -0.1vw;
   }
+
+  .msd-snow-rate {
+    font-size: 1.25vw;
+    letter-spacing: 0.12vw;
+  }
+
+  .msd-snow-rate.is-snow-active {
+    text-shadow: 0 0 0.8vw rgba(145, 224, 255, 0.55);
+  }
+
+  .msd-snow-depth {
+    margin-top: 1.15vw;
+    font-size: 1.9vw;
+    letter-spacing: 0.1vw;
+  }
+
+  .msd-snow-depth.is-snow-active {
+    text-shadow: 0 0 1.0vw rgba(180, 232, 255, 0.5);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -3254,7 +3313,7 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-module-doppler {
   padding: 0;
-  background: #060910;
+  background: #000000;
   background-clip: padding-box;
   cursor: pointer;
 }
@@ -3265,8 +3324,19 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  background: #000000;
   opacity: 0;
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-doppler-square {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .msd-module-doppler.is-loaded .msd-doppler-stage {
@@ -3284,6 +3354,7 @@
 
 .msd-doppler-map-bg {
   z-index: 1;
+  filter: brightness(0.42) contrast(1.75);
 }
 
 .msd-doppler-frames {
@@ -3291,7 +3362,8 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  filter: blur(1.2px);
+  mix-blend-mode: screen;
+  filter: blur(1.2px) saturate(2.1) contrast(1.35) brightness(1.18);
 }
 
 .msd-doppler-frame {

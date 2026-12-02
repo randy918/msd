@@ -39,7 +39,7 @@ These rules establish the core architecture and JCV conventions for all cells an
 - **Abbreviation `W` / `w`**: Always refers to the user's **Amazfit Active Max watch** (`zepp-1a`).
 - **Abbreviation `dir` / `DIR`**: Always refers to **wind direction** (not directory).
 - **Abbreviation `ie` / `IE` / `i.e.`**: Signals a **representative example for a general rule** — apply the rule broadly across all matching cases, never hardcoding to just the single example cited.
-- **Errant `1` / `3` Keypress Awareness**: The user's mouse/screengrab macro and IDE pane focus occasionally insert stray `1` or `3` characters into chat or open code files. Ignore standalone stray `1`/`3` messages when no choice was pending, and proactively watch for & flag/fix accidental stray `1`/`3` typos in edited code or JSON files.
+- **Errant `1` / `3` & Wrong-Pane CLI Paste Awareness**: The user's mouse/screengrab macro and IDE pane focus occasionally insert stray `1`/`3` characters or accidental CLI commands (e.g. `cd ... && npm run build`, `zeus ...`) into chat or open code/JSON files. Ignore standalone stray `1`/`3` chat messages when no choice was pending, and proactively watch for & flag/remove accidental stray `1`/`3` typos or pasted CLI commands in edited code or JSON files.
 - **Movies App**: `https://randymillerportfolio.com/movies/`
 - **Weather App**: `https://randymillerportfolio.com/weather/`
 - **Shared API Proxies**: `https://randymillerportfolio.com/api/onecall-proxy.php`, `https://randymillerportfolio.com/api/comic-cover-proxy.php`, `https://randymillerportfolio.com/api/watch-status.php`

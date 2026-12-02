@@ -11,14 +11,14 @@ import { initMovieHeroModule } from './movie-hero.js';
 import { initWeatherBannersModule } from './weather-banners.js';
 import { initWatchVitalsModule } from './watch-vitals.js';
 import { initIphoneBatteryModule } from './iphone-battery.js';
-import { initTcWeatherModule } from './tc-weather.js';
+import { initTcWeatherModule, initSnowWeatherCell } from './tc-weather.js';
 import { initTulsaDopplerModule } from './tulsa-doppler.js';
 import { initAmc20TopModule } from './amc20-top.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '16a';
+const VERSION_NUMBER = '16f';
 const VERSION_DATE   = '2026-12-02';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -569,9 +569,12 @@ const MOBILE_IPHONE_BOLT_SIZE         = '6.8vw';                          // EDI
 const MOBILE_IPHONE_BOLT_SP_ABOVE     = '0vw';                            // EDITABLE (m): +/- vertical nudge above energy spike on mobile
 const MOBILE_IPHONE_BOLT_SP_BELOW     = '0vw';                            // EDITABLE (m): +/- vertical nudge below energy spike on mobile
 
-// 13d. Module #9c & #9d: Traverse City Weather & Tulsa Doppler Radar (JCV)
-const MSD_TC_WEATHER_ENABLED          = true;                             // EDITABLE: Enable/disable Traverse City weather cell
-const MSD_TC_WEATHER_REFRESH_MIN      = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City temp
+// 13d. Module #9c, #9d & #9e: Traverse City Snow, Tulsa Snow & Tulsa Doppler Radar (JCV)
+const MSD_TC_WEATHER_ENABLED          = true;                             // EDITABLE: Enable/disable Traverse City weather + snow cell (always visible)
+const MSD_TC_WEATHER_REFRESH_MIN      = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City temp + snow
+const MSD_TULSA_SNOW_ENABLED          = true;                             // EDITABLE: Master enable/disable Tulsa snow mimic cell
+const MSD_TULSA_SNOW_ALWAYS_SHOW      = true;                             // EDITABLE: true = always visible (for now); false = auto-popup ONLY when Tulsa has measurable snowfall or snow accumulation
+const MSD_TULSA_SNOW_REFRESH_MIN      = 5;                                // EDITABLE: Refresh interval (minutes) for Tulsa temp + snow
 const MSD_DOPPLER_ENABLED             = true;                             // EDITABLE: Enable/disable Tulsa Doppler radar cell
 const MSD_DOPPLER_DEFAULT_RANGE       = 'close';                          // EDITABLE: 'close' (KINX Tulsa) or 'far' (South Plains regional)
 const MSD_DOPPLER_DEFAULT_PLAY        = 'still';                          // EDITABLE: 'still' (default, no auto-loop) or 'loop' (animated)
@@ -2383,11 +2386,31 @@ function initMsdDashboard() {
     }
   });
 
-  // Module 9c: Traverse City Weather Cell (Top 1/3: TC 42°, Bottom 2/3 blank, Title: MICH 7:43 AM)
+  // Module 9c: Traverse City Weather + Snow Cell (Always up — Top 1/3: TC 42°, Bottom 2/3: Live Snow Rate & Depth, Title: MICH 7:43 AM)
   initTcWeatherModule({
     enabled: MSD_TC_WEATHER_ENABLED,
     refreshIntervalMs: MSD_TC_WEATHER_REFRESH_MIN * 60 * 1000
   });
+
+  // Module 9e: Tulsa Snow Cell (Mimic of Traverse City — JCV toggle MSD_TULSA_SNOW_ALWAYS_SHOW: true = always up, false = auto-popup on measurable snow)
+  const tulsaSnowCtrl = initSnowWeatherCell({
+    enabled: MSD_TULSA_SNOW_ENABLED,
+    alwaysShow: MSD_TULSA_SNOW_ALWAYS_SHOW,
+    cellId: 'msdCellTulsaSnow',
+    moduleId: 'msdModuleTulsaSnow',
+    tempId: 'msdTulsaSnowTempVal',
+    rateId: 'msdTulsaSnowRate',
+    depthId: 'msdTulsaSnowDepth',
+    titleId: 'msdTulsaSnowTitle',
+    lat: 36.10336,
+    lon: -95.92734,
+    tz: 'America/Chicago',
+    staticTitle: 'TULSA SNOW',
+    cacheKey: 'msd_tulsa_snow_cache_v1',
+    refreshIntervalMs: MSD_TULSA_SNOW_REFRESH_MIN * 60 * 1000,
+    onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
+  });
+  window.setMsdTulsaSnowAlwaysShow = (val) => tulsaSnowCtrl?.setAlwaysShow(val);
 
   // Module 9d: Tulsa Doppler Radar Cell (Click image: Still/Loop, Click title: Close/Far)
   initTulsaDopplerModule({
@@ -3242,7 +3265,10 @@ function initMsdDashboard() {
       ];
 
       copyBtn.classList.add('is-copying');
-      try {
+
+      // Build the trimmed PNG Promise synchronously inside the click gesture so Safari & Chrome
+      // NEVER expire the clipboard permission while waiting for the proxied live frame!
+      const buildTrimmedPngPromise = async () => {
         let loadedImg = null;
         for (const url of candidates) {
           try {
@@ -3250,19 +3276,28 @@ function initMsdDashboard() {
             break;
           } catch (_) {}
         }
-        if (!loadedImg) throw new Error('No live frame available');
-        const pngBlob = await trimBlackWhiteBarsToPngBlob(loadedImg);
-        if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-          copyBtn.classList.add('is-copied');
-          copyBtn.textContent = '✓';
-          setTimeout(() => {
-            copyBtn.classList.remove('is-copied');
-            copyBtn.textContent = 'C';
-          }, 1800);
+        if (!loadedImg) throw new Error('No live frame available (check GoDaddy comic-cover-proxy.php)');
+        return trimBlackWhiteBarsToPngBlob(loadedImg);
+      };
+
+      try {
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+          throw new Error('Clipboard image API unavailable');
         }
+        const pngPromise = buildTrimmedPngPromise();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngPromise })]);
+        copyBtn.classList.add('is-copied');
+        copyBtn.textContent = '✓';
+        setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.textContent = 'C';
+        }, 1800);
       } catch (err) {
         console.warn('🌍 World frame copy failed:', err);
+        copyBtn.textContent = '!';
+        setTimeout(() => {
+          copyBtn.textContent = 'C';
+        }, 1800);
       } finally {
         copyBtn.classList.remove('is-copying');
       }

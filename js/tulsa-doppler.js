@@ -171,11 +171,18 @@ export function initTulsaDopplerModule({
     const leftPct = 50 - fracX * 100 * TILE_ZOOM_SCALE;
     const topPct  = 50 - fracY * 100 * TILE_ZOOM_SCALE;
 
-    const mapUrls = [
-      `https://basemaps.cartocdn.com/dark_all/${z}/${tileX0}/${tileY0}.png`,
-      `https://basemaps.cartocdn.com/dark_all/${z}/${tileX0 + 1}/${tileY0}.png`,
-      `https://basemaps.cartocdn.com/dark_all/${z}/${tileX0}/${tileY0 + 1}.png`,
-      `https://basemaps.cartocdn.com/dark_all/${z}/${tileX0 + 1}/${tileY0 + 1}.png`
+    // Free, watermark-free Esri World Dark Gray Canvas base + reference labels (note ArcGIS uses /{z}/{y}/{x})
+    const mapBaseUrls = [
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${tileY0}/${tileX0}`,
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${tileY0}/${tileX0 + 1}`,
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${tileY0 + 1}/${tileX0}`,
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${tileY0 + 1}/${tileX0 + 1}`
+    ];
+    const mapRefUrls = [
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${tileY0}/${tileX0}`,
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${tileY0}/${tileX0 + 1}`,
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${tileY0 + 1}/${tileX0}`,
+      `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${tileY0 + 1}/${tileX0 + 1}`
     ];
 
     const pastFrames = rvData?.radar?.past ? rvData.radar.past.slice(-RADAR_FRAME_COUNT) : [];
@@ -184,7 +191,13 @@ export function initTulsaDopplerModule({
 
     stageEl.innerHTML = '';
 
-    // 1. CartoDB Dark Matter 2x2 stitched base map
+    // 1:1 square inner stage centered inside the 16:10 card so map tiles, RainViewer radar,
+    // and the Oklahoma vector outline are 100% unstretched (exact true aspect ratio!)
+    const squareEl = document.createElement('div');
+    squareEl.className = 'msd-doppler-square';
+    stageEl.appendChild(squareEl);
+
+    // 1. Esri World Dark Gray 2x2 stitched base map (crushed to rich pure black via CSS filter)
     const mapBgEl = document.createElement('div');
     mapBgEl.className = 'msd-doppler-map-bg';
     mapBgEl.style.cssText = `
@@ -192,11 +205,19 @@ export function initTulsaDopplerModule({
       height: ${boxPct}%;
       left: ${leftPct}%;
       top: ${topPct}%;
-      background-image: url('${mapUrls[0]}'), url('${mapUrls[1]}'), url('${mapUrls[2]}'), url('${mapUrls[3]}');
+      background-image:
+        url('${mapRefUrls[0]}'), url('${mapRefUrls[1]}'), url('${mapRefUrls[2]}'), url('${mapRefUrls[3]}'),
+        url('${mapBaseUrls[0]}'), url('${mapBaseUrls[1]}'), url('${mapBaseUrls[2]}'), url('${mapBaseUrls[3]}');
+      background-position:
+        0% 0%, 100% 0%, 0% 100%, 100% 100%,
+        0% 0%, 100% 0%, 0% 100%, 100% 100%;
+      background-size:
+        50% 50%, 50% 50%, 50% 50%, 50% 50%,
+        50% 50%, 50% 50%, 50% 50%, 50% 50%;
     `;
-    stageEl.appendChild(mapBgEl);
+    squareEl.appendChild(mapBgEl);
 
-    // 2. RainViewer 12-frame blurred radar layer
+    // 2. RainViewer 12-frame dynamic radar layer
     const framesWrapEl = document.createElement('div');
     framesWrapEl.className = 'msd-doppler-frames';
     frameEls = pastFrames.map((frame) => {
@@ -216,7 +237,7 @@ export function initTulsaDopplerModule({
       framesWrapEl.appendChild(fEl);
       return fEl;
     });
-    stageEl.appendChild(framesWrapEl);
+    squareEl.appendChild(framesWrapEl);
 
     // 3. Exact Weather 4.0 Oklahoma state vector outline
     const okEl = document.createElement('div');
@@ -229,10 +250,10 @@ export function initTulsaDopplerModule({
     `;
     okEl.innerHTML = `
       <svg viewBox="0 0 2 2" preserveAspectRatio="none">
-        <path d="${okPath}" fill="none" stroke="rgba(255, 255, 255, 0.24)" stroke-width="1.2px" vector-effect="non-scaling-stroke" />
+        <path d="${okPath}" fill="none" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1.2px" vector-effect="non-scaling-stroke" />
       </svg>
     `;
-    stageEl.appendChild(okEl);
+    squareEl.appendChild(okEl);
 
     // 4. Crisp white Tulsa center dot
     const dotEl = document.createElement('div');
