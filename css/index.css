@@ -3141,18 +3141,51 @@
   visibility: hidden;
 }
 
+.msd-ctrl-row2-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .msd-ctrl-sound-btn {
-  font-family: system-ui, -apple-system, sans-serif;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: var(--msd-ctrl-btn-size, 4.4vw);
+  height: var(--msd-ctrl-btn-size, 4.4vw);
+  color: var(--msd-highlight-color, #0f62fe);
+  opacity: 0.30;
+  cursor: pointer;
+  transition: opacity 0.28s ease-in-out, color 0.35s ease, transform 0.15s ease;
+}
+
+.msd-ctrl-sound-btn:hover:not(:disabled) {
+  transform: scale(1.06);
 }
 
 .msd-ctrl-sound-btn.is-sound-on {
-  background: var(--msd-highlight-color, #0f62fe);
-  border-color: var(--msd-highlight-color, #0f62fe);
-  color: #000000;
+  opacity: 1;
 }
 
 .msd-ctrl-sound-btn:disabled {
-  opacity: 0.28;
+  opacity: 0.15;
   cursor: default;
+}
+
+.msd-ctrl-sound-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.msd-ctrl-sound-svg .msd-sound-wave {
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.msd-ctrl-sound-btn.is-sound-on .msd-ctrl-sound-svg .msd-sound-wave {
+  opacity: 1;
 }

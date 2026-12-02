@@ -137,19 +137,21 @@ if (isset($_GET['customImage'])) {
     exit('Custom cover not found');
 }
 
-// CORS-safe Image Proxy for copying Comic Vine cover images straight to clipboard
+// CORS-safe Image Proxy for copying Comic Vine covers & live YouTube World frames straight to clipboard
 if (isset($_GET['imageProxy'])) {
     $imgUrl = trim((string)$_GET['imageProxy']);
-    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com|nocookie\.net)/#i', $imgUrl)) {
+    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com|nocookie\.net|ytimg\.com)/#i', $imgUrl)) {
         http_response_code(400);
         exit('Invalid image host');
     }
 
-    // Serve from local GoDaddy cache if already fetched once
+    $isLiveSnap = (stripos($imgUrl, 'ytimg.com') !== false);
+
+    // Serve from local GoDaddy cache if already fetched once (skip cache for live YouTube frames!)
     $imgHash  = md5($imgUrl);
     $imgCache = $cacheDir . '/img_' . $imgHash . '.bin';
     $imgMeta  = $cacheDir . '/img_' . $imgHash . '.mime';
-    if (is_file($imgCache) && filesize($imgCache) > 0) {
+    if (!$isLiveSnap && is_file($imgCache) && filesize($imgCache) > 0) {
         $cachedMime = is_file($imgMeta) ? trim((string)file_get_contents($imgMeta)) : 'image/jpeg';
         header('Content-Type: ' . ($cachedMime ?: 'image/jpeg'));
         header('Cross-Origin-Resource-Policy: cross-origin');
@@ -209,11 +211,15 @@ if (isset($_GET['imageProxy'])) {
         exit('Image fetch failed (' . $code . ')');
     }
 
-    @file_put_contents($imgCache, $bin);
-    @file_put_contents($imgMeta, $mime);
+    if (!$isLiveSnap) {
+        @file_put_contents($imgCache, $bin);
+        @file_put_contents($imgMeta, $mime);
+        header('Cache-Control: public, max-age=86400');
+    } else {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    }
     header('Content-Type: ' . $mime);
     header('Cross-Origin-Resource-Policy: cross-origin');
-    header('Cache-Control: public, max-age=86400');
     echo $bin;
     exit;
 }

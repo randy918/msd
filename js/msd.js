@@ -16,7 +16,7 @@ import { initAmc20TopModule } from './amc20-top.js';
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '15a';
+const VERSION_NUMBER = '15b';
 const VERSION_DATE   = '2026-12-01';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2750,6 +2750,7 @@ function initMsdDashboard() {
     const autoRow      = document.getElementById('msdNatureAutoToggleRow');
     const autoLabelEl  = document.getElementById('msdNatureAutoLabel');
     const soundBtn     = document.getElementById('msdNatureSoundBtn');
+    const copyBtn      = document.getElementById('msdNatureCopyBtn');
     const prevBtn      = document.getElementById('msdNaturePrevBtn');
     const nextBtn      = document.getElementById('msdNatureNextBtn');
     const timerDotEl   = document.getElementById('msdNatureTimerDot');
@@ -2833,12 +2834,19 @@ function initMsdDashboard() {
         const canAudio = Boolean(isWorldVisible && currentCam && currentCam.type !== 'wetmet');
         soundBtn.disabled = !canAudio;
         soundBtn.classList.toggle('is-sound-on', isSoundOn && canAudio);
-        soundBtn.innerHTML = isSoundOn && canAudio ? '&#128266;' : '&#128263;';
+        soundBtn.setAttribute('aria-pressed', String(isSoundOn && canAudio));
         soundBtn.title = !canAudio
           ? 'Audio unavailable on silent Tulsa SkyCam'
           : isSoundOn
             ? 'Mute World Channel audio'
             : 'Unmute World Channel audio';
+      }
+      if (copyBtn) {
+        const canCopy = Boolean(isWorldVisible && currentCam && currentCam.type !== 'wetmet');
+        copyBtn.disabled = !canCopy;
+        copyBtn.title = !canCopy
+          ? 'Live frame grab available on YouTube World Channels'
+          : `Copy live ${currentCam.title} frame to clipboard (auto-trims black/white bars)`;
       }
       if (prevBtn) prevBtn.disabled = !isWorldVisible || historyIdx <= 0;
       if (nextBtn) nextBtn.disabled = !isWorldVisible;
@@ -2930,6 +2938,49 @@ function initMsdDashboard() {
       return chosen;
     };
 
+    const formatCamLocalTime = (tz, compact = false) => {
+      if (!tz) return '';
+      try {
+        const now = new Date();
+        if (compact) {
+          return new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            hour: 'numeric',
+            hour12: true
+          })
+            .format(now)
+            .replace(/\s+/g, '')
+            .toUpperCase();
+        }
+        return new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        })
+          .format(now)
+          .toUpperCase();
+      } catch (_) {
+        return '';
+      }
+    };
+
+    const renderCurrentCamTitle = () => {
+      if (!titleEl || !currentCam) return;
+      const fullClock  = formatCamLocalTime(currentCam.tz, false);
+      const shortClock = formatCamLocalTime(currentCam.tz, true);
+      const shortLabel = shortClock ? `${currentCam.title} · ${shortClock}` : currentCam.title;
+      const baseFull   = currentCam.fullTitle || currentCam.title;
+      const fullLabel  = fullClock ? `${baseFull} · ${fullClock}` : baseFull;
+      titleEl.style.cursor = 'pointer';
+      titleEl.title = `${fullLabel} — Click title for another random world street cam`;
+      fitCellTitleEscalation(titleEl, {
+        maxLines: 1,
+        rawText: shortLabel,
+        fullText: fullLabel
+      });
+    };
+
     const loadCam = (cam, { pushHistory = false } = {}) => {
       if (!cam) return;
       currentCam = cam;
@@ -2941,15 +2992,7 @@ function initMsdDashboard() {
         if (camHistory.length > 50) camHistory = camHistory.slice(-50);
         historyIdx = camHistory.length - 1;
       }
-      if (titleEl) {
-        titleEl.style.cursor = 'pointer';
-        titleEl.title = `${cam.fullTitle || cam.title} — Click title for another random world street cam`;
-        fitCellTitleEscalation(titleEl, {
-          maxLines: 1,
-          rawText: cam.title,
-          fullText: cam.fullTitle || ''
-        });
-      }
+      renderCurrentCamTitle();
       syncWorldCtrlUI();
       if (camsSleeping || !isWorldVisible) return;
       moduleEl?.classList.remove('is-cam-sleeping');
@@ -3067,6 +3110,146 @@ function initMsdDashboard() {
         syncWorldCtrlUI();
       });
     }
+    // Nominal Auto-Trim: strips solid black or white letterbox/pillarbox bars from all 4 edges
+    // (capped at 25% per edge so dark night scenes never get over-cropped) and returns a crisp PNG Blob.
+    const trimBlackWhiteBarsToPngBlob = (img) =>
+      new Promise((resolve, reject) => {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return reject(new Error('Empty image'));
+          const srcCanvas = document.createElement('canvas');
+          srcCanvas.width = w;
+          srcCanvas.height = h;
+          const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+          sctx.drawImage(img, 0, 0, w, h);
+          const { data } = sctx.getImageData(0, 0, w, h);
+
+          const isBarPixel = (idx) => {
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+            const isBlack = r <= 24 && g <= 24 && b <= 24;
+            const isWhite = r >= 232 && g >= 232 && b >= 232;
+            return isBlack || isWhite;
+          };
+
+          const rowIsBar = (y) => {
+            let barCount = 0;
+            const step = Math.max(1, Math.floor(w / 120));
+            let total = 0;
+            for (let x = 0; x < w; x += step) {
+              total++;
+              if (isBarPixel((y * w + x) * 4)) barCount++;
+            }
+            return barCount / total >= 0.96;
+          };
+
+          const colIsBar = (x, topY, botY) => {
+            let barCount = 0;
+            const span = Math.max(1, botY - topY);
+            const step = Math.max(1, Math.floor(span / 120));
+            let total = 0;
+            for (let y = topY; y <= botY; y += step) {
+              total++;
+              if (isBarPixel((y * w + x) * 4)) barCount++;
+            }
+            return barCount / total >= 0.96;
+          };
+
+          const maxTrimY = Math.floor(h * 0.25);
+          const maxTrimX = Math.floor(w * 0.25);
+          let top = 0;
+          let bottom = h - 1;
+          while (top < maxTrimY && rowIsBar(top)) top++;
+          while (bottom > h - 1 - maxTrimY && rowIsBar(bottom)) bottom--;
+
+          let left = 0;
+          let right = w - 1;
+          while (left < maxTrimX && colIsBar(left, top, bottom)) left++;
+          while (right > w - 1 - maxTrimX && colIsBar(right, top, bottom)) right--;
+
+          // Nominal 2px safety shave on trimmed edges to remove anti-aliased fringe
+          if (top > 0) top = Math.min(top + 2, bottom - 20);
+          if (bottom < h - 1) bottom = Math.max(bottom - 2, top + 20);
+          if (left > 0) left = Math.min(left + 2, right - 20);
+          if (right < w - 1) right = Math.max(right - 2, left + 20);
+
+          const outW = Math.max(1, right - left + 1);
+          const outH = Math.max(1, bottom - top + 1);
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = outW;
+          outCanvas.height = outH;
+          const octx = outCanvas.getContext('2d');
+          octx.drawImage(srcCanvas, left, top, outW, outH, 0, 0, outW, outH);
+          outCanvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('toBlob failed'));
+          }, 'image/png');
+        } catch (err) {
+          reject(err);
+        }
+      });
+
+    const loadProxiedLiveImage = (ytUrl) =>
+      new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          // YouTube returns a tiny 120x90 gray placeholder when maxresdefault_live doesn't exist
+          if ((img.naturalWidth || 0) <= 160) {
+            reject(new Error('Placeholder frame'));
+          } else {
+            resolve(img);
+          }
+        };
+        img.onerror = () => reject(new Error('Image load failed'));
+        img.src = `${MSD_COMIC_PROXY_URL}?imageProxy=${encodeURIComponent(ytUrl)}&_t=${Date.now()}`;
+      });
+
+    const copyCurrentWorldFrame = async () => {
+      if (!currentCam || currentCam.type === 'wetmet' || !copyBtn) return;
+      const vid = encodeURIComponent(currentCam.id);
+      const candidates = [
+        `https://i.ytimg.com/vi/${vid}/maxresdefault_live.jpg`,
+        `https://i.ytimg.com/vi/${vid}/sddefault_live.jpg`,
+        `https://i.ytimg.com/vi/${vid}/hqdefault_live.jpg`,
+        `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`
+      ];
+
+      copyBtn.classList.add('is-copying');
+      try {
+        let loadedImg = null;
+        for (const url of candidates) {
+          try {
+            loadedImg = await loadProxiedLiveImage(url);
+            break;
+          } catch (_) {}
+        }
+        if (!loadedImg) throw new Error('No live frame available');
+        const pngBlob = await trimBlackWhiteBarsToPngBlob(loadedImg);
+        if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+          copyBtn.classList.add('is-copied');
+          copyBtn.textContent = '✓';
+          setTimeout(() => {
+            copyBtn.classList.remove('is-copied');
+            copyBtn.textContent = 'C';
+          }, 1800);
+        }
+      } catch (err) {
+        console.warn('🌍 World frame copy failed:', err);
+      } finally {
+        copyBtn.classList.remove('is-copying');
+      }
+    };
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyCurrentWorldFrame();
+      });
+    }
     if (prevBtn) {
       prevBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3088,6 +3271,13 @@ function initMsdDashboard() {
         goNextRandomCam();
       });
     }
+
+    // Keep the live local city clock ticking every 30 seconds
+    setInterval(() => {
+      if (isWorldVisible && !camsSleeping && currentCam) {
+        renderCurrentCamTitle();
+      }
+    }, 30000);
 
     currentCam = pickRandomCam();
     camHistory = [currentCam];
