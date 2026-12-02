@@ -3189,3 +3189,89 @@
 .msd-ctrl-sound-btn.is-sound-on .msd-ctrl-sound-svg .msd-sound-wave {
   opacity: 1;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 9c: TRAVERSE CITY WEATHER CELL (Top 1/3: "TC 42°", Bottom 2/3 reserved)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-tc {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  cursor: pointer;
+}
+
+.msd-tc-top {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msd-tc-bottom {
+  flex: 2 1 0;
+  min-height: 0;
+}
+
+.msd-tc-label {
+  font-family: "wide", sans-serif;
+  font-size: 3.4vw;
+  letter-spacing: 0.22vw;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-tc-temp {
+  margin-left: 2.0vw;
+  font-family: "bold", sans-serif;
+  font-size: 6.4vw;
+  letter-spacing: -0.18vw;
+  color: #ffffff;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  transition: color 0.35s ease;
+}
+
+@media (min-width: 1024px) {
+  .msd-tc-label {
+    font-size: 1.65vw;
+    letter-spacing: 0.14vw;
+  }
+
+  .msd-tc-temp {
+    margin-left: 0.95vw;
+    font-size: 3.1vw;
+    letter-spacing: -0.1vw;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 9d: TULSA DOPPLER RADAR CELL (4 Modes: Close/Far x Still/Loop)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-doppler {
+  padding: 0;
+  background: #060910;
+  background-clip: padding-box;
+  cursor: pointer;
+}
+
+.msd-doppler-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-doppler-img.is-loaded {
+  opacity: 1;
+}

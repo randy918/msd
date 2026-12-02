@@ -11,13 +11,15 @@ import { initMovieHeroModule } from './movie-hero.js';
 import { initWeatherBannersModule } from './weather-banners.js';
 import { initWatchVitalsModule } from './watch-vitals.js';
 import { initIphoneBatteryModule } from './iphone-battery.js';
+import { initTcWeatherModule } from './tc-weather.js';
+import { initTulsaDopplerModule } from './tulsa-doppler.js';
 import { initAmc20TopModule } from './amc20-top.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '15b';
-const VERSION_DATE   = '2026-12-01';
+const VERSION_NUMBER = '16a';
+const VERSION_DATE   = '2026-12-02';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -566,6 +568,14 @@ const MOBILE_APPLE_STACK_GAP          = '1.7vw';                          // EDI
 const MOBILE_IPHONE_BOLT_SIZE         = '6.8vw';                          // EDITABLE (m): White energy spike height on mobile
 const MOBILE_IPHONE_BOLT_SP_ABOVE     = '0vw';                            // EDITABLE (m): +/- vertical nudge above energy spike on mobile
 const MOBILE_IPHONE_BOLT_SP_BELOW     = '0vw';                            // EDITABLE (m): +/- vertical nudge below energy spike on mobile
+
+// 13d. Module #9c & #9d: Traverse City Weather & Tulsa Doppler Radar (JCV)
+const MSD_TC_WEATHER_ENABLED          = true;                             // EDITABLE: Enable/disable Traverse City weather cell
+const MSD_TC_WEATHER_REFRESH_MIN      = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City temp
+const MSD_DOPPLER_ENABLED             = true;                             // EDITABLE: Enable/disable Tulsa Doppler radar cell
+const MSD_DOPPLER_DEFAULT_RANGE       = 'close';                          // EDITABLE: 'close' (KINX Tulsa) or 'far' (South Plains regional)
+const MSD_DOPPLER_DEFAULT_PLAY        = 'still';                          // EDITABLE: 'still' (default, no auto-loop) or 'loop' (animated)
+const MSD_DOPPLER_REFRESH_MIN         = 5;                                // EDITABLE: Auto-refresh interval (minutes) for live NOAA radar
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -2371,6 +2381,20 @@ function initMsdDashboard() {
       batteryPct: 86,
       charging: true
     }
+  });
+
+  // Module 9c: Traverse City Weather Cell (Top 1/3: TC 42°, Bottom 2/3 blank, Title: MICH 7:43 AM)
+  initTcWeatherModule({
+    enabled: MSD_TC_WEATHER_ENABLED,
+    refreshIntervalMs: MSD_TC_WEATHER_REFRESH_MIN * 60 * 1000
+  });
+
+  // Module 9d: Tulsa Doppler Radar Cell (Click image: Still/Loop, Click title: Close/Far)
+  initTulsaDopplerModule({
+    enabled: MSD_DOPPLER_ENABLED,
+    defaultRange: MSD_DOPPLER_DEFAULT_RANGE,
+    defaultPlay: MSD_DOPPLER_DEFAULT_PLAY,
+    refreshIntervalMs: MSD_DOPPLER_REFRESH_MIN * 60 * 1000
   });
 
   // Module 10: AMC 20 (#1 Ranked Movie at AMC Southroads 20 Tulsa)
