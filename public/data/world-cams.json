@@ -26,7 +26,7 @@
   { "ch": 25, "id": "Lwwtbe-5La0", "title": "LAS VEGAS STRIP", "fullTitle": "LAS VEGAS STRIP, NV", "tz": "America/Los_Angeles", "weight": 8 },
   { "ch": 26, "id": "KJuGU7v5oYw", "title": "BELLAGIO", "fullTitle": "BELLAGIO FOUNTAINS, LV", "tz": "America/Los_Angeles", "weight": 2 },
   { "ch": 27, "id": "LmDlOYJEWCw", "title": "OCHO RIOS", "fullTitle": "OCHO RIOS, JAMAICA", "tz": "America/Jamaica", "enabled": false },
-  { "ch": 28, "id": "28U-t3fA9ks", "title": "CURACAO", "fullTitle": "WILLEMSTAD, CURACAO", "tz": "America/Curacao", "weight": 2 },
+  { "ch": 28, "id": "28U-t3fA9ks", "title": "CURACAO", "fullTitle": "WILLEMSTAD, CURACAO", "tz": "America/Curacao", "weight": 4 },
   { "ch": 29, "id": "2wqpy036z24", "title": "ST. JOHN", "fullTitle": "CRUZ BAY, ST. JOHN", "tz": "America/St_Thomas" },
   { "ch": 30, "id": "zMCea32gpmg", "title": "ABBEY ROAD", "fullTitle": "ABBEY ROAD, LONDON", "tz": "Europe/London" },
   { "ch": 31, "id": "FTLvEc6LL7Y", "title": "NOTTING HILL", "fullTitle": "NOTTING HILL, LONDON", "tz": "Europe/London" },

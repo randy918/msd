@@ -446,7 +446,8 @@ const MSD_NATURE_CAM_JSON_URL         = './data/world-cams.json';         // EDI
 const MSD_NATURE_CAM_CYCLE_MIN        = 3;                                // EDITABLE: Auto-hop to a fresh random city every N minutes (0 = manual only)
 const MSD_NATURE_CAM_NO_DUP_WINDOW    = 20;                               // EDITABLE: Avoid repeating the last N cities when shuffling
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
-const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Slight overscan so 16:9 YouTube stream fills 16:10 cell with zero black bars
+const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Base overscan so 16:9 YouTube stream fills 16:10 cell
+const MSD_NATURE_CAM_EXTRA_ZOOM       = 1.05;                             // EDITABLE: Global extra zoom multiplier applied to all World videos (e.g. 1.05, 1.07) — multiplies with optional per-channel "zoom" in world-cams.json
 const MSD_CAM_BLUR_SLEEP_SEC          = 900;                              // EDITABLE: Unload all 3 live video feeds N seconds after tab/window loses focus (900 = 15 min, 0 = never)
 const MSD_CAM_IDLE_SLEEP_MIN          = 30;                               // EDITABLE: Long-term idle auto-sleep for all 3 live video feeds after N minutes of no interaction (0 = never)
 const MSD_CAM_2X2_RESET_MIN           = 2;                                // EDITABLE: After N minutes in 2x2 mode, next click returns to 1x1 instead of advancing to 3x3
@@ -893,7 +894,7 @@ function applyMsdJcvVariables() {
 
   // Module 13: Live YouTube Outdoor & Nature Cam
   root.setProperty('--msd-nature-stroke-color',             MSD_NATURE_CAM_STROKE_COLOR);
-  root.setProperty('--msd-nature-zoom-scale',               MSD_NATURE_CAM_ZOOM_SCALE);
+  root.setProperty('--msd-nature-zoom-scale',               (Number(MSD_NATURE_CAM_ZOOM_SCALE) * MSD_NATURE_CAM_EXTRA_ZOOM).toFixed(4));
 
   // Module 9: Spontaneous Weather Alert Banner Popup Cells
   root.setProperty('--msd-banner-cell-title-opacity',       MSD_BANNER_CELL_TITLE_OPACITY);
@@ -3063,6 +3064,8 @@ function initMsdDashboard() {
       if (camsSleeping || !isWorldVisible) return;
       moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
+      const camZoom = (Number(MSD_NATURE_CAM_ZOOM_SCALE) || 1.14) * (Number(MSD_NATURE_CAM_EXTRA_ZOOM) || 1) * (Number(cam.zoom) || 1);
+      frameEl.style.setProperty('--msd-nature-zoom-scale', camZoom.toFixed(4));
       const originParam =
         typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
           ? `&origin=${encodeURIComponent(window.location.origin)}`
