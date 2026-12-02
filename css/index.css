@@ -3309,6 +3309,161 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 9f: TRAVERSE CITY FREEZING RAIN MAGENTA POPUP CELL
+   Distinct obsidian-magenta glaze-hazard design featuring "TC" (not a banner clone)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@keyframes msdTcFrzPulse {
+  0%, 100% {
+    border-color: #ff22ae;
+    box-shadow: inset 0 0 2.2vw rgba(255, 34, 174, 0.24), 0 0 1.2vw rgba(255, 34, 174, 0.28);
+  }
+  50% {
+    border-color: #ff7ad0;
+    box-shadow: inset 0 0 3.4vw rgba(255, 34, 174, 0.44), 0 0 2.2vw rgba(255, 34, 174, 0.52);
+  }
+}
+
+.msd-module-tc-frz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background:
+    repeating-linear-gradient(
+      -28deg,
+      rgba(255, 78, 196, 0.07) 0 1px,
+      transparent 1px 11px
+    ),
+    radial-gradient(
+      circle at 22% 16%,
+      rgba(224, 18, 148, 0.44),
+      rgba(42, 4, 32, 0.94) 60%,
+      rgba(14, 2, 12, 0.98) 100%
+    );
+  border-color: #ff22ae;
+  box-shadow: inset 0 0 2.2vw rgba(255, 34, 174, 0.26), 0 0 1.2vw rgba(255, 34, 174, 0.28);
+}
+
+.msd-module-tc-frz.is-frz-now {
+  animation: msdTcFrzPulse 2.4s ease-in-out infinite;
+}
+
+.msd-tc-frz-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msd-tc-frz-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7vw 1.6vw;
+  border-radius: 0.9vw;
+  background: #ff1fa8;
+  color: #160211;
+  font-family: "bold", sans-serif;
+  font-size: 2.7vw;
+  letter-spacing: 0.16vw;
+  line-height: 1;
+  box-shadow: 0 0 1.4vw rgba(255, 31, 168, 0.65);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-tc-frz-timing {
+  margin-left: 1.8vw;
+  font-family: "wide", sans-serif;
+  font-size: 2.5vw;
+  letter-spacing: 0.2vw;
+  color: #ff8cd6;
+  line-height: 1;
+  white-space: nowrap;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-module-tc-frz.is-frz-now .msd-tc-frz-timing {
+  color: #ffffff;
+  text-shadow: 0 0 1.2vw rgba(255, 34, 174, 0.9);
+}
+
+.msd-tc-frz-hero {
+  margin-top: 2.2vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.msd-tc-frz-line {
+  font-family: "bold", sans-serif;
+  font-size: 4.5vw;
+  letter-spacing: 0.22vw;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 0 1.8vw rgba(255, 34, 174, 0.7);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-tc-frz-line + .msd-tc-frz-line {
+  margin-top: 1.1vw;
+}
+
+.msd-tc-frz-detail {
+  margin-top: 2.1vw;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "regular", sans-serif;
+  font-size: 2.1vw;
+  letter-spacing: 0.14vw;
+  color: #ffa6df;
+  line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+@media (min-width: 1024px) {
+  .msd-tc-frz-badge {
+    padding: 0.34vw 0.78vw;
+    border-radius: 0.42vw;
+    font-size: 1.28vw;
+    letter-spacing: 0.1vw;
+    box-shadow: 0 0 0.75vw rgba(255, 31, 168, 0.65);
+  }
+
+  .msd-tc-frz-timing {
+    margin-left: 0.85vw;
+    font-size: 1.15vw;
+    letter-spacing: 0.12vw;
+  }
+
+  .msd-tc-frz-hero {
+    margin-top: 1.05vw;
+  }
+
+  .msd-tc-frz-line {
+    font-size: 2.15vw;
+    letter-spacing: 0.13vw;
+    text-shadow: 0 0 0.95vw rgba(255, 34, 174, 0.72);
+  }
+
+  .msd-tc-frz-line + .msd-tc-frz-line {
+    margin-top: 0.52vw;
+  }
+
+  .msd-tc-frz-detail {
+    margin-top: 1.0vw;
+    font-size: 0.95vw;
+    letter-spacing: 0.08vw;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
    MODULE 9d: TULSA DOPPLER RADAR CELL (Weather 4.0 Curated Dark Map + RainViewer)
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-module-doppler {

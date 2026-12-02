@@ -16,7 +16,7 @@ const OPEN_METEO_BASE_URL = 'https://api.open-meteo.com/v1/forecast';
 const CM_PER_INCH         = 2.54;
 const INCHES_PER_METER    = 39.3701;
 const MIN_POPUP_RATE_IN   = 0.05;
-const MIN_POPUP_DEPTH_IN  = 0.1;
+const MIN_POPUP_DEPTH_IN  = 0.05;
 
 function formatCleanDecimal(val) {
   if (typeof val !== 'number' || Number.isNaN(val) || val <= 0) return '0';
@@ -243,11 +243,13 @@ export function initSnowWeatherCell({
 // Backwards-compatible wrapper for Traverse City Weather + Snow cell
 export function initTcWeatherModule({
   enabled = true,
-  refreshIntervalMs = 5 * 60 * 1000
+  alwaysShow = false,
+  refreshIntervalMs = 5 * 60 * 1000,
+  onVisibilityChange = null
 } = {}) {
   return initSnowWeatherCell({
     enabled,
-    alwaysShow: true,
+    alwaysShow,
     cellId: 'msdCellTcWeather',
     moduleId: 'msdModuleTcWeather',
     tempId: 'msdTcTempVal',
@@ -259,6 +261,7 @@ export function initTcWeatherModule({
     tz: 'America/Detroit',
     titlePrefix: 'MICH',
     cacheKey: 'msd_tc_weather_cache_v2',
-    refreshIntervalMs
+    refreshIntervalMs,
+    onVisibilityChange
   });
 }

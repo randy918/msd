@@ -1,7 +1,7 @@
 [
   { "ch": 1,  "id": "a4ead85bfd1666284b393f31b6a26c31", "type": "wetmet", "title": "GATHERING PLACE", "fullTitle": "GATHERING PLACE, TULSA", "tz": "America/Chicago", "enabled": false },
   { "ch": 2,  "id": "3890f91647afe95eb5f73e40bb08cfa9", "type": "wetmet", "title": "JENKS RIVER", "fullTitle": "JENKS RIVERWALK, TULSA", "tz": "America/Chicago", "enabled": false },
-  { "ch": 3,  "id": "8-V9uEqFLwE", "title": "TRAVERSE CITY", "fullTitle": "TRAVERSE CITY, MI", "tz": "America/Detroit", "weight": 2 },
+  { "ch": 3,  "id": "8-V9uEqFLwE", "title": "TRAVERSE CITY", "fullTitle": "TRAVERSE CITY, MI", "tz": "America/Detroit", "weight": 8 },
   { "ch": 4,  "id": "rxBBRLWF0mM", "title": "CLEARWATER", "fullTitle": "CLEARWATER BEACH, FL", "tz": "America/New_York", "weight": 2 },
   { "ch": 5,  "id": "NLhxcyzXQxM", "title": "SARASOTA", "fullTitle": "SIESTA KEY, SARASOTA", "tz": "America/New_York", "weight": 2 },
   { "ch": 6,  "id": "3hwTkO_5KXo", "title": "DAYTONA BEACH", "fullTitle": "DAYTONA BEACH, FL", "tz": "America/New_York", "enabled": false },
@@ -23,7 +23,7 @@
   { "ch": 22, "id": "tErYxn2UM5Y", "title": "BROOKLYN BRIDGE", "fullTitle": "BROOKLYN BRIDGE, NYC", "tz": "America/New_York", "weight": 2 },
   { "ch": 23, "id": "xqdukYhcGEU", "title": "BOURBON ST", "fullTitle": "BOURBON ST, NEW ORLEANS", "tz": "America/Chicago", "weight": 2 },
   { "ch": 24, "id": "QxFFjXu_zqs", "title": "FRENCH QUARTER", "fullTitle": "FRENCH QUARTER, NOLA", "tz": "America/Chicago", "weight": 2 },
-  { "ch": 25, "id": "Lwwtbe-5La0", "title": "LAS VEGAS STRIP", "fullTitle": "LAS VEGAS STRIP, NV", "tz": "America/Los_Angeles", "weight": 2 },
+  { "ch": 25, "id": "Lwwtbe-5La0", "title": "LAS VEGAS STRIP", "fullTitle": "LAS VEGAS STRIP, NV", "tz": "America/Los_Angeles", "weight": 8 },
   { "ch": 26, "id": "KJuGU7v5oYw", "title": "BELLAGIO", "fullTitle": "BELLAGIO FOUNTAINS, LV", "tz": "America/Los_Angeles", "weight": 2 },
   { "ch": 27, "id": "LmDlOYJEWCw", "title": "OCHO RIOS", "fullTitle": "OCHO RIOS, JAMAICA", "tz": "America/Jamaica", "enabled": false },
   { "ch": 28, "id": "28U-t3fA9ks", "title": "CURACAO", "fullTitle": "WILLEMSTAD, CURACAO", "tz": "America/Curacao", "weight": 2 },
