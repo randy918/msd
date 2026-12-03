@@ -43,7 +43,14 @@ function readCached(key) {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.hasData) return parsed;
+    if (parsed && parsed.hasData) {
+      const dev = String(parsed.device || '').toLowerCase();
+      if (dev.includes('amazfit') || dev.includes('active max')) {
+        localStorage.removeItem(key);
+        return null;
+      }
+      return parsed;
+    }
   } catch (_) {}
   return null;
 }
@@ -201,7 +208,10 @@ export function initIphoneBatteryModule({
       }
 
       // Backwards-compatible fallback if older ?phone=1 response arrives
-      if (json && json.hasData && typeof json.batteryPct === 'number') {
+      // (Reject Amazfit Watch payloads if GoDaddy still has pre-1.3 watch-status.php)
+      const fallbackDevice = String(json?.device || '').toLowerCase();
+      const isWatchPayload = fallbackDevice.includes('amazfit') || fallbackDevice.includes('active max');
+      if (json && json.hasData && typeof json.batteryPct === 'number' && !isWatchPayload) {
         latestPhone = json;
         writeCached(CACHE_KEY_PHONE, json);
         renderHalfCard(phoneModuleEl, phoneBodyEl, 'IPHONE', latestPhone);

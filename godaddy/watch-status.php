@@ -1,17 +1,20 @@
 <?php
 // =============================================================================
-// ⌚ WATCH-STATUS.PHP - GoDaddy Live Telemetry Endpoint for Amazfit Active Max
-// Version: 1.1
-// Last Updated: 2026-11-26 03:32 pm CST
+// ⌚ WATCH-STATUS.PHP - GoDaddy Live Telemetry Endpoint (Watch + iPhone + iPad)
+// Version: 1.3
+// Last Updated: 2026-12-03 05:05 pm CST
 //
 // Deployment:
 //   Upload to https://randymillerportfolio.com/api/watch-status.php
 //   (same /api/ folder as onecall-proxy.php, sharing /api/cache/)
 //
 // Endpoints:
-//   GET  /api/watch-status.php?write=1&token=...&bat=84&free=... -> Save vitals (firewall-safe GET)
-//   POST /api/watch-status.php                                   -> Save vitals (JSON body)
-//   GET  /api/watch-status.php                                   -> Read latest vitals for MSD
+//   GET  /api/watch-status.php?phoneWrite=1&token=...&bat=84&charging=1 -> Save iPhone battery
+//   GET  /api/watch-status.php?ipadWrite=1&token=...&bat=91&charging=0  -> Save iPad battery
+//   GET  /api/watch-status.php?apple=1                                  -> Read iPhone + iPad for MSD
+//   GET  /api/watch-status.php?write=1&token=...&bat=84&free=...        -> Save Watch vitals
+//   POST /api/watch-status.php                                          -> Save Watch vitals (JSON)
+//   GET  /api/watch-status.php                                          -> Read latest Watch vitals
 // =============================================================================
 
 declare(strict_types=1);
