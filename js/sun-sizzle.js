@@ -4,6 +4,8 @@
 // buffers, and computes the exact hour span from frame UTC timestamps.
 // =============================================================================
 
+import { getSunViewPref, saveSunViewPref, onViewPrefsSync } from './view-prefs.js';
+
 const NOAA_SUVI_BASE_URL = 'https://cdn.star.nesdis.noaa.gov/GOES19/SUVI/FD';
 const NOAA_SUVI_PAGE_URL = 'https://www.star.nesdis.noaa.gov/goes/SUVI_band.php';
 
@@ -320,12 +322,14 @@ export function initSunSizzleModule(config = {}) {
     }
   }
 
-  // ── Zoom (+ / −) & Drag-to-Pan Controls ────────────────────────────────────
+  // ── Zoom (+ / −) & Drag-to-Pan Controls (Persistent via localStorage + GoDaddy PHP) ──
   // Default (step 0, scale 1.0, centered 0%, 0%) is also the permitted minimum.
   // Each + / − click steps through the exact same percentages (e.g. 100% -> 125% -> 150%...).
-  let zoomStep = 0;
-  let panXPct = 0;
-  let panYPct = 0;
+  const initialSunPref = getSunViewPref();
+  let zoomStep = Math.min(zoomMaxSteps, Math.max(0, initialSunPref.step || 0));
+  let panXPct = zoomStep > 0 ? (initialSunPref.panX || 0) : 0;
+  let panYPct = zoomStep > 0 ? (initialSunPref.panY || 0) : 0;
+  let hasUserAdjustedSun = false;
   let isPointerDown = false;
   let didDrag = false;
   let suppressNextClick = false;
@@ -377,10 +381,12 @@ export function initSunSizzleModule(config = {}) {
 
   function resetToDefaultView() {
     if (zoomStep === 0 && panXPct === 0 && panYPct === 0) return;
+    hasUserAdjustedSun = true;
     zoomStep = 0;
     panXPct = 0;
     panYPct = 0;
     applyZoomAndPan();
+    saveSunViewPref({ step: 0, panX: 0, panY: 0 });
   }
 
   function applyZoomAndPan() {
@@ -415,8 +421,10 @@ export function initSunSizzleModule(config = {}) {
     zoomInBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (zoomStep < zoomMaxSteps) {
+        hasUserAdjustedSun = true;
         zoomStep += 1;
         applyZoomAndPan();
+        saveSunViewPref({ step: zoomStep, panX: panXPct, panY: panYPct });
       }
     });
   }
@@ -425,12 +433,14 @@ export function initSunSizzleModule(config = {}) {
     zoomOutBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (zoomStep > 0) {
+        hasUserAdjustedSun = true;
         zoomStep -= 1;
         if (zoomStep === 0) {
           panXPct = 0;
           panYPct = 0;
         }
         applyZoomAndPan();
+        saveSunViewPref({ step: zoomStep, panX: panXPct, panY: panYPct });
       }
     });
   }
@@ -492,6 +502,8 @@ export function initSunSizzleModule(config = {}) {
       if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
       isPointerDown = false;
       if (didDrag) {
+        hasUserAdjustedSun = true;
+        saveSunViewPref({ step: zoomStep, panX: panXPct, panY: panYPct });
         suppressNextClick = true;
         setTimeout(() => {
           suppressNextClick = false;
@@ -511,6 +523,15 @@ export function initSunSizzleModule(config = {}) {
   }
 
   applyZoomAndPan();
+
+  onViewPrefsSync(() => {
+    if (hasUserAdjustedSun || isPointerDown) return;
+    const cloudPref = getSunViewPref();
+    zoomStep = Math.min(zoomMaxSteps, Math.max(0, cloudPref.step || 0));
+    panXPct = zoomStep > 0 ? (cloudPref.panX || 0) : 0;
+    panYPct = zoomStep > 0 ? (cloudPref.panY || 0) : 0;
+    applyZoomAndPan();
+  });
 
   // Initial live fetch + periodic refresh + tab-wakeup refresh
   refreshLiveSizzleFrames();

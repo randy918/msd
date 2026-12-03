@@ -2725,19 +2725,74 @@
   background: #000000;
   background-clip: padding-box;
   border-color: var(--msd-nature-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  isolation: isolate;
 }
 
 .msd-nature-frame {
+  --msd-nature-size-extra-zoom: var(--msd-nature-extra-zoom-1x1, 1.05);
   position: absolute;
   top: 50%;
   left: 50%;
+  z-index: 1;
   width: 100%;
   height: 100%;
   border: 0;
   background: #000000;
-  transform: translate(-50%, -50%) scale(var(--msd-nature-zoom-scale, 1.14));
+  transform: translate(-50%, -50%) translate(var(--msd-nature-pan-x, 0%), var(--msd-nature-pan-y, 0%)) scale(calc(var(--msd-nature-zoom-base, 1.14) * var(--msd-nature-size-extra-zoom, 1.05) * var(--msd-nature-cam-zoom, 1) * var(--msd-nature-user-zoom, 1)));
+  transform-origin: center center;
   opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out, transform 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.msd-module-nature.is-dragging .msd-nature-frame {
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-module-nature.is-zoomed .msd-cam-click-shield {
+  cursor: grab;
+  touch-action: none;
+}
+
+.msd-module-nature.is-dragging .msd-cam-click-shield {
+  cursor: grabbing;
+}
+
+.msd-nature-zoom-controls {
+  right: var(--msd-sun-btn-offset, 0.75vw);
+  bottom: var(--msd-sun-btn-offset, 0.75vw);
+  left: auto;
+  z-index: 10;
+  transform: translateZ(0);
+  opacity: 0.95;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.msd-nature-zoom-controls .msd-sun-btn {
+  background: rgba(0, 0, 0, 0.78);
+  border: 0.12vw solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0.2vw 0.8vw rgba(0, 0, 0, 0.75);
+}
+
+.msd-nature-zoom-controls .msd-sun-btn:disabled {
+  opacity: 0.42;
+}
+
+.msd-module-nature:hover .msd-nature-zoom-controls,
+.msd-module-nature.is-zoomed .msd-nature-zoom-controls {
+  opacity: 1;
+}
+
+.msd-cell.is-expanded-2x2 .msd-nature-frame {
+  --msd-nature-size-extra-zoom: var(--msd-nature-extra-zoom-2x2, 1.05);
+}
+
+.msd-cell.is-expanded-3x3 .msd-nature-frame {
+  --msd-nature-size-extra-zoom: var(--msd-nature-extra-zoom-3x3, 1.075);
+}
+
+.msd-cell.is-expanded-4x4 .msd-nature-frame {
+  --msd-nature-size-extra-zoom: var(--msd-nature-extra-zoom-4x4, 1.1);
 }
 
 .msd-nature-frame.is-loaded {

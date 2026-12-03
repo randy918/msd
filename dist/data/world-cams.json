@@ -1,7 +1,7 @@
 [
   { "ch": 1,  "id": "a4ead85bfd1666284b393f31b6a26c31", "type": "wetmet", "title": "GATHERING PLACE", "fullTitle": "GATHERING PLACE, TULSA", "tz": "America/Chicago", "enabled": false },
   { "ch": 2,  "id": "3890f91647afe95eb5f73e40bb08cfa9", "type": "wetmet", "title": "JENKS RIVER", "fullTitle": "JENKS RIVERWALK, TULSA", "tz": "America/Chicago", "enabled": false },
-  { "ch": 3,  "id": "8-V9uEqFLwE", "title": "TRAVERSE CITY", "fullTitle": "TRAVERSE CITY, MI", "tz": "America/Detroit", "weight": 2 },
+  { "ch": 3,  "id": "8-V9uEqFLwE", "title": "TRAVERSE CITY", "fullTitle": "TRAVERSE CITY, MI", "tz": "America/Detroit", "weight": 8 },
   { "ch": 4,  "id": "rxBBRLWF0mM", "title": "CLEARWATER", "fullTitle": "CLEARWATER BEACH, FL", "tz": "America/New_York", "weight": 2 },
   { "ch": 5,  "id": "NLhxcyzXQxM", "title": "SARASOTA", "fullTitle": "SIESTA KEY, SARASOTA", "tz": "America/New_York", "weight": 2 },
   { "ch": 6,  "id": "3hwTkO_5KXo", "title": "DAYTONA BEACH", "fullTitle": "DAYTONA BEACH, FL", "tz": "America/New_York", "enabled": false },
@@ -23,10 +23,10 @@
   { "ch": 22, "id": "tErYxn2UM5Y", "title": "BROOKLYN BRIDGE", "fullTitle": "BROOKLYN BRIDGE, NYC", "tz": "America/New_York", "weight": 2 },
   { "ch": 23, "id": "xqdukYhcGEU", "title": "BOURBON ST", "fullTitle": "BOURBON ST, NEW ORLEANS", "tz": "America/Chicago", "weight": 2 },
   { "ch": 24, "id": "QxFFjXu_zqs", "title": "FRENCH QUARTER", "fullTitle": "FRENCH QUARTER, NOLA", "tz": "America/Chicago", "weight": 2 },
-  { "ch": 25, "id": "Lwwtbe-5La0", "title": "LAS VEGAS STRIP", "fullTitle": "LAS VEGAS STRIP, NV", "tz": "America/Los_Angeles", "weight": 2 },
+  { "ch": 25, "id": "Lwwtbe-5La0", "title": "LAS VEGAS STRIP", "fullTitle": "LAS VEGAS STRIP, NV", "tz": "America/Los_Angeles", "weight": 8 },
   { "ch": 26, "id": "KJuGU7v5oYw", "title": "BELLAGIO", "fullTitle": "BELLAGIO FOUNTAINS, LV", "tz": "America/Los_Angeles", "weight": 2 },
   { "ch": 27, "id": "LmDlOYJEWCw", "title": "OCHO RIOS", "fullTitle": "OCHO RIOS, JAMAICA", "tz": "America/Jamaica", "enabled": false },
-  { "ch": 28, "id": "28U-t3fA9ks", "title": "CURACAO", "fullTitle": "WILLEMSTAD, CURACAO", "tz": "America/Curacao", "weight": 2 },
+  { "ch": 28, "id": "28U-t3fA9ks", "title": "CURACAO", "fullTitle": "WILLEMSTAD, CURACAO", "tz": "America/Curacao", "weight": 4 },
   { "ch": 29, "id": "2wqpy036z24", "title": "ST. JOHN", "fullTitle": "CRUZ BAY, ST. JOHN", "tz": "America/St_Thomas" },
   { "ch": 30, "id": "zMCea32gpmg", "title": "ABBEY ROAD", "fullTitle": "ABBEY ROAD, LONDON", "tz": "Europe/London" },
   { "ch": 31, "id": "FTLvEc6LL7Y", "title": "NOTTING HILL", "fullTitle": "NOTTING HILL, LONDON", "tz": "Europe/London" },
@@ -43,11 +43,13 @@
   { "ch": 42, "id": "tKIgNtEgLN0", "title": "LISBON", "fullTitle": "LISBON, PORTUGAL", "tz": "Europe/Lisbon", "enabled": false },
   { "ch": 43, "id": "VAS9A0LRGHA", "title": "MUNICH", "fullTitle": "MARIENPLATZ, MUNICH", "tz": "Europe/Berlin" },
   { "ch": 44, "id": "QIt1FaDMnQc", "title": "LUCERNE", "fullTitle": "LAKE LUCERNE, SWITZERLAND", "tz": "Europe/Zurich", "weight": 2 },
-  { "ch": 45, "id": "enYFXf8u7Lc", "title": "SWISS ALPS", "fullTitle": "SWISS ALPS, SWITZERLAND", "tz": "Europe/Zurich", "weight": 2 },
+  { "ch": 45, "id": "jtLh8BdmHUU", "title": "BASEL", "fullTitle": "BASEL RHINE, SWITZERLAND", "tz": "Europe/Zurich", "weight": 2 },
   { "ch": 46, "id": "tmlE1ct0cYk", "title": "PRAGUE", "fullTitle": "PRAGUE, CZECHIA", "tz": "Europe/Prague", "enabled": false },
   { "ch": 47, "id": "Nc_Np8r8OTI", "title": "SPLIT", "fullTitle": "SPLIT, CROATIA", "tz": "Europe/Zagreb", "enabled": false },
   { "ch": 48, "id": "agY6ZaM1G_o", "title": "STOCKHOLM", "fullTitle": "STOCKHOLM, SWEDEN", "tz": "Europe/Stockholm" },
   { "ch": 49, "id": "VhVgZi2lGv0", "title": "TALLINN", "fullTitle": "TALLINN, ESTONIA", "tz": "Europe/Tallinn" },
   { "ch": 50, "id": "dfVK7ld38Ys", "title": "SHIBUYA", "fullTitle": "SHIBUYA, TOKYO", "tz": "Asia/Tokyo" },
-  { "ch": 51, "id": "DjdUEyjx8GM", "title": "SHINJUKU", "fullTitle": "SHINJUKU, TOKYO", "tz": "Asia/Tokyo" }
+  { "ch": 51, "id": "DjdUEyjx8GM", "title": "SHINJUKU", "fullTitle": "SHINJUKU, TOKYO", "tz": "Asia/Tokyo" },
+  { "ch": 52, "id": "rQ3VvxadJeo", "title": "SINGAPORE", "fullTitle": "DOWNTOWN SINGAPORE", "tz": "Asia/Singapore", "weight": 2 },
+  { "ch": 53, "id": "72CIdk2b3RU", "title": "DUBAI", "fullTitle": "DUBAI ISLANDS, UAE", "tz": "Asia/Dubai", "weight": 2 }
 ]

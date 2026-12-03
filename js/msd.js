@@ -15,12 +15,18 @@ import { initTcWeatherModule, initSnowWeatherCell } from './tc-weather.js';
 import { initTcFreezingRainModule } from './tc-freezing-rain.js';
 import { initTulsaDopplerModule } from './tulsa-doppler.js';
 import { initAmc20TopModule } from './amc20-top.js';
+import {
+  loadCloudViewPrefs,
+  getWorldViewPref,
+  saveWorldViewPref,
+  onViewPrefsSync
+} from './view-prefs.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '16g';
-const VERSION_DATE   = '2026-12-02';
+const VERSION_NUMBER = '17a';
+const VERSION_DATE   = '2026-12-03';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -447,7 +453,12 @@ const MSD_NATURE_CAM_CYCLE_MIN        = 3;                                // EDI
 const MSD_NATURE_CAM_NO_DUP_WINDOW    = 20;                               // EDITABLE: Avoid repeating the last N cities when shuffling
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Base overscan so 16:9 YouTube stream fills 16:10 cell
-const MSD_NATURE_CAM_EXTRA_ZOOM       = 1.05;                             // EDITABLE: Global extra zoom multiplier applied to all World videos (e.g. 1.05, 1.07) — multiplies with optional per-channel "zoom" in world-cams.json
+const MSD_NATURE_CAM_EXTRA_ZOOM_1X1   = 1.05;                             // EDITABLE: Extra zoom multiplier for 1x1 World video (multiplies with base & per-channel "zoom")
+const MSD_NATURE_CAM_EXTRA_ZOOM_2X2   = 1.05;                             // EDITABLE: Extra zoom multiplier for 2x2 World video
+const MSD_NATURE_CAM_EXTRA_ZOOM_3X3   = 1.075;                            // EDITABLE: Extra zoom multiplier for 3x3 World video
+const MSD_NATURE_CAM_EXTRA_ZOOM_4X4   = 1.1;                              // EDITABLE: Extra zoom multiplier for 4x4 World video
+const MSD_NATURE_ZOOM_STEP_PERCENT    = 25;                               // EDITABLE: Magnification step (%) per + / - click (matches Sun zoom: 100% -> 125% -> 150%...)
+const MSD_NATURE_ZOOM_MAX_STEPS       = 8;                                // EDITABLE: Max + zoom clicks (8 steps x 25% = up to 300% magnification)
 const MSD_CAM_BLUR_SLEEP_SEC          = 900;                              // EDITABLE: Unload all 3 live video feeds N seconds after tab/window loses focus (900 = 15 min, 0 = never)
 const MSD_CAM_IDLE_SLEEP_MIN          = 30;                               // EDITABLE: Long-term idle auto-sleep for all 3 live video feeds after N minutes of no interaction (0 = never)
 const MSD_CAM_2X2_RESET_MIN           = 2;                                // EDITABLE: After N minutes in 2x2 mode, next click returns to 1x1 instead of advancing to 3x3
@@ -894,7 +905,11 @@ function applyMsdJcvVariables() {
 
   // Module 13: Live YouTube Outdoor & Nature Cam
   root.setProperty('--msd-nature-stroke-color',             MSD_NATURE_CAM_STROKE_COLOR);
-  root.setProperty('--msd-nature-zoom-scale',               (Number(MSD_NATURE_CAM_ZOOM_SCALE) * MSD_NATURE_CAM_EXTRA_ZOOM).toFixed(4));
+  root.setProperty('--msd-nature-zoom-base',                MSD_NATURE_CAM_ZOOM_SCALE);
+  root.setProperty('--msd-nature-extra-zoom-1x1',           String(MSD_NATURE_CAM_EXTRA_ZOOM_1X1));
+  root.setProperty('--msd-nature-extra-zoom-2x2',           String(MSD_NATURE_CAM_EXTRA_ZOOM_2X2));
+  root.setProperty('--msd-nature-extra-zoom-3x3',           String(MSD_NATURE_CAM_EXTRA_ZOOM_3X3));
+  root.setProperty('--msd-nature-extra-zoom-4x4',           String(MSD_NATURE_CAM_EXTRA_ZOOM_4X4));
 
   // Module 9: Spontaneous Weather Alert Banner Popup Cells
   root.setProperty('--msd-banner-cell-title-opacity',       MSD_BANNER_CELL_TITLE_OPACITY);
@@ -2393,6 +2408,9 @@ function initMsdDashboard() {
     }
   });
 
+  // Hydrate cross-device Sun + World mag/pan settings from GoDaddy PHP in parallel
+  loadCloudViewPrefs();
+
   // Module 9c: Traverse City Snow-Spotter Cell (JCV toggle MSD_TC_SNOW_ALWAYS_SHOW: false = auto-popup on non-zero snow)
   const tcSnowCtrl = initTcWeatherModule({
     enabled: MSD_TC_WEATHER_ENABLED,
@@ -2677,24 +2695,36 @@ function initMsdDashboard() {
   });
 
   // Rule #10: Reusable 3-Stage Gradual Title Fitting Escalation
-  //   Stage 1: Kern to 0 (.is-fit-s1)
+  //   Stage 1: Loosened fit kerning (.is-fit-s1)
   //   Stage 2: Upper/Lower Title Case (.is-fit-s2)
   //   Stage 3: Condense X-scale to 80% at 125% width (.is-fit-s3)
   //   Fallback: CSS ellipsis (...) only if still overflowing after all 3 stages
   const toTitleCaseText = (str) => {
     const minor = new Set(['of', 'the', 'and', 'in', 'on', 'at', 'to', 'for', 'a', 'an', 'vs', 'vs.']);
+    const keepUpper = new Set(['am', 'pm', 'tc', 'nyc', 'amc', 'nola', 'lv', 'fl', 'mi', 'ca', 'nv', 'ok', 'ny', 'tx', 'uk', 'us', 'usa', 'st', 'mph']);
     return String(str || '')
       .toLowerCase()
       .split(/\s+/)
       .map((w, idx) => {
         if (!w) return w;
+        // Preserve attached clock meridiem like "6pm" -> "6PM", "10am" -> "10AM"
+        const clockMatch = w.match(/^(\d{1,2}(?::\d{2})?)(am|pm)([^a-z]*)$/i);
+        if (clockMatch) {
+          return `${clockMatch[1]}${clockMatch[2].toUpperCase()}${clockMatch[3]}`;
+        }
+        const stripped = w.replace(/[^a-z.]/g, '');
+        if (keepUpper.has(stripped)) {
+          return w.toUpperCase();
+        }
         if (idx > 0 && minor.has(w)) return w;
         return w.replace(/^([^a-z]*)([a-z])/, (_, pre, ch) => pre + ch.toUpperCase());
       })
       .join(' ');
   };
 
+  let isFittingTitleDom = false;
   const observedTitleCells = new WeakSet();
+  const observedTitleNodes = new WeakSet();
   const titleFitResizeObserver =
     typeof ResizeObserver === 'function'
       ? new ResizeObserver((entries) => {
@@ -2703,15 +2733,34 @@ function initMsdDashboard() {
             const w = Math.round(cell.getBoundingClientRect().width);
             if (w <= 0 || String(w) === cell.dataset.lastTitleFitW) continue;
             cell.dataset.lastTitleFitW = String(w);
-            cell.querySelectorAll('.msd-cell-title[data-raw-title]').forEach((titleEl) => {
+            cell.querySelectorAll('.msd-cell-title').forEach((titleEl) => {
               const ml = parseInt(titleEl.dataset.fitMaxLines || '1', 10) || 1;
               fitCellTitleEscalation(titleEl, {
                 maxLines: ml,
-                rawText: titleEl.dataset.rawTitle,
+                rawText: titleEl.dataset.rawTitle ?? titleEl.textContent,
                 fullText: titleEl.dataset.fullTitle || null
               });
             });
           }
+        })
+      : null;
+
+  const titleTextMutationObserver =
+    typeof MutationObserver === 'function'
+      ? new MutationObserver((mutations) => {
+          if (isFittingTitleDom) return;
+          const touched = new Set();
+          for (const m of mutations) {
+            const el = m.target?.nodeType === 1 ? m.target : m.target?.parentElement;
+            const titleEl = el?.closest?.('.msd-cell-title');
+            if (titleEl) touched.add(titleEl);
+          }
+          touched.forEach((titleEl) => {
+            const freshText = (titleEl.textContent || '').trim();
+            if (!freshText || freshText === titleEl.dataset.lastFittedText) return;
+            const ml = parseInt(titleEl.dataset.fitMaxLines || '1', 10) || 1;
+            fitCellTitleEscalation(titleEl, { maxLines: ml, rawText: freshText, fullText: '' });
+          });
         })
       : null;
 
@@ -2740,6 +2789,10 @@ function initMsdDashboard() {
       observedTitleCells.add(parentCell);
       parentCell.dataset.lastTitleFitW = String(Math.round(parentCell.getBoundingClientRect().width));
       titleFitResizeObserver.observe(parentCell);
+    }
+    if (titleTextMutationObserver && !observedTitleNodes.has(el)) {
+      observedTitleNodes.add(el);
+      titleTextMutationObserver.observe(el, { childList: true, characterData: true, subtree: true });
     }
 
     const isOverflowing = () => {
@@ -2775,21 +2828,30 @@ function initMsdDashboard() {
       return !isOverflowing();
     };
 
-    // If a complete/full title is available (e.g. "CLEARWATER BEACH, FL" vs "CLEARWATER"),
-    // prefer the complete title whenever it fits cleanly at the current cell size (1x1, 2x2, or 3x3)!
-    if (completeText && completeText !== baseText) {
-      if (tryFitString(completeText, false)) return;
-    }
+    isFittingTitleDom = true;
+    try {
+      // If a complete/full title is available (e.g. "CLEARWATER BEACH, FL" vs "CLEARWATER"),
+      // prefer the complete title whenever it fits cleanly at the current cell size (1x1, 2x2, or 3x3)!
+      if (completeText && completeText !== baseText) {
+        if (tryFitString(completeText, false)) return;
+      }
 
-    tryFitString(baseText, true);
+      tryFitString(baseText, true);
+    } finally {
+      el.dataset.lastFittedText = (el.textContent || '').trim();
+      if (titleTextMutationObserver) titleTextMutationObserver.takeRecords();
+      isFittingTitleDom = false;
+    }
   };
 
   const refitAllCellTitles = () => {
-    document.querySelectorAll('.msd-cell-title[data-raw-title]').forEach((el) => {
+    document.querySelectorAll('.msd-cell-title').forEach((el) => {
       const ml = parseInt(el.dataset.fitMaxLines || '1', 10) || 1;
+      const raw = el.dataset.rawTitle !== undefined ? el.dataset.rawTitle : (el.textContent || '').trim();
+      if (!raw) return;
       fitCellTitleEscalation(el, {
         maxLines: ml,
-        rawText: el.dataset.rawTitle,
+        rawText: raw,
         fullText: el.dataset.fullTitle || null
       });
     });
@@ -2803,6 +2865,7 @@ function initMsdDashboard() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(refitAllCellTitles).catch(() => {});
   }
+  requestAnimationFrame(refitAllCellTitles);
 
   // Module 13 & 13b: Live Worldwide Street Cam + World Controller Cell (Default 2x2, Sound, History, Weighted Random)
   const initNatureCamCell = async () => {
@@ -2821,6 +2884,8 @@ function initMsdDashboard() {
     const prevBtn      = document.getElementById('msdNaturePrevBtn');
     const nextBtn      = document.getElementById('msdNatureNextBtn');
     const timerDotEl   = document.getElementById('msdNatureTimerDot');
+    const zoomInBtn    = document.getElementById('msdNatureZoomIn');
+    const zoomOutBtn   = document.getElementById('msdNatureZoomOut');
 
     if (!MSD_NATURE_CAM_ENABLED) {
       if (cellEl) cellEl.style.display = 'none';
@@ -3032,25 +3097,117 @@ function initMsdDashboard() {
       }
     };
 
+    // ── Sun-Style Zoom (+ / −) & Drag-to-Pan Controls for World Video (Per-Channel Persistent) ──
+    let natureZoomStep = 0;
+    let naturePanXPct = 0;
+    let naturePanYPct = 0;
+    let hasUserAdjustedCurrentCam = false;
+    let isNaturePointerDown = false;
+    let didNatureDrag = false;
+    let suppressNextNatureClick = false;
+    let naturePointerId = null;
+    let natureDragStartX = 0;
+    let natureDragStartY = 0;
+    let natureDragStartPanX = 0;
+    let natureDragStartPanY = 0;
+
+    const getNatureUserZoom = (step = natureZoomStep) =>
+      1 + step * (MSD_NATURE_ZOOM_STEP_PERCENT / 100);
+
+    const clampNaturePan = (nextXPct, nextYPct, step = natureZoomStep) => {
+      if (step <= 0 || !moduleEl) return { x: 0, y: 0 };
+      const scale = getNatureUserZoom(step);
+      const maxPct = ((scale - 1) / (2 * scale)) * 100 * 1.15;
+      return {
+        x: Math.max(-maxPct, Math.min(maxPct, nextXPct)),
+        y: Math.max(-maxPct, Math.min(maxPct, nextYPct))
+      };
+    };
+
+    const applyNatureZoomAndPan = () => {
+      const userScale = getNatureUserZoom(natureZoomStep);
+      const clamped = clampNaturePan(naturePanXPct, naturePanYPct, natureZoomStep);
+      naturePanXPct = clamped.x;
+      naturePanYPct = clamped.y;
+
+      frameEl.style.setProperty('--msd-nature-user-zoom', String(userScale));
+      frameEl.style.setProperty('--msd-nature-pan-x', `${naturePanXPct.toFixed(3)}%`);
+      frameEl.style.setProperty('--msd-nature-pan-y', `${naturePanYPct.toFixed(3)}%`);
+
+      if (moduleEl) {
+        moduleEl.classList.toggle('is-zoomed', natureZoomStep > 0);
+      }
+      if (zoomOutBtn) zoomOutBtn.disabled = natureZoomStep <= 0;
+      if (zoomInBtn) zoomInBtn.disabled = natureZoomStep >= MSD_NATURE_ZOOM_MAX_STEPS;
+      renderCurrentCamTitle();
+    };
+
+    const persistCurrentCamMagPan = () => {
+      if (!currentCam?.id) return;
+      saveWorldViewPref(currentCam.id, {
+        step: natureZoomStep,
+        panX: naturePanXPct,
+        panY: naturePanYPct
+      });
+    };
+
+    const restoreCamMagPan = (camId) => {
+      const saved = getWorldViewPref(camId);
+      natureZoomStep = Math.min(MSD_NATURE_ZOOM_MAX_STEPS, Math.max(0, saved.step || 0));
+      naturePanXPct = natureZoomStep > 0 ? (saved.panX || 0) : 0;
+      naturePanYPct = natureZoomStep > 0 ? (saved.panY || 0) : 0;
+      applyNatureZoomAndPan();
+    };
+
+    const resetNatureZoom = () => {
+      if (natureZoomStep === 0 && naturePanXPct === 0 && naturePanYPct === 0) return;
+      hasUserAdjustedCurrentCam = true;
+      natureZoomStep = 0;
+      naturePanXPct = 0;
+      naturePanYPct = 0;
+      applyNatureZoomAndPan();
+      persistCurrentCamMagPan();
+    };
+
     const renderCurrentCamTitle = () => {
       if (!titleEl || !currentCam) return;
       const fullClock  = formatCamLocalTime(currentCam.tz, false);
       const shortClock = formatCamLocalTime(currentCam.tz, true);
-      const shortLabel = shortClock ? `${currentCam.title} · ${shortClock}` : currentCam.title;
+      const baseShort  = shortClock ? `${currentCam.title} · ${shortClock}` : currentCam.title;
       const baseFull   = currentCam.fullTitle || currentCam.title;
-      const fullLabel  = fullClock ? `${baseFull} · ${fullClock}` : baseFull;
+      const baseFullClock = fullClock ? `${baseFull} · ${fullClock}` : baseFull;
+
+      if (natureZoomStep > 0) {
+        const pct = Math.round(getNatureUserZoom(natureZoomStep) * 100);
+        const shortLabel = `${baseShort} · ${pct}%`;
+        const fullLabel  = `${baseFullClock} · ${pct}%`;
+        titleEl.classList.add('is-resettable');
+        titleEl.style.cursor = 'pointer';
+        titleEl.title = 'Click to reset World Video zoom to 100%';
+        fitCellTitleEscalation(titleEl, {
+          maxLines: 1,
+          rawText: shortLabel,
+          fullText: fullLabel
+        });
+        return;
+      }
+
+      titleEl.classList.remove('is-resettable');
       titleEl.style.cursor = 'pointer';
-      titleEl.title = `${fullLabel} — Click title for another random world street cam`;
+      titleEl.title = `${baseFullClock} — Click title for another random world street cam`;
       fitCellTitleEscalation(titleEl, {
         maxLines: 1,
-        rawText: shortLabel,
-        fullText: fullLabel
+        rawText: baseShort,
+        fullText: baseFullClock
       });
     };
 
     const loadCam = (cam, { pushHistory = false } = {}) => {
       if (!cam) return;
       currentCam = cam;
+      hasUserAdjustedCurrentCam = false;
+      if (moduleEl) moduleEl.classList.remove('is-dragging');
+      restoreCamMagPan(cam.id);
       if (pushHistory) {
         if (historyIdx < camHistory.length - 1) {
           camHistory = camHistory.slice(0, historyIdx + 1);
@@ -3064,8 +3221,7 @@ function initMsdDashboard() {
       if (camsSleeping || !isWorldVisible) return;
       moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
-      const camZoom = (Number(MSD_NATURE_CAM_ZOOM_SCALE) || 1.14) * (Number(MSD_NATURE_CAM_EXTRA_ZOOM) || 1) * (Number(cam.zoom) || 1);
-      frameEl.style.setProperty('--msd-nature-zoom-scale', camZoom.toFixed(4));
+      frameEl.style.setProperty('--msd-nature-cam-zoom', String(Number(cam.zoom) || 1));
       const originParam =
         typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
           ? `&origin=${encodeURIComponent(window.location.origin)}`
@@ -3345,11 +3501,120 @@ function initMsdDashboard() {
         goNextRandomCam();
       });
     }
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wakeAllCameras();
+        if (natureZoomStep < MSD_NATURE_ZOOM_MAX_STEPS) {
+          hasUserAdjustedCurrentCam = true;
+          natureZoomStep += 1;
+          applyNatureZoomAndPan();
+          persistCurrentCamMagPan();
+        }
+      });
+    }
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wakeAllCameras();
+        if (natureZoomStep > 0) {
+          hasUserAdjustedCurrentCam = true;
+          natureZoomStep -= 1;
+          if (natureZoomStep === 0) {
+            naturePanXPct = 0;
+            naturePanYPct = 0;
+          }
+          applyNatureZoomAndPan();
+          persistCurrentCamMagPan();
+        }
+      });
+    }
+    if (moduleEl) {
+      // Capture-phase click guard so dragging when zoomed never cycles cell size
+      moduleEl.addEventListener(
+        'click',
+        (e) => {
+          if (suppressNextNatureClick) {
+            e.stopPropagation();
+            e.preventDefault();
+            suppressNextNatureClick = false;
+          }
+        },
+        true
+      );
+
+      moduleEl.addEventListener('pointerdown', (e) => {
+        if (natureZoomStep <= 0) return;
+        if (e.target && e.target.closest && e.target.closest('.msd-sun-controls')) return;
+        if (e.button !== undefined && e.button !== 0) return;
+
+        isNaturePointerDown = true;
+        didNatureDrag = false;
+        naturePointerId = e.pointerId;
+        natureDragStartX = e.clientX;
+        natureDragStartY = e.clientY;
+        natureDragStartPanX = naturePanXPct;
+        natureDragStartPanY = naturePanYPct;
+
+        moduleEl.classList.add('is-dragging');
+        if (typeof moduleEl.setPointerCapture === 'function') {
+          try { moduleEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      moduleEl.addEventListener('pointermove', (e) => {
+        if (!isNaturePointerDown || e.pointerId !== naturePointerId || natureZoomStep <= 0) return;
+        const dx = e.clientX - natureDragStartX;
+        const dy = e.clientY - natureDragStartY;
+        if (!didNatureDrag && Math.hypot(dx, dy) > 3) {
+          didNatureDrag = true;
+        }
+        const baseW = moduleEl.clientWidth || 1;
+        const baseH = moduleEl.clientHeight || 1;
+        const nextXPct = natureDragStartPanX + (dx / baseW) * 100;
+        const nextYPct = natureDragStartPanY + (dy / baseH) * 100;
+        const clamped = clampNaturePan(nextXPct, nextYPct, natureZoomStep);
+        naturePanXPct = clamped.x;
+        naturePanYPct = clamped.y;
+
+        frameEl.style.setProperty('--msd-nature-pan-x', `${naturePanXPct.toFixed(3)}%`);
+        frameEl.style.setProperty('--msd-nature-pan-y', `${naturePanYPct.toFixed(3)}%`);
+      });
+
+      const endNatureDrag = (e) => {
+        if (!isNaturePointerDown || (naturePointerId !== null && e.pointerId !== naturePointerId)) return;
+        isNaturePointerDown = false;
+        if (didNatureDrag) {
+          hasUserAdjustedCurrentCam = true;
+          persistCurrentCamMagPan();
+          suppressNextNatureClick = true;
+          setTimeout(() => { suppressNextNatureClick = false; }, 0);
+        }
+        moduleEl.classList.remove('is-dragging');
+        if (naturePointerId !== null && typeof moduleEl.releasePointerCapture === 'function') {
+          try { moduleEl.releasePointerCapture(naturePointerId); } catch (_) {}
+        }
+        naturePointerId = null;
+      };
+
+      moduleEl.addEventListener('pointerup', endNatureDrag);
+      moduleEl.addEventListener('pointercancel', endNatureDrag);
+    }
+
+    onViewPrefsSync(() => {
+      if (!currentCam?.id || hasUserAdjustedCurrentCam || isNaturePointerDown) return;
+      restoreCamMagPan(currentCam.id);
+    });
+
     if (titleEl) {
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
         wakeAllCameras();
-        goNextRandomCam();
+        if (natureZoomStep > 0) {
+          resetNatureZoom();
+        } else {
+          goNextRandomCam();
+        }
       });
     }
 

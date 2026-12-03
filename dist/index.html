@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>16g MSD</title>
+  <title>17a MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,8 +85,8 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-BAnjTmEE.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-BGLzeWrH.css">
+  <script type="module" crossorigin src="./assets/main-CApYQSR6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-BCexs872.css">
 </head>
 
 <body>
@@ -110,7 +110,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">16g</span>
+            <span id="msdVersionValue" class="msd-version-value">17a</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -414,6 +414,22 @@
         <div id="msdTulsaSnowTitle" class="msd-cell-title">TULSA SNOW</div>
       </div>
 
+      <!-- MODULE 9f: TRAVERSE CITY FREEZING RAIN WARNING POPUP (Distinct Magenta Theme — Auto-Popup on Current or Future Freezing Rain) -->
+      <div id="msdCellTcFreezingRain" class="msd-cell" style="display: none;">
+        <section id="msdModuleTcFreezingRain" class="msd-module msd-module-tc-frz" aria-label="Traverse City Freezing Rain Warning" aria-live="polite">
+          <div class="msd-tc-frz-top">
+            <span class="msd-tc-frz-badge">TC</span>
+            <span id="msdTcFrzTiming" class="msd-tc-frz-timing">NOW</span>
+          </div>
+          <div class="msd-tc-frz-hero">
+            <span class="msd-tc-frz-line">FREEZING</span>
+            <span class="msd-tc-frz-line">RAIN</span>
+          </div>
+          <div id="msdTcFrzDetail" class="msd-tc-frz-detail">GLAZE RISK</div>
+        </section>
+        <div id="msdTcFrzTitle" class="msd-cell-title">TC FREEZING RAIN</div>
+      </div>
+
       <!-- MODULE 9d: TULSA DOPPLER RADAR CELL (Weather 4.0 Curated — Click map: Still/Loop, Click title: Close/Far) -->
       <div id="msdCellDoppler" class="msd-cell">
         <section id="msdModuleDoppler" class="msd-module msd-module-doppler" aria-label="Tulsa Doppler Radar">
@@ -469,6 +485,10 @@
             referrerpolicy="strict-origin-when-cross-origin"
           ></iframe>
           <div class="msd-cam-click-shield" title="Click to cycle size"></div>
+          <div class="msd-sun-controls msd-nature-zoom-controls" aria-label="World Video zoom controls">
+            <button id="msdNatureZoomOut" class="msd-sun-btn" type="button" aria-label="Zoom out World Video" disabled>−</button>
+            <button id="msdNatureZoomIn" class="msd-sun-btn" type="button" aria-label="Zoom in World Video">+</button>
+          </div>
         </section>
         <div id="msdNatureTitle" class="msd-cell-title">WORLD CAM</div>
       </div>

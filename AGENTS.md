@@ -38,11 +38,12 @@ These rules establish the core architecture and JCV conventions for all cells an
 ## 8. Companion Hosted Apps & Abbreviations (Important Reference)
 - **Abbreviation `W` / `w`**: Always refers to the user's **Amazfit Active Max watch** (`zepp-1a`).
 - **Abbreviation `dir` / `DIR`**: Always refers to **wind direction** (not directory).
+- **Abbreviation `mag` / `MAG`**: Always refers to **Magnification** (e.g., Sun or World Video zoom level).
 - **Abbreviation `ie` / `IE` / `i.e.`**: Signals a **representative example for a general rule** — apply the rule broadly across all matching cases, never hardcoding to just the single example cited.
 - **Errant `1` / `3` & Wrong-Pane CLI Paste Awareness**: The user's mouse/screengrab macro and IDE pane focus occasionally insert stray `1`/`3` characters or accidental CLI commands (e.g. `cd ... && npm run build`, `zeus ...`) into chat or open code/JSON files. Ignore standalone stray `1`/`3` chat messages when no choice was pending, and proactively watch for & flag/remove accidental stray `1`/`3` typos or pasted CLI commands in edited code or JSON files.
 - **Movies App**: `https://randymillerportfolio.com/movies/`
 - **Weather App**: `https://randymillerportfolio.com/weather/`
-- **Shared API Proxies**: `https://randymillerportfolio.com/api/onecall-proxy.php`, `https://randymillerportfolio.com/api/comic-cover-proxy.php`, `https://randymillerportfolio.com/api/watch-status.php`
+- **Shared API Proxies**: `https://randymillerportfolio.com/api/onecall-proxy.php`, `https://randymillerportfolio.com/api/comic-cover-proxy.php`, `https://randymillerportfolio.com/api/watch-status.php`, `https://randymillerportfolio.com/api/view-prefs.php`
 
 ## 9. Preserved Cell Placement Rulings
 - **VERSION cell (`#msdCellVersion`)**: Permanently preserved in the **upper-left cell (Slot 1)** — spontaneous popups never displace it.
