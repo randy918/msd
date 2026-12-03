@@ -25,7 +25,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '17a';
+const VERSION_NUMBER = '17b';
 const VERSION_DATE   = '2026-12-03';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2799,11 +2799,27 @@ function initMsdDashboard() {
       if (maxLines <= 1) {
         return el.scrollWidth > el.clientWidth + 3;
       }
-      const cs = getComputedStyle(el);
-      const fontSize = parseFloat(cs.fontSize) || 14;
-      const lineH = parseFloat(cs.lineHeight) || fontSize * 1.35;
-      const maxAllowedH = lineH * maxLines + 4;
-      return el.scrollHeight > maxAllowedH;
+      // Temporarily lift -webkit-line-clamp & overflow:hidden while measuring so
+      // Chromium/Safari report true natural multi-line height instead of clamping scrollHeight to maxLines!
+      const prevClamp    = el.style.webkitLineClamp;
+      const prevDisplay  = el.style.display;
+      const prevOverflow = el.style.overflow;
+      el.style.webkitLineClamp = 'unset';
+      el.style.display         = 'block';
+      el.style.overflow        = 'visible';
+      let over = false;
+      try {
+        const cs = getComputedStyle(el);
+        const fontSize = parseFloat(cs.fontSize) || 14;
+        const lineH = parseFloat(cs.lineHeight) || fontSize * 1.35;
+        const maxAllowedH = lineH * maxLines + 4;
+        over = el.scrollHeight > maxAllowedH || el.scrollWidth > el.clientWidth + 3;
+      } finally {
+        el.style.webkitLineClamp = prevClamp;
+        el.style.display         = prevDisplay;
+        el.style.overflow        = prevOverflow;
+      }
+      return over;
     };
 
     const tryFitString = (text, allowStage3 = true) => {

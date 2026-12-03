@@ -461,6 +461,12 @@ export function initMovieHeroModule(config = {}) {
           incomingEl.textContent = itemTitle;
           incomingEl.style.opacity = '0';
           wrapEl.appendChild(incomingEl);
+          if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
+            window.msdFitCellTitle(incomingEl, { maxLines: 3, rawText: itemTitle });
+          }
+          const targetCs = getComputedStyle(incomingEl);
+          const targetKerning = targetCs.letterSpacing === 'normal' ? '0px' : targetCs.letterSpacing;
+          const targetScale = incomingEl.classList.contains('is-fit-s3') ? 'scaleX(0.80)' : 'scaleX(1)';
 
           // Stage 1: outgoing title kerning -> 0, condensing 100% -> 80%, fades toward end
           const outAnim = titleEl.animate(
@@ -475,9 +481,9 @@ export function initMovieHeroModule(config = {}) {
           // Stage 2 (overlapping): incoming title fades in condensed, then spreads condensing & kerning back
           const inAnim = incomingEl.animate(
             [
-              { letterSpacing: '0px',       transform: 'scaleX(0.80)', opacity: 0,                  offset: 0 },
-              { letterSpacing: '0px',       transform: 'scaleX(0.84)', opacity: baseOpacity * 0.9,  offset: 0.42 },
-              { letterSpacing: baseKerning, transform: 'scaleX(1)',    opacity: baseOpacity,        offset: 1 }
+              { letterSpacing: '0px',         transform: 'scaleX(0.80)', opacity: 0,                  offset: 0 },
+              { letterSpacing: '0px',         transform: 'scaleX(0.84)', opacity: baseOpacity * 0.9,  offset: 0.42 },
+              { letterSpacing: targetKerning, transform: targetScale,    opacity: baseOpacity,        offset: 1 }
             ],
             { duration: stageMs, delay: overlapDelay, easing: 'ease-in-out', fill: 'forwards' }
           );
@@ -514,18 +520,23 @@ export function initMovieHeroModule(config = {}) {
             inAnim.finished.catch(() => {}),
             streamerPromise
           ]).then(() => {
+            // Cancel fill:forwards animations BEFORE fitting so titleEl measures at true resting width/kerning!
+            outAnim.cancel();
+            inAnim.cancel();
+            incomingEl.remove();
             if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
               window.msdFitCellTitle(titleEl, { maxLines: 3, rawText: itemTitle });
             } else {
               titleEl.textContent = itemTitle;
             }
-            outAnim.cancel();
-            inAnim.cancel();
-            incomingEl.remove();
           });
         } else {
           if (titleEl) {
-            titleEl.textContent = itemTitle;
+            if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
+              window.msdFitCellTitle(titleEl, { maxLines: 3, rawText: itemTitle });
+            } else {
+              titleEl.textContent = itemTitle;
+            }
           }
           renderMovieStreamers(providers, mediaType);
         }
