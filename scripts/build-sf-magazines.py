@@ -38,22 +38,22 @@ MONTH_MAP = {
 }
 
 MAGAZINE_SPECS = [
-    ("Analog Science Fiction", 1960, 'title:("Analog Science")'),
-    ("Astounding Science Fiction", 1955, '(collection:astoundingstories OR title:("Astounding Science"))'),
-    ("Amazing Stories", 1955, '(collection:amazingstoriesmagazine OR title:("Amazing Stories") OR identifier:Amazing_Stories_*)'),
-    ("Galaxy Science Fiction", 1955, '(collection:galaxy_magazine OR identifier:Galaxy_v* OR title:("Galaxy Science Fiction"))'),
-    ("Worlds of If", 1955, '(collection:ifmagazine OR identifier:*_IF OR title:("Worlds of IF"))'),
-    ("Fantasy & Science Fiction", 1955, '(collection:fantasyandsciencefiction OR identifier:Fantasy_Science_Fiction_* OR title:("Magazine of Fantasy and Science Fiction"))'),
-    ("Fantastic Stories", 1955, '(collection:fantasticmagazine OR identifier:Fantastic_v* OR title:("Fantastic Stories"))'),
-    ("Fantastic Universe", 1955, 'identifier:Fantastic_Universe_* OR title:("Fantastic Universe")'),
-    ("Imagination", 1955, 'identifier:Imagination_v*'),
-    ("Imaginative Tales", 1955, 'identifier:Imaginative_Tales_*'),
-    ("Infinity Science Fiction", 1955, '(identifier:Infinity_v* OR identifier:infinity-v-*)'),
-    ("Science Fiction Stories", 1955, 'identifier:Science_Fiction_Stories_v*'),
-    ("Super-Science Fiction", 1956, 'identifier:Super-Science_Fiction_*'),
-    ("Science Fiction Adventures", 1956, 'identifier:Science_Fiction_Adventures_*'),
-    ("Worlds of Tomorrow", 1963, '(collection:worldsoftomorrowmagazine OR identifier:Worlds_Of_Tomorrow_* OR identifier:Worlds_of_Tomorrow_*)'),
-    ("Omni", 1978, '(collection:omnimagazine OR identifier:omni-19*)'),
+    ("Analog Science Fiction", 1960, 1980, 'title:("Analog Science")'),
+    ("Astounding Science Fiction", 1955, 1960, '(collection:astoundingstories OR title:("Astounding Science"))'),
+    ("Amazing Stories", 1955, 1980, '(collection:amazingstoriesmagazine OR title:("Amazing Stories") OR identifier:Amazing_Stories_*)'),
+    ("Galaxy Science Fiction", 1955, 1980, '(collection:galaxy_magazine OR identifier:Galaxy_v* OR title:("Galaxy Science Fiction"))'),
+    ("Worlds of If", 1955, 1980, '(collection:ifmagazine OR identifier:*_IF OR title:("Worlds of IF"))'),
+    ("Fantasy & Science Fiction", 1955, 1980, '(collection:fantasyandsciencefiction OR identifier:Fantasy_Science_Fiction_* OR title:("Magazine of Fantasy and Science Fiction"))'),
+    ("Fantastic Stories", 1955, 1980, '(collection:fantasticmagazine OR identifier:Fantastic_v* OR title:("Fantastic Stories"))'),
+    ("Fantastic Universe", 1955, 1980, 'identifier:Fantastic_Universe_* OR title:("Fantastic Universe")'),
+    ("Imagination", 1955, 1980, 'identifier:Imagination_v*'),
+    ("Imaginative Tales", 1955, 1980, 'identifier:Imaginative_Tales_*'),
+    ("Infinity Science Fiction", 1955, 1980, '(identifier:Infinity_v* OR identifier:infinity-v-*)'),
+    ("Science Fiction Stories", 1955, 1980, 'identifier:Science_Fiction_Stories_v*'),
+    ("Super-Science Fiction", 1956, 1980, 'identifier:Super-Science_Fiction_*'),
+    ("Science Fiction Adventures", 1956, 1980, 'identifier:Science_Fiction_Adventures_*'),
+    ("Worlds of Tomorrow", 1963, 1980, '(collection:worldsoftomorrowmagazine OR identifier:Worlds_Of_Tomorrow_* OR identifier:Worlds_of_Tomorrow_*)'),
+    ("Omni", 1978, 1995, '((collection:omnimagazine) OR identifier:omni-19* OR identifier:Omni_19* OR title:("Omni Magazine" OR "Omni Vol"))'),
 ]
 
 BAD_TOKENS = (
@@ -62,7 +62,7 @@ BAD_TOKENS = (
 )
 
 
-def extract_year_month(doc):
+def extract_year_month(doc, max_year=1980):
     ident = str(doc.get("identifier", ""))
     title = str(doc.get("title", ""))
     date_raw = str(doc.get("date", ""))
@@ -70,35 +70,35 @@ def extract_year_month(doc):
     combined = f"{ident} {title} {date_raw}"
 
     # 1) Explicit YYYY-MM in identifier or title (most accurate for pulp scans)
-    m = re.search(r"(19(?:5[5-9]|[67]\d|80))[-_ .](0[1-9]|1[0-2])\b", f"{ident} {title}")
-    if m:
-        return f"{m.group(1)}-{m.group(2)}-01"
+    for m in re.finditer(r"(19[5-9]\d)[-_ .](0[1-9]|1[0-2])\b", f"{ident} {title}"):
+        if 1955 <= int(m.group(1)) <= max_year:
+            return f"{m.group(1)}-{m.group(2)}-01"
 
     # 2) Month name + Year
     for m_name, m_num in MONTH_MAP.items():
-        m2 = re.search(rf"\b{m_name}\b[\s,_-]*(19(?:5[5-9]|[67]\d|80))\b", combined, re.I)
-        if m2:
+        m2 = re.search(rf"\b{m_name}\b[\s,_-]*(19[5-9]\d)\b", combined, re.I)
+        if m2 and 1955 <= int(m2.group(1)) <= max_year:
             return f"{m2.group(1)}-{m_num}-01"
-        m3 = re.search(rf"\b(19(?:5[5-9]|[67]\d|80))[\s,_-]*\b{m_name}\b", combined, re.I)
-        if m3:
+        m3 = re.search(rf"\b(19[5-9]\d)[\s,_-]*\b{m_name}\b", combined, re.I)
+        if m3 and 1955 <= int(m3.group(1)) <= max_year:
             return f"{m3.group(1)}-{m_num}-01"
 
     # 3) ISO date field if month isn't generic 01-01, or fallback to year
-    m4 = re.match(r"^(19(?:5[5-9]|[67]\d|80))-(0[1-9]|1[0-2])", date_raw)
-    if m4:
+    m4 = re.match(r"^(19[5-9]\d)-(0[1-9]|1[0-2])", date_raw)
+    if m4 and 1955 <= int(m4.group(1)) <= max_year:
         return f"{m4.group(1)}-{m4.group(2)}-01"
 
     try:
         y = int(year_val)
-        if 1955 <= y <= 1980:
+        if 1955 <= y <= max_year:
             return f"{y}-01-01"
     except Exception:
         pass
     return None
 
 
-def query_ia_series(mag_title, start_year, clause):
-    q = f"({clause}) AND mediatype:texts AND year:[1955 TO 1980] AND -collection:inlibrary"
+def query_ia_series(mag_title, start_year, end_year, clause):
+    q = f"({clause}) AND mediatype:texts AND year:[{start_year} TO {end_year}] AND -collection:inlibrary"
     url = (
         "https://archive.org/advancedsearch.php?q="
         + urllib.parse.quote(q)
@@ -114,11 +114,11 @@ def query_ia_series(mag_title, start_year, clause):
         low = f"{ident} {title}".lower()
         if any(b in low for b in BAD_TOKENS):
             continue
-        ym = extract_year_month(d)
+        ym = extract_year_month(d, max_year=end_year)
         if not ym:
             continue
         yr = int(ym[:4])
-        if yr < 1955 or yr > 1980:
+        if yr < start_year or yr > end_year:
             continue
         candidates.append((ym, ident, title))
     return candidates
@@ -152,8 +152,8 @@ def main():
     raw_by_mag = {}
     to_verify = []
 
-    for mag_title, start_year, clause in MAGAZINE_SPECS:
-        cands = query_ia_series(mag_title, start_year, clause)
+    for mag_title, start_year, end_year, clause in MAGAZINE_SPECS:
+        cands = query_ia_series(mag_title, start_year, end_year, clause)
         # Deduplicate per (mag_title, ym[:7]) preferring cleaner/shorter identifiers (often cleaner scans)
         by_ym = {}
         for ym, ident, _ in sorted(cands, key=lambda x: (x[0], len(x[1]))):

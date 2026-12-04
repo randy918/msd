@@ -2730,6 +2730,24 @@
   opacity: 1;
 }
 
+.msd-tc-cam-frame {
+  --msd-tc-size-extra-zoom: var(--msd-nature-extra-zoom-1x1, 1.05);
+  transform: translate(-50%, -50%) scale(calc(var(--msd-skycam-zoom-scale, 1.14) * var(--msd-tc-size-extra-zoom, 1.05)));
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out, transform 0.25s ease;
+}
+
+.msd-cell.is-expanded-2x2 .msd-tc-cam-frame {
+  --msd-tc-size-extra-zoom: var(--msd-nature-extra-zoom-2x2, 1.05);
+}
+
+.msd-cell.is-expanded-3x3 .msd-tc-cam-frame {
+  --msd-tc-size-extra-zoom: var(--msd-nature-extra-zoom-3x3, 1.075);
+}
+
+.msd-cell.is-expanded-4x4 .msd-tc-cam-frame {
+  --msd-tc-size-extra-zoom: var(--msd-nature-extra-zoom-4x4, 1.1);
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════════
    MODULE 13: LIVE YOUTUBE OUTDOOR & NATURE CAM (SINGLE CELL)
    ═══════════════════════════════════════════════════════════════════════════════ */

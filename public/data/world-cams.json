@@ -1,7 +1,7 @@
 [
   { "ch": 1,  "id": "a4ead85bfd1666284b393f31b6a26c31", "type": "wetmet", "title": "GATHERING PLACE", "fullTitle": "GATHERING PLACE, TULSA", "tz": "America/Chicago", "enabled": false },
   { "ch": 2,  "id": "3890f91647afe95eb5f73e40bb08cfa9", "type": "wetmet", "title": "JENKS RIVER", "fullTitle": "JENKS RIVERWALK, TULSA", "tz": "America/Chicago", "enabled": false },
-  { "ch": 3,  "id": "8-V9uEqFLwE", "title": "TRAVERSE CITY", "fullTitle": "TRAVERSE CITY, MI", "tz": "America/Detroit", "weight": 8 },
+  { "ch": 3,  "id": "8-V9uEqFLwE", "title": "TRAVERSE CITY", "fullTitle": "TRAVERSE CITY, MI", "tz": "America/Detroit", "weight": 8, "enabled": false },
   { "ch": 4,  "id": "rxBBRLWF0mM", "title": "CLEARWATER", "fullTitle": "CLEARWATER BEACH, FL", "tz": "America/New_York", "weight": 2 },
   { "ch": 5,  "id": "NLhxcyzXQxM", "title": "SARASOTA", "fullTitle": "SIESTA KEY, SARASOTA", "tz": "America/New_York", "weight": 2 },
   { "ch": 6,  "id": "3hwTkO_5KXo", "title": "DAYTONA BEACH", "fullTitle": "DAYTONA BEACH, FL", "tz": "America/New_York", "enabled": false },

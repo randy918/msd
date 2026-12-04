@@ -1,10 +1,10 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-12-04 05:37 PM",
-    "era": "1955-1980",
+    "lastUpdated": "2026-12-04 05:42 PM",
+    "era": "1955-1980 (Omni: 1978-1995)",
     "totalSeries": 16,
-    "totalCovers": 666,
+    "totalCovers": 800,
     "description": "Curated 1955-1980 Science Fiction magazine covers (Analog, Astounding, Amazing Stories, Galaxy, Worlds of If, F&SF, Fantastic, Omni, etc.) verified from open-access archives."
   },
   "series": [
@@ -2364,7 +2364,7 @@
       "isSfMagazine": true,
       "startYear": 1978,
       "startIssue": 1,
-      "endIssue": 17,
+      "endIssue": 151,
       "issues": [
         {
           "date": "1978-10-01",
@@ -2450,6 +2450,676 @@
           "date": "1980-02-01",
           "id": "omni-1980-02",
           "url": "https://archive.org/download/omni-1980-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "omni-1981-03",
+          "url": "https://archive.org/download/omni-1981-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-04-01",
+          "id": "omni-1981-04",
+          "url": "https://archive.org/download/omni-1981-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-05-01",
+          "id": "omni-1981-05",
+          "url": "https://archive.org/download/omni-1981-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-06-01",
+          "id": "omni-1981-06",
+          "url": "https://archive.org/download/omni-1981-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-07-01",
+          "id": "omni-1981-07",
+          "url": "https://archive.org/download/omni-1981-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-08-01",
+          "id": "omni-1981-08",
+          "url": "https://archive.org/download/omni-1981-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-09-01",
+          "id": "omni-1981-09",
+          "url": "https://archive.org/download/omni-1981-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-10-01",
+          "id": "omni-1981-10",
+          "url": "https://archive.org/download/omni-1981-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-11-01",
+          "id": "omni-1981-11",
+          "url": "https://archive.org/download/omni-1981-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-12-01",
+          "id": "omni-1981-12",
+          "url": "https://archive.org/download/omni-1981-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-01-01",
+          "id": "omni-1982-01",
+          "url": "https://archive.org/download/omni-1982-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-02-01",
+          "id": "omni-1982-02",
+          "url": "https://archive.org/download/omni-1982-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-03-01",
+          "id": "omni-1982-03",
+          "url": "https://archive.org/download/omni-1982-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-04-01",
+          "id": "omni-1982-04",
+          "url": "https://archive.org/download/omni-1982-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-05-01",
+          "id": "omni-1982-05",
+          "url": "https://archive.org/download/omni-1982-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "omni-1982-06",
+          "url": "https://archive.org/download/omni-1982-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-07-01",
+          "id": "omni-1982-07",
+          "url": "https://archive.org/download/omni-1982-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-08-01",
+          "id": "omni-1982-08",
+          "url": "https://archive.org/download/omni-1982-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "omni-1982-09",
+          "url": "https://archive.org/download/omni-1982-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-10-01",
+          "id": "omni-1982-10",
+          "url": "https://archive.org/download/omni-1982-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-11-01",
+          "id": "omni-1982-11",
+          "url": "https://archive.org/download/omni-1982-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "omni-1982-12",
+          "url": "https://archive.org/download/omni-1982-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1983-01-01",
+          "id": "omni-1983-01",
+          "url": "https://archive.org/download/omni-1983-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-01-01",
+          "id": "omni-1984-01",
+          "url": "https://archive.org/download/omni-1984-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-02-01",
+          "id": "OMNI198402",
+          "url": "https://archive.org/download/OMNI198402/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-03-01",
+          "id": "omni-1984-03",
+          "url": "https://archive.org/download/omni-1984-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-04-01",
+          "id": "omni-1984-04",
+          "url": "https://archive.org/download/omni-1984-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-05-01",
+          "id": "omni-1984-05",
+          "url": "https://archive.org/download/omni-1984-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-06-01",
+          "id": "omni-1984-06",
+          "url": "https://archive.org/download/omni-1984-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-07-01",
+          "id": "omni-1984-07",
+          "url": "https://archive.org/download/omni-1984-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-08-01",
+          "id": "omni-1984-08",
+          "url": "https://archive.org/download/omni-1984-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-09-01",
+          "id": "omni-1984-09",
+          "url": "https://archive.org/download/omni-1984-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-10-01",
+          "id": "omni-1984-10",
+          "url": "https://archive.org/download/omni-1984-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-11-01",
+          "id": "omni-1984-11",
+          "url": "https://archive.org/download/omni-1984-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-12-01",
+          "id": "omni-1984-12",
+          "url": "https://archive.org/download/omni-1984-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-01-01",
+          "id": "omni-1985-01",
+          "url": "https://archive.org/download/omni-1985-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-02-01",
+          "id": "omni-1985-02",
+          "url": "https://archive.org/download/omni-1985-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-03-01",
+          "id": "omni-1985-03",
+          "url": "https://archive.org/download/omni-1985-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-04-01",
+          "id": "omni-1985-04",
+          "url": "https://archive.org/download/omni-1985-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-05-01",
+          "id": "omni-1985-05",
+          "url": "https://archive.org/download/omni-1985-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-06-01",
+          "id": "omni-1985-06",
+          "url": "https://archive.org/download/omni-1985-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-07-01",
+          "id": "omni-1985-07",
+          "url": "https://archive.org/download/omni-1985-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-08-01",
+          "id": "omni-1985-08",
+          "url": "https://archive.org/download/omni-1985-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-09-01",
+          "id": "omni-1985-09",
+          "url": "https://archive.org/download/omni-1985-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-10-01",
+          "id": "omni-1985-10",
+          "url": "https://archive.org/download/omni-1985-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-11-01",
+          "id": "omni-1985-11",
+          "url": "https://archive.org/download/omni-1985-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-12-01",
+          "id": "omni-1985-12",
+          "url": "https://archive.org/download/omni-1985-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "omni-1986-01",
+          "url": "https://archive.org/download/omni-1986-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-02-01",
+          "id": "omni-1986-02",
+          "url": "https://archive.org/download/omni-1986-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-03-01",
+          "id": "omni-1986-03",
+          "url": "https://archive.org/download/omni-1986-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-04-01",
+          "id": "omni-1986-04",
+          "url": "https://archive.org/download/omni-1986-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-05-01",
+          "id": "omni-1986-05",
+          "url": "https://archive.org/download/omni-1986-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-06-01",
+          "id": "omni-1986-06",
+          "url": "https://archive.org/download/omni-1986-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-07-01",
+          "id": "omni-1986-07",
+          "url": "https://archive.org/download/omni-1986-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-08-01",
+          "id": "omni-1986-08",
+          "url": "https://archive.org/download/omni-1986-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-09-01",
+          "id": "omni-1986-09",
+          "url": "https://archive.org/download/omni-1986-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-10-01",
+          "id": "omni-1986-10",
+          "url": "https://archive.org/download/omni-1986-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-11-01",
+          "id": "omni-1986-11",
+          "url": "https://archive.org/download/omni-1986-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-12-01",
+          "id": "omni-1986-12",
+          "url": "https://archive.org/download/omni-1986-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "omni-1987-01",
+          "url": "https://archive.org/download/omni-1987-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-02-01",
+          "id": "omni-1987-02",
+          "url": "https://archive.org/download/omni-1987-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-03-01",
+          "id": "omni-1987-03",
+          "url": "https://archive.org/download/omni-1987-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-04-01",
+          "id": "omni-1987-04",
+          "url": "https://archive.org/download/omni-1987-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-05-01",
+          "id": "omni-1987-05",
+          "url": "https://archive.org/download/omni-1987-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-06-01",
+          "id": "omni-1987-06",
+          "url": "https://archive.org/download/omni-1987-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-07-01",
+          "id": "omni-1987-07",
+          "url": "https://archive.org/download/omni-1987-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-08-01",
+          "id": "omni-1987-08",
+          "url": "https://archive.org/download/omni-1987-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-09-01",
+          "id": "omni-1987-09",
+          "url": "https://archive.org/download/omni-1987-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-10-01",
+          "id": "omni-1987-10",
+          "url": "https://archive.org/download/omni-1987-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-11-01",
+          "id": "omni-1987-11",
+          "url": "https://archive.org/download/omni-1987-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-12-01",
+          "id": "omni-1987-12",
+          "url": "https://archive.org/download/omni-1987-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-01-01",
+          "id": "omni-1988-01",
+          "url": "https://archive.org/download/omni-1988-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-02-01",
+          "id": "omni-1988-02",
+          "url": "https://archive.org/download/omni-1988-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-03-01",
+          "id": "omni-1988-03",
+          "url": "https://archive.org/download/omni-1988-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-04-01",
+          "id": "omni-1988-04",
+          "url": "https://archive.org/download/omni-1988-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-05-01",
+          "id": "omni-1988-05",
+          "url": "https://archive.org/download/omni-1988-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-06-01",
+          "id": "omni-1988-06",
+          "url": "https://archive.org/download/omni-1988-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-07-01",
+          "id": "omni-1988-07",
+          "url": "https://archive.org/download/omni-1988-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-08-01",
+          "id": "omni-1988-08",
+          "url": "https://archive.org/download/omni-1988-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-09-01",
+          "id": "omni-1988-09",
+          "url": "https://archive.org/download/omni-1988-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-10-01",
+          "id": "omni-1988-10",
+          "url": "https://archive.org/download/omni-1988-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-12-01",
+          "id": "omni-1988-12",
+          "url": "https://archive.org/download/omni-1988-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-01-01",
+          "id": "omni-1989-01",
+          "url": "https://archive.org/download/omni-1989-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-02-01",
+          "id": "omni-1989-02",
+          "url": "https://archive.org/download/omni-1989-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-03-01",
+          "id": "omni-1989-03",
+          "url": "https://archive.org/download/omni-1989-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-04-01",
+          "id": "omni-1989-04",
+          "url": "https://archive.org/services/img/omni-1989-04"
+        },
+        {
+          "date": "1989-05-01",
+          "id": "omni-1989-05",
+          "url": "https://archive.org/download/omni-1989-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-06-01",
+          "id": "omni-1989-06",
+          "url": "https://archive.org/download/omni-1989-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-07-01",
+          "id": "omni-1989-07",
+          "url": "https://archive.org/download/omni-1989-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-08-01",
+          "id": "omni-1989-08",
+          "url": "https://archive.org/download/omni-1989-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-09-01",
+          "id": "omni-1989-09",
+          "url": "https://archive.org/download/omni-1989-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-10-01",
+          "id": "omni-1989-10",
+          "url": "https://archive.org/download/omni-1989-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-11-01",
+          "id": "omni-1989-11",
+          "url": "https://archive.org/download/omni-1989-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-12-01",
+          "id": "omni-1989-12",
+          "url": "https://archive.org/download/omni-1989-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-01-01",
+          "id": "omni-1990-01",
+          "url": "https://archive.org/download/omni-1990-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-02-01",
+          "id": "omni-1990-02",
+          "url": "https://archive.org/download/omni-1990-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-03-01",
+          "id": "omni-1990-03",
+          "url": "https://archive.org/download/omni-1990-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-04-01",
+          "id": "omni-1990-04",
+          "url": "https://archive.org/download/omni-1990-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-05-01",
+          "id": "omni-1990-05",
+          "url": "https://archive.org/download/omni-1990-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-06-01",
+          "id": "omni-1990-06",
+          "url": "https://archive.org/download/omni-1990-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-07-01",
+          "id": "omni-1990-07",
+          "url": "https://archive.org/download/omni-1990-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-08-01",
+          "id": "omni-1990-08",
+          "url": "https://archive.org/download/omni-1990-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-09-01",
+          "id": "omni-1990-09",
+          "url": "https://archive.org/download/omni-1990-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-10-01",
+          "id": "omni-1990-10",
+          "url": "https://archive.org/download/omni-1990-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-11-01",
+          "id": "omni-1990-11",
+          "url": "https://archive.org/download/omni-1990-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-12-01",
+          "id": "omni-1990-12",
+          "url": "https://archive.org/download/omni-1990-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1992-01-01",
+          "id": "omni-1992-01",
+          "url": "https://archive.org/download/omni-1992-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1992-08-01",
+          "id": "omni-1992-08",
+          "url": "https://archive.org/download/omni-1992-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-01-01",
+          "id": "omni-1993-01",
+          "url": "https://archive.org/download/omni-1993-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-02-01",
+          "id": "omni-1993-02",
+          "url": "https://archive.org/download/omni-1993-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-04-01",
+          "id": "omni-1993-04",
+          "url": "https://archive.org/download/omni-1993-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-05-01",
+          "id": "omni-1993-05",
+          "url": "https://archive.org/download/omni-1993-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-06-01",
+          "id": "omni-1993-06",
+          "url": "https://archive.org/download/omni-1993-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-07-01",
+          "id": "omni-1993-07",
+          "url": "https://archive.org/download/omni-1993-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-08-01",
+          "id": "omni-1993-08",
+          "url": "https://archive.org/download/omni-1993-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-09-01",
+          "id": "omni-1993-09",
+          "url": "https://archive.org/download/omni-1993-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-10-01",
+          "id": "omni-1993-10",
+          "url": "https://archive.org/download/omni-1993-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-11-01",
+          "id": "omni-1993-11",
+          "url": "https://archive.org/download/omni-1993-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-12-01",
+          "id": "omni-1993-12",
+          "url": "https://archive.org/download/omni-1993-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-01-01",
+          "id": "omni-1994-01",
+          "url": "https://archive.org/download/omni-1994-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-02-01",
+          "id": "omni-1994-02",
+          "url": "https://archive.org/download/omni-1994-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-03-01",
+          "id": "omni-1994-03",
+          "url": "https://archive.org/download/omni-1994-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-05-01",
+          "id": "omni-1994-05",
+          "url": "https://archive.org/download/omni-1994-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-06-01",
+          "id": "omni-1994-06",
+          "url": "https://archive.org/download/omni-1994-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-07-01",
+          "id": "omni-1994-07",
+          "url": "https://archive.org/download/omni-1994-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-08-01",
+          "id": "omni-1994-08",
+          "url": "https://archive.org/download/omni-1994-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-09-01",
+          "id": "omni-1994-09",
+          "url": "https://archive.org/download/omni-1994-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-10-01",
+          "id": "omni-1994-10",
+          "url": "https://archive.org/download/omni-1994-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-11-01",
+          "id": "omni-1994-11",
+          "url": "https://archive.org/download/omni-1994-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-12-01",
+          "id": "omni-1994-12",
+          "url": "https://archive.org/download/omni-1994-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-01-01",
+          "id": "omni-1995-01",
+          "url": "https://archive.org/download/omni-1995-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-02-01",
+          "id": "omni-1995-02",
+          "url": "https://archive.org/download/omni-1995-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-03-01",
+          "id": "omni-1995-03",
+          "url": "https://archive.org/download/omni-1995-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-04-01",
+          "id": "omni-1995-04",
+          "url": "https://archive.org/download/omni-1995-04/page/n0_w1000.jpg"
         }
       ]
     },

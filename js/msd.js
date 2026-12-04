@@ -344,8 +344,9 @@ const MSD_COMIC_HERO_DEFAULT_ON      = true;                             // EDIT
 const MSD_COMIC_PROXY_URL            = 'https://randymillerportfolio.com/api/comic-cover-proxy.php'; // EDITABLE: GoDaddy cached Comic Vine proxy
 const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDITABLE: Curated alphabetical Silver Age ranges JSON
 const MSD_COMIC_SF_MAG_ENABLED       = true;                             // EDITABLE: Include 1955-1980 Science Fiction magazines (Analog, Astounding, Amazing, Galaxy, If, F&SF, Fantastic, Omni, etc.)
-const MSD_COMIC_SF_MAG_JSON_URL      = './data/sf-magazines.json';       // EDITABLE: Verified 1955-1980 SF magazine cover manifest
-const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = 2;                                // EDITABLE: Per-issue weight multiplier for 1955-1980 SF magazine covers (2 = matches DC 2x tier)
+const MSD_COMIC_SF_MAG_JSON_URL      = './data/sf-magazines.json';       // EDITABLE: Verified 1955-1980 SF magazine cover manifest (Omni: full 1978-1995 run)
+const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = 2;                                // EDITABLE: Per-issue weight multiplier for SF magazine covers (2 = matches DC 2x tier)
+const MSD_COMIC_OMNI_MAX_YEAR        = 1995;                             // EDITABLE: End-year cutoff for Omni magazine covers (1995 = full print duration; lower e.g. 1985 to trim later years)
 const MSD_COMIC_AUTO_ADVANCE_SEC     = 60;                               // EDITABLE: Seconds between automatic random cover advances (60 = '1 MINUTE' toggle label)
 const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers
 const MSD_COMIC_DC_ISSUE_WEIGHT      = 2;                                // EDITABLE: Per-issue weight multiplier for DC titles (2 = every DC issue has 2x odds of every Marvel issue)
@@ -444,6 +445,9 @@ const MSD_SKYCAM_A_TITLE              = 'DOWNTOWN';                       // EDI
 const MSD_SKYCAM_B_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam B (Tulsa International Airport)
 const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // EDITABLE: WetMet UID for SkyCam B (Tulsa Intl. Airport)
 const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cell title under SkyCam B
+const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
+const MSD_TC_CAM_YT_ID                = '8-V9uEqFLwE';                    // EDITABLE: 24/7 YouTube Live video ID for Traverse City, MI
+const MSD_TC_CAM_TITLE                = 'TRAVERSE CITY';                  // EDITABLE: Cell title under Traverse City cam (e.g. 'TRAVERSE CITY' or 'TC')
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
 const MSD_SKYCAM_REFRESH_MIN          = 4.2;                              // EDITABLE: Auto-reload stream before WetMet's ~5-min player auto-pause cutoff (minutes)
@@ -1895,6 +1899,9 @@ function initMsdDashboard() {
       const amc20El   = document.getElementById('msdCellAmc20');
       const skycamAEl = document.getElementById('msdCellSkycamA');
       const skycamBEl = document.getElementById('msdCellSkycamB');
+      const tcCamEl   = document.getElementById('msdCellTcCam');
+      const tcSnowEl  = document.getElementById('msdCellTcWeather');
+      const tcFrzEl   = document.getElementById('msdCellTcFreezingRain');
       const getCamSpan = (el) => {
         if (!el) return 1;
         if (el.classList.contains('is-expanded-4x4')) return Math.min(4, COLS);
@@ -2036,6 +2043,12 @@ function initMsdDashboard() {
       if (placed.has(skycamAEl) && !placed.has(skycamBEl)) placePartnerAdjacent(skycamAEl, skycamBEl);
       if (placed.has(skycamBEl) && !placed.has(skycamAEl)) placePartnerAdjacent(skycamBEl, skycamAEl);
 
+      // If Traverse City Cam is expanded (2x2/3x3/4x4), tuck any active TC Snow / Freezing Rain popups right beside it
+      if (placed.has(tcCamEl)) {
+        if (isVisible(tcSnowEl) && !placed.has(tcSnowEl)) placePartnerAdjacent(tcCamEl, tcSnowEl);
+        if (isVisible(tcFrzEl) && !placed.has(tcFrzEl)) placePartnerAdjacent(tcCamEl, tcFrzEl);
+      }
+
       // 3b. High-Priority Side-Caption Lock for Comic Controller (#msdCellComicCtrl):
       //     Whenever Comic Cover shifts below Row 2 (e.g. under a 3x3 or twin 2x2 cameras),
       //     place #msdCellComicCtrl directly to the RIGHT or LEFT of Comic Cover BEFORE
@@ -2077,9 +2090,32 @@ function initMsdDashboard() {
         }
       }
 
+      // Traverse City 1x1 Neighbor Guarantee: keep visible 1x1 TC cells (#msdCellTcCam,
+      // #msdCellTcWeather, #msdCellTcFreezingRain) paired side-by-side or stacked as neighbors!
+      const visibleTc1x1 = [tcCamEl, tcSnowEl, tcFrzEl].filter(
+        (x) => x && isVisible(x) && !placed.has(x)
+      );
+      const tcGroupSet = new Set(visibleTc1x1.length >= 2 ? visibleTc1x1 : []);
+
       const loose1x1Placements = [];
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
+
+        if (tcGroupSet.has(el)) {
+          if (el === visibleTc1x1[0]) {
+            placeAdaptivePair(visibleTc1x1[0], 1, 1, visibleTc1x1[1], 1, 1, false);
+            placed.add(visibleTc1x1[0]);
+            placed.add(visibleTc1x1[1]);
+            // If all 3 TC cells are simultaneously active, tuck the 3rd right next to the pair
+            if (visibleTc1x1[2] && !placed.has(visibleTc1x1[2])) {
+              placePartnerAdjacent(visibleTc1x1[1], visibleTc1x1[2]);
+              if (!placed.has(visibleTc1x1[2])) {
+                placePartnerAdjacent(visibleTc1x1[0], visibleTc1x1[2]);
+              }
+            }
+          }
+          if (placed.has(el)) continue;
+        }
 
         if (el === movieEl && isVisible(amc20El) && !placed.has(amc20El)) {
           placeAdaptivePair(movieEl, 1, 1, amc20El, 1, 1, false);
@@ -2362,6 +2398,7 @@ function initMsdDashboard() {
     sfMagEnabled: MSD_COMIC_SF_MAG_ENABLED,
     sfMagJsonUrl: MSD_COMIC_SF_MAG_JSON_URL,
     sfMagIssueWeight: MSD_COMIC_SF_MAG_ISSUE_WEIGHT,
+    omniMaxYear: MSD_COMIC_OMNI_MAX_YEAR,
     autoAdvanceMs: MSD_COMIC_AUTO_ADVANCE_SEC * 1000,
     noDupHistorySize: MSD_COMIC_NO_DUP_HISTORY_SIZE,
     dcIssueWeight: MSD_COMIC_DC_ISSUE_WEIGHT,
@@ -2650,10 +2687,84 @@ function initMsdDashboard() {
     refreshStaggerMs: 12000
   });
 
-  // Independent single-click cycle for all 3 live camera cells:
+  // Module 9c-cam: Dedicated Traverse City Live Cam (YouTube 24/7 stream — TIA-style 1x1/2x2/3x3/4x4 + sleep/wake)
+  const mountYoutubeSkycamCell = ({ enabled, cellId, frameId, titleId, youtubeId, titleText }) => {
+    const cellEl   = document.getElementById(cellId);
+    const moduleEl = cellEl?.querySelector('.msd-module');
+    const frameEl  = document.getElementById(frameId);
+    const titleEl  = document.getElementById(titleId);
+    if (!enabled || !youtubeId) {
+      if (cellEl) cellEl.style.display = 'none';
+      return;
+    }
+    if (titleEl && titleText) {
+      titleEl.textContent = titleText;
+      titleEl.style.cursor = 'pointer';
+      titleEl.title = `Click to refresh ${titleText} live stream`;
+    }
+    if (!frameEl) return;
+
+    const reloadStream = () => {
+      if (camsSleeping) return;
+      moduleEl?.classList.remove('is-cam-sleeping');
+      frameEl.classList.remove('is-loaded');
+      const originParam =
+        typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : '';
+      frameEl.src =
+        `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}` +
+        `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1${originParam}`;
+    };
+
+    const sleepStream = () => {
+      frameEl.classList.remove('is-loaded');
+      frameEl.src = 'about:blank';
+      moduleEl?.classList.add('is-cam-sleeping');
+    };
+
+    camPowerHooks.push({ sleep: sleepStream, wake: reloadStream });
+
+    frameEl.addEventListener('load', () => {
+      if (!camsSleeping && frameEl.src && !frameEl.src.startsWith('about:blank')) {
+        requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+      }
+    });
+
+    if (document.visibilityState === 'visible') {
+      reloadStream();
+    } else {
+      sleepStream();
+    }
+
+    window.addEventListener('online', () => {
+      if (!camsSleeping && document.visibilityState === 'visible') {
+        reloadStream();
+      }
+    });
+
+    if (titleEl) {
+      titleEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wakeAllCameras();
+        reloadStream();
+      });
+    }
+  };
+
+  mountYoutubeSkycamCell({
+    enabled: MSD_TC_CAM_ENABLED,
+    cellId: 'msdCellTcCam',
+    frameId: 'msdTcCamFrame',
+    titleId: 'msdTcCamTitle',
+    youtubeId: MSD_TC_CAM_YT_ID,
+    titleText: MSD_TC_CAM_TITLE
+  });
+
+  // Independent single-click cycle for all 4 live camera cells:
   //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1 (if 2+ min elapsed in 2x2/3x3, click returns directly to 1x1)
   //   Mobile  (<  1024px): 1x1 -> 2x2 -> 1x1 (2x2 max on mobile; no 3x3 or 4x4)
-  const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellNature'];
+  const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature'];
   const camExpandedEnteredAt = new Map();
   const setCameraExpandMode = (cellId, mode) => {
     const target = document.getElementById(cellId);

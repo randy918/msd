@@ -348,6 +348,7 @@ export function initComicCoverModule(config = {}) {
     sfMagEnabled = true,
     sfMagJsonUrl = DEFAULT_SF_MAG_JSON_URL,
     sfMagIssueWeight = 2,
+    omniMaxYear = 1995,
     autoAdvanceMs = 45000,
     noDupHistorySize = 30,
     dcIssueWeight = 2,
@@ -1895,7 +1896,20 @@ export function initComicCoverModule(config = {}) {
       }
       const [comicRes, sfRes] = await Promise.allSettled(fetches);
       const comicSeries = comicRes.status === 'fulfilled' && Array.isArray(comicRes.value?.series) ? comicRes.value.series : [];
-      const sfSeries    = sfRes?.status === 'fulfilled' && Array.isArray(sfRes.value?.series) ? sfRes.value.series : [];
+      const rawSfSeries = sfRes?.status === 'fulfilled' && Array.isArray(sfRes.value?.series) ? sfRes.value.series : [];
+      const maxOmniYr   = Number(omniMaxYear) || 1995;
+      const sfSeries    = rawSfSeries
+        .map((s) => {
+          if (String(s?.title || '').trim().toLowerCase() === 'omni' && Array.isArray(s.issues)) {
+            const trimmed = s.issues.filter((it) => {
+              const yr = parseInt(String(it?.date || '').slice(0, 4), 10);
+              return Number.isNaN(yr) || yr <= maxOmniYr;
+            });
+            return { ...s, issues: trimmed, endIssue: trimmed.length };
+          }
+          return s;
+        })
+        .filter((s) => !s.isSfMagazine || (Array.isArray(s.issues) && s.issues.length > 0));
       curatedSeries = sortSeriesAlphabetically([...comicSeries, ...sfSeries]);
       console.log(
         `📚 MSD Cover Pool (${comicSeries.length} Comic series + ${sfSeries.length} Sci-Fi Magazine series [1955–1980], alphabetical)`
