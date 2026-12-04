@@ -25,7 +25,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '17b';
+const VERSION_NUMBER = '17c';
 const VERSION_DATE   = '2026-12-03';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2902,6 +2902,7 @@ function initMsdDashboard() {
     const timerDotEl   = document.getElementById('msdNatureTimerDot');
     const zoomInBtn    = document.getElementById('msdNatureZoomIn');
     const zoomOutBtn   = document.getElementById('msdNatureZoomOut');
+    const resetZoomBtn = document.getElementById('msdNatureResetBtn');
 
     if (!MSD_NATURE_CAM_ENABLED) {
       if (cellEl) cellEl.style.display = 'none';
@@ -3155,6 +3156,7 @@ function initMsdDashboard() {
       }
       if (zoomOutBtn) zoomOutBtn.disabled = natureZoomStep <= 0;
       if (zoomInBtn) zoomInBtn.disabled = natureZoomStep >= MSD_NATURE_ZOOM_MAX_STEPS;
+      if (resetZoomBtn) resetZoomBtn.disabled = natureZoomStep <= 0;
       renderCurrentCamTitle();
     };
 
@@ -3543,6 +3545,13 @@ function initMsdDashboard() {
           applyNatureZoomAndPan();
           persistCurrentCamMagPan();
         }
+      });
+    }
+    if (resetZoomBtn) {
+      resetZoomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wakeAllCameras();
+        resetNatureZoom();
       });
     }
     if (moduleEl) {

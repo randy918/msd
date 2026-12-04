@@ -51,5 +51,7 @@
   { "ch": 50, "id": "dfVK7ld38Ys", "title": "SHIBUYA", "fullTitle": "SHIBUYA, TOKYO", "tz": "Asia/Tokyo" },
   { "ch": 51, "id": "DjdUEyjx8GM", "title": "SHINJUKU", "fullTitle": "SHINJUKU, TOKYO", "tz": "Asia/Tokyo" },
   { "ch": 52, "id": "rQ3VvxadJeo", "title": "SINGAPORE", "fullTitle": "DOWNTOWN SINGAPORE", "tz": "Asia/Singapore", "weight": 2 },
-  { "ch": 53, "id": "72CIdk2b3RU", "title": "DUBAI", "fullTitle": "DUBAI ISLANDS, UAE", "tz": "Asia/Dubai", "weight": 2 }
+  { "ch": 53, "id": "72CIdk2b3RU", "title": "DUBAI", "fullTitle": "DUBAI ISLANDS, UAE", "tz": "Asia/Dubai", "weight": 2 },
+  { "ch": 54, "id": "ZvYvZLfPatQ", "title": "FREMONT ST", "fullTitle": "FREMONT STREET, LAS VEGAS", "tz": "America/Los_Angeles", "weight": 8 },
+  { "ch": 55, "id": "TKFGGr8UpaU", "title": "VEGAS NEON", "fullTitle": "STRIP NEON, LAS VEGAS", "tz": "America/Los_Angeles", "weight": 8 }
 ]
