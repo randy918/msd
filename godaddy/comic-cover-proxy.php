@@ -1,8 +1,8 @@
 <?php
 // =============================================================================
-// 🦸 COMIC-COVER-PROXY.PHP - GoDaddy Cached Comic Vine Cover Proxy for MSD
-// Version: 1.0
-// Last Updated: 2026-11-23 07:58 pm CST
+// 🦸 COMIC-COVER-PROXY.PHP - GoDaddy Cached Comic & SF Magazine Cover Proxy
+// Version: 1.6
+// Last Updated: 2026-12-04 05:25 pm CST
 //
 // Purpose:
 //   Resolves Silver Age DC & Marvel comic covers from the Comic Vine API with
@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-const PROXY_VERSION      = '1.5';
+const PROXY_VERSION      = '1.6';
 const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
 const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
 const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
@@ -140,7 +140,7 @@ if (isset($_GET['customImage'])) {
 // CORS-safe Image Proxy for copying Comic Vine covers & live YouTube World frames straight to clipboard
 if (isset($_GET['imageProxy'])) {
     $imgUrl = trim((string)$_GET['imageProxy']);
-    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com|nocookie\.net|ytimg\.com)/#i', $imgUrl)) {
+    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com|nocookie\.net|ytimg\.com|archive\.org|wikimedia\.org)/#i', $imgUrl)) {
         http_response_code(400);
         exit('Invalid image host');
     }

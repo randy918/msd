@@ -7,6 +7,7 @@
 
 const DEFAULT_PROXY_URL      = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
 const DEFAULT_JSON_URL       = './data/comic-covers.json';
+const DEFAULT_SF_MAG_JSON_URL = './data/sf-magazines.json';
 const DEFAULT_DC_COVER_IMG   = './img/d-default-comic-dc.jpg';
 const DEFAULT_MARVEL_COVER_IMG = './img/d-default-comic-marvel.jpg';
 
@@ -59,15 +60,17 @@ function getTodayKey() {
 
 /**
  * Build a weighted per-issue bucket table where:
- *   - Regular non-DC issue = 1x
- *   - Regular DC issue     = dcIssueWeight (2x)
+ *   - Regular non-DC issue  = 1x
+ *   - Regular DC issue      = dcIssueWeight (2x)
+ *   - 1955-1980 SF Magazine = sfMagIssueWeight (2x)
  *   - Any whitelisted cover = superseding whitelistIssueWeight (4x, replacing 1x/2x)
  */
-function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4) {
+function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 2) {
   if (!Array.isArray(seriesList) || seriesList.length === 0) {
     return { buckets: [], bonusEntries: [], totalWeight: 0 };
   }
   const dcWeight = Math.max(0.1, Number(dcIssueWeight) || 1);
+  const sfWeight = Math.max(0.1, Number(sfMagIssueWeight) || 2);
   const wlWeight = Math.max(1, Number(whitelistIssueWeight) || 4);
   let totalWeight = 0;
 
@@ -76,8 +79,10 @@ function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = n
     const start = Math.max(1, Number(s.startIssue) || 1);
     const end   = Math.max(start, Number(s.endIssue) || start);
     const count = end - start + 1;
-    const isDc  = String(s.publisher || '').trim().toUpperCase() === 'DC';
-    const perIssueWeight = isDc ? dcWeight : 1;
+    const pubUpper = String(s.publisher || '').trim().toUpperCase();
+    const isSf  = Boolean(s.isSfMagazine) || pubUpper === 'SCI-FI';
+    const isDc  = pubUpper === 'DC';
+    const perIssueWeight = isSf ? sfWeight : (isDc ? dcWeight : 1);
     const bucketWeight = count * perIssueWeight;
     const bucket = {
       series: s,
@@ -161,8 +166,8 @@ function drawFromWeightedPool(pool, ticketFloat) {
 /**
  * Pick a deterministic (series, issueNumber) from the weighted per-issue pool for a given seed.
  */
-function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4) {
-  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight);
+function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 2) {
+  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight, sfMagIssueWeight);
   if (pool.totalWeight <= 0) return null;
   const hash = hashString(`${getTodayKey()}::${seedOffset}`);
   const fraction = hash / 4294967296; // [0, 1)
@@ -340,6 +345,9 @@ export function initComicCoverModule(config = {}) {
     defaultVisible = true,
     proxyUrl = DEFAULT_PROXY_URL,
     jsonUrl = DEFAULT_JSON_URL,
+    sfMagEnabled = true,
+    sfMagJsonUrl = DEFAULT_SF_MAG_JSON_URL,
+    sfMagIssueWeight = 2,
     autoAdvanceMs = 45000,
     noDupHistorySize = 30,
     dcIssueWeight = 2,
@@ -396,6 +404,25 @@ export function initComicCoverModule(config = {}) {
   let filterMode = 'all'; // 'all' | 'liked' | 'loved'
   let isRateLimited = false;
   let rateLimitCooldownUntil = 0;
+  const customCoverSlugs = new Set();
+
+  function makeCustomSlugClient(title, issueNumber) {
+    return `${String(title || '').trim()}_${String(issueNumber || '').trim()}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+
+  function buildCoverDisplayLabel(liveData, fallbackSeries = null) {
+    const datePart = formatCoverDate(liveData?.coverDate);
+    const isSf = Boolean(liveData?.isSfMagazine || fallbackSeries?.isSfMagazine);
+    if (isSf) {
+      return datePart ? `${liveData.title}\n${datePart}` : String(liveData.title || '');
+    }
+    return datePart
+      ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
+      : `${liveData.title} #${liveData.issueNumber}`;
+  }
 
   function setCacheWarningLight(active) {
     isRateLimited = Boolean(active);
@@ -741,6 +768,32 @@ export function initComicCoverModule(config = {}) {
   }
 
   async function fetchIssueFromProxy(series, issueNumber, { allowFallback = false } = {}) {
+    // 1955–1980 SF Magazines resolve instantaneously from their verified static manifest (0 Comic Vine API calls!)
+    if (series?.isSfMagazine && Array.isArray(series.issues) && series.issues.length > 0) {
+      const idx = Math.max(0, Math.min(series.issues.length - 1, (parseInt(String(issueNumber), 10) || 1) - 1));
+      const item = series.issues[idx];
+      if (item && item.url) {
+        const slug = makeCustomSlugClient(series.title, String(idx + 1));
+        const hasCustom = proxyUrl && customCoverSlugs.has(slug);
+        const resolvedUrl = hasCustom
+          ? `${proxyUrl}?customImage=${encodeURIComponent(slug)}`
+          : item.url;
+        return {
+          ok: true,
+          cached: true,
+          isSfMagazine: true,
+          remastered: Boolean(hasCustom),
+          title: series.title,
+          issueNumber: String(idx + 1),
+          coverDate: item.date || '',
+          imageUrl: resolvedUrl,
+          publisher: series.publisher || 'Sci-Fi',
+          isPlaceholder: false
+        };
+      }
+      return null;
+    }
+
     if (!proxyUrl) return null;
     try {
       const qs = new URLSearchParams({
@@ -845,16 +898,26 @@ export function initComicCoverModule(config = {}) {
     if (seriesPrevBtn) {
       const canPrev = Boolean(parsed && parsed.num > parsed.start);
       seriesPrevBtn.disabled = !canPrev;
-      seriesPrevBtn.title = canPrev
-        ? `${parsed.series.title} #${parsed.prefix}${parsed.num - 1}`
-        : 'At start of series range';
+      if (canPrev) {
+        const prevDate = parsed.series.isSfMagazine && parsed.series.issues?.[parsed.num - 2]?.date;
+        seriesPrevBtn.title = prevDate
+          ? `${parsed.series.title} · ${formatCoverDate(prevDate)}`
+          : `${parsed.series.title} #${parsed.prefix}${parsed.num - 1}`;
+      } else {
+        seriesPrevBtn.title = 'At start of series range';
+      }
     }
     if (seriesNextBtn) {
       const canNext = Boolean(parsed && parsed.num < parsed.end);
       seriesNextBtn.disabled = !canNext;
-      seriesNextBtn.title = canNext
-        ? `${parsed.series.title} #${parsed.prefix}${parsed.num + 1}`
-        : 'At end of series range';
+      if (canNext) {
+        const nextDate = parsed.series.isSfMagazine && parsed.series.issues?.[parsed.num]?.date;
+        seriesNextBtn.title = nextDate
+          ? `${parsed.series.title} · ${formatCoverDate(nextDate)}`
+          : `${parsed.series.title} #${parsed.prefix}${parsed.num + 1}`;
+      } else {
+        seriesNextBtn.title = 'At end of series range';
+      }
     }
     if (copyBtn) {
       copyBtn.disabled = !isHeroVisible || !current || !current.imageUrl;
@@ -888,11 +951,21 @@ export function initComicCoverModule(config = {}) {
     if (!proxyUrl) return;
     try {
       const t = Date.now();
-      const [bbRes, wlRes, superRes] = await Promise.all([
+      const [bbRes, wlRes, superRes, customRes] = await Promise.all([
         fetch(`${proxyUrl}?blackball=list&_t=${t}`, { cache: 'no-store' }),
         fetch(`${proxyUrl}?whitelist=list&_t=${t}`, { cache: 'no-store' }),
-        fetch(`${proxyUrl}?superWhitelist=list&_t=${t}`, { cache: 'no-store' })
+        fetch(`${proxyUrl}?superWhitelist=list&_t=${t}`, { cache: 'no-store' }),
+        fetch(`${proxyUrl}?customCover=list&_t=${t}`, { cache: 'no-store' })
       ]);
+      if (customRes.ok) {
+        const cData = await customRes.json();
+        if (cData && cData.ok && Array.isArray(cData.customCovers)) {
+          customCoverSlugs.clear();
+          cData.customCovers.forEach((c) => {
+            if (c && c.slug) customCoverSlugs.add(String(c.slug));
+          });
+        }
+      }
       if (bbRes.ok) {
         const data = await bbRes.json();
         if (data && data.ok && Array.isArray(data.blackball)) {
@@ -976,7 +1049,7 @@ export function initComicCoverModule(config = {}) {
   }
 
   function pickRandomIssue() {
-    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight);
+    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, sfMagIssueWeight);
     if (pool.totalWeight <= 0) return null;
     const recentSet = new Set(recentKeys.slice(-noDupHistorySize));
 
@@ -1135,7 +1208,7 @@ export function initComicCoverModule(config = {}) {
           if (random || attempt > 0) {
             pick = pickRandomIssue();
           } else {
-            const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight);
+            const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, sfMagIssueWeight);
             if (seeded) {
               const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
               if (!blackballSet.has(k) && !recentKeys.includes(k)) {
@@ -1160,10 +1233,7 @@ export function initComicCoverModule(config = {}) {
       let entryKey = '';
 
       if (liveData) {
-        const datePart = formatCoverDate(liveData.coverDate);
-        label = datePart
-          ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
-          : `${liveData.title} #${liveData.issueNumber}`;
+        label = buildCoverDisplayLabel(liveData, chosen?.series);
         imageUrl = liveData.isPlaceholder
           ? getPublisherFillerUrl(liveData.cacheFallback ? liveData.publisher : (chosen?.series?.publisher || liveData.publisher))
           : liveData.imageUrl;
@@ -1261,10 +1331,7 @@ export function initComicCoverModule(config = {}) {
 
       if (!liveData) return;
 
-      const datePart = formatCoverDate(liveData.coverDate);
-      const label = datePart
-        ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
-        : `${liveData.title} #${liveData.issueNumber}`;
+      const label = buildCoverDisplayLabel(liveData, parsed.series);
       let stepImageUrl = liveData.isPlaceholder
         ? getPublisherFillerUrl(parsed.series.publisher || liveData.publisher)
         : liveData.imageUrl;
@@ -1818,16 +1885,23 @@ export function initComicCoverModule(config = {}) {
     await syncServerLists();
 
     try {
-      const res = await fetch(`${jsonUrl}?_t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        const json = await res.json();
-        curatedSeries = sortSeriesAlphabetically(json?.series || []);
-        console.log(
-          `📚 MSD Comic List v${json?.meta?.version || '1.0'} (${curatedSeries.length} Silver Age series, alphabetical)`
+      const fetches = [
+        fetch(`${jsonUrl}?_t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
+      ];
+      if (sfMagEnabled && sfMagJsonUrl) {
+        fetches.push(
+          fetch(`${sfMagJsonUrl}?_t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
         );
       }
+      const [comicRes, sfRes] = await Promise.allSettled(fetches);
+      const comicSeries = comicRes.status === 'fulfilled' && Array.isArray(comicRes.value?.series) ? comicRes.value.series : [];
+      const sfSeries    = sfRes?.status === 'fulfilled' && Array.isArray(sfRes.value?.series) ? sfRes.value.series : [];
+      curatedSeries = sortSeriesAlphabetically([...comicSeries, ...sfSeries]);
+      console.log(
+        `📚 MSD Cover Pool (${comicSeries.length} Comic series + ${sfSeries.length} Sci-Fi Magazine series [1955–1980], alphabetical)`
+      );
     } catch (err) {
-      console.warn('📚 Could not load comic-covers.json:', err);
+      console.warn('📚 Could not load cover catalogs:', err);
     }
 
     if (curatedSeries.length === 0) {
@@ -1951,6 +2025,7 @@ export function initComicCoverModule(config = {}) {
         throw new Error(json?.error || `HTTP ${res.status}`);
       }
       const newUrl = json.imageUrl;
+      if (info.slug) customCoverSlugs.add(info.slug);
       info.current.imageUrl = newUrl;
       if (whitelistMap.has(info.current.key)) {
         whitelistMap.set(info.current.key, { ...whitelistMap.get(info.current.key), imageUrl: newUrl });
@@ -1978,6 +2053,7 @@ export function initComicCoverModule(config = {}) {
       const res = await fetch(`${proxyUrl}?${qs.toString()}`);
       const json = await res.json();
       if (!res.ok || !json?.ok) throw new Error(json?.error || `HTTP ${res.status}`);
+      if (info.slug) customCoverSlugs.delete(info.slug);
 
       // Re-fetch original Comic Vine URL from GoDaddy cache (0 API calls)
       const parsed = parseSeriesAndIssue(info.current.key);
