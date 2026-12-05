@@ -26,7 +26,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19d';
+const VERSION_NUMBER = '19e';
 const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -259,6 +259,7 @@ const MOBILE_TIME_CLOCK_HOUR_INSET   = '2.5vw';                          // EDIT
 
 // 7. Module #4: Tulsa Temperature Odometer Cell ("°66°" Visual Centering at ~80% Height) (JCV)
 const MSD_TULSA_REFRESH_MIN          = 1;                                // EDITABLE: Auto-refresh interval for live Tulsa temp, moon & weather advisories (minutes; GoDaddy proxy caches upstream so 1-min polling is free)
+const MSD_TULSA_WX_LOCK_TOP_RIGHT    = true;                             // EDITABLE: true = keep Tulsa Temp at r1:c4 with Doppler/Tulsa popups tucked directly under it at r2:c4+; false = snap back to loose flow
 const MSD_TEMP_FONT_STYLE            = 'bold';                           // EDITABLE: Very bold temperature font ('bold' = FiraSans-Black)
 const MSD_TEMP_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature color
 const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
@@ -2043,6 +2044,56 @@ function initMsdDashboard() {
         return 1;
       };
 
+      // Pre-evaluate active Tulsa Weather cells (Doppler FIRST so it claims r2:c4 directly under Tulsa Temp r1:c4!)
+      const tulsaBannerCells = cells.filter(
+        (el) =>
+          !placed.has(el) &&
+          isVisible(el) &&
+          el.classList.contains('msd-cell-weather-banner') &&
+          el.dataset.assocGroup === 'tulsaWeather'
+      );
+      const windBannerCells = tulsaBannerCells.filter((el) => el.dataset.isWindBanner === '1');
+      const otherTulsaBanners = tulsaBannerCells.filter((el) => el.dataset.isWindBanner !== '1');
+      const visibleWindGroup = [
+        ...(isVisible(windEl) && !placed.has(windEl) ? [windEl] : []),
+        ...windBannerCells
+      ];
+      const extraTulsaWx = [dopplerEl, tulsaSnowEl, ...otherTulsaBanners].filter(
+        (el) => el && isVisible(el) && !placed.has(el)
+      );
+      const tulsaWxCoords = [];
+
+      // 1b. When MSD_TULSA_WX_LOCK_TOP_RIGHT is enabled and Doppler / Tulsa popups are active on a calm-wind day,
+      //     lock Row 1 [VERSION | DATE | TIME | TULSA TEMP (r1:c4)] + DOPPLER directly underneath at r2:c4
+      //     BEFORE expanded cameras & Comic Cover claim Row 2 Col 4!
+      if (
+        MSD_TULSA_WX_LOCK_TOP_RIGHT &&
+        COLS === 4 &&
+        visibleWindGroup.length === 0 &&
+        extraTulsaWx.length > 0 &&
+        isVisible(tempEl)
+      ) {
+        if (isVisible(dateEl) && isVisible(timeEl)) {
+          placeAdaptivePair(dateEl, 1, 1, timeEl, 1, 1, false);
+          placed.add(dateEl);
+          placed.add(timeEl);
+        }
+        const tPos = isFree(1, 4, 1, 1) ? { r: 1, c: 4 } : findFirstFit(1, 1, 1);
+        placeCell(tempEl, tPos.r, tPos.c, 1, 1);
+        placed.add(tempEl);
+        tulsaWxCoords.push(tPos);
+
+        const primaryPopup = extraTulsaWx.shift();
+        if (primaryPopup && isFree(tPos.r + 1, tPos.c, 1, 1)) {
+          const dPos = { r: tPos.r + 1, c: tPos.c };
+          placeCell(primaryPopup, dPos.r, dPos.c, 1, 1);
+          placed.add(primaryPopup);
+          tulsaWxCoords.push(dPos);
+        } else if (primaryPopup) {
+          extraTulsaWx.unshift(primaryPopup);
+        }
+      }
+
       // Count remaining 1x1 cells (excluding VERSION, Comic Cover, and expanded cameras) so we
       // never leave an empty or 1-cell-only row (3-blank horizontal gap) above expanded cameras.
       const expandedCams = cells
@@ -2057,6 +2108,12 @@ function initMsdDashboard() {
       const expandedCamSet = new Set(expandedCams);
       const count2x2Cams = expandedCams.filter((c) => getCamSpan(c) === 2).length;
       const hasLargeCam = expandedCams.some((c) => getCamSpan(c) >= 3);
+      const single2x2WithTopRightTulsa =
+        tulsaWxCoords.some((p) => p.r === 2 && p.c === 4) &&
+        expandedCams.length === 1 &&
+        getCamSpan(expandedCams[0]) === 2 &&
+        isVisible(comicEl) &&
+        isComic2x4;
       const willPairCoversBelowCams =
         COLS === 4 &&
         isVisible(comicEl) &&
@@ -2065,6 +2122,7 @@ function initMsdDashboard() {
         isPaperback2x4 &&
         count2x2Cams % 2 === 0 &&
         (hasLargeCam || count2x2Cams >= 2);
+      const alreadyPlaced1x1Count = placed.size;
       const count1x1Other = cells
         .filter(
           (el) =>
@@ -2082,7 +2140,7 @@ function initMsdDashboard() {
             sum + (el === paperbackEl || (el === comicEl && isComic1x2) ? 2 : 1),
           0
         );
-      const fullTopRows = Math.floor(((isVisible(versionEl) ? 1 : 0) + count1x1Other) / COLS);
+      const fullTopRows = Math.floor((alreadyPlaced1x1Count + count1x1Other) / COLS);
       const maxCompactStartRow = Math.max(2, fullTopRows + 1);
 
       // Upward-growth anchor placement for expanded 2x2 / 3x3 cameras:
@@ -2094,12 +2152,16 @@ function initMsdDashboard() {
         const baseRow = parseInt(el.dataset.baseRow || '5', 10) || 5;
         const baseCol = parseInt(el.dataset.baseCol || '1', 10) || 1;
         const rawIdealRow = Math.max(1, baseRow - (span - 1));
-        const idealRow = Math.min(rawIdealRow, maxCompactStartRow);
+        const idealRow = single2x2WithTopRightTulsa
+          ? Math.max(3, Math.min(rawIdealRow, maxCompactStartRow))
+          : Math.min(rawIdealRow, maxCompactStartRow);
         const idealCol = Math.max(1, Math.min(COLS - span + 1, baseCol));
 
         let colOrder = [];
         if (span === 2 && COLS === 4) {
-          colOrder = baseCol <= 2 ? [1, 3, 2] : [3, 1, 2];
+          colOrder = single2x2WithTopRightTulsa
+            ? [3, 1, 2]
+            : (baseCol <= 2 ? [1, 3, 2] : [3, 1, 2]);
         } else {
           for (let c = 1; c <= COLS - span + 1; c++) colOrder.push(c);
           colOrder.sort((a, b) => Math.abs(a - idealCol) - Math.abs(b - idealCol));
@@ -2436,28 +2498,10 @@ function initMsdDashboard() {
 
       // 3e. Connected Tulsa Weather Single-Cell Polyomino Cluster & Date+Time Pair:
       //     - Categorically associates all Tulsa weather cells (#msdCellTemp, #msdCellWind,
-      //       #msdCellTulsaSnow, #msdCellDoppler, and Tulsa .msd-cell-weather-banner popups),
+      //       #msdCellDoppler, #msdCellTulsaSnow, and Tulsa .msd-cell-weather-banner popups),
       //       excluding Date & Time.
       //     - Grows odd 1x1 connected patterns (vertical ribbons, L-corners, doglegs) off
       //       Row 1 strictly into top-backed slots so zero trapped gaps ever form!
-      const tulsaBannerCells = cells.filter(
-        (el) =>
-          !placed.has(el) &&
-          isVisible(el) &&
-          el.classList.contains('msd-cell-weather-banner') &&
-          el.dataset.assocGroup === 'tulsaWeather'
-      );
-      const windBannerCells = tulsaBannerCells.filter((el) => el.dataset.isWindBanner === '1');
-      const otherTulsaBanners = tulsaBannerCells.filter((el) => el.dataset.isWindBanner !== '1');
-      const visibleWindGroup = [
-        ...(isVisible(windEl) && !placed.has(windEl) ? [windEl] : []),
-        ...windBannerCells
-      ];
-      const extraTulsaWx = [tulsaSnowEl, dopplerEl, ...otherTulsaBanners].filter(
-        (el) => el && isVisible(el) && !placed.has(el)
-      );
-
-      const tulsaWxCoords = [];
       const placeDateAndTimePair = () => {
         const dVis = isVisible(dateEl) && !placed.has(dateEl);
         const tVis = isVisible(timeEl) && !placed.has(timeEl);
@@ -2476,7 +2520,23 @@ function initMsdDashboard() {
         }
       };
 
-      if (visibleWindGroup.length > 0) {
+      if (!MSD_TULSA_WX_LOCK_TOP_RIGHT) {
+        // Snap-back escape hatch: only place Row 1 naturally, let Doppler/banners flow loosely
+        if (visibleWindGroup.length > 0) {
+          for (const wCell of visibleWindGroup) {
+            const wp = findFirstFit(1, 1, 1);
+            placeCell(wCell, wp.r, wp.c, 1, 1);
+            placed.add(wCell);
+          }
+        }
+        placeDateAndTimePair();
+        if (isVisible(tempEl) && !placed.has(tempEl)) {
+          const tempPos = findFirstFit(1, 1, 1);
+          placeCell(tempEl, tempPos.r, tempPos.c, 1, 1);
+          placed.add(tempEl);
+        }
+        extraTulsaWx.length = 0;
+      } else if (visibleWindGroup.length > 0) {
         // Rule #9: Wind + Wind banners sit immediately after VERSION (Row 1, Col 2+),
         // joined directly by Tulsa Temp so the entire Tulsa Weather cluster connects!
         for (const wCell of visibleWindGroup) {
