@@ -39,7 +39,7 @@
   { "ch": 38, "id": "nviU2HYj-Jc", "title": "RIALTO", "fullTitle": "RIALTO BRIDGE, VENICE", "tz": "Europe/Rome" },
   { "ch": 39, "id": "7-XBRpKSv4Q", "title": "ST. MARK'S", "fullTitle": "ST. MARK'S, VENICE", "tz": "Europe/Rome" },
   { "ch": 40, "id": "r8N6IsoIkTk", "title": "GRAND CANAL", "fullTitle": "GRAND CANAL, VENICE", "tz": "Europe/Rome", "weight": 2 },
-  { "ch": 41, "id": "YDCeNHGaids", "title": "BARCELONA", "fullTitle": "BARCELONA, SPAIN", "tz": "Europe/Madrid" },
+  { "ch": 41, "id": "YDCeNHGaids", "title": "BARCELONA", "fullTitle": "BARCELONA, SPAIN", "tz": "Europe/Madrid", "enabled": false },
   { "ch": 42, "id": "tKIgNtEgLN0", "title": "LISBON", "fullTitle": "LISBON, PORTUGAL", "tz": "Europe/Lisbon", "enabled": false },
   { "ch": 43, "id": "VAS9A0LRGHA", "title": "MUNICH", "fullTitle": "MARIENPLATZ, MUNICH", "tz": "Europe/Berlin" },
   { "ch": 44, "id": "QIt1FaDMnQc", "title": "LUCERNE", "fullTitle": "LAKE LUCERNE, SWITZERLAND", "tz": "Europe/Zurich", "weight": 2 },
