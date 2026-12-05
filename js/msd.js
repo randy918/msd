@@ -26,7 +26,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19c';
+const VERSION_NUMBER = '19d';
 const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -1364,6 +1364,7 @@ function applyFixedWeatherBackground() {
 }
 
 const MSD_ASSOCIATED_CELL_GROUPS = {
+  datetime:  ['msdCellDate', 'msdCellTime'],
   comic:     ['msdCellComic', 'msdCellComicCtrl'],
   paperback: ['msdCellPaperback', 'msdCellPaperbackCtrl'],
   world:     ['msdCellNature', 'msdCellNatureCtrl'],
