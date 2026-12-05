@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-12-04 06:05 pm CST",
+    "lastUpdated": "2026-12-04 08:29 PM CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -40,6 +40,13 @@
       "startYear": 1938,
       "startIssue": 316,
       "endIssue": 449
+    },
+    {
+      "title": "Alien Worlds",
+      "publisher": "Pacific",
+      "startYear": 1982,
+      "startIssue": 1,
+      "endIssue": 9
     },
     {
       "title": "Amazing Spider-Man",
@@ -82,6 +89,13 @@
       "startYear": 1955,
       "startIssue": 28,
       "endIssue": 110
+    },
+    {
+      "title": "Cheval Noir",
+      "publisher": "Dark Horse",
+      "startYear": 1989,
+      "startIssue": 1,
+      "endIssue": 50
     },
     {
       "title": "Comix International",
@@ -145,6 +159,13 @@
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 13
+    },
+    {
+      "title": "Echo of Futurepast",
+      "publisher": "Continuity",
+      "startYear": 1984,
+      "startIssue": 1,
+      "endIssue": 9
     },
     {
       "title": "Eerie",
@@ -222,6 +243,13 @@
       "startYear": 1979,
       "startIssue": 1,
       "endIssue": 9
+    },
+    {
+      "title": "Imagine",
+      "publisher": "Star Reach",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 6
     },
     {
       "title": "Incredible Hulk",
@@ -372,6 +400,13 @@
       "endIssue": 80
     },
     {
+      "title": "Star*Reach",
+      "publisher": "Star Reach",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 18
+    },
+    {
       "title": "Superboy",
       "publisher": "DC",
       "startYear": 1949,
@@ -512,6 +547,13 @@
       "endIssue": 200
     },
     {
+      "title": "Twisted Tales",
+      "publisher": "Pacific",
+      "startYear": 1982,
+      "startIssue": 1,
+      "endIssue": 10
+    },
+    {
       "title": "Unknown Worlds of Science Fiction",
       "publisher": "Marvel",
       "startYear": 1975,
@@ -531,6 +573,13 @@
       "startYear": 1969,
       "startIssue": 1,
       "endIssue": 112
+    },
+    {
+      "title": "witzend",
+      "publisher": "Wallace Wood",
+      "startYear": 1966,
+      "startIssue": 1,
+      "endIssue": 13
     },
     {
       "title": "Wonder Woman",

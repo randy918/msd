@@ -433,7 +433,8 @@ export function initComicCoverModule(config = {}) {
     const datePart = formatCoverDate(liveData?.coverDate);
     const isSf = Boolean(liveData?.isSfMagazine || fallbackSeries?.isSfMagazine);
     if (isSf) {
-      return datePart ? `${liveData.title}\n${datePart}` : String(liveData.title || '');
+      const tag = liveData?.issueTag ? ` ${liveData.issueTag}` : '';
+      return datePart ? `${liveData.title}${tag}\n${datePart}` : `${liveData.title || ''}${tag}`.trim();
     }
     return datePart
       ? `${liveData.title} #${liveData.issueNumber}\n${datePart}`
@@ -801,6 +802,7 @@ export function initComicCoverModule(config = {}) {
           remastered: Boolean(hasCustom),
           title: series.title,
           issueNumber: String(idx + 1),
+          issueTag: item.issueTag || '',
           coverDate: item.date || '',
           imageUrl: resolvedUrl,
           publisher: series.publisher || 'Sci-Fi',

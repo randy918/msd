@@ -1,10 +1,10 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-12-04 05:42 PM",
-    "era": "1955-1980 (Omni: 1978-1995)",
-    "totalSeries": 17,
-    "totalCovers": 802,
+    "lastUpdated": "2026-12-04 08:29 PM",
+    "era": "1955-1980 SF Magazines + Complete Omni, Heavy Metal & Métal Hurlant",
+    "totalSeries": 20,
+    "totalCovers": 1341,
     "description": "Curated 1955-1980 Science Fiction magazine covers (Analog, Astounding, Amazing Stories, Galaxy, Worlds of If, F&SF, Fantastic, Omni, etc.) verified from open-access archives."
   },
   "series": [
@@ -2009,6 +2009,1891 @@
       ]
     },
     {
+      "title": "Heavy Metal",
+      "publisher": "Heavy Metal",
+      "isSfMagazine": true,
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 320,
+      "issues": [
+        {
+          "date": "1977-04-01",
+          "id": "cv_19498_116620",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/2144777-001.jpg"
+        },
+        {
+          "date": "1977-05-01",
+          "id": "cv_19498_133833",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/2147118-2.jpg"
+        },
+        {
+          "date": "1977-06-01",
+          "id": "cv_19498_133834",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/443/456421-hm3.jpg"
+        },
+        {
+          "date": "1977-07-01",
+          "id": "cv_19498_133858",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/443/457350-hm_4.jpg"
+        },
+        {
+          "date": "1977-08-01",
+          "id": "cv_19498_133876",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/443/457824-hm5.jpg"
+        },
+        {
+          "date": "1977-09-01",
+          "id": "cv_19498_133835",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/443/456423-hm6.jpg"
+        },
+        {
+          "date": "1977-10-01",
+          "id": "cv_19498_133836",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/443/456432-hm7.jpg"
+        },
+        {
+          "date": "1977-11-01",
+          "id": "cv_19498_146309",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644119-8.jpg"
+        },
+        {
+          "date": "1977-12-01",
+          "id": "cv_19498_146310",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644120-9.jpg"
+        },
+        {
+          "date": "1978-01-01",
+          "id": "cv_19498_146590",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644873-10.jpg"
+        },
+        {
+          "date": "1978-02-01",
+          "id": "cv_19498_146311",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/117127/3287149-heavy%20metal%20magazine%20v1977%20%23197802%20-%20vol.%201%2C%20no.%2011%20%281978_2%29%20-%20page%201.jpg"
+        },
+        {
+          "date": "1978-03-01",
+          "id": "cv_19498_146312",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644122-12.jpg"
+        },
+        {
+          "date": "1978-04-01",
+          "id": "cv_19498_146313",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644123-13.jpg"
+        },
+        {
+          "date": "1978-05-01",
+          "id": "cv_19498_146314",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644124-14.jpg"
+        },
+        {
+          "date": "1978-06-01",
+          "id": "cv_19498_146315",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/9285098-heavymetalmagazine1978-06.jpg"
+        },
+        {
+          "date": "1978-07-01",
+          "id": "cv_19498_146594",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644877-16.jpg"
+        },
+        {
+          "date": "1978-08-01",
+          "id": "cv_19498_146316",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953325-17.jpg"
+        },
+        {
+          "date": "1978-09-01",
+          "id": "cv_19498_146317",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644127-18.jpg"
+        },
+        {
+          "date": "1978-10-01",
+          "id": "cv_19498_146597",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644881-19.jpg"
+        },
+        {
+          "date": "1978-11-01",
+          "id": "cv_19498_146318",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644128-20.jpg"
+        },
+        {
+          "date": "1978-12-01",
+          "id": "cv_19498_146319",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644129-21.jpg"
+        },
+        {
+          "date": "1979-01-01",
+          "id": "cv_19498_146320",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644130-22.jpg"
+        },
+        {
+          "date": "1979-02-01",
+          "id": "cv_19498_146321",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644131-23.jpg"
+        },
+        {
+          "date": "1979-03-01",
+          "id": "cv_19498_146322",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644132-24.jpg"
+        },
+        {
+          "date": "1979-04-01",
+          "id": "cv_19498_146323",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644133-25.jpg"
+        },
+        {
+          "date": "1979-05-01",
+          "id": "cv_19498_146324",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644134-26.jpg"
+        },
+        {
+          "date": "1979-06-01",
+          "id": "cv_19498_146325",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644135-27.jpg"
+        },
+        {
+          "date": "1979-07-01",
+          "id": "cv_19498_146326",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644136-28.jpg"
+        },
+        {
+          "date": "1979-08-01",
+          "id": "cv_19498_146327",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644137-29.jpg"
+        },
+        {
+          "date": "1979-09-01",
+          "id": "cv_19498_146328",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644138-30.jpg"
+        },
+        {
+          "date": "1979-10-01",
+          "id": "cv_19498_146329",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644139-31.jpg"
+        },
+        {
+          "date": "1979-11-01",
+          "id": "cv_19498_146632",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953336-33.jpg"
+        },
+        {
+          "date": "1979-12-01",
+          "id": "cv_19498_146330",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644140-33.jpg"
+        },
+        {
+          "date": "1980-01-01",
+          "id": "cv_19498_146331",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644141-34.jpg"
+        },
+        {
+          "date": "1980-02-01",
+          "id": "cv_19498_146332",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644142-35.jpg"
+        },
+        {
+          "date": "1980-03-01",
+          "id": "cv_19498_146602",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644886-36.jpg"
+        },
+        {
+          "date": "1980-04-01",
+          "id": "cv_19498_146333",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644143-37.jpg"
+        },
+        {
+          "date": "1980-05-01",
+          "id": "cv_19498_146334",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953341-38.jpg"
+        },
+        {
+          "date": "1980-06-01",
+          "id": "cv_19498_146335",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644145-39.jpg"
+        },
+        {
+          "date": "1980-07-01",
+          "id": "cv_19498_146336",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644146-40.jpg"
+        },
+        {
+          "date": "1980-08-01",
+          "id": "cv_19498_146337",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644147-41.jpg"
+        },
+        {
+          "date": "1980-09-01",
+          "id": "cv_19498_146338",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644148-42.jpg"
+        },
+        {
+          "date": "1980-10-01",
+          "id": "cv_19498_146339",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644149-43.jpg"
+        },
+        {
+          "date": "1980-11-01",
+          "id": "cv_19498_146340",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644150-44.jpg"
+        },
+        {
+          "date": "1980-12-01",
+          "id": "cv_19498_146341",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644151-45.jpg"
+        },
+        {
+          "date": "1981-01-01",
+          "id": "cv_19498_146342",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644152-46.jpg"
+        },
+        {
+          "date": "1981-02-01",
+          "id": "cv_19498_146343",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953342-47.jpg"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "cv_19498_146344",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644154-48.jpg"
+        },
+        {
+          "date": "1981-04-01",
+          "id": "cv_19498_146345",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644155-49.jpg"
+        },
+        {
+          "date": "1981-05-01",
+          "id": "cv_19498_146604",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644888-50.jpg"
+        },
+        {
+          "date": "1981-06-01",
+          "id": "cv_19498_146346",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644156-51.jpg"
+        },
+        {
+          "date": "1981-07-01",
+          "id": "cv_19498_146606",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953596-52.jpg"
+        },
+        {
+          "date": "1981-08-01",
+          "id": "cv_19498_146347",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953601-53.jpg"
+        },
+        {
+          "date": "1981-09-01",
+          "id": "cv_19498_146348",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953622-54.jpg"
+        },
+        {
+          "date": "1981-10-01",
+          "id": "cv_19498_146349",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644159-55.jpg"
+        },
+        {
+          "date": "1981-11-01",
+          "id": "cv_19498_146350",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644160-56.jpg"
+        },
+        {
+          "date": "1981-12-01",
+          "id": "cv_19498_146351",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644161-57.jpg"
+        },
+        {
+          "date": "1982-01-01",
+          "id": "cv_19498_146608",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644895-58.jpg"
+        },
+        {
+          "date": "1982-02-01",
+          "id": "cv_19498_146352",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644162-59.jpg"
+        },
+        {
+          "date": "1982-03-01",
+          "id": "cv_19498_146353",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644163-60.jpg"
+        },
+        {
+          "date": "1982-04-01",
+          "id": "cv_19498_146354",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644164-61.jpg"
+        },
+        {
+          "date": "1982-05-01",
+          "id": "cv_19498_146355",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644165-62.jpg"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "cv_19498_146356",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644166-63.jpg"
+        },
+        {
+          "date": "1982-07-01",
+          "id": "cv_19498_146357",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644167-64.jpg"
+        },
+        {
+          "date": "1982-08-01",
+          "id": "cv_19498_146358",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644168-65.jpg"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "cv_19498_146359",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/953667-66.jpg"
+        },
+        {
+          "date": "1982-10-01",
+          "id": "cv_19498_146611",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644898-67.jpg"
+        },
+        {
+          "date": "1982-11-01",
+          "id": "cv_19498_146360",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644483-68.jpg"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "cv_19498_146361",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644484-69.jpg"
+        },
+        {
+          "date": "1983-01-01",
+          "id": "cv_19498_146362",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644910-70.jpg"
+        },
+        {
+          "date": "1983-02-01",
+          "id": "cv_19498_132490",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/11307/439589-heavy_metal_070_00_feb1983.jpg"
+        },
+        {
+          "date": "1983-03-01",
+          "id": "cv_19498_146363",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644489-72.jpg"
+        },
+        {
+          "date": "1983-04-01",
+          "id": "cv_19498_146364",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644490-73.jpg"
+        },
+        {
+          "date": "1983-05-01",
+          "id": "cv_19498_146365",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644491-74.jpg"
+        },
+        {
+          "date": "1983-06-01",
+          "id": "cv_19498_146366",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644493-75.jpg"
+        },
+        {
+          "date": "1983-07-01",
+          "id": "cv_19498_146367",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644494-76.jpg"
+        },
+        {
+          "date": "1983-08-01",
+          "id": "cv_19498_146368",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644495-77.jpg"
+        },
+        {
+          "date": "1983-09-01",
+          "id": "cv_19498_146369",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644496-78.jpg"
+        },
+        {
+          "date": "1983-10-01",
+          "id": "cv_19498_146370",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644497-79.jpg"
+        },
+        {
+          "date": "1983-11-01",
+          "id": "cv_19498_146372",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644498-80.jpg"
+        },
+        {
+          "date": "1983-12-01",
+          "id": "cv_19498_146374",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644500-82.jpg"
+        },
+        {
+          "date": "1984-01-01",
+          "id": "cv_19498_146373",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644499-82b.jpg"
+        },
+        {
+          "date": "1984-02-01",
+          "id": "cv_19498_146375",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644501-83.jpg"
+        },
+        {
+          "date": "1984-03-01",
+          "id": "cv_19498_146376",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644503-84.jpg"
+        },
+        {
+          "date": "1984-04-01",
+          "id": "cv_19498_146377",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644504-85.jpg"
+        },
+        {
+          "date": "1984-05-01",
+          "id": "cv_19498_146378",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644505-86.jpg"
+        },
+        {
+          "date": "1984-06-01",
+          "id": "cv_19498_146379",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644506-87.jpg"
+        },
+        {
+          "date": "1984-07-01",
+          "id": "cv_19498_146380",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644507-88.jpg"
+        },
+        {
+          "date": "1984-08-01",
+          "id": "cv_19498_146381",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644508-89.jpg"
+        },
+        {
+          "date": "1984-09-01",
+          "id": "cv_19498_146382",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644509-90.jpg"
+        },
+        {
+          "date": "1984-10-01",
+          "id": "cv_19498_146383",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644510-91.jpg"
+        },
+        {
+          "date": "1984-11-01",
+          "id": "cv_19498_146385",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644512-92.jpg"
+        },
+        {
+          "date": "1984-12-01",
+          "id": "cv_19498_146386",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644513-93.jpg"
+        },
+        {
+          "date": "1985-01-01",
+          "id": "cv_19498_146387",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644514-94.jpg"
+        },
+        {
+          "date": "1985-02-01",
+          "id": "cv_19498_146388",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644515-95.jpg"
+        },
+        {
+          "date": "1985-03-01",
+          "id": "cv_19498_146389",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644516-96.jpg"
+        },
+        {
+          "date": "1985-04-01",
+          "id": "cv_19498_146390",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644517-97.jpg"
+        },
+        {
+          "date": "1985-05-01",
+          "id": "cv_19498_125473",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/229/331441-19498-125473-1-heavy-metal.jpg"
+        },
+        {
+          "date": "1985-06-01",
+          "id": "cv_19498_146391",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644518-99.jpg"
+        },
+        {
+          "date": "1985-07-01",
+          "id": "cv_19498_146392",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644519-100.jpg"
+        },
+        {
+          "date": "1985-08-01",
+          "id": "cv_19498_146393",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644520-101.jpg"
+        },
+        {
+          "date": "1985-09-01",
+          "id": "cv_19498_146394",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644521-102.jpg"
+        },
+        {
+          "date": "1985-10-01",
+          "id": "cv_19498_146395",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/9285081-heavymetalmagazine1985-10.jpg"
+        },
+        {
+          "date": "1985-11-01",
+          "id": "cv_19498_146396",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644523-104.jpg"
+        },
+        {
+          "date": "1985-12-01",
+          "id": "cv_19498_146397",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644524-105.jpg"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "cv_19498_146398",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644526-106.jpg"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "cv_19498_146399",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644528-107.jpg"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "cv_19498_146400",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644529-108.jpg"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "cv_19498_146401",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644530-109.jpg"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "cv_19498_146402",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644531-110.jpg"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "cv_19498_146403",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644532-111.jpg"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "cv_19498_146404",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644533-112.jpg"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "cv_19498_146384",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644929-113.jpg"
+        },
+        {
+          "date": "1988-01-01",
+          "id": "cv_19498_146405",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644534-114.jpg"
+        },
+        {
+          "date": "1988-01-01",
+          "id": "cv_19498_146406",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644535-115.jpg"
+        },
+        {
+          "date": "1988-01-01",
+          "id": "cv_19498_146407",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644536-116.jpg"
+        },
+        {
+          "date": "1988-10-01",
+          "id": "cv_19498_146408",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644537-117.jpg"
+        },
+        {
+          "date": "1989-01-01",
+          "id": "cv_19498_146409",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644538-118.jpg"
+        },
+        {
+          "date": "1989-03-01",
+          "id": "cv_19498_146410",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644539-119.jpg"
+        },
+        {
+          "date": "1989-05-01",
+          "id": "cv_19498_146411",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644540-120.jpg"
+        },
+        {
+          "date": "1989-07-01",
+          "id": "cv_19498_146412",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/2957261-2.jpg"
+        },
+        {
+          "date": "1989-09-01",
+          "id": "cv_19498_146413",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644542-123.jpg"
+        },
+        {
+          "date": "1989-11-01",
+          "id": "cv_19498_146633",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644937-123.jpg"
+        },
+        {
+          "date": "1990-01-01",
+          "id": "cv_19498_146414",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/2957106-2.jpg"
+        },
+        {
+          "date": "1990-03-01",
+          "id": "cv_19498_146415",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/2957077-2.jpg"
+        },
+        {
+          "date": "1990-05-01",
+          "id": "cv_19498_146416",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/2956874-z.jpg"
+        },
+        {
+          "date": "1990-07-01",
+          "id": "cv_19498_130625",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644940-127.jpg"
+        },
+        {
+          "date": "1990-09-01",
+          "id": "cv_19498_146417",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644546-128.jpg"
+        },
+        {
+          "date": "1990-11-01",
+          "id": "cv_19498_146418",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644547-129.jpg"
+        },
+        {
+          "date": "1991-01-01",
+          "id": "cv_19498_146419",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644548-130.jpg"
+        },
+        {
+          "date": "1991-03-01",
+          "id": "cv_19498_146420",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644549-131.jpg"
+        },
+        {
+          "date": "1991-05-01",
+          "id": "cv_19498_146421",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644550-132.jpg"
+        },
+        {
+          "date": "1991-07-01",
+          "id": "cv_19498_146422",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644551-133.jpg"
+        },
+        {
+          "date": "1991-09-01",
+          "id": "cv_19498_146423",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644552-134.jpg"
+        },
+        {
+          "date": "1991-11-01",
+          "id": "cv_19498_146424",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644553-135.jpg"
+        },
+        {
+          "date": "1992-01-01",
+          "id": "cv_19498_146425",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644554-136.jpg"
+        },
+        {
+          "date": "1992-03-01",
+          "id": "cv_19498_146426",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644556-137.jpg"
+        },
+        {
+          "date": "1992-05-01",
+          "id": "cv_19498_146427",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644557-138.jpg"
+        },
+        {
+          "date": "1992-07-01",
+          "id": "cv_19498_146428",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644558-139.jpg"
+        },
+        {
+          "date": "1992-09-01",
+          "id": "cv_19498_146429",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644559-140.jpg"
+        },
+        {
+          "date": "1992-11-01",
+          "id": "cv_19498_146430",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644560-141.jpg"
+        },
+        {
+          "date": "1993-01-01",
+          "id": "cv_19498_146431",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644561-142.jpg"
+        },
+        {
+          "date": "1993-03-01",
+          "id": "cv_19498_146432",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644562-143.jpg"
+        },
+        {
+          "date": "1993-05-01",
+          "id": "cv_19498_146433",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644564-144.jpg"
+        },
+        {
+          "date": "1993-07-01",
+          "id": "cv_19498_146434",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644566-145.jpg"
+        },
+        {
+          "date": "1993-09-01",
+          "id": "cv_19498_146435",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644568-146.jpg"
+        },
+        {
+          "date": "1993-11-01",
+          "id": "cv_19498_146436",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644573-147.jpg"
+        },
+        {
+          "date": "1994-01-01",
+          "id": "cv_19498_146437",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644574-148.jpg"
+        },
+        {
+          "date": "1994-03-01",
+          "id": "cv_19498_146438",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644576-149.jpg"
+        },
+        {
+          "date": "1994-05-01",
+          "id": "cv_19498_146439",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644577-150.jpg"
+        },
+        {
+          "date": "1994-07-01",
+          "id": "cv_19498_146440",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644578-151.jpg"
+        },
+        {
+          "date": "1994-09-01",
+          "id": "cv_19498_146441",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644579-152.jpg"
+        },
+        {
+          "date": "1994-11-01",
+          "id": "cv_19498_146443",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644581-153.jpg"
+        },
+        {
+          "date": "1995-01-01",
+          "id": "cv_19498_146444",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644582-154.jpg"
+        },
+        {
+          "date": "1995-03-01",
+          "id": "cv_19498_146445",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644583-155.jpg"
+        },
+        {
+          "date": "1995-05-01",
+          "id": "cv_19498_146446",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644584-156.jpg"
+        },
+        {
+          "date": "1995-07-01",
+          "id": "cv_19498_146447",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644585-157.jpg"
+        },
+        {
+          "date": "1995-09-01",
+          "id": "cv_19498_146448",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644586-158.jpg"
+        },
+        {
+          "date": "1995-11-01",
+          "id": "cv_19498_146449",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644587-159.jpg"
+        },
+        {
+          "date": "1996-01-01",
+          "id": "cv_19498_146450",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644588-160.jpg"
+        },
+        {
+          "date": "1996-03-01",
+          "id": "cv_19498_146451",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644589-161.jpg"
+        },
+        {
+          "date": "1996-05-01",
+          "id": "cv_19498_146452",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644590-162.jpg"
+        },
+        {
+          "date": "1996-07-01",
+          "id": "cv_19498_146453",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644593-163.jpg"
+        },
+        {
+          "date": "1996-09-01",
+          "id": "cv_19498_146454",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644596-164.jpg"
+        },
+        {
+          "date": "1996-11-01",
+          "id": "cv_19498_146455",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644597-165.jpg"
+        },
+        {
+          "date": "1997-01-01",
+          "id": "cv_19498_145778",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/640312-hm.jpg"
+        },
+        {
+          "date": "1997-03-01",
+          "id": "cv_19498_146457",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644599-167.jpg"
+        },
+        {
+          "date": "1997-05-01",
+          "id": "cv_19498_146458",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644600-168.jpg"
+        },
+        {
+          "date": "1997-07-01",
+          "id": "cv_19498_146459",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644601-169.jpg"
+        },
+        {
+          "date": "1997-09-01",
+          "id": "cv_19498_146456",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644840-22006.jpg"
+        },
+        {
+          "date": "1997-11-01",
+          "id": "cv_19498_146461",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644635-171.jpg"
+        },
+        {
+          "date": "1998-01-01",
+          "id": "cv_19498_146462",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644636-172.jpg"
+        },
+        {
+          "date": "1998-03-01",
+          "id": "cv_19498_146463",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1453509-323523.jpg"
+        },
+        {
+          "date": "1998-05-01",
+          "id": "cv_19498_146464",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644638-174.jpg"
+        },
+        {
+          "date": "1998-07-01",
+          "id": "cv_19498_146465",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644639-175.jpg"
+        },
+        {
+          "date": "1998-09-01",
+          "id": "cv_19498_146466",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644640-176.jpg"
+        },
+        {
+          "date": "1998-11-01",
+          "id": "cv_19498_146467",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644641-177.jpg"
+        },
+        {
+          "date": "1999-01-01",
+          "id": "cv_19498_146468",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/988161-178.jpg"
+        },
+        {
+          "date": "1999-03-01",
+          "id": "cv_19498_146469",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644643-179.jpg"
+        },
+        {
+          "date": "1999-05-01",
+          "id": "cv_19498_146470",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644644-180.jpg"
+        },
+        {
+          "date": "1999-07-01",
+          "id": "cv_19498_146471",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/988168-181.jpg"
+        },
+        {
+          "date": "1999-09-01",
+          "id": "cv_19498_146472",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644646-182.jpg"
+        },
+        {
+          "date": "1999-11-01",
+          "id": "cv_19498_146473",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644647-183.jpg"
+        },
+        {
+          "date": "2000-01-01",
+          "id": "cv_19498_146474",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644648-184.jpg"
+        },
+        {
+          "date": "2000-03-01",
+          "id": "cv_19498_146475",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/988170-185.jpg"
+        },
+        {
+          "date": "2000-05-01",
+          "id": "cv_19498_146476",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644650-186.jpg"
+        },
+        {
+          "date": "2000-07-01",
+          "id": "cv_19498_146477",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644651-187.jpg"
+        },
+        {
+          "date": "2000-09-01",
+          "id": "cv_19498_146478",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644654-188.jpg"
+        },
+        {
+          "date": "2000-11-01",
+          "id": "cv_19498_146479",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644655-189.jpg"
+        },
+        {
+          "date": "2001-01-01",
+          "id": "cv_19498_146480",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644657-190.jpg"
+        },
+        {
+          "date": "2001-03-01",
+          "id": "cv_19498_146481",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644658-191.jpg"
+        },
+        {
+          "date": "2001-05-01",
+          "id": "cv_19498_146482",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644660-192.jpg"
+        },
+        {
+          "date": "2001-07-01",
+          "id": "cv_19498_146483",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644661-193.jpg"
+        },
+        {
+          "date": "2001-09-01",
+          "id": "cv_19498_146484",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644662-194.jpg"
+        },
+        {
+          "date": "2001-11-01",
+          "id": "cv_19498_146485",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644663-195.jpg"
+        },
+        {
+          "date": "2002-01-01",
+          "id": "cv_19498_146486",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644665-196.jpg"
+        },
+        {
+          "date": "2002-03-01",
+          "id": "cv_19498_146487",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644666-197.jpg"
+        },
+        {
+          "date": "2002-05-01",
+          "id": "cv_19498_146488",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644667-198.jpg"
+        },
+        {
+          "date": "2002-07-01",
+          "id": "cv_19498_146489",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644668-199.jpg"
+        },
+        {
+          "date": "2002-09-01",
+          "id": "cv_19498_146490",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644670-200.jpg"
+        },
+        {
+          "date": "2002-11-01",
+          "id": "cv_19498_146491",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644672-201.jpg"
+        },
+        {
+          "date": "2003-01-01",
+          "id": "cv_19498_146492",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/9285060-heavymetalmagazine2003-01.jpg"
+        },
+        {
+          "date": "2003-03-01",
+          "id": "cv_19498_146493",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/117127/3287240-heavy%20metal%20v27%20%231%20%282003%29%20-%20page%201.jpg"
+        },
+        {
+          "date": "2003-05-01",
+          "id": "cv_19498_146494",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644675-204.jpg"
+        },
+        {
+          "date": "2003-07-01",
+          "id": "cv_19498_146495",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644676-205.jpg"
+        },
+        {
+          "date": "2003-09-01",
+          "id": "cv_19498_146634",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644947-206.jpg"
+        },
+        {
+          "date": "2003-11-01",
+          "id": "cv_19498_146635",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644948-207.jpg"
+        },
+        {
+          "date": "2004-01-01",
+          "id": "cv_19498_146636",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644949-208.jpg"
+        },
+        {
+          "date": "2004-03-01",
+          "id": "cv_19498_146496",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644678-209.jpg"
+        },
+        {
+          "date": "2004-05-01",
+          "id": "cv_19498_146497",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644679-210.jpg"
+        },
+        {
+          "date": "2004-07-01",
+          "id": "cv_19498_146498",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644680-211.jpg"
+        },
+        {
+          "date": "2004-09-01",
+          "id": "cv_19498_146499",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644681-212.jpg"
+        },
+        {
+          "date": "2004-11-01",
+          "id": "cv_19498_146500",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644682-213.jpg"
+        },
+        {
+          "date": "2005-01-01",
+          "id": "cv_19498_146501",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644683-214.jpg"
+        },
+        {
+          "date": "2005-03-01",
+          "id": "cv_19498_146502",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644684-215.jpg"
+        },
+        {
+          "date": "2005-05-01",
+          "id": "cv_19498_146503",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644685-216.jpg"
+        },
+        {
+          "date": "2005-07-01",
+          "id": "cv_19498_146504",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644686-217.jpg"
+        },
+        {
+          "date": "2005-09-01",
+          "id": "cv_19498_146505",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644687-218.jpg"
+        },
+        {
+          "date": "2005-11-01",
+          "id": "cv_19498_146506",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644691-219.jpg"
+        },
+        {
+          "date": "2006-01-01",
+          "id": "cv_19498_146507",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644692-220.jpg"
+        },
+        {
+          "date": "2006-03-01",
+          "id": "cv_19498_146508",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644693-221.jpg"
+        },
+        {
+          "date": "2006-05-01",
+          "id": "cv_19498_146509",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644694-222.jpg"
+        },
+        {
+          "date": "2006-07-01",
+          "id": "cv_19498_146510",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644695-223.jpg"
+        },
+        {
+          "date": "2006-09-01",
+          "id": "cv_19498_146511",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644696-224.jpg"
+        },
+        {
+          "date": "2006-11-01",
+          "id": "cv_19498_146512",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644697-225.jpg"
+        },
+        {
+          "date": "2007-01-01",
+          "id": "cv_19498_146513",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644698-226.jpg"
+        },
+        {
+          "date": "2007-03-01",
+          "id": "cv_19498_146514",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/988595-230.jpg"
+        },
+        {
+          "date": "2007-05-01",
+          "id": "cv_19498_146515",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644700-228.jpg"
+        },
+        {
+          "date": "2007-07-01",
+          "id": "cv_19498_146516",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/988596-232.jpg"
+        },
+        {
+          "date": "2007-09-10",
+          "id": "cv_19498_146517",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644702-230.jpg"
+        },
+        {
+          "date": "2007-11-01",
+          "id": "cv_19498_146518",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/2/26751/644703-231.jpg"
+        },
+        {
+          "date": "2008-01-01",
+          "id": "cv_19498_146442",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644855-0108l.jpg"
+        },
+        {
+          "date": "2008-03-01",
+          "id": "cv_19498_146584",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644866-233.jpg"
+        },
+        {
+          "date": "2008-05-01",
+          "id": "cv_19498_143882",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/628050-hmm08.jpg"
+        },
+        {
+          "date": "2008-07-01",
+          "id": "cv_19498_146581",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644863-0708l.jpg"
+        },
+        {
+          "date": "2008-09-01",
+          "id": "cv_19498_139184",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644868-0908l.jpg"
+        },
+        {
+          "date": "2008-11-01",
+          "id": "cv_19498_146519",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/117127/3287216-heavy%20metal%20v32%20%237%20%282008%29%20-%20page%201.jpg"
+        },
+        {
+          "date": "2009-01-01",
+          "id": "cv_19498_146637",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/644956-238.jpg"
+        },
+        {
+          "date": "2009-03-01",
+          "id": "cv_19498_175785",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/988611-242.jpg"
+        },
+        {
+          "date": "2009-05-01",
+          "id": "cv_19498_154713",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/756448-33_3a.jpg"
+        },
+        {
+          "date": "2009-07-01",
+          "id": "cv_19498_156196",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/786254-hm2009_7.jpg"
+        },
+        {
+          "date": "2009-09-01",
+          "id": "cv_19498_172044",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/962395-242.jpg"
+        },
+        {
+          "date": "2009-11-01",
+          "id": "cv_19498_175725",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/988108-243.jpg"
+        },
+        {
+          "date": "2010-01-01",
+          "id": "cv_19498_160211",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1095016-201001.jpg"
+        },
+        {
+          "date": "2010-03-01",
+          "id": "cv_19498_175727",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1095017-201002.jpg"
+        },
+        {
+          "date": "2010-05-01",
+          "id": "cv_19498_201648",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1162009-0510.jpg"
+        },
+        {
+          "date": "2010-07-01",
+          "id": "cv_19498_211903",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1216602-0710.jpg"
+        },
+        {
+          "date": "2010-09-01",
+          "id": "cv_19498_226172",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1311345-0910.jpg"
+        },
+        {
+          "date": "2010-11-01",
+          "id": "cv_19498_234188",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3341122-201007.jpg"
+        },
+        {
+          "date": "2011-01-01",
+          "id": "cv_19498_246678",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3341123-201101.jpg"
+        },
+        {
+          "date": "2011-03-01",
+          "id": "cv_19498_255392",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/1608209-hm201103.jpg"
+        },
+        {
+          "date": "2011-05-01",
+          "id": "cv_19498_268701",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779103-03.jpg"
+        },
+        {
+          "date": "2011-07-01",
+          "id": "cv_19498_273960",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1857828-0711.jpg"
+        },
+        {
+          "date": "2011-09-01",
+          "id": "cv_19498_282247",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1938465-201107.jpg"
+        },
+        {
+          "date": "2011-11-01",
+          "id": "cv_19498_293528",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/2020039-8.jpg"
+        },
+        {
+          "date": "2012-01-01",
+          "id": "cv_19498_310624",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/2156561-0112.jpg"
+        },
+        {
+          "date": "2012-03-01",
+          "id": "cv_19498_314919",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3341124-201202.jpg"
+        },
+        {
+          "date": "2012-05-01",
+          "id": "cv_19498_336637",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/2359500-3.02.jpg"
+        },
+        {
+          "date": "2012-11-01",
+          "id": "cv_19498_417042",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/3355902-wwwww.jpg"
+        },
+        {
+          "date": "2012-12-01",
+          "id": "cv_19498_417043",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3161774-260.jpg"
+        },
+        {
+          "date": "2013-02-28",
+          "id": "cv_19498_417044",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3161776-261-newsstand.jpg"
+        },
+        {
+          "date": "2013-05-09",
+          "id": "cv_19498_417045",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3161775-262-newsstand.jpg"
+        },
+        {
+          "date": "2013-07-09",
+          "id": "cv_19498_417040",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3341125-201307.jpg"
+        },
+        {
+          "date": "2013-08-01",
+          "id": "cv_19498_423751",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3341126-201308.jpg"
+        },
+        {
+          "date": "2013-11-01",
+          "id": "cv_19498_432423",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3424064-265.jpg"
+        },
+        {
+          "date": "2014-01-01",
+          "id": "cv_19498_441527",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3556640-266.jpg"
+        },
+        {
+          "date": "2014-03-31",
+          "id": "cv_19498_447074",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3676986-267.jpg"
+        },
+        {
+          "date": "2014-04-30",
+          "id": "cv_19498_451838",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4093584-268.jpg"
+        },
+        {
+          "date": "2014-06-30",
+          "id": "cv_19498_458692",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/3930399-269.jpg"
+        },
+        {
+          "date": "2014-09-30",
+          "id": "cv_19498_464088",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4071844-270.jpg"
+        },
+        {
+          "date": "2014-10-31",
+          "id": "cv_19498_469019",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4184584-271.jpg"
+        },
+        {
+          "date": "2015-01-31",
+          "id": "cv_19498_475523",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4313826-272.jpg"
+        },
+        {
+          "date": "2015-03-31",
+          "id": "cv_19498_481679",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4426976-273.jpg"
+        },
+        {
+          "date": "2015-04-30",
+          "id": "cv_19498_487911",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4545433-274.jpg"
+        },
+        {
+          "date": "2015-07-31",
+          "id": "cv_19498_493875",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4657478-275.jpg"
+        },
+        {
+          "date": "2015-09-30",
+          "id": "cv_19498_499122",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4779005-276.jpg"
+        },
+        {
+          "date": "2015-11-30",
+          "id": "cv_19498_505037",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4897056-277.jpg"
+        },
+        {
+          "date": "2016-01-31",
+          "id": "cv_19498_509756",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/4988556-278.jpg"
+        },
+        {
+          "date": "2016-03-31",
+          "id": "cv_19498_518936",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5103077-279a.jpg"
+        },
+        {
+          "date": "2016-05-31",
+          "id": "cv_19498_529730",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5200247-280a.jpg"
+        },
+        {
+          "date": "2016-07-31",
+          "id": "cv_19498_539316",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5317251-281a.jpg"
+        },
+        {
+          "date": "2016-09-30",
+          "id": "cv_19498_548684",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5422542-282a.jpg"
+        },
+        {
+          "date": "2016-11-30",
+          "id": "cv_19498_555613",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5501389-283.jpg"
+        },
+        {
+          "date": "2017-01-31",
+          "id": "cv_19498_575945",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5640937-284a.jpg"
+        },
+        {
+          "date": "2017-03-31",
+          "id": "cv_19498_588633",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5761066-285a.jpg"
+        },
+        {
+          "date": "2017-05-31",
+          "id": "cv_19498_598442",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/5873634-286a.jpg"
+        },
+        {
+          "date": "2017-07-31",
+          "id": "cv_19498_611292",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6003280-287a.jpg"
+        },
+        {
+          "date": "2017-11-30",
+          "id": "cv_19498_636468",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6135318-288a.jpg"
+        },
+        {
+          "date": "2018-03-31",
+          "id": "cv_19498_662173",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6315559-289a.jpg"
+        },
+        {
+          "date": "2018-06-12",
+          "id": "cv_19498_672928",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6467668-290a.jpg"
+        },
+        {
+          "date": "2018-09-12",
+          "id": "cv_19498_684950",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6606851-291a.jpg"
+        },
+        {
+          "date": "2019-01-01",
+          "id": "cv_19498_696103",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6737677-292a.jpg"
+        },
+        {
+          "date": "2019-05-02",
+          "id": "cv_19498_707586",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6913415-293a.jpg"
+        },
+        {
+          "date": "2019-06-26",
+          "id": "cv_19498_712445",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/6983419-294a.jpg"
+        },
+        {
+          "date": "2019-10-31",
+          "id": "cv_19498_725387",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7127201-295a.jpg"
+        },
+        {
+          "date": "2019-12-21",
+          "id": "cv_19498_731575",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7198310-296a.jpg"
+        },
+        {
+          "date": "2020-01-29",
+          "id": "cv_19498_735452",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7225906-297a.jpg"
+        },
+        {
+          "date": "2020-03-12",
+          "id": "cv_19498_740729",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7274936-298a.jpg"
+        },
+        {
+          "date": "2020-07-02",
+          "id": "cv_19498_772872",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7446502-299a.jpg"
+        },
+        {
+          "date": "2020-08-22",
+          "id": "cv_19498_795072",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7531950-300a.jpg"
+        },
+        {
+          "date": "2020-11-02",
+          "id": "cv_19498_815316",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7647250-301a.jpg"
+        },
+        {
+          "date": "2020-11-29",
+          "id": "cv_19498_819669",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7689322-302a.jpg"
+        },
+        {
+          "date": "2021-01-28",
+          "id": "cv_19498_826464",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7783356-303a.jpg"
+        },
+        {
+          "date": "2021-03-06",
+          "id": "cv_19498_832912",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7843511-304a.jpg"
+        },
+        {
+          "date": "2021-04-10",
+          "id": "cv_19498_842009",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7904384-305a.jpg"
+        },
+        {
+          "date": "2021-05-15",
+          "id": "cv_19498_848893",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/7967878-306a.jpg"
+        },
+        {
+          "date": "2021-06-01",
+          "id": "cv_19498_866061",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8049846-307a.jpg"
+        },
+        {
+          "date": "2021-07-27",
+          "id": "cv_19498_873316",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8073713-308a.jpg"
+        },
+        {
+          "date": "2021-08-23",
+          "id": "cv_19498_881406",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8116072-309a.jpg"
+        },
+        {
+          "date": "2021-10-17",
+          "id": "cv_19498_889688",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8201689-310a.jpg"
+        },
+        {
+          "date": "2021-11-07",
+          "id": "cv_19498_892608",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8234334-311a.jpg"
+        },
+        {
+          "date": "2021-12-01",
+          "id": "cv_19498_904695",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9294397-wwww.jpg"
+        },
+        {
+          "date": "2022-01-27",
+          "id": "cv_19498_904696",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9294395-wwww.jpg"
+        },
+        {
+          "date": "2022-02-25",
+          "id": "cv_19498_908790",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8389404-5541734541-20686.jpg"
+        },
+        {
+          "date": "2022-03-30",
+          "id": "cv_19498_913185",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8433873-6423552979-20761.jpg"
+        },
+        {
+          "date": "2022-04-28",
+          "id": "cv_19498_919478",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8469202-2749225342-20835.jpg"
+        },
+        {
+          "date": "2022-05-01",
+          "id": "cv_19498_932662",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8594217-4771117441-20911.jpg"
+        },
+        {
+          "date": "2022-06-01",
+          "id": "cv_19498_949263",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8669216-wwww.jpg"
+        },
+        {
+          "date": "2022-11-01",
+          "id": "cv_19498_1047587",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9294380-wwww.jpg"
+        },
+        {
+          "date": "2023-04-01",
+          "id": "cv_19498_1067413",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9450398-wwww.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Heavy Metal Special",
+      "publisher": "Heavy Metal",
+      "isSfMagazine": true,
+      "startYear": 1989,
+      "startIssue": 1,
+      "endIssue": 53,
+      "issues": [
+        {
+          "date": "1989-08-01",
+          "id": "cv_35025_286689",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1965394-heavy_metal_v5__4___page_1.jpg"
+        },
+        {
+          "date": "1992-12-01",
+          "id": "cv_35025_286690",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1965396-heavy_metal_v6__15___page_1.jpg"
+        },
+        {
+          "date": "1993-06-01",
+          "id": "cv_35025_286688",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1965388-heavy_metal_v7__1___page_3.jpg"
+        },
+        {
+          "date": "1993-12-01",
+          "id": "cv_35025_286687",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1965385-heavy_metal_v7__2__1993____page_2.jpg"
+        },
+        {
+          "date": "1994-06-01",
+          "id": "cv_35025_286686",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1965382-heavy_metal_v8__1___page_1.jpg"
+        },
+        {
+          "date": "1994-12-01",
+          "id": "cv_35025_286691",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1965399-heavy_metal_v8__2___page_1.jpg"
+        },
+        {
+          "date": "1995-01-01",
+          "id": "cv_35025_268664",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1778972-0901.jpg"
+        },
+        {
+          "date": "1995-01-01",
+          "id": "cv_35025_268665",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1778994-02.jpg"
+        },
+        {
+          "date": "1996-01-01",
+          "id": "cv_35025_268667",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779003-01.jpg"
+        },
+        {
+          "date": "1996-01-01",
+          "id": "cv_35025_268668",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779006-02.jpg"
+        },
+        {
+          "date": "1997-01-01",
+          "id": "cv_35025_268669",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779013-01.jpg"
+        },
+        {
+          "date": "1997-01-01",
+          "id": "cv_35025_268675",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779043-120.jpg"
+        },
+        {
+          "date": "1998-01-01",
+          "id": "cv_35025_268670",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779015-01.jpg"
+        },
+        {
+          "date": "1998-01-01",
+          "id": "cv_35025_268671",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779036-02.jpg"
+        },
+        {
+          "date": "1999-01-01",
+          "id": "cv_35025_268672",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779039-sp99.jpg"
+        },
+        {
+          "date": "1999-01-01",
+          "id": "cv_35025_268673",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779041-fakk2sumspec.jpg"
+        },
+        {
+          "date": "1999-12-01",
+          "id": "cv_35025_268674",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779042-03.jpg"
+        },
+        {
+          "date": "2000-04-01",
+          "id": "cv_35025_230945",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/7/73350/1349725-heavy_metal___se_14x01_erotic_special__4___page_1.jpg"
+        },
+        {
+          "date": "2000-08-01",
+          "id": "cv_35025_268676",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/2317361-c.jpg"
+        },
+        {
+          "date": "2000-12-01",
+          "id": "cv_35025_268678",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779049-03.jpg"
+        },
+        {
+          "date": "2001-04-01",
+          "id": "cv_35025_247347",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/7/75349/1538342-sp01l.jpg"
+        },
+        {
+          "date": "2001-08-01",
+          "id": "cv_35025_268679",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779050-02.jpg"
+        },
+        {
+          "date": "2001-10-01",
+          "id": "cv_35025_268680",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779051-03.jpg"
+        },
+        {
+          "date": "2002-04-01",
+          "id": "cv_35025_268681",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779052-01.jpg"
+        },
+        {
+          "date": "2002-08-01",
+          "id": "cv_35025_268619",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/8/85115/1777822-erotic_special.jpeg"
+        },
+        {
+          "date": "2002-12-01",
+          "id": "cv_35025_268683",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779054-03.jpg"
+        },
+        {
+          "date": "2003-04-01",
+          "id": "cv_35025_268684",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779055-01.jpg"
+        },
+        {
+          "date": "2003-08-01",
+          "id": "cv_35025_285503",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1956789-heavy_metal_v1__1___page_1.jpg"
+        },
+        {
+          "date": "2003-10-01",
+          "id": "cv_35025_285504",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1956792-heavy_metal_v1__2___page_1.jpg"
+        },
+        {
+          "date": "2003-12-01",
+          "id": "cv_35025_286684",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/10/103192/1965369-heavy_metal_v1__3___page_1.jpg"
+        },
+        {
+          "date": "2004-04-01",
+          "id": "cv_35025_268685",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779064-01.jpg"
+        },
+        {
+          "date": "2004-08-01",
+          "id": "cv_35025_268686",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779066-02.jpg"
+        },
+        {
+          "date": "2004-12-01",
+          "id": "cv_35025_268687",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779067-03.jpg"
+        },
+        {
+          "date": "2005-04-01",
+          "id": "cv_35025_268688",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779068-01.jpg"
+        },
+        {
+          "date": "2005-08-01",
+          "id": "cv_35025_268689",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779070-02.jpg"
+        },
+        {
+          "date": "2005-12-01",
+          "id": "cv_35025_241161",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/7/73350/1492343-heavy_metal_digitized_special__2005____page_1.jpg"
+        },
+        {
+          "date": "2006-04-01",
+          "id": "cv_35025_268690",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779071-01.jpg"
+        },
+        {
+          "date": "2006-08-01",
+          "id": "cv_35025_268691",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779072-02.jpg"
+        },
+        {
+          "date": "2006-12-01",
+          "id": "cv_35025_268692",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779074-03.jpg"
+        },
+        {
+          "date": "2007-04-01",
+          "id": "cv_35025_268693",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779085-01.jpg"
+        },
+        {
+          "date": "2007-08-01",
+          "id": "cv_35025_268694",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779087-02.jpg"
+        },
+        {
+          "date": "2007-12-01",
+          "id": "cv_35025_268695",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779089-03.jpg"
+        },
+        {
+          "date": "2008-04-01",
+          "id": "cv_35025_268696",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779090-01.jpg"
+        },
+        {
+          "date": "2008-08-01",
+          "id": "cv_35025_268697",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779091-02.jpg"
+        },
+        {
+          "date": "2008-12-01",
+          "id": "cv_35025_268698",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/117127/3287209-heavy%20metal%20v32%20%238%20%282008%29%20-%20page%201.jpg"
+        },
+        {
+          "date": "2009-04-01",
+          "id": "cv_35025_212925",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/12/124613/3088675-heavy%20metal%20special%20200801%20%282008%29%20pagecover.jpg"
+        },
+        {
+          "date": "2009-08-01",
+          "id": "cv_35025_212924",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/2327916-www.jpg"
+        },
+        {
+          "date": "2009-12-01",
+          "id": "cv_35025_212927",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/1223269-hm200909.jpg"
+        },
+        {
+          "date": "2010-03-25",
+          "id": "cv_35025_268699",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1779097-01.jpg"
+        },
+        {
+          "date": "2010-08-01",
+          "id": "cv_35025_220766",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1274115-2010.jpg"
+        },
+        {
+          "date": "2010-12-01",
+          "id": "cv_35025_255669",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/1/15776/1610181-hm201008.jpg"
+        },
+        {
+          "date": "2011-04-01",
+          "id": "cv_35025_268700",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/117127/3283771-hmspring2011.jpg"
+        },
+        {
+          "date": "2011-08-01",
+          "id": "cv_35025_282246",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1938463-201106.jpg"
+        }
+      ]
+    },
+    {
       "title": "Imagination",
       "publisher": "Sci-Fi",
       "isSfMagazine": true,
@@ -2375,6 +4260,1012 @@
           "date": "1958-11-01",
           "id": "Infinity_v04n02_1958-11_slpn",
           "url": "https://archive.org/download/Infinity_v04n02_1958-11_slpn/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Métal Hurlant",
+      "publisher": "Humanoids",
+      "isSfMagazine": true,
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 166,
+      "issues": [
+        {
+          "date": "1975-01-01",
+          "id": "cv_30007_184625",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/77/1116198-001.jpg",
+          "issueTag": "#1"
+        },
+        {
+          "date": "1975-04-01",
+          "id": "cv_30007_193033",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096448-2.jpg",
+          "issueTag": "#2"
+        },
+        {
+          "date": "1975-07-01",
+          "id": "cv_30007_193035",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096452-3.jpg",
+          "issueTag": "#3"
+        },
+        {
+          "date": "1975-10-01",
+          "id": "cv_30007_193037",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096455-4.jpg",
+          "issueTag": "#4"
+        },
+        {
+          "date": "1976-01-01",
+          "id": "cv_30007_193038",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096457-5.jpg",
+          "issueTag": "#5"
+        },
+        {
+          "date": "1976-03-01",
+          "id": "cv_30007_193039",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096458-6.jpg",
+          "issueTag": "#6"
+        },
+        {
+          "date": "1976-05-01",
+          "id": "cv_30007_193040",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096459-7.jpg",
+          "issueTag": "#7"
+        },
+        {
+          "date": "1976-07-01",
+          "id": "cv_30007_193041",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096460-8.jpg",
+          "issueTag": "#8"
+        },
+        {
+          "date": "1976-09-01",
+          "id": "cv_30007_193042",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096461-9.jpg",
+          "issueTag": "#9"
+        },
+        {
+          "date": "1976-10-01",
+          "id": "cv_30007_193043",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096462-10.jpg",
+          "issueTag": "#10"
+        },
+        {
+          "date": "1976-11-01",
+          "id": "cv_30007_193044",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096463-11.jpg",
+          "issueTag": "#11"
+        },
+        {
+          "date": "1976-12-01",
+          "id": "cv_30007_193045",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096464-12.jpg",
+          "issueTag": "#12"
+        },
+        {
+          "date": "1977-01-01",
+          "id": "cv_30007_193046",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096465-13.jpg",
+          "issueTag": "#13"
+        },
+        {
+          "date": "1977-02-01",
+          "id": "cv_30007_193047",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096466-14.jpg",
+          "issueTag": "#14"
+        },
+        {
+          "date": "1977-03-01",
+          "id": "cv_30007_193048",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096467-15.jpg",
+          "issueTag": "#15"
+        },
+        {
+          "date": "1977-04-01",
+          "id": "cv_30007_193097",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096741-16.jpg",
+          "issueTag": "#16"
+        },
+        {
+          "date": "1977-05-01",
+          "id": "cv_30007_193098",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096743-17.jpg",
+          "issueTag": "#17"
+        },
+        {
+          "date": "1977-06-01",
+          "id": "cv_30007_193099",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096744-18.jpg",
+          "issueTag": "#18"
+        },
+        {
+          "date": "1977-07-01",
+          "id": "cv_30007_193100",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096748-19.jpg",
+          "issueTag": "#19"
+        },
+        {
+          "date": "1977-08-01",
+          "id": "cv_30007_193101",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096749-20.jpg",
+          "issueTag": "#20"
+        },
+        {
+          "date": "1977-09-01",
+          "id": "cv_30007_193102",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096750-21.jpg",
+          "issueTag": "#21"
+        },
+        {
+          "date": "1977-10-01",
+          "id": "cv_30007_193103",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096754-22.jpg",
+          "issueTag": "#22"
+        },
+        {
+          "date": "1977-11-01",
+          "id": "cv_30007_193104",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096757-23.jpg",
+          "issueTag": "#23"
+        },
+        {
+          "date": "1977-12-01",
+          "id": "cv_30007_193105",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096759-24.jpg",
+          "issueTag": "#24"
+        },
+        {
+          "date": "1978-01-01",
+          "id": "cv_30007_193106",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096765-mh25.jpg",
+          "issueTag": "#25"
+        },
+        {
+          "date": "1978-02-01",
+          "id": "cv_30007_193107",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096766-mh26.jpg",
+          "issueTag": "#26"
+        },
+        {
+          "date": "1978-03-01",
+          "id": "cv_30007_193108",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096769-mh27.jpg",
+          "issueTag": "#27"
+        },
+        {
+          "date": "1978-04-01",
+          "id": "cv_30007_193109",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096775-mh28.jpg",
+          "issueTag": "#28"
+        },
+        {
+          "date": "1978-05-01",
+          "id": "cv_30007_193110",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096777-mh29.jpg",
+          "issueTag": "#29"
+        },
+        {
+          "date": "1978-06-01",
+          "id": "cv_30007_193111",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096780-mh30.jpg",
+          "issueTag": "#30"
+        },
+        {
+          "date": "1978-07-01",
+          "id": "cv_30007_193112",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096781-mh31.jpg",
+          "issueTag": "#31"
+        },
+        {
+          "date": "1978-08-01",
+          "id": "cv_30007_193113",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096782-mh32.jpg",
+          "issueTag": "#32"
+        },
+        {
+          "date": "1978-09-01",
+          "id": "cv_30007_193114",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096783-mh33.jpg",
+          "issueTag": "#33"
+        },
+        {
+          "date": "1978-09-01",
+          "id": "cv_30007_862119",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036404-001.jpg",
+          "issueTag": "#33bis"
+        },
+        {
+          "date": "1978-10-01",
+          "id": "cv_30007_193115",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096784-mh34.jpg",
+          "issueTag": "#34"
+        },
+        {
+          "date": "1978-11-01",
+          "id": "cv_30007_193116",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096786-mh35.jpg",
+          "issueTag": "#35"
+        },
+        {
+          "date": "1978-12-01",
+          "id": "cv_30007_193117",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096787-mh36.jpg",
+          "issueTag": "#36"
+        },
+        {
+          "date": "1978-12-01",
+          "id": "cv_30007_862120",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036407-001.jpg",
+          "issueTag": "#36bis"
+        },
+        {
+          "date": "1979-01-01",
+          "id": "cv_30007_193118",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096795-mh37.jpg",
+          "issueTag": "#37"
+        },
+        {
+          "date": "1979-02-01",
+          "id": "cv_30007_193119",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096796-mh38.jpg",
+          "issueTag": "#38"
+        },
+        {
+          "date": "1979-03-01",
+          "id": "cv_30007_193120",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096798-mh39.jpg",
+          "issueTag": "#39"
+        },
+        {
+          "date": "1979-03-01",
+          "id": "cv_30007_862121",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036408-001.jpg",
+          "issueTag": "#39bis"
+        },
+        {
+          "date": "1979-04-01",
+          "id": "cv_30007_193121",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096799-mh40.jpg",
+          "issueTag": "#40"
+        },
+        {
+          "date": "1979-06-01",
+          "id": "cv_30007_193122",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096801-mh41.jpg",
+          "issueTag": "#41"
+        },
+        {
+          "date": "1979-07-01",
+          "id": "cv_30007_193123",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096803-mh42.jpg",
+          "issueTag": "#42"
+        },
+        {
+          "date": "1979-07-01",
+          "id": "cv_30007_862122",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036409-001.jpg",
+          "issueTag": "#42bis"
+        },
+        {
+          "date": "1979-08-01",
+          "id": "cv_30007_193124",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096804-mh43.jpg",
+          "issueTag": "#43"
+        },
+        {
+          "date": "1979-09-01",
+          "id": "cv_30007_862123",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036410-001.jpg",
+          "issueTag": "#43bis"
+        },
+        {
+          "date": "1979-09-01",
+          "id": "cv_30007_193125",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096805-mh44.jpg",
+          "issueTag": "#44"
+        },
+        {
+          "date": "1979-10-01",
+          "id": "cv_30007_193126",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096806-mh45.jpg",
+          "issueTag": "#45"
+        },
+        {
+          "date": "1979-10-01",
+          "id": "cv_30007_862124",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036411-001.jpg",
+          "issueTag": "#45bis"
+        },
+        {
+          "date": "1979-12-01",
+          "id": "cv_30007_193127",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096807-mh46.jpg",
+          "issueTag": "#46"
+        },
+        {
+          "date": "1979-12-01",
+          "id": "cv_30007_862125",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036413-001-metalhurlant-46bis.jpg",
+          "issueTag": "#46bis"
+        },
+        {
+          "date": "1980-01-01",
+          "id": "cv_30007_193128",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096824-mh47.jpg",
+          "issueTag": "#47"
+        },
+        {
+          "date": "1980-02-01",
+          "id": "cv_30007_193129",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096825-mh48.jpg",
+          "issueTag": "#48"
+        },
+        {
+          "date": "1980-03-01",
+          "id": "cv_30007_193130",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096826-mh49.jpg",
+          "issueTag": "#49"
+        },
+        {
+          "date": "1980-04-01",
+          "id": "cv_30007_862126",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036415-001.jpg",
+          "issueTag": "#49bis"
+        },
+        {
+          "date": "1980-04-01",
+          "id": "cv_30007_193131",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096827-mh50.jpg",
+          "issueTag": "#50"
+        },
+        {
+          "date": "1980-05-01",
+          "id": "cv_30007_193132",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096828-mh51.jpg",
+          "issueTag": "#51"
+        },
+        {
+          "date": "1980-06-01",
+          "id": "cv_30007_193133",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096829-mh52.jpg",
+          "issueTag": "#52"
+        },
+        {
+          "date": "1980-07-01",
+          "id": "cv_30007_193134",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096830-mh53.jpg",
+          "issueTag": "#53"
+        },
+        {
+          "date": "1980-08-01",
+          "id": "cv_30007_193135",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096831-mh54.jpg",
+          "issueTag": "#54"
+        },
+        {
+          "date": "1980-09-01",
+          "id": "cv_30007_193136",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096832-mh55.jpg",
+          "issueTag": "#55"
+        },
+        {
+          "date": "1980-10-01",
+          "id": "cv_30007_193137",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096833-mh56.jpg",
+          "issueTag": "#56"
+        },
+        {
+          "date": "1980-11-01",
+          "id": "cv_30007_193138",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096834-mh57.jpg",
+          "issueTag": "#57"
+        },
+        {
+          "date": "1980-11-01",
+          "id": "cv_30007_862127",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036416-01.jpg",
+          "issueTag": "#57bis"
+        },
+        {
+          "date": "1980-12-01",
+          "id": "cv_30007_193139",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096835-mh58.jpg",
+          "issueTag": "#58"
+        },
+        {
+          "date": "1981-01-01",
+          "id": "cv_30007_193140",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096845-mh59.jpg",
+          "issueTag": "#59"
+        },
+        {
+          "date": "1981-02-01",
+          "id": "cv_30007_193141",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096846-mh60.jpg",
+          "issueTag": "#60"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "cv_30007_193142",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096847-mh61.jpg",
+          "issueTag": "#61"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "cv_30007_862128",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036438-001.jpg",
+          "issueTag": "#61bis"
+        },
+        {
+          "date": "1981-04-01",
+          "id": "cv_30007_193143",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096848-mh62.jpg",
+          "issueTag": "#62"
+        },
+        {
+          "date": "1981-05-01",
+          "id": "cv_30007_193144",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096849-mh63.jpg",
+          "issueTag": "#63"
+        },
+        {
+          "date": "1981-06-01",
+          "id": "cv_30007_193145",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096850-mh64.jpg",
+          "issueTag": "#64"
+        },
+        {
+          "date": "1981-06-01",
+          "id": "cv_30007_862129",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036439-001.jpg",
+          "issueTag": "#64bis"
+        },
+        {
+          "date": "1981-07-01",
+          "id": "cv_30007_193146",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096851-mh65.jpg",
+          "issueTag": "#65"
+        },
+        {
+          "date": "1981-08-01",
+          "id": "cv_30007_193147",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096852-mh66.jpg",
+          "issueTag": "#66"
+        },
+        {
+          "date": "1981-09-01",
+          "id": "cv_30007_193148",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096853-mh67.jpg",
+          "issueTag": "#67"
+        },
+        {
+          "date": "1981-09-01",
+          "id": "cv_30007_862130",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036440-001.jpg",
+          "issueTag": "#67bis"
+        },
+        {
+          "date": "1981-10-01",
+          "id": "cv_30007_193149",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096854-mh68.jpg",
+          "issueTag": "#68"
+        },
+        {
+          "date": "1981-11-01",
+          "id": "cv_30007_193150",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096855-mh69.jpg",
+          "issueTag": "#69"
+        },
+        {
+          "date": "1981-12-01",
+          "id": "cv_30007_193151",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096856-mh70.jpg",
+          "issueTag": "#70"
+        },
+        {
+          "date": "1982-01-01",
+          "id": "cv_30007_193152",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096859-mh71.jpg",
+          "issueTag": "#71"
+        },
+        {
+          "date": "1982-02-01",
+          "id": "cv_30007_193153",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096860-mh72.jpg",
+          "issueTag": "#72"
+        },
+        {
+          "date": "1982-03-01",
+          "id": "cv_30007_193154",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096861-mh73.jpg",
+          "issueTag": "#73"
+        },
+        {
+          "date": "1982-03-01",
+          "id": "cv_30007_862131",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036441-001.jpg",
+          "issueTag": "#73bis"
+        },
+        {
+          "date": "1982-04-01",
+          "id": "cv_30007_193155",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8297865-001.jpg",
+          "issueTag": "#74"
+        },
+        {
+          "date": "1982-04-01",
+          "id": "cv_30007_862132",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036444-page_00001.jpg",
+          "issueTag": "#74bis"
+        },
+        {
+          "date": "1982-05-01",
+          "id": "cv_30007_193156",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096863-mh75.jpg",
+          "issueTag": "#75"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "cv_30007_193157",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096864-mh76.jpg",
+          "issueTag": "#76"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "cv_30007_862133",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036445-page_00001.jpg",
+          "issueTag": "#76bis"
+        },
+        {
+          "date": "1982-07-01",
+          "id": "cv_30007_193158",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096865-mh77.jpg",
+          "issueTag": "#77"
+        },
+        {
+          "date": "1982-08-01",
+          "id": "cv_30007_193159",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8297760-001.jpg",
+          "issueTag": "#78"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "cv_30007_193160",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8296863-001.jpg",
+          "issueTag": "#79"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "cv_30007_862134",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036446-special.robot-001.jpg",
+          "issueTag": "#79bis"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "cv_30007_193161",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096868-mh80.jpg",
+          "issueTag": "#80"
+        },
+        {
+          "date": "1982-10-01",
+          "id": "cv_30007_193162",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096869-mh81.jpg",
+          "issueTag": "#81"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "cv_30007_862135",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036447-page_00001.jpg",
+          "issueTag": "#81bis"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "cv_30007_193163",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096870-mh82.jpg",
+          "issueTag": "#82"
+        },
+        {
+          "date": "1983-01-01",
+          "id": "cv_30007_193164",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096875-mh83.jpg",
+          "issueTag": "#83"
+        },
+        {
+          "date": "1983-01-01",
+          "id": "cv_30007_862136",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036448-wwww.jpg",
+          "issueTag": "#83bis"
+        },
+        {
+          "date": "1983-02-01",
+          "id": "cv_30007_193165",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096876-mh84.jpg",
+          "issueTag": "#84"
+        },
+        {
+          "date": "1983-03-01",
+          "id": "cv_30007_193166",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096877-mh85.jpg",
+          "issueTag": "#85"
+        },
+        {
+          "date": "1983-04-01",
+          "id": "cv_30007_193167",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096878-mh86.jpg",
+          "issueTag": "#86"
+        },
+        {
+          "date": "1983-05-01",
+          "id": "cv_30007_193168",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096879-mh87.jpg",
+          "issueTag": "#87"
+        },
+        {
+          "date": "1983-06-01",
+          "id": "cv_30007_193169",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096880-mh88.jpg",
+          "issueTag": "#88"
+        },
+        {
+          "date": "1983-06-01",
+          "id": "cv_30007_862139",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036452-wwww.jpg",
+          "issueTag": "#88bis"
+        },
+        {
+          "date": "1983-07-01",
+          "id": "cv_30007_193170",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096881-mh89.jpg",
+          "issueTag": "#89"
+        },
+        {
+          "date": "1983-08-01",
+          "id": "cv_30007_193171",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096882-mh90.jpg",
+          "issueTag": "#90"
+        },
+        {
+          "date": "1983-09-01",
+          "id": "cv_30007_193172",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096883-mh91.jpg",
+          "issueTag": "#91"
+        },
+        {
+          "date": "1983-10-01",
+          "id": "cv_30007_193173",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8299153-p00001.jpg",
+          "issueTag": "#92"
+        },
+        {
+          "date": "1983-11-01",
+          "id": "cv_30007_193174",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096885-mh93.jpg",
+          "issueTag": "#93"
+        },
+        {
+          "date": "1983-12-01",
+          "id": "cv_30007_193175",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096886-mh94.jpg",
+          "issueTag": "#94"
+        },
+        {
+          "date": "1984-01-01",
+          "id": "cv_30007_193176",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096888-mh95.jpg",
+          "issueTag": "#95"
+        },
+        {
+          "date": "1984-02-01",
+          "id": "cv_30007_193177",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096889-mh96.jpg",
+          "issueTag": "#96"
+        },
+        {
+          "date": "1984-03-01",
+          "id": "cv_30007_193178",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096890-mh97.jpg",
+          "issueTag": "#97"
+        },
+        {
+          "date": "1984-04-01",
+          "id": "cv_30007_193179",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096891-mh98.jpg",
+          "issueTag": "#98"
+        },
+        {
+          "date": "1984-05-01",
+          "id": "cv_30007_193180",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096892-mh99.jpg",
+          "issueTag": "#99"
+        },
+        {
+          "date": "1984-06-01",
+          "id": "cv_30007_193181",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096893-mh100.jpg",
+          "issueTag": "#100"
+        },
+        {
+          "date": "1984-07-01",
+          "id": "cv_30007_193182",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096894-mh101.jpg",
+          "issueTag": "#101"
+        },
+        {
+          "date": "1984-08-01",
+          "id": "cv_30007_193183",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096895-mh102.jpg",
+          "issueTag": "#102"
+        },
+        {
+          "date": "1984-09-01",
+          "id": "cv_30007_193184",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096896-mh103.jpg",
+          "issueTag": "#103"
+        },
+        {
+          "date": "1984-10-01",
+          "id": "cv_30007_193185",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096897-mh104.jpg",
+          "issueTag": "#104"
+        },
+        {
+          "date": "1984-11-01",
+          "id": "cv_30007_193186",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096898-mh105.jpg",
+          "issueTag": "#105"
+        },
+        {
+          "date": "1984-12-01",
+          "id": "cv_30007_193187",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/9054030-page001.jpg",
+          "issueTag": "#106"
+        },
+        {
+          "date": "1985-01-01",
+          "id": "cv_30007_193188",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096902-mh107.jpg",
+          "issueTag": "#107"
+        },
+        {
+          "date": "1985-02-01",
+          "id": "cv_30007_193189",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096903-mh108.jpg",
+          "issueTag": "#108"
+        },
+        {
+          "date": "1985-03-01",
+          "id": "cv_30007_193190",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096904-mh109.jpg",
+          "issueTag": "#109"
+        },
+        {
+          "date": "1985-04-01",
+          "id": "cv_30007_193191",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096905-mh110.jpg",
+          "issueTag": "#110"
+        },
+        {
+          "date": "1985-05-01",
+          "id": "cv_30007_193192",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096906-mh111.jpg",
+          "issueTag": "#111"
+        },
+        {
+          "date": "1985-06-01",
+          "id": "cv_30007_193193",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096907-mh112.jpg",
+          "issueTag": "#112"
+        },
+        {
+          "date": "1985-06-01",
+          "id": "cv_30007_862140",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036453-wwww.jpg",
+          "issueTag": "#112bis"
+        },
+        {
+          "date": "1985-07-01",
+          "id": "cv_30007_193194",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096908-mh113.jpg",
+          "issueTag": "#113"
+        },
+        {
+          "date": "1985-08-01",
+          "id": "cv_30007_193195",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096909-mh114.jpg",
+          "issueTag": "#114"
+        },
+        {
+          "date": "1985-09-01",
+          "id": "cv_30007_193196",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096910-mh115.jpg",
+          "issueTag": "#115"
+        },
+        {
+          "date": "1985-10-01",
+          "id": "cv_30007_193197",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096911-mh116.jpg",
+          "issueTag": "#116"
+        },
+        {
+          "date": "1985-12-01",
+          "id": "cv_30007_193198",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096912-mh117.jpg",
+          "issueTag": "#117"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "cv_30007_193199",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096917-mh118.jpg",
+          "issueTag": "#118"
+        },
+        {
+          "date": "1986-02-01",
+          "id": "cv_30007_193200",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096918-mh119.jpg",
+          "issueTag": "#119"
+        },
+        {
+          "date": "1986-06-01",
+          "id": "cv_30007_193201",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096919-mh120.jpg",
+          "issueTag": "#120"
+        },
+        {
+          "date": "1986-07-01",
+          "id": "cv_30007_193202",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096920-mh121.jpg",
+          "issueTag": "#121-122"
+        },
+        {
+          "date": "1986-09-01",
+          "id": "cv_30007_193203",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096921-mh123.jpg",
+          "issueTag": "#123"
+        },
+        {
+          "date": "1986-10-01",
+          "id": "cv_30007_193204",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096922-mh124.jpg",
+          "issueTag": "#124"
+        },
+        {
+          "date": "1986-11-01",
+          "id": "cv_30007_193205",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096923-mh125.jpg",
+          "issueTag": "#125"
+        },
+        {
+          "date": "1986-12-01",
+          "id": "cv_30007_193206",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096924-mh126.jpg",
+          "issueTag": "#126"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "cv_30007_193207",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096926-mh127.jpg",
+          "issueTag": "#127"
+        },
+        {
+          "date": "1987-02-01",
+          "id": "cv_30007_193208",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096927-mh128.jpg",
+          "issueTag": "#128"
+        },
+        {
+          "date": "1987-03-01",
+          "id": "cv_30007_193209",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096928-mh129.jpg",
+          "issueTag": "#129"
+        },
+        {
+          "date": "1987-04-01",
+          "id": "cv_30007_193210",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096929-mh130.jpg",
+          "issueTag": "#130"
+        },
+        {
+          "date": "1987-05-01",
+          "id": "cv_30007_193211",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096930-mh131.jpg",
+          "issueTag": "#131"
+        },
+        {
+          "date": "1987-06-01",
+          "id": "cv_30007_193212",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096931-mh132.jpg",
+          "issueTag": "#132"
+        },
+        {
+          "date": "1987-07-01",
+          "id": "cv_30007_193213",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/0/9116/1096932-mh133.jpg",
+          "issueTag": "#133"
+        },
+        {
+          "date": "2002-07-01",
+          "id": "cv_30007_888997",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192871-134.jpg",
+          "issueTag": "#134"
+        },
+        {
+          "date": "2002-09-01",
+          "id": "cv_30007_888998",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192872-135.jpg",
+          "issueTag": "#135"
+        },
+        {
+          "date": "2002-11-01",
+          "id": "cv_30007_888999",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192873-136.jpg",
+          "issueTag": "#136"
+        },
+        {
+          "date": "2003-01-01",
+          "id": "cv_30007_889000",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192874-137.jpg",
+          "issueTag": "#137"
+        },
+        {
+          "date": "2003-03-01",
+          "id": "cv_30007_889001",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192875-138.jpg",
+          "issueTag": "#138"
+        },
+        {
+          "date": "2003-05-01",
+          "id": "cv_30007_889002",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192876-139.jpg",
+          "issueTag": "#139"
+        },
+        {
+          "date": "2003-07-01",
+          "id": "cv_30007_889003",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192877-140.jpg",
+          "issueTag": "#140"
+        },
+        {
+          "date": "2003-09-01",
+          "id": "cv_30007_889004",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192878-141.jpg",
+          "issueTag": "#141"
+        },
+        {
+          "date": "2003-11-01",
+          "id": "cv_30007_889005",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192879-142.jpg",
+          "issueTag": "#142"
+        },
+        {
+          "date": "2004-02-01",
+          "id": "cv_30007_889006",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192880-143.jpg",
+          "issueTag": "#143"
+        },
+        {
+          "date": "2004-06-01",
+          "id": "cv_30007_889007",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192881-144.jpg",
+          "issueTag": "#144"
+        },
+        {
+          "date": "2004-09-01",
+          "id": "cv_30007_889008",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192882-145.jpg",
+          "issueTag": "#145"
+        },
+        {
+          "date": "2006-05-01",
+          "id": "cv_30007_889009",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/6/67663/8192883-146.jpg",
+          "issueTag": "#146"
+        },
+        {
+          "date": "",
+          "id": "cv_30007_862138",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/11/110017/8036451-wwww.jpg",
+          "issueTag": "#85bis"
         }
       ]
     },

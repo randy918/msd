@@ -193,39 +193,77 @@ export function initPaperbackCoverModule({
 
   const getCurrentBook = () => (historyIdx >= 0 && historyIdx < history.length ? history[historyIdx] : null);
 
-  const getSameAuthorBooks = (book) => {
-    const authorNorm = String(book?.author || '').trim().toLowerCase();
-    if (!authorNorm || authorNorm === 'various') return [];
-    return books
+  // Group books by dedicated paperback series (Doc Savage, The Avenger, Star Trek)
+  // first, or by author for standalone Del Rey & Ace SF/Fantasy novels!
+  const getSameGroupBooks = (book) => {
+    if (!book) return { label: '', list: [] };
+    const seriesName = String(book.series || '').trim();
+    if (seriesName) {
+      const sLow = seriesName.toLowerCase();
+      const list = books
+        .filter((b) => {
+          if (!b || !b.url || blackballSet.has(getBookKey(b))) return false;
+          return String(b.series || '').trim().toLowerCase() === sLow;
+        })
+        .sort(
+          (a, b) =>
+            (Number(a.seriesNum) || 9999) - (Number(b.seriesNum) || 9999) ||
+            (Number(a.year) || 9999) - (Number(b.year) || 9999) ||
+            String(a.title).localeCompare(String(b.title))
+        );
+      return { label: seriesName, list };
+    }
+
+    const authorNorm = String(book.author || '').trim().toLowerCase();
+    if (!authorNorm || authorNorm === 'various') return { label: '', list: [] };
+    const list = books
       .filter((b) => {
-        if (!b || !b.url || blackballSet.has(getBookKey(b))) return false;
+        if (!b || !b.url || b.series || blackballSet.has(getBookKey(b))) return false;
         return String(b.author || '').trim().toLowerCase() === authorNorm;
       })
       .sort((a, b) => (Number(a.year) || 0) - (Number(b.year) || 0) || String(a.title).localeCompare(String(b.title)));
+    return { label: book.author, list };
   };
 
   const syncTooltips = (book) => {
     const cur = book || getCurrentBook();
     if (!cur) return;
-    const yr = cur.year ? String(cur.year) : 'Del Rey';
-    const tipAuthor = cur.author ? ` — ${cur.author}` : '';
+    const yr = cur.year ? String(cur.year) : cur.publisher || 'Paperback';
+    const seriesBit = cur.series
+      ? ` [${cur.series}${cur.seriesNum ? ` #${cur.seriesNum}` : ''}]`
+      : cur.publisher
+        ? ` [${cur.publisher}]`
+        : '';
+    const tipAuthor = cur.author && cur.author !== cur.series ? ` — ${cur.author}` : '';
     const is2x4 = cellEl.classList.contains('is-expanded-2x4');
-    moduleEl.title = `${cur.title}${tipAuthor} (${yr}) · Click cover to ${is2x4 ? 'return to 1×2' : 'expand 2×4'}`;
+    moduleEl.title = `${cur.title}${tipAuthor} (${yr})${seriesBit} · Click cover to ${is2x4 ? 'return to 1×2' : 'expand 2×4'}`;
     if (titleEl) {
-      titleEl.title = `${cur.title}${tipAuthor} (${yr}) · Click title for next cover`;
+      titleEl.title = `${cur.title}${tipAuthor} (${yr})${seriesBit} · Click title for next cover`;
     }
   };
 
   const updateTitle = (book) => {
     if (!titleEl || !book) return;
     const yr = book.year ? String(book.year) : '';
-    const line1 = String(book.title || 'DEL REY').toUpperCase();
-    const label = yr ? `${line1}\n${yr}` : line1;
+    const pubFallback = book.series
+      ? `${String(book.series).toUpperCase()}${book.seriesNum ? ` #${book.seriesNum}` : ''}`
+      : String(book.publisher || '').toUpperCase();
+    const line2 = yr || pubFallback;
+    const baseTitle = String(book.title || 'PAPERBACK').toUpperCase();
+    const shortLabel = line2 ? `${baseTitle}\n${line2}` : baseTitle;
+
+    // Promote series header when cell has room (e.g. 2x4 showcase or concise title)
+    let fullLabel = shortLabel;
+    if (book.series && yr && !baseTitle.startsWith(String(book.series).toUpperCase())) {
+      const sTag = `${String(book.series).toUpperCase()}${book.seriesNum ? ` #${book.seriesNum}` : ''}`;
+      fullLabel = `${sTag} · ${baseTitle}\n${yr}`;
+    }
+
     syncTooltips(book);
     if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
-      window.msdFitCellTitle(titleEl, { maxLines: 2, rawText: label, fullText: label });
+      window.msdFitCellTitle(titleEl, { maxLines: 2, rawText: shortLabel, fullText: fullLabel });
     } else {
-      titleEl.textContent = label;
+      titleEl.textContent = shortLabel;
     }
   };
 
@@ -265,21 +303,21 @@ export function initPaperbackCoverModule({
       whitelistBtnEl.classList.toggle('is-liked', !isLoved && isLiked);
     }
 
-    // Center same-author stepper arrows (lit in current-temp color when author has 2+ Del Rey books)
-    const authorBooks = cur && isHeroVisible ? getSameAuthorBooks(cur) : [];
-    const canStepAuthor = authorBooks.length > 1 && !isTransitioning;
+    // Center same-series / same-author stepper arrows (lit in current-temp color when group has 2+ books)
+    const grp = cur && isHeroVisible ? getSameGroupBooks(cur) : { label: '', list: [] };
+    const canStepGroup = grp.list.length > 1 && !isTransitioning;
     if (authorPrevBtnEl) {
-      authorPrevBtnEl.disabled = !canStepAuthor;
+      authorPrevBtnEl.disabled = !canStepGroup;
       authorPrevBtnEl.title =
-        authorBooks.length > 1
-          ? `Previous ${cur.author} paperback (${authorBooks.length} in Del Rey 1975–1980)`
+        grp.list.length > 1
+          ? `Previous ${grp.label} paperback (${grp.list.length} in catalog)`
           : 'Single book by this author in catalog';
     }
     if (authorNextBtnEl) {
-      authorNextBtnEl.disabled = !canStepAuthor;
+      authorNextBtnEl.disabled = !canStepGroup;
       authorNextBtnEl.title =
-        authorBooks.length > 1
-          ? `Next ${cur.author} paperback (${authorBooks.length} in Del Rey 1975–1980)`
+        grp.list.length > 1
+          ? `Next ${grp.label} paperback (${grp.list.length} in catalog)`
           : 'Single book by this author in catalog';
     }
   };
@@ -499,7 +537,7 @@ export function initPaperbackCoverModule({
   const stepSameAuthorBook = async (delta) => {
     const cur = getCurrentBook();
     if (!cur || isTransitioning) return;
-    const list = getSameAuthorBooks(cur);
+    const { list } = getSameGroupBooks(cur);
     if (list.length <= 1) return;
     const curIdx = list.findIndex((b) => getBookKey(b) === getBookKey(cur));
     const nextIdx = (((curIdx >= 0 ? curIdx : 0) + delta) % list.length + list.length) % list.length;

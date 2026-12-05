@@ -63,5 +63,11 @@ Whenever a `.msd-cell-title` overflows its target line budget (1, 2, or 3 lines)
 4. **Full vs. Short Title Promotion**: When a cell has both a `fullText` (e.g. `CLEARWATER BEACH, FL`) and a short `rawText` (`CLEARWATER`), always prefer `fullText` whenever it fits cleanly at the current cell size (`1×1`, `2×2`, or `3×3`, re-evaluated automatically via cell `ResizeObserver`).
 5. **Final fallback**: Only use `...` (`text-overflow: ellipsis`) if the title still overflows after all 3 stages.
 
+## 11. World Video Daytime-Only (`"dayOnly": true`) `±1 Hour` Sun Buffer Rule
+Whenever a World Video channel (`public/data/world-cams.json`) has its nighttime hours turned off (`"dayOnly": true`, e.g., Channel 5 Sarasota / Siesta Key):
+- **Always include 1 hour before local sunrise AND 1 hour after local sunset** (`MSD_WORLD_DAY_ONLY_BUFFER_MIN = 60`, computed via NOAA solar altitude `>= -0.833°` across `[t - 60m .. t + 60m]`).
+- The channel is unchoosable **only** during deep night — from **1 hour after local sunset through 1 hour before local dawn/sunrise**.
+
+
 
 

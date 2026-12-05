@@ -474,6 +474,7 @@ const MSD_NATURE_CAM_ENABLED          = true;                             // EDI
 const MSD_NATURE_CAM_JSON_URL         = './data/world-cams.json';         // EDITABLE: Deep shuffled pool of verified 24/7 worldwide street cams
 const MSD_NATURE_CAM_CYCLE_MIN        = 3;                                // EDITABLE: Auto-hop to a fresh random city every N minutes (0 = manual only)
 const MSD_NATURE_CAM_NO_DUP_WINDOW    = 20;                               // EDITABLE: Avoid repeating the last N cities when shuffling
+const MSD_WORLD_DAY_ONLY_BUFFER_MIN   = 60;                               // EDITABLE: For "dayOnly": true channels, ALWAYS include 60 min before sunrise & 60 min after sunset
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Base overscan so 16:9 YouTube stream fills 16:10 cell
 const MSD_NATURE_CAM_EXTRA_ZOOM_1X1   = 1.05;                             // EDITABLE: Extra zoom multiplier for 1x1 World video (multiplies with base & per-channel "zoom")
@@ -3489,14 +3490,59 @@ function initMsdDashboard() {
       }, MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000);
     };
 
+    // NOAA Solar Position helper for "dayOnly": true World Channels:
+    // Choosable from (local Sunrise - 60m) through (local Sunset + 60m); unchoosable during deep night!
+    const computeSolarAltitudeDeg = (utcMs, latDeg, lonDeg) => {
+      const jd  = utcMs / 86400000 + 2440587.5;
+      const n   = jd - 2451545.0;
+      const rad = Math.PI / 180;
+      const L   = ((280.460 + 0.9856474 * n) % 360 + 360) % 360;
+      const g   = (((357.528 + 0.9856003 * n) % 360 + 360) % 360) * rad;
+      const lam = (((L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360 + 360) % 360) * rad;
+      const eps = (23.439 - 0.0000004 * n) * rad;
+      const sinDec = Math.max(-1, Math.min(1, Math.sin(eps) * Math.sin(lam)));
+      const dec = Math.asin(sinDec);
+      const ra  = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+      const gmstDeg = ((280.46061837 + 360.98564736629 * n) % 360 + 360) % 360;
+      const lst = (((gmstDeg + lonDeg) % 360 + 360) % 360) * rad;
+      const ha  = lst - ra;
+      const lat = latDeg * rad;
+      const sinAlt = Math.max(
+        -1,
+        Math.min(1, Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha))
+      );
+      return Math.asin(sinAlt) / rad;
+    };
+
+    const isWorldCamChoosableNow = (cam, nowMs = Date.now()) => {
+      if (!cam) return false;
+      if (!cam.dayOnly) return true;
+      const lat = Number(cam.lat);
+      const lon = Number(cam.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return true;
+      const bufMin = Math.max(0, Number(MSD_WORLD_DAY_ONLY_BUFFER_MIN) || 60);
+      // Sample [-B, -0.5B, 0, +0.5B, +B]: true iff current time is within [Sunrise - B, Sunset + B]
+      // (-0.833° is standard astronomical sunrise/sunset accounting for solar disc + refraction)
+      const offsetsMin = [-bufMin, -bufMin * 0.5, 0, bufMin * 0.5, bufMin];
+      for (const off of offsetsMin) {
+        if (computeSolarAltitudeDeg(nowMs + off * 60000, lat, lon) >= -0.833) {
+          return true;
+        }
+      }
+      return false;
+    };
+
     const pickRandomCam = () => {
-      const windowSize = Math.min(MSD_NATURE_CAM_NO_DUP_WINDOW, Math.max(1, pool.length - 1));
+      const nowMs = Date.now();
+      const dayFiltered = pool.filter((c) => isWorldCamChoosableNow(c, nowMs));
+      const activePool = dayFiltered.length > 0 ? dayFiltered : pool;
+      const windowSize = Math.min(MSD_NATURE_CAM_NO_DUP_WINDOW, Math.max(1, activePool.length - 1));
       const blocked = new Set(recentIds.slice(-windowSize));
-      let eligible = pool.filter((c) => !blocked.has(c.id));
+      let eligible = activePool.filter((c) => !blocked.has(c.id));
       if (eligible.length === 0) {
         recentIds = recentIds.slice(-1);
-        eligible = pool.filter((c) => !recentIds.includes(c.id));
-        if (eligible.length === 0) eligible = pool;
+        eligible = activePool.filter((c) => !recentIds.includes(c.id));
+        if (eligible.length === 0) eligible = activePool;
       }
       // Weighted random draw (supports optional "weight": 2 / 4 / 8 in world-cams.json)
       const totalWeight = eligible.reduce((sum, c) => sum + Math.max(0.1, Number(c.weight) || 1), 0);
@@ -3681,12 +3727,14 @@ function initMsdDashboard() {
     };
 
     const goNextRandomCam = () => {
-      if (historyIdx < camHistory.length - 1) {
+      while (historyIdx < camHistory.length - 1) {
         historyIdx++;
-        loadCam(camHistory[historyIdx], { pushHistory: false });
-      } else {
-        loadCam(pickRandomCam(), { pushHistory: true });
+        if (isWorldCamChoosableNow(camHistory[historyIdx])) {
+          loadCam(camHistory[historyIdx], { pushHistory: false });
+          return;
+        }
       }
+      loadCam(pickRandomCam(), { pushHistory: true });
     };
 
     const goPrevCam = () => {
@@ -3709,7 +3757,11 @@ function initMsdDashboard() {
 
     const wakeNatureCam = () => {
       if (!isWorldVisible) return;
-      loadCam(currentCam || pickRandomCam(), { pushHistory: !currentCam });
+      if (currentCam && isWorldCamChoosableNow(currentCam)) {
+        loadCam(currentCam, { pushHistory: false });
+      } else {
+        loadCam(pickRandomCam(), { pushHistory: true });
+      }
     };
 
     const setWorldVisible = (visible) => {
@@ -4071,9 +4123,13 @@ function initMsdDashboard() {
       });
     }
 
-    // Keep the live local city clock ticking every 30 seconds
+    // Keep the live local city clock ticking every 30 seconds (and auto-rotate off dayOnly cams once 1h post-sunset passes)
     setInterval(() => {
       if (isWorldVisible && !camsSleeping && currentCam) {
+        if (isAutoHopOn && !isWorldCamChoosableNow(currentCam)) {
+          goNextRandomCam();
+          return;
+        }
         renderCurrentCamTitle();
       }
     }, 30000);
