@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>18d MSD</title>
+  <title>18e MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,8 +85,8 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-uuAYYjbM.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-Cq_F5Pzx.css">
+  <script type="module" crossorigin src="./assets/main-DMOUjKTI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-B0nK5zpY.css">
 </head>
 
 <body>
@@ -110,7 +110,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">18d</span>
+            <span id="msdVersionValue" class="msd-version-value">18e</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -363,20 +363,144 @@
         <div id="msdAmc20Title" class="msd-cell-title">AMC 20</div>
       </div>
 
-      <!-- MODULE 8b: 1x2 TALL LATE-70S DEL REY PAPERBACK TEST CELL (1975–1980 Flat Covers — Separate Category from Comics) -->
+      <!-- MODULE 8b: 1x2 / 2x4 LATE-70S DEL REY PAPERBACK CELL (1975–1980 Flat Covers — Click Cover: 1x2 <-> 2x4; Interior-Only Sliver BlowGlow) -->
       <div id="msdCellPaperback" class="msd-cell msd-cell-paperback is-visible">
         <div class="msd-pb-stage">
-          <div id="msdPaperbackGlow" class="msd-comic-glow msd-pb-glow" aria-hidden="true">
-            <img id="msdPaperbackGlowImg" class="msd-comic-glow-img" alt="" aria-hidden="true">
-          </div>
           <section id="msdModulePaperback" class="msd-module msd-module-paperback" aria-label="1975–1980 Del Rey Paperback Cover">
+            <div id="msdPaperbackFillGlow" class="msd-pb-fill-glow" aria-hidden="true">
+              <img id="msdPaperbackFillGlowImg" class="msd-pb-fill-glow-img" alt="" aria-hidden="true">
+            </div>
             <img id="msdPaperbackImg" class="msd-pb-img" alt="Del Rey Paperback Cover" draggable="false">
-            <button id="msdPaperbackCopyBtn" class="msd-pb-copy-btn" type="button" title="Copy paperback cover to clipboard">C</button>
           </section>
         </div>
         <div class="msd-pb-title-wrap">
           <div id="msdPaperbackTitle" class="msd-cell-title">DEL REY</div>
         </div>
+      </div>
+
+      <!-- MODULE 8c: PAPERBACK CONTROLLER CELL (PROXIMITY SIDE-CAPTION PARTNER OF #msdCellPaperback) -->
+      <div id="msdCellPaperbackCtrl" class="msd-cell">
+        <section id="msdModulePaperbackCtrl" class="msd-module msd-module-comic-ctrl msd-module-pb-ctrl" aria-label="Paperbacks Controller">
+          <div class="msd-ctrl-list">
+            <div class="msd-ctrl-row msd-ctrl-toggle-row msd-ctrl-col1" id="msdPaperbackHeroToggleRow">
+              <span class="msd-ctrl-label">ON / OFF</span>
+              <button
+                id="msdPaperbackHeroToggle"
+                class="msd-toggle-switch is-on"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label="Toggle Del Rey paperback cover cell"
+              >
+                <span class="msd-toggle-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="msd-ctrl-top-right msd-ctrl-col2">
+              <button
+                id="msdPaperbackCopyBtn"
+                class="msd-ctrl-copy-btn"
+                type="button"
+                aria-label="Copy current paperback cover image to clipboard"
+                title="Copy paperback cover image to clipboard"
+              >C</button>
+            </div>
+
+            <div class="msd-ctrl-row msd-ctrl-toggle-row msd-ctrl-col1" id="msdPaperbackAutoToggleRow">
+              <span id="msdPaperbackAutoLabel" class="msd-ctrl-label">1 MINUTE</span>
+              <button
+                id="msdPaperbackAutoToggle"
+                class="msd-toggle-switch is-on"
+                type="button"
+                role="switch"
+                aria-checked="true"
+                aria-label="Toggle automatic paperback cover switching"
+              >
+                <span class="msd-toggle-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="msd-ctrl-row msd-ctrl-toggle-row msd-ctrl-col1" id="msdPaperbackGreatToggleRow">
+              <span class="msd-ctrl-label msd-ctrl-mode-label" id="msdPaperbackModeLabel">
+                <span class="msd-mode-opt msd-mode-opt-all is-active" data-mode="all">ALL</span>
+                <span class="msd-mode-sep" aria-hidden="true">/</span>
+                <span class="msd-mode-opt msd-mode-opt-liked" data-mode="liked">!</span>
+                <span class="msd-mode-sep" aria-hidden="true">/</span>
+                <span class="msd-mode-opt msd-mode-opt-loved" data-mode="loved">!</span>
+              </span>
+              <button
+                id="msdPaperbackGreatToggle"
+                class="msd-toggle-switch msd-triple-switch mode-all"
+                type="button"
+                role="radiogroup"
+                aria-label="Filter paperbacks: All, Liked (blue !), or Loved (red !)"
+                title="Cycle mode: All / Liked (!) / Loved (!)"
+              >
+                <span class="msd-toggle-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="msd-ctrl-bottom-row" aria-label="Paperback cover controls">
+              <div class="msd-ctrl-arrows" aria-label="Browse paperback history and random covers">
+                <button
+                  id="msdPaperbackPrevBtn"
+                  class="msd-ctrl-arrow-btn"
+                  type="button"
+                  aria-label="Previous paperback cover"
+                  title="Previous paperback cover"
+                  disabled
+                >&#8592;</button>
+                <button
+                  id="msdPaperbackNextBtn"
+                  class="msd-ctrl-arrow-btn"
+                  type="button"
+                  aria-label="Next random paperback cover"
+                  title="Next random paperback cover"
+                >&#8594;</button>
+              </div>
+
+              <div class="msd-ctrl-series-arrows" aria-label="Step paperbacks by same author">
+                <button
+                  id="msdPaperbackAuthorPrevBtn"
+                  class="msd-ctrl-arrow-btn msd-ctrl-series-btn"
+                  type="button"
+                  aria-label="Previous Del Rey paperback by same author"
+                  title="Previous book by same author (-1)"
+                  disabled
+                >&#8592;</button>
+                <button
+                  id="msdPaperbackAuthorNextBtn"
+                  class="msd-ctrl-arrow-btn msd-ctrl-series-btn"
+                  type="button"
+                  aria-label="Next Del Rey paperback by same author"
+                  title="Next book by same author (+1)"
+                  disabled
+                >&#8594;</button>
+              </div>
+
+              <div class="msd-ctrl-bottom-right" aria-label="Blackball and Whitelist paperback cover">
+                <button
+                  id="msdPaperbackBlackballBtn"
+                  class="msd-ctrl-blackball-btn"
+                  type="button"
+                  aria-label="Blackball current paperback cover so it never appears again"
+                  title="Blackball current cover (never show again)"
+                ></button>
+                <button
+                  id="msdPaperbackWhitelistBtn"
+                  class="msd-ctrl-whiteball-btn"
+                  type="button"
+                  aria-label="Cycle paperback status: All (blank), Liked (blue !), Loved (red !)"
+                  title="Cycle: Blank -> Liked (blue !) -> Loved (red !)"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <div class="msd-ctrl-timer-track" aria-hidden="true">
+            <span id="msdPaperbackTimerDot" class="msd-ctrl-timer-dot"></span>
+          </div>
+        </section>
+        <div id="msdPaperbackCtrlTitle" class="msd-cell-title">PAPERBACKS</div>
       </div>
 
       <!-- MODULE 9: AMAZFIT ACTIVE MAX LIVE STORAGE & BATTERY BARS CELL -->

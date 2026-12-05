@@ -1,40 +1,80 @@
 // =============================================================================
-// 📚 PAPERBACK-COVER.JS - 1x2 Tall Late-70s Mass-Market Paperback Test Cell
-// Standalone category (separate from Comics) starting with verified flat
+// 📚 PAPERBACK-COVER.JS - 1x2 / 2x4 Late-70s Mass-Market Paperback Cell & Controller
+// Standalone category (separate from Comics) featuring verified flat
 // 1975–1980 Del Rey SF & Fantasy paperback covers (public/data/delrey-paperbacks.json).
 // Features:
-//   - True 1x2 tall grid cell (~1:1.62 mass-market paperback proportion)
-//   - External Ambient BlowGlow + 360° Hue-Rotate Color-Shift Crossfade
-//   - Click cover -> next random Del Rey cover; Click title -> step back in history
-//   - Hover 'C' pill -> copy flat cover PNG straight to clipboard
+//   - Default 1x2 tall grid cell; click cover toggles 1x2 <-> 2x4 hero showcase
+//   - Full cover fitted top-to-bottom (uncropped) with interior-only BlowGlow
+//     filling the left & right slivers inside the stroke (zero exterior glow)
+//   - 360° Hue-Rotate Color-Shift Crossfade across cover + internal & external glow
+//   - Dedicated #msdCellPaperbackCtrl proximity side-caption controller:
+//       ON/OFF, 1 MINUTE + gliding timer dot, C clipboard copy, ALL / ! / ! filter,
+//       Prev / Next history & random, Same-Author -1/+1 steppers, Blackball & !
 // =============================================================================
 
 const DEFAULT_JSON_URL  = './data/delrey-paperbacks.json';
 const DEFAULT_PROXY_URL = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
+
+const STORAGE_VISIBLE   = 'msd_paperback_visible_v1';
+const STORAGE_AUTO      = 'msd_paperback_auto_v1';
+const STORAGE_MODE      = 'msd_paperback_mode_v1';
 const STORAGE_RECENT    = 'msd_paperback_recent_v1';
+const STORAGE_LIKED     = 'msd_paperback_liked_v1';
+const STORAGE_LOVED     = 'msd_paperback_loved_v1';
+const STORAGE_BLACKBALL = 'msd_paperback_blackball_v1';
+
+function getBookKey(book) {
+  if (!book) return '';
+  return String(book.url || `${book.title || ''}::${book.year || ''}`).trim();
+}
 
 export function initPaperbackCoverModule({
   enabled = true,
+  defaultVisible = true,
   jsonUrl = DEFAULT_JSON_URL,
   proxyUrl = DEFAULT_PROXY_URL,
   autoAdvanceMs = 60000,
   noDupWindow = 30,
+  whitelistWeight = 4,
   colorShiftDurationMs = 1500,
   onVisibilityChange = null
 } = {}) {
-  const cellEl    = document.getElementById('msdCellPaperback');
-  const moduleEl  = document.getElementById('msdModulePaperback');
-  const imgEl     = document.getElementById('msdPaperbackImg');
-  const glowEl    = document.getElementById('msdPaperbackGlow');
-  const glowImgEl = document.getElementById('msdPaperbackGlowImg');
-  const titleEl   = document.getElementById('msdPaperbackTitle');
-  const copyBtnEl = document.getElementById('msdPaperbackCopyBtn');
+  const cellEl        = document.getElementById('msdCellPaperback');
+  const ctrlCellEl    = document.getElementById('msdCellPaperbackCtrl');
+  const moduleEl      = document.getElementById('msdModulePaperback');
+  const imgEl         = document.getElementById('msdPaperbackImg');
+  const fillGlowEl    = document.getElementById('msdPaperbackFillGlow');
+  const fillGlowImgEl = document.getElementById('msdPaperbackFillGlowImg');
+  const titleEl       = document.getElementById('msdPaperbackTitle');
+
+  // Controller elements (#msdCellPaperbackCtrl)
+  const heroToggleRow   = document.getElementById('msdPaperbackHeroToggleRow');
+  const heroToggleBtn   = document.getElementById('msdPaperbackHeroToggle');
+  const autoToggleRow   = document.getElementById('msdPaperbackAutoToggleRow');
+  const autoToggleBtn   = document.getElementById('msdPaperbackAutoToggle');
+  const autoToggleLabel = document.getElementById('msdPaperbackAutoLabel');
+  const greatToggleRow  = document.getElementById('msdPaperbackGreatToggleRow');
+  const greatToggleBtn  = document.getElementById('msdPaperbackGreatToggle');
+  const modeLabelEl     = document.getElementById('msdPaperbackModeLabel');
+  const copyBtnEl       = document.getElementById('msdPaperbackCopyBtn');
+  const prevBtnEl       = document.getElementById('msdPaperbackPrevBtn');
+  const nextBtnEl       = document.getElementById('msdPaperbackNextBtn');
+  const authorPrevBtnEl = document.getElementById('msdPaperbackAuthorPrevBtn');
+  const authorNextBtnEl = document.getElementById('msdPaperbackAuthorNextBtn');
+  const blackballBtnEl  = document.getElementById('msdPaperbackBlackballBtn');
+  const whitelistBtnEl  = document.getElementById('msdPaperbackWhitelistBtn');
+  const timerDotEl      = document.getElementById('msdPaperbackTimerDot');
 
   if (!cellEl || !moduleEl || !imgEl) return null;
 
+  const notifyLayout = () => {
+    if (typeof onVisibilityChange === 'function') onVisibilityChange();
+  };
+
   if (!enabled) {
     cellEl.style.display = 'none';
-    if (typeof onVisibilityChange === 'function') onVisibilityChange(false);
+    if (ctrlCellEl) ctrlCellEl.style.display = 'none';
+    notifyLayout();
     return null;
   }
 
@@ -43,12 +83,61 @@ export function initPaperbackCoverModule({
   let history = [];
   let historyIdx = -1;
   let isTransitioning = false;
+  let hasShownInitial = false;
   let autoTimerId = null;
+  let hideTimerId = null;
+  let timerDotAnim = null;
+
+  let isHeroVisible = Boolean(defaultVisible);
+  let isAutoAdvanceOn = true;
+  let filterMode = 'all'; // 'all' | 'liked' | 'loved'
+
+  const likedSet = new Set();
+  const lovedSet = new Set();
+  const blackballSet = new Set();
 
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_RECENT) || '[]');
-    if (Array.isArray(saved)) recentUrls = saved.map(String);
+    const savedVis = localStorage.getItem(STORAGE_VISIBLE);
+    if (savedVis === '0' || savedVis === '1') isHeroVisible = savedVis === '1';
+    const savedAuto = localStorage.getItem(STORAGE_AUTO);
+    if (savedAuto === '0' || savedAuto === '1') isAutoAdvanceOn = savedAuto === '1';
+    const savedMode = localStorage.getItem(STORAGE_MODE);
+    if (savedMode === 'all' || savedMode === 'liked' || savedMode === 'loved') filterMode = savedMode;
+
+    const savedRecent = JSON.parse(localStorage.getItem(STORAGE_RECENT) || '[]');
+    if (Array.isArray(savedRecent)) recentUrls = savedRecent.map(String);
+
+    const savedLiked = JSON.parse(localStorage.getItem(STORAGE_LIKED) || '[]');
+    if (Array.isArray(savedLiked)) savedLiked.forEach((k) => likedSet.add(String(k)));
+
+    const savedLoved = JSON.parse(localStorage.getItem(STORAGE_LOVED) || '[]');
+    if (Array.isArray(savedLoved)) {
+      savedLoved.forEach((k) => {
+        lovedSet.add(String(k));
+        likedSet.add(String(k)); // Loved is inclusive of Liked (matches Comics)
+      });
+    }
+
+    const savedBb = JSON.parse(localStorage.getItem(STORAGE_BLACKBALL) || '[]');
+    if (Array.isArray(savedBb)) savedBb.forEach((k) => blackballSet.add(String(k)));
   } catch (_) {}
+
+  const saveSet = (storageKey, setObj) => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(Array.from(setObj)));
+    } catch (_) {}
+  };
+
+  // Sync JCV auto-advance label (e.g. '1 MINUTE', '2 MINUTES', '45 SECS')
+  if (autoToggleLabel && autoAdvanceMs > 0) {
+    const secs = Math.max(1, Math.round(autoAdvanceMs / 1000));
+    if (secs % 60 === 0) {
+      const mins = secs / 60;
+      autoToggleLabel.textContent = `${mins} ${mins === 1 ? 'MINUTE' : 'MINUTES'}`;
+    } else {
+      autoToggleLabel.textContent = `${secs} ${secs === 1 ? 'SEC' : 'SECS'}`;
+    }
+  }
 
   const preloadImage = (url) =>
     new Promise((resolve) => {
@@ -70,19 +159,24 @@ export function initPaperbackCoverModule({
     );
   };
 
-  const transitionBlowGlow = (newUrl) => {
-    if (!glowEl || !glowImgEl || !newUrl) return;
-    if (!glowEl.classList.contains('is-loaded') || !glowImgEl.src) {
-      glowImgEl.src = newUrl;
-      requestAnimationFrame(() => glowEl.classList.add('is-loaded'));
+  // Crossfade helper used for BOTH external ambient BlowGlow and internal left/right Fill BlowGlow
+  const transitionGlowLayer = (wrapEl, baseImgEl, imgClass, newUrl, withHueShift = false) => {
+    if (!wrapEl || !baseImgEl || !newUrl) return;
+    if (!wrapEl.classList.contains('is-loaded') || !baseImgEl.getAttribute('src')) {
+      baseImgEl.src = newUrl;
+      requestAnimationFrame(() => wrapEl.classList.add('is-loaded'));
       return;
     }
     const crossGlow = document.createElement('img');
-    crossGlow.className = 'msd-comic-glow-img';
+    crossGlow.className = imgClass;
     crossGlow.alt = '';
     crossGlow.src = newUrl;
     crossGlow.style.opacity = '0';
-    glowEl.appendChild(crossGlow);
+    wrapEl.appendChild(crossGlow);
+    if (withHueShift) {
+      // Preserve blur/saturate via wrapper while shifting hue on wrapper
+      triggerColorShift(wrapEl);
+    }
     const anim = crossGlow.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: colorShiftDurationMs,
       easing: 'ease-in-out',
@@ -91,10 +185,35 @@ export function initPaperbackCoverModule({
     anim.finished
       .catch(() => {})
       .then(() => {
-        glowImgEl.src = newUrl;
+        baseImgEl.src = newUrl;
         anim.cancel();
         crossGlow.remove();
       });
+  };
+
+  const getCurrentBook = () => (historyIdx >= 0 && historyIdx < history.length ? history[historyIdx] : null);
+
+  const getSameAuthorBooks = (book) => {
+    const authorNorm = String(book?.author || '').trim().toLowerCase();
+    if (!authorNorm || authorNorm === 'various') return [];
+    return books
+      .filter((b) => {
+        if (!b || !b.url || blackballSet.has(getBookKey(b))) return false;
+        return String(b.author || '').trim().toLowerCase() === authorNorm;
+      })
+      .sort((a, b) => (Number(a.year) || 0) - (Number(b.year) || 0) || String(a.title).localeCompare(String(b.title)));
+  };
+
+  const syncTooltips = (book) => {
+    const cur = book || getCurrentBook();
+    if (!cur) return;
+    const yr = cur.year ? String(cur.year) : 'Del Rey';
+    const tipAuthor = cur.author ? ` — ${cur.author}` : '';
+    const is2x4 = cellEl.classList.contains('is-expanded-2x4');
+    moduleEl.title = `${cur.title}${tipAuthor} (${yr}) · Click cover to ${is2x4 ? 'return to 1×2' : 'expand 2×4'}`;
+    if (titleEl) {
+      titleEl.title = `${cur.title}${tipAuthor} (${yr}) · Click title for next cover`;
+    }
   };
 
   const updateTitle = (book) => {
@@ -102,13 +221,66 @@ export function initPaperbackCoverModule({
     const yr = book.year ? String(book.year) : '';
     const line1 = String(book.title || 'DEL REY').toUpperCase();
     const label = yr ? `${line1}\n${yr}` : line1;
-    const tipAuthor = book.author ? ` — ${book.author}` : '';
-    titleEl.title = `${book.title}${tipAuthor} (${yr || 'Del Rey'}) · Click title for previous cover`;
-    moduleEl.title = `${book.title}${tipAuthor} (${yr || 'Del Rey'}) · Click cover for next Del Rey paperback`;
+    syncTooltips(book);
     if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
       window.msdFitCellTitle(titleEl, { maxLines: 2, rawText: label, fullText: label });
     } else {
       titleEl.textContent = label;
+    }
+  };
+
+  const syncControllerButtons = () => {
+    const cur = getCurrentBook();
+    const curKey = getBookKey(cur);
+
+    if (heroToggleBtn) {
+      heroToggleBtn.classList.toggle('is-on', isHeroVisible);
+      heroToggleBtn.setAttribute('aria-checked', isHeroVisible ? 'true' : 'false');
+    }
+    if (autoToggleBtn) {
+      autoToggleBtn.classList.toggle('is-on', isAutoAdvanceOn);
+      autoToggleBtn.setAttribute('aria-checked', isAutoAdvanceOn ? 'true' : 'false');
+    }
+    if (greatToggleBtn) {
+      greatToggleBtn.classList.remove('is-on', 'mode-all', 'mode-liked', 'mode-loved');
+      greatToggleBtn.classList.add(`mode-${filterMode}`);
+      greatToggleBtn.setAttribute('data-mode', filterMode);
+    }
+    if (modeLabelEl) {
+      modeLabelEl.querySelectorAll('.msd-mode-opt').forEach((opt) => {
+        opt.classList.toggle('is-active', opt.dataset.mode === filterMode);
+      });
+    }
+
+    if (prevBtnEl) prevBtnEl.disabled = !isHeroVisible || isTransitioning || historyIdx <= 0;
+    if (nextBtnEl) nextBtnEl.disabled = !isHeroVisible || isTransitioning || books.length === 0;
+    if (copyBtnEl) copyBtnEl.disabled = !isHeroVisible || !cur;
+    if (blackballBtnEl) blackballBtnEl.disabled = !isHeroVisible || !cur;
+
+    if (whitelistBtnEl) {
+      whitelistBtnEl.disabled = !isHeroVisible || !cur;
+      const isLoved = Boolean(curKey && lovedSet.has(curKey));
+      const isLiked = Boolean(curKey && likedSet.has(curKey));
+      whitelistBtnEl.classList.toggle('is-loved', isLoved);
+      whitelistBtnEl.classList.toggle('is-liked', !isLoved && isLiked);
+    }
+
+    // Center same-author stepper arrows (lit in current-temp color when author has 2+ Del Rey books)
+    const authorBooks = cur && isHeroVisible ? getSameAuthorBooks(cur) : [];
+    const canStepAuthor = authorBooks.length > 1 && !isTransitioning;
+    if (authorPrevBtnEl) {
+      authorPrevBtnEl.disabled = !canStepAuthor;
+      authorPrevBtnEl.title =
+        authorBooks.length > 1
+          ? `Previous ${cur.author} paperback (${authorBooks.length} in Del Rey 1975–1980)`
+          : 'Single book by this author in catalog';
+    }
+    if (authorNextBtnEl) {
+      authorNextBtnEl.disabled = !canStepAuthor;
+      authorNextBtnEl.title =
+        authorBooks.length > 1
+          ? `Next ${cur.author} paperback (${authorBooks.length} in Del Rey 1975–1980)`
+          : 'Single book by this author in catalog';
     }
   };
 
@@ -122,17 +294,20 @@ export function initPaperbackCoverModule({
     if (!imgEl.classList.contains('is-loaded') || !imgEl.getAttribute('src')) {
       imgEl.src = book.url;
       imgEl.alt = `${book.title} (${book.year || 'Del Rey'})`;
-      transitionBlowGlow(book.url);
+      transitionGlowLayer(fillGlowEl, fillGlowImgEl, 'msd-pb-fill-glow-img', book.url, false);
       requestAnimationFrame(() => {
         imgEl.classList.add('is-loaded');
-        cellEl.classList.add('is-visible');
+        if (isHeroVisible) cellEl.classList.add('is-visible');
+        syncControllerButtons();
       });
       return true;
     }
 
     isTransitioning = true;
+    syncControllerButtons();
+
     const cross = document.createElement('img');
-    cross.className = 'msd-pb-img msd-pb-cross-img';
+    cross.className = 'msd-pb-img msd-pb-cross-img is-loaded';
     cross.alt = `${book.title} (${book.year || 'Del Rey'})`;
     cross.src = book.url;
     cross.style.opacity = '0';
@@ -140,33 +315,76 @@ export function initPaperbackCoverModule({
 
     triggerColorShift(imgEl);
     triggerColorShift(cross);
-    transitionBlowGlow(book.url);
+    transitionGlowLayer(fillGlowEl, fillGlowImgEl, 'msd-pb-fill-glow-img', book.url, true);
 
-    const anim = cross.animate([{ opacity: 0 }, { opacity: 1 }], {
+    // Cross-dissolve outgoing 1 -> 0 while incoming fades 0 -> 1 so covers of slightly
+    // different aspect ratios never show an edge-width snap at the end of the swap
+    const outAnim = imgEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: colorShiftDurationMs,
+      easing: 'ease-in-out',
+      fill: 'forwards'
+    });
+    const inAnim = cross.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: colorShiftDurationMs,
       easing: 'ease-in-out',
       fill: 'forwards'
     });
 
     try {
-      await anim.finished;
+      await inAnim.finished;
     } catch (_) {}
 
     imgEl.src = book.url;
     imgEl.alt = `${book.title} (${book.year || 'Del Rey'})`;
-    anim.cancel();
+    outAnim.cancel();
+    inAnim.cancel();
     cross.remove();
     isTransitioning = false;
+    syncControllerButtons();
     return true;
   };
 
+  const getFilteredPool = () => {
+    const active = books.filter((b) => b?.url && !blackballSet.has(getBookKey(b)));
+    if (filterMode === 'loved') {
+      const lovedOnly = active.filter((b) => lovedSet.has(getBookKey(b)));
+      if (lovedOnly.length > 0) return lovedOnly;
+    }
+    if (filterMode === 'liked' || filterMode === 'loved') {
+      const likedOnly = active.filter((b) => likedSet.has(getBookKey(b)));
+      if (likedOnly.length > 0) return likedOnly;
+    }
+    return active;
+  };
+
   const pickRandomBook = () => {
-    if (books.length === 0) return null;
-    const win = Math.min(noDupWindow, Math.max(1, books.length - 1));
+    const eligible = getFilteredPool();
+    if (eligible.length === 0) return null;
+    const win = Math.min(noDupWindow, Math.max(1, eligible.length - 1));
     const blocked = new Set(recentUrls.slice(-win));
-    let pool = books.filter((b) => b?.url && !blocked.has(b.url));
-    if (pool.length === 0) pool = books;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    let pool = eligible.filter((b) => !blocked.has(b.url));
+    if (pool.length === 0) {
+      const curUrl = getCurrentBook()?.url;
+      pool = eligible.filter((b) => b.url !== curUrl);
+      if (pool.length === 0) pool = eligible;
+    }
+
+    // In ALL mode, Liked/Loved (!) covers get a 4x weight boost (matches Comics)
+    const wlMult = Math.max(1, Number(whitelistWeight) || 4);
+    const getWeight = (b) =>
+      filterMode === 'all' && (likedSet.has(getBookKey(b)) || lovedSet.has(getBookKey(b))) ? wlMult : 1;
+
+    const totalW = pool.reduce((s, b) => s + getWeight(b), 0);
+    let roll = Math.random() * totalW;
+    let chosen = pool[pool.length - 1];
+    for (const b of pool) {
+      roll -= getWeight(b);
+      if (roll <= 0) {
+        chosen = b;
+        break;
+      }
+    }
+
     if (chosen?.url) {
       recentUrls = recentUrls.filter((u) => u !== chosen.url);
       recentUrls.push(chosen.url);
@@ -176,36 +394,96 @@ export function initPaperbackCoverModule({
     return chosen;
   };
 
+  // Smooth GPU-composited right -> left bottom-border countdown dot
+  const stopTimerDot = () => {
+    if (timerDotAnim) {
+      try { timerDotAnim.cancel(); } catch (_) {}
+      timerDotAnim = null;
+    }
+    if (timerDotEl) {
+      timerDotEl.style.opacity = '0';
+      timerDotEl.style.transform = 'translate3d(0px, -50%, 0)';
+    }
+  };
+
+  const startTimerDot = (durationMs) => {
+    stopTimerDot();
+    if (!timerDotEl || !timerDotEl.parentElement || !durationMs || durationMs <= 0) return;
+    const launch = () => {
+      const trackW = timerDotEl.parentElement.getBoundingClientRect().width;
+      if (trackW <= 0) return;
+      const p03  = (trackW * 0.03).toFixed(2);
+      const p97  = (trackW * 0.97).toFixed(2);
+      const p100 = trackW.toFixed(2);
+      timerDotAnim = timerDotEl.animate(
+        [
+          { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 0 },
+          { transform: `translate3d(${p97}px, -50%, 0)`,  opacity: 1, offset: 0.03 },
+          { transform: `translate3d(${p03}px, -50%, 0)`,  opacity: 1, offset: 0.97 },
+          { transform: 'translate3d(0px, -50%, 0)',       opacity: 0, offset: 1 }
+        ],
+        {
+          duration: durationMs,
+          easing: 'linear',
+          fill: 'forwards'
+        }
+      );
+    };
+    if (timerDotEl.parentElement.getBoundingClientRect().width > 0) {
+      launch();
+    } else {
+      requestAnimationFrame(launch);
+    }
+  };
+
   const scheduleAuto = () => {
-    if (autoTimerId) clearTimeout(autoTimerId);
-    if (autoAdvanceMs <= 0) return;
+    if (autoTimerId) {
+      clearTimeout(autoTimerId);
+      autoTimerId = null;
+    }
+    if (!isHeroVisible || !isAutoAdvanceOn || autoAdvanceMs <= 0) {
+      stopTimerDot();
+      return;
+    }
+    startTimerDot(autoAdvanceMs);
     autoTimerId = setTimeout(() => {
-      if (document.visibilityState === 'visible') {
-        showNextBook();
+      autoTimerId = null;
+      if (isHeroVisible && isAutoAdvanceOn && document.visibilityState === 'visible' && !isTransitioning) {
+        showNextBook({ forceRandom: true });
       } else {
         scheduleAuto();
       }
     }, autoAdvanceMs);
   };
 
-  const showNextBook = async () => {
+  const pushBookAndDisplay = async (book) => {
+    const shown = await displayBook(book);
+    if (shown) {
+      hasShownInitial = true;
+      if (historyIdx < history.length - 1) {
+        history = history.slice(0, historyIdx + 1);
+      }
+      history.push(book);
+      if (history.length > 60) history = history.slice(-60);
+      historyIdx = history.length - 1;
+      syncControllerButtons();
+    }
+    return shown;
+  };
+
+  const showNextBook = async ({ forceRandom = false } = {}) => {
     if (isTransitioning || books.length === 0) return;
-    if (historyIdx < history.length - 1) {
+    if (!forceRandom && historyIdx < history.length - 1) {
       historyIdx += 1;
       await displayBook(history[historyIdx]);
+      syncControllerButtons();
       scheduleAuto();
       return;
     }
-    for (let attempt = 0; attempt < 4; attempt++) {
+    for (let attempt = 0; attempt < 5; attempt++) {
       const candidate = pickRandomBook();
       if (!candidate) break;
-      const shown = await displayBook(candidate);
-      if (shown) {
-        history.push(candidate);
-        if (history.length > 50) history = history.slice(-50);
-        historyIdx = history.length - 1;
-        break;
-      }
+      if (await pushBookAndDisplay(candidate)) break;
     }
     scheduleAuto();
   };
@@ -214,14 +492,251 @@ export function initPaperbackCoverModule({
     if (isTransitioning || historyIdx <= 0) return;
     historyIdx -= 1;
     await displayBook(history[historyIdx]);
+    syncControllerButtons();
     scheduleAuto();
   };
 
-  // Optional 1-click 'C' clipboard copy of current paperback cover
+  const stepSameAuthorBook = async (delta) => {
+    const cur = getCurrentBook();
+    if (!cur || isTransitioning) return;
+    const list = getSameAuthorBooks(cur);
+    if (list.length <= 1) return;
+    const curIdx = list.findIndex((b) => getBookKey(b) === getBookKey(cur));
+    const nextIdx = (((curIdx >= 0 ? curIdx : 0) + delta) % list.length + list.length) % list.length;
+    const target = list[nextIdx];
+    if (target) {
+      await pushBookAndDisplay(target);
+      scheduleAuto();
+    }
+  };
+
+  const pulseBtn = (btn) => {
+    if (!btn) return;
+    btn.classList.remove('is-pulsing');
+    void btn.offsetWidth;
+    btn.classList.add('is-pulsing');
+  };
+
+  const cycleWhitelistCurrent = () => {
+    const cur = getCurrentBook();
+    const key = getBookKey(cur);
+    if (!key) return;
+    if (lovedSet.has(key)) {
+      lovedSet.delete(key);
+      likedSet.delete(key);
+    } else if (likedSet.has(key)) {
+      lovedSet.add(key);
+      likedSet.add(key);
+    } else {
+      likedSet.add(key);
+    }
+    saveSet(STORAGE_LIKED, likedSet);
+    saveSet(STORAGE_LOVED, lovedSet);
+    pulseBtn(whitelistBtnEl);
+    syncControllerButtons();
+  };
+
+  const blackballCurrent = async () => {
+    const cur = getCurrentBook();
+    const key = getBookKey(cur);
+    if (!key || isTransitioning) return;
+    blackballSet.add(key);
+    likedSet.delete(key);
+    lovedSet.delete(key);
+    saveSet(STORAGE_BLACKBALL, blackballSet);
+    saveSet(STORAGE_LIKED, likedSet);
+    saveSet(STORAGE_LOVED, lovedSet);
+    pulseBtn(blackballBtnEl);
+    history = history.filter((b) => getBookKey(b) !== key);
+    historyIdx = history.length - 1;
+    await showNextBook({ forceRandom: true });
+  };
+
+  const setHeroVisible = (visible, { immediate = false } = {}) => {
+    isHeroVisible = Boolean(visible);
+    try { localStorage.setItem(STORAGE_VISIBLE, isHeroVisible ? '1' : '0'); } catch (_) {}
+    if (hideTimerId) {
+      clearTimeout(hideTimerId);
+      hideTimerId = null;
+    }
+
+    if (isHeroVisible) {
+      cellEl.classList.remove('is-hidden');
+      cellEl.setAttribute('aria-hidden', 'false');
+      notifyLayout();
+      if (immediate) {
+        cellEl.classList.add('is-visible');
+      } else {
+        void cellEl.offsetWidth;
+        requestAnimationFrame(() => cellEl.classList.add('is-visible'));
+      }
+      if (!hasShownInitial && books.length > 0) {
+        showNextBook({ forceRandom: true });
+      } else {
+        scheduleAuto();
+      }
+    } else {
+      scheduleAuto();
+      cellEl.setAttribute('aria-hidden', 'true');
+      cellEl.classList.remove('is-visible');
+      if (immediate) {
+        cellEl.classList.add('is-hidden');
+        notifyLayout();
+      } else {
+        hideTimerId = setTimeout(() => {
+          cellEl.classList.add('is-hidden');
+          hideTimerId = null;
+          notifyLayout();
+        }, 680);
+      }
+    }
+    syncControllerButtons();
+  };
+
+  const setAutoAdvance = (on) => {
+    isAutoAdvanceOn = Boolean(on);
+    try { localStorage.setItem(STORAGE_AUTO, isAutoAdvanceOn ? '1' : '0'); } catch (_) {}
+    syncControllerButtons();
+    scheduleAuto();
+  };
+
+  const setFilterMode = (mode) => {
+    const next = mode === 'liked' || mode === 'loved' ? mode : 'all';
+    if (next === filterMode) return;
+    filterMode = next;
+    try { localStorage.setItem(STORAGE_MODE, filterMode); } catch (_) {}
+    syncControllerButtons();
+    if (isHeroVisible) {
+      showNextBook({ forceRandom: true });
+    }
+  };
+
+  const cycleFilterMode = () => {
+    const order = ['all', 'liked', 'loved'];
+    setFilterMode(order[(order.indexOf(filterMode) + 1) % order.length]);
+  };
+
+  // Toggle Paperback Cover Size: 1x2 <-> 2x4 on Cover Click!
+  const toggleExpand2x4 = () => {
+    if (!isHeroVisible) return;
+    const nowExpanded = cellEl.classList.toggle('is-expanded-2x4');
+    syncTooltips();
+    notifyLayout();
+    // Re-evaluate 3-stage title fitting at the new cell width (1 col vs 2 cols)
+    requestAnimationFrame(() => {
+      const cur = getCurrentBook();
+      if (cur) updateTitle(cur);
+    });
+    return nowExpanded;
+  };
+
+  moduleEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleExpand2x4();
+  });
+
+  if (titleEl) {
+    titleEl.style.cursor = 'pointer';
+    titleEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isHeroVisible) showNextBook({ forceRandom: false });
+    });
+  }
+
+  // Controller bindings
+  if (heroToggleBtn) {
+    heroToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setHeroVisible(!isHeroVisible);
+    });
+  }
+  if (heroToggleRow) {
+    heroToggleRow.addEventListener('click', (e) => {
+      if (e.target === heroToggleBtn || heroToggleBtn?.contains(e.target)) return;
+      e.stopPropagation();
+      setHeroVisible(!isHeroVisible);
+    });
+  }
+
+  if (autoToggleBtn) {
+    autoToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAutoAdvance(!isAutoAdvanceOn);
+    });
+  }
+  if (autoToggleRow) {
+    autoToggleRow.addEventListener('click', (e) => {
+      if (e.target === autoToggleBtn || autoToggleBtn?.contains(e.target)) return;
+      e.stopPropagation();
+      setAutoAdvance(!isAutoAdvanceOn);
+    });
+  }
+
+  if (greatToggleBtn) {
+    greatToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleFilterMode();
+    });
+  }
+  if (modeLabelEl) {
+    modeLabelEl.querySelectorAll('.msd-mode-opt').forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (opt.dataset.mode) setFilterMode(opt.dataset.mode);
+      });
+    });
+  }
+  if (greatToggleRow) {
+    greatToggleRow.addEventListener('click', (e) => {
+      if (e.target === greatToggleBtn || greatToggleBtn?.contains(e.target)) return;
+      if (e.target?.closest?.('.msd-mode-opt')) return;
+      e.stopPropagation();
+      cycleFilterMode();
+    });
+  }
+
+  if (prevBtnEl) {
+    prevBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPrevBook();
+    });
+  }
+  if (nextBtnEl) {
+    nextBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showNextBook({ forceRandom: false });
+    });
+  }
+  if (authorPrevBtnEl) {
+    authorPrevBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepSameAuthorBook(-1);
+    });
+  }
+  if (authorNextBtnEl) {
+    authorNextBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepSameAuthorBook(1);
+    });
+  }
+  if (whitelistBtnEl) {
+    whitelistBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleWhitelistCurrent();
+    });
+  }
+  if (blackballBtnEl) {
+    blackballBtnEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      blackballCurrent();
+    });
+  }
+
+  // 1-click 'C' clipboard copy in #msdCellPaperbackCtrl
   if (copyBtnEl) {
     copyBtnEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      const cur = history[historyIdx];
+      const cur = getCurrentBook();
       if (!cur?.url || !navigator.clipboard || typeof ClipboardItem === 'undefined') return;
       const pngPromise = (async () => {
         let blob = null;
@@ -263,21 +778,31 @@ export function initPaperbackCoverModule({
     });
   }
 
-  moduleEl.addEventListener('click', () => {
-    showNextBook();
-  });
-
-  if (titleEl) {
-    titleEl.style.cursor = 'pointer';
-    titleEl.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (historyIdx > 0) {
-        showPrevBook();
-      } else {
-        showNextBook();
+  if (typeof window !== 'undefined') {
+    window.msdPaperbackBlackball = {
+      list: () => Array.from(blackballSet),
+      clear: () => {
+        blackballSet.clear();
+        saveSet(STORAGE_BLACKBALL, blackballSet);
+        syncControllerButtons();
       }
-    });
+    };
+    window.msdPaperbackWhitelist = {
+      liked: () => Array.from(likedSet),
+      loved: () => Array.from(lovedSet),
+      clear: () => {
+        likedSet.clear();
+        lovedSet.clear();
+        saveSet(STORAGE_LIKED, likedSet);
+        saveSet(STORAGE_LOVED, lovedSet);
+        syncControllerButtons();
+      }
+    };
   }
+
+  // Initial state & catalog load
+  setHeroVisible(isHeroVisible, { immediate: true });
+  syncControllerButtons();
 
   (async () => {
     try {
@@ -289,10 +814,16 @@ export function initPaperbackCoverModule({
         }
       }
     } catch (_) {}
-    if (books.length > 0) {
-      await showNextBook();
+    syncControllerButtons();
+    if (isHeroVisible && books.length > 0) {
+      await showNextBook({ forceRandom: true });
     }
   })();
 
-  return { next: showNextBook, prev: showPrevBook };
+  return {
+    next: () => showNextBook({ forceRandom: false }),
+    prev: showPrevBook,
+    toggleExpand2x4,
+    setHeroVisible
+  };
 }

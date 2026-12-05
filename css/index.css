@@ -704,10 +704,6 @@
   border-color: var(--msd-temp-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
 }
 
-.msd-module.msd-module-tc-temp:hover {
-  border-color: var(--msd-tc-temp-color, var(--msd-highlight-color, #0f62fe));
-}
-
 .msd-temp-display {
   display: inline-flex;
   flex-direction: row;
@@ -2734,10 +2730,50 @@
   opacity: 1;
 }
 
+.msd-module-tc-cam {
+  isolation: isolate;
+}
+
 .msd-tc-cam-frame {
   --msd-tc-size-extra-zoom: var(--msd-nature-extra-zoom-1x1, 1.05);
+  z-index: 1;
   transform: translate(-50%, -50%) scale(calc(var(--msd-skycam-zoom-scale, 1.14) * var(--msd-tc-size-extra-zoom, 1.05)));
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out, transform 0.25s ease;
+}
+
+/* Shrunken TC Temp Odometer docked in upper-right third of TC Cam (masks local ad; scales across 1x1..4x4) */
+.msd-tc-corner-temp {
+  position: absolute;
+  top: var(--msd-tc-corner-top, 0%);
+  right: var(--msd-tc-corner-right, 0%);
+  width: var(--msd-tc-corner-width, 35%);
+  height: var(--msd-tc-corner-height, 36%);
+  z-index: 2;
+  transform: translateZ(0);
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: var(--msd-tc-corner-bg, #060810);
+  border-bottom-left-radius: var(--msd-tc-corner-radius, 18cqmin);
+  border-left: var(--msd-tc-corner-stroke-width, 0.12vw) solid var(--msd-tc-corner-stroke-color, rgba(255, 255, 255, 0.22));
+  border-bottom: var(--msd-tc-corner-stroke-width, 0.12vw) solid var(--msd-tc-corner-stroke-color, rgba(255, 255, 255, 0.22));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-tc-corner-temp.is-loaded {
+  opacity: 1;
+}
+
+.msd-tc-corner-display {
+  font-size: var(--msd-tc-corner-font-size, min(56cqh, 34cqw));
+  --msd-temp-deg-size: 0.692em;
+  --msd-temp-deg-offset-y: -0.119em;
+  --msd-temp-deg-kerning: -0.076em;
+  --msd-temp-kerning: -0.034em;
 }
 
 .msd-cell.is-expanded-2x2 .msd-tc-cam-frame {
@@ -2753,9 +2789,10 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 8b: 1x2 TALL LATE-70S DEL REY PAPERBACK COVER TEST CELL (1975–1980)
+   MODULE 8b & 8c: 1x2 / 2x4 LATE-70S DEL REY PAPERBACK CELL + BLOWGLOW FILL
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-cell-paperback {
+  --msd-pb-fill-blur: 3.4vw;
   position: relative;
   grid-column: span 1;
   grid-row: span 2;
@@ -2771,6 +2808,18 @@
 
 .msd-cell-paperback.is-visible {
   opacity: 1;
+}
+
+.msd-cell-paperback.is-hidden {
+  display: none;
+}
+
+/* Mobile (< 1024px, 2-col grid): 2x4 spans full 2-wide with 4-row showcase proportion */
+.msd-cell-paperback.is-expanded-2x4 {
+  --msd-pb-fill-blur: 5.4vw;
+  grid-column: span 2;
+  grid-row: auto;
+  height: auto;
 }
 
 .msd-pb-stage {
@@ -2790,19 +2839,60 @@
   min-height: 0;
   aspect-ratio: auto;
   padding: 0;
+  overflow: hidden;
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
   background-clip: padding-box;
   border-color: var(--msd-comic-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
-  cursor: pointer;
+  cursor: zoom-in;
 }
 
-.msd-pb-img {
+.msd-cell-paperback.is-expanded-2x4 .msd-module-paperback {
+  aspect-ratio: 10 / 13.8;
+  height: auto;
+  cursor: zoom-out;
+}
+
+/* Interior-only BlowGlow layer: fills left & right slivers strictly inside the cell stroke */
+.msd-pb-fill-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: var(--msd-comic-glow-blend-mode, lighten);
+  transition: opacity var(--msd-comic-color-shift-duration, 1.5s) ease-in-out;
+}
+
+.msd-pb-fill-glow.is-loaded {
+  opacity: var(--msd-comic-glow-opacity, 0.85);
+}
+
+.msd-pb-fill-glow-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: center center;
+  transform: scale(1.26);
+  filter: blur(var(--msd-pb-fill-blur, 3.4vw)) saturate(var(--msd-comic-glow-saturation, 1.4)) brightness(var(--msd-comic-glow-brightness, 1.2));
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Full uncropped paperback cover fitted top-to-bottom in the frame */
+.msd-pb-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
   display: block;
   opacity: 0;
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
@@ -2816,42 +2906,7 @@
 
 .msd-pb-cross-img {
   z-index: 3;
-}
-
-.msd-pb-copy-btn {
-  position: absolute;
-  right: 1.4vw;
-  bottom: 1.4vw;
-  z-index: 5;
-  width: 5.4vw;
-  height: 5.4vw;
-  border-radius: 50%;
-  border: 0.14vw solid rgba(255, 255, 255, 0.45);
-  background: rgba(0, 0, 0, 0.72);
-  color: rgba(255, 255, 255, 0.92);
-  font-family: "bold", sans-serif;
-  font-size: 2.5vw;
-  line-height: 1;
-  padding: 0;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.22s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-}
-
-.msd-module-paperback:hover .msd-pb-copy-btn {
-  opacity: 0.92;
-}
-
-.msd-pb-copy-btn:hover {
-  border-color: var(--msd-highlight-color, #0f62fe);
-  background: rgba(0, 0, 0, 0.9);
-}
-
-.msd-pb-copy-btn.is-copied {
-  opacity: 1;
-  background: var(--msd-highlight-color, #0f62fe);
-  border-color: #ffffff;
-  color: #000000;
+  pointer-events: none;
 }
 
 .msd-pb-title-wrap {
@@ -2875,13 +2930,20 @@
 }
 
 @media (min-width: 1024px) {
-  .msd-pb-copy-btn {
-    right: 0.6vw;
-    bottom: 0.6vw;
-    width: 1.9vw;
-    height: 1.9vw;
-    border-width: 0.08vw;
-    font-size: 0.92vw;
+  .msd-cell-paperback {
+    --msd-pb-fill-blur: 1.45vw;
+  }
+
+  .msd-cell-paperback.is-expanded-2x4 {
+    --msd-pb-fill-blur: 2.6vw;
+    grid-column: span 2;
+    grid-row: span 4;
+    height: 100%;
+  }
+
+  .msd-cell-paperback.is-expanded-2x4 .msd-module-paperback {
+    aspect-ratio: auto;
+    height: 100%;
   }
 }
 

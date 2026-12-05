@@ -26,7 +26,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '18d';
+const VERSION_NUMBER = '18e';
 const VERSION_DATE   = '2026-12-04';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -348,7 +348,8 @@ const MSD_COMIC_SF_MAG_ENABLED       = true;                             // EDIT
 const MSD_COMIC_SF_MAG_JSON_URL      = './data/sf-magazines.json';       // EDITABLE: Verified 1955-1980 SF magazine cover manifest (Omni: full 1978-1995 run)
 const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = 1;                                // EDITABLE: Per-issue weight multiplier for SF magazine covers (1 = exact 1x parity with Marvel & Warren; only DC = 2x & ! = 4x)
 const MSD_COMIC_OMNI_MAX_YEAR        = 1995;                             // EDITABLE: End-year cutoff for Omni magazine covers (1995 = full print duration; lower e.g. 1985 to trim later years)
-const MSD_PAPERBACK_ENABLED          = true;                             // EDITABLE: Enable/disable 1x2 tall 1975-1980 Del Rey Paperback test cell (standalone category)
+const MSD_PAPERBACK_ENABLED          = true;                             // EDITABLE: Enable/disable 1x2 / 2x4 1975-1980 Del Rey Paperback cell & controller
+const MSD_PAPERBACK_HERO_DEFAULT_ON  = true;                             // EDITABLE: Default On/Off state for Del Rey Paperback cover cell
 const MSD_PAPERBACK_JSON_URL         = './data/delrey-paperbacks.json';  // EDITABLE: Verified flat 1975-1980 Del Rey mass-market paperback covers
 const MSD_PAPERBACK_AUTO_ADVANCE_SEC = 60;                               // EDITABLE: Auto-advance interval (seconds) for Del Rey paperback covers (0 = manual click only)
 const MSD_COMIC_AUTO_ADVANCE_SEC     = 60;                               // EDITABLE: Seconds between automatic random cover advances (60 = '1 MINUTE' toggle label)
@@ -452,8 +453,17 @@ const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cel
 const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
 const MSD_TC_CAM_YT_ID                = '8-V9uEqFLwE';                    // EDITABLE: 24/7 YouTube Live video ID for Traverse City, MI
 const MSD_TC_CAM_TITLE                = 'TRAVERSE CITY';                  // EDITABLE: Cell title under Traverse City cam (e.g. 'TRAVERSE CITY' or 'TC')
-const MSD_TC_TEMP_ENABLED             = true;                             // EDITABLE: Enable/disable Traverse City live Temp + Wind cell (0 OneCall asks via Open-Meteo!)
-const MSD_TC_TEMP_REFRESH_MIN         = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City live temp + wind speed/dir
+const MSD_TC_TEMP_ENABLED             = true;                             // EDITABLE: Enable/disable shrunken TC Temp odometer in upper-right corner of TC Cam (0 OneCall asks)
+const MSD_TC_TEMP_REFRESH_MIN         = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City live temp
+const MSD_TC_CORNER_WIDTH             = '35%';                            // EDITABLE: Width of upper-right TC temp corner box (% of TC video frame, masks local ad)
+const MSD_TC_CORNER_HEIGHT            = '36%';                            // EDITABLE: Height of upper-right TC temp corner box (% of TC video frame, masks local ad)
+const MSD_TC_CORNER_TOP               = '0%';                             // EDITABLE: Top inset of TC temp corner box ('0%' = flush to upper edge)
+const MSD_TC_CORNER_RIGHT             = '0%';                             // EDITABLE: Right inset of TC temp corner box ('0%' = flush to right edge)
+const MSD_TC_CORNER_BG                = '#060810';                        // EDITABLE: Opaque dark card fill so the local stream ad behind it is 100% masked
+const MSD_TC_CORNER_RADIUS            = '18cqmin';                        // EDITABLE: Bottom-left inner corner radius (scales proportionally across 1x1/2x2/3x3/4x4; or use vw)
+const MSD_TC_CORNER_STROKE_WIDTH      = '0.12vw';                         // EDITABLE: Subtle inner divider stroke on left & bottom edges ('0vw' = borderless)
+const MSD_TC_CORNER_STROKE_COLOR      = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Inner divider stroke color
+const MSD_TC_CORNER_FONT_SIZE         = 'min(56cqh, 34cqw)';              // EDITABLE: Odometer font size inside corner box (scales cleanly across 1x1..4x4 & 3-char subzero temps)
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
 const MSD_SKYCAM_REFRESH_MIN          = 4.2;                              // EDITABLE: Auto-reload stream before WetMet's ~5-min player auto-pause cutoff (minutes)
@@ -915,9 +925,18 @@ function applyMsdJcvVariables() {
   // Module 10: AMC 20 (#1 Movie Visual Cell)
   root.setProperty('--msd-amc20-stroke-color',              MSD_AMC20_STROKE_COLOR);
 
-  // Modules 11 & 12: Live Downtown Tulsa SkyCams
+  // Modules 11 & 12: Live Downtown Tulsa SkyCams + TC Corner Odometer
   root.setProperty('--msd-skycam-stroke-color',             MSD_SKYCAM_STROKE_COLOR);
   root.setProperty('--msd-skycam-zoom-scale',               MSD_SKYCAM_ZOOM_SCALE);
+  root.setProperty('--msd-tc-corner-width',                 MSD_TC_CORNER_WIDTH);
+  root.setProperty('--msd-tc-corner-height',                MSD_TC_CORNER_HEIGHT);
+  root.setProperty('--msd-tc-corner-top',                  MSD_TC_CORNER_TOP);
+  root.setProperty('--msd-tc-corner-right',                 MSD_TC_CORNER_RIGHT);
+  root.setProperty('--msd-tc-corner-bg',                    MSD_TC_CORNER_BG);
+  root.setProperty('--msd-tc-corner-radius',                MSD_TC_CORNER_RADIUS);
+  root.setProperty('--msd-tc-corner-stroke-width',          MSD_TC_CORNER_STROKE_WIDTH);
+  root.setProperty('--msd-tc-corner-stroke-color',          MSD_TC_CORNER_STROKE_COLOR);
+  root.setProperty('--msd-tc-corner-font-size',             MSD_TC_CORNER_FONT_SIZE);
 
   // Module 13: Live YouTube Outdoor & Nature Cam
   root.setProperty('--msd-nature-stroke-color',             MSD_NATURE_CAM_STROKE_COLOR);
@@ -1903,14 +1922,15 @@ function initMsdDashboard() {
         placed.add(versionEl);
       }
 
-      const comicEl     = document.getElementById('msdCellComic');
-      const paperbackEl = document.getElementById('msdCellPaperback');
-      const movieEl     = document.getElementById('msdCellMovie');
+      const comicEl         = document.getElementById('msdCellComic');
+      const paperbackEl     = document.getElementById('msdCellPaperback');
+      const paperbackCtrlEl = document.getElementById('msdCellPaperbackCtrl');
+      const isPaperback2x4  = Boolean(paperbackEl && paperbackEl.classList.contains('is-expanded-2x4'));
+      const movieEl         = document.getElementById('msdCellMovie');
       const amc20El   = document.getElementById('msdCellAmc20');
       const skycamAEl = document.getElementById('msdCellSkycamA');
       const skycamBEl = document.getElementById('msdCellSkycamB');
       const tcCamEl   = document.getElementById('msdCellTcCam');
-      const tcTempEl  = document.getElementById('msdCellTcTemp');
       const tcSnowEl  = document.getElementById('msdCellTcWeather');
       const tcFrzEl   = document.getElementById('msdCellTcFreezingRain');
       const getCamSpan = (el) => {
@@ -1934,7 +1954,14 @@ function initMsdDashboard() {
         });
       const expandedCamSet = new Set(expandedCams);
       const count1x1Other = cells
-        .filter((el) => !placed.has(el) && isVisible(el) && el !== comicEl && !expandedCamSet.has(el))
+        .filter(
+          (el) =>
+            !placed.has(el) &&
+            isVisible(el) &&
+            el !== comicEl &&
+            !(el === paperbackEl && isPaperback2x4) &&
+            !expandedCamSet.has(el)
+        )
         .reduce((sum, el) => sum + (el === paperbackEl ? 2 : 1), 0);
       const fullTopRows = Math.floor(((isVisible(versionEl) ? 1 : 0) + count1x1Other) / COLS);
       const maxCompactStartRow = Math.max(2, fullTopRows + 1);
@@ -2054,9 +2081,8 @@ function initMsdDashboard() {
       if (placed.has(skycamAEl) && !placed.has(skycamBEl)) placePartnerAdjacent(skycamAEl, skycamBEl);
       if (placed.has(skycamBEl) && !placed.has(skycamAEl)) placePartnerAdjacent(skycamBEl, skycamAEl);
 
-      // If Traverse City Cam is expanded (2x2/3x3/4x4), tuck TC Temp + any active TC Snow / Freezing Rain popups right beside it
+      // If Traverse City Cam is expanded (2x2/3x3/4x4), tuck any active TC Snow / Freezing Rain popups right beside it
       if (placed.has(tcCamEl)) {
-        if (isVisible(tcTempEl) && !placed.has(tcTempEl)) placePartnerAdjacent(tcCamEl, tcTempEl);
         if (isVisible(tcSnowEl) && !placed.has(tcSnowEl)) placePartnerAdjacent(tcCamEl, tcSnowEl);
         if (isVisible(tcFrzEl) && !placed.has(tcFrzEl)) placePartnerAdjacent(tcCamEl, tcFrzEl);
       }
@@ -2102,9 +2128,67 @@ function initMsdDashboard() {
         }
       }
 
+      // 3c. Expanded 2x4 Paperback Cover + Side-Caption Lock for #msdCellPaperbackCtrl:
+      //     When Paperback is clicked into 2x4 mode (.is-expanded-2x4), snap flush into any open
+      //     2-col half beside a 2x2 block ([1, 3, 2] -> zero gaps) or center on Cols 2..3 ([2, 1, 3]),
+      //     and lock #msdCellPaperbackCtrl immediately to its left or right!
+      if (isVisible(paperbackEl) && isPaperback2x4) {
+        let pbPos = null;
+        for (let r = 2; r < 60 && !pbPos; r++) {
+          let rowHasBlock = false;
+          for (let dr = 0; dr < 2 && !rowHasBlock; dr++) {
+            for (let tc = 1; tc <= COLS; tc++) {
+              if (occ.has(`${r + dr},${tc}`)) {
+                rowHasBlock = true;
+                break;
+              }
+            }
+          }
+          const colsTry = rowHasBlock ? [1, 3, 2] : [2, 1, 3];
+          for (const c of colsTry) {
+            if (isFree(r, c, 2, COMIC_ROWS)) {
+              pbPos = { r, c };
+              break;
+            }
+          }
+        }
+        if (!pbPos) pbPos = findFirstFit(2, COMIC_ROWS, 2);
+        placeCell(paperbackEl, pbPos.r, pbPos.c, 2, COMIC_ROWS);
+        placed.add(paperbackEl);
+
+        if (isVisible(paperbackCtrlEl) && !placed.has(paperbackCtrlEl)) {
+          let pbSidePos = null;
+          for (let r = pbPos.r; r < pbPos.r + COMIC_ROWS && !pbSidePos; r++) {
+            const rightC = pbPos.c + 2;
+            const leftC  = pbPos.c - 1;
+            const canR = rightC <= COLS && isFree(r, rightC, 1, 1);
+            const canL = leftC >= 1 && isFree(r, leftC, 1, 1);
+            if (canR && canL) {
+              const rightBackedAbove = r <= 2 || occ.has(`${r - 1},${rightC}`);
+              const leftBackedAbove  = r <= 2 || occ.has(`${r - 1},${leftC}`);
+              if (rightBackedAbove && !leftBackedAbove) {
+                pbSidePos = { r, c: rightC };
+              } else if (leftBackedAbove && !rightBackedAbove) {
+                pbSidePos = { r, c: leftC };
+              } else {
+                pbSidePos = { r, c: rightC };
+              }
+            } else if (canR) {
+              pbSidePos = { r, c: rightC };
+            } else if (canL) {
+              pbSidePos = { r, c: leftC };
+            }
+          }
+          if (pbSidePos) {
+            placeCell(paperbackCtrlEl, pbSidePos.r, pbSidePos.c, 1, 1);
+            placed.add(paperbackCtrlEl);
+          }
+        }
+      }
+
       // Traverse City 1x1 Neighbor Guarantee: keep visible 1x1 TC cells (#msdCellTcCam,
-      // #msdCellTcTemp, #msdCellTcWeather, #msdCellTcFreezingRain) paired together as neighbors!
-      const visibleTc1x1 = [tcCamEl, tcTempEl, tcSnowEl, tcFrzEl].filter(
+      // #msdCellTcWeather, #msdCellTcFreezingRain) paired together as neighbors!
+      const visibleTc1x1 = [tcCamEl, tcSnowEl, tcFrzEl].filter(
         (x) => x && isVisible(x) && !placed.has(x)
       );
       const tcGroupSet = new Set(visibleTc1x1.length >= 2 ? visibleTc1x1 : []);
@@ -2113,11 +2197,45 @@ function initMsdDashboard() {
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
 
-        // 1x2 Tall Paperback Cover Cell (1 col wide x 2 rows tall = late-70s paperback proportion)
+        // 1x2 Tall Paperback Cover Cell + Side-Adjacent #msdCellPaperbackCtrl Proximity Pair
         if (el === paperbackEl) {
-          const pbPos = findFirstFit(1, 2, 1);
-          placeCell(paperbackEl, pbPos.r, pbPos.c, 1, 2);
-          placed.add(paperbackEl);
+          let paired = false;
+          if (isVisible(paperbackCtrlEl) && !placed.has(paperbackCtrlEl)) {
+            for (let r = 2; r < 60 && !paired; r++) {
+              for (const c of [2, 3, 1, 4]) {
+                if (!isFree(r, c, 1, 2)) continue;
+                const sideOpts = [
+                  { sr: r,     sc: c - 1 },
+                  { sr: r,     sc: c + 1 },
+                  { sr: r + 1, sc: c - 1 },
+                  { sr: r + 1, sc: c + 1 }
+                ].filter((p) => p.sc >= 1 && p.sc <= COLS && isFree(p.sr, p.sc, 1, 1));
+                if (sideOpts.length > 0) {
+                  sideOpts.sort((a, b) => {
+                    const backA = a.sr <= 2 || occ.has(`${a.sr - 1},${a.sc}`) ? 1 : 0;
+                    const backB = b.sr <= 2 || occ.has(`${b.sr - 1},${b.sc}`) ? 1 : 0;
+                    return backB - backA || a.sr - b.sr;
+                  });
+                  const bestSide = sideOpts[0];
+                  placeCell(paperbackEl, r, c, 1, 2);
+                  paperbackEl.dataset.baseRow = String(r);
+                  paperbackEl.dataset.baseCol = String(c);
+                  placed.add(paperbackEl);
+                  placeCell(paperbackCtrlEl, bestSide.sr, bestSide.sc, 1, 1);
+                  placed.add(paperbackCtrlEl);
+                  paired = true;
+                  break;
+                }
+              }
+            }
+          }
+          if (!paired) {
+            const pbPos = findFirstFit(1, 2, 1);
+            placeCell(paperbackEl, pbPos.r, pbPos.c, 1, 2);
+            paperbackEl.dataset.baseRow = String(pbPos.r);
+            paperbackEl.dataset.baseCol = String(pbPos.c);
+            placed.add(paperbackEl);
+          }
           continue;
         }
 
@@ -2246,9 +2364,45 @@ function initMsdDashboard() {
         }
       }
 
+      // 5b-pb. Paperback Controller Side-Caption Safety Net (Desktop):
+      //        Ensure #msdCellPaperbackCtrl stays beside #msdCellPaperback without displacing #msdCellComicCtrl.
+      if (isVisible(paperbackEl) && isVisible(paperbackCtrlEl)) {
+        const pbW = isPaperback2x4 ? 2 : 1;
+        const pbH = isPaperback2x4 ? COMIC_ROWS : 2;
+        const pbR = parseInt(String(paperbackEl.style.gridRow).split('/')[0], 10) || 2;
+        const pbC = parseInt(String(paperbackEl.style.gridColumn).split('/')[0], 10) || 1;
+        const isBesidePb = (r, c) =>
+          r >= pbR && r < pbR + pbH && (c === pbC - 1 || c === pbC + pbW);
+        const pbCtrlItem = loose1x1Placements.find((item) => item.el === paperbackCtrlEl);
+        if (pbCtrlItem && !isBesidePb(pbCtrlItem.r, pbCtrlItem.c)) {
+          const swapCandidates = loose1x1Placements
+            .filter(
+              (item) =>
+                item.el !== paperbackCtrlEl &&
+                item.el !== comicCtrlEl &&
+                item.r >= 2 &&
+                isBesidePb(item.r, item.c)
+            )
+            .sort((a, b) => a.r - b.r);
+          if (swapCandidates.length > 0) {
+            const target = swapCandidates[0];
+            const oldCtrlR = pbCtrlItem.r;
+            const oldCtrlC = pbCtrlItem.c;
+            const oldTgtR  = target.r;
+            const oldTgtC  = target.c;
+            placeCell(paperbackCtrlEl, oldTgtR, oldTgtC, 1, 1);
+            placeCell(target.el, oldCtrlR, oldCtrlC, 1, 1);
+            pbCtrlItem.r = oldTgtR;
+            pbCtrlItem.c = oldTgtC;
+            target.r = oldCtrlR;
+            target.c = oldCtrlC;
+          }
+        }
+      }
+
       // 5c. World Controller Side-Caption Affinity Pass (Desktop only — mobile stacks cleanly):
       //     Prefer #msdCellNatureCtrl left or right of #msdCellNature (without creating single gaps
-      //     or displacing #msdCellComicCtrl); when #msdCellNature is 4x4, sits cleanly above/below.
+      //     or displacing #msdCellComicCtrl / #msdCellPaperbackCtrl); when #msdCellNature is 4x4, sits cleanly above/below.
       const natureEl     = document.getElementById('msdCellNature');
       const natureCtrlEl = document.getElementById('msdCellNatureCtrl');
       if (isVisible(natureEl) && isVisible(natureCtrlEl)) {
@@ -2273,6 +2427,7 @@ function initMsdDashboard() {
               (item) =>
                 item.el !== natureCtrlEl &&
                 item.el !== comicCtrlEl &&
+                item.el !== paperbackCtrlEl &&
                 item.r >= 2 &&
                 isBesideNature(item.r, item.c)
             )
@@ -2285,6 +2440,7 @@ function initMsdDashboard() {
                 (item) =>
                   item.el !== natureCtrlEl &&
                   item.el !== comicCtrlEl &&
+                  item.el !== paperbackCtrlEl &&
                   item.r >= 2 &&
                   isAdjAboveBelowNature(item.r, item.c)
               )
@@ -2431,12 +2587,15 @@ function initMsdDashboard() {
     defaultMarvelImg: MSD_COMIC_DEFAULT_MARVEL_IMG
   });
 
-  // Module 8b: 1x2 Tall Late-70s Del Rey Paperback Test Cell (1975–1980 Flat Covers)
+  // Module 8b & 8c: 1x2 / 2x4 Late-70s Del Rey Paperback Cell + Proximity Controller
   initPaperbackCoverModule({
     enabled: MSD_PAPERBACK_ENABLED,
+    defaultVisible: MSD_PAPERBACK_HERO_DEFAULT_ON,
     jsonUrl: MSD_PAPERBACK_JSON_URL,
     proxyUrl: MSD_COMIC_PROXY_URL,
     autoAdvanceMs: MSD_PAPERBACK_AUTO_ADVANCE_SEC * 1000,
+    noDupWindow: MSD_COMIC_NO_DUP_HISTORY_SIZE,
+    whitelistWeight: MSD_COMIC_WHITELIST_ISSUE_WEIGHT,
     colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS,
     onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
@@ -2825,63 +2984,49 @@ function initMsdDashboard() {
     tz: 'America/Detroit'
   });
 
-  // Module 9c-temp: Traverse City Live Temp + Wind Cell (100% Open-Meteo -> 0 OneCall asks!)
-  const initTcTempWindCell = () => {
-    const cellEl    = document.getElementById('msdCellTcTemp');
-    const moduleEl  = document.getElementById('msdModuleTcTemp');
+  // Module 9c-corner: Shrunken Traverse City Temp Odometer in Upper-Right Third of TC Cam (Masks Local Ad — 0 OneCall Asks!)
+  const initTcCornerTempOverlay = () => {
+    const cornerEl  = document.getElementById('msdTcCornerTemp');
     const displayEl = document.getElementById('msdTcTempDisplay');
     const odoEl     = document.getElementById('msdTcTempOdometer');
-    const titleEl   = document.getElementById('msdTcTempTitle');
-    if (!cellEl || !moduleEl || !displayEl || !odoEl) return;
+    const titleEl   = document.getElementById('msdTcCamTitle');
+    if (!cornerEl || !displayEl || !odoEl) return;
 
     if (!MSD_TC_TEMP_ENABLED) {
-      cellEl.style.display = 'none';
+      cornerEl.style.display = 'none';
       return;
     }
 
     const TC_TEMP_CACHE_KEY = 'msd_tc_temp_wind_cache_v1';
-    const COMPASS_8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-    let hasPaintedOnce = false;
+    let hasRolledStartup = false;
+    let pendingStartupVal = null;
+    let startupRollTimer = null;
 
-    const degToCompass8 = (deg) => {
-      if (typeof deg !== 'number' || Number.isNaN(deg)) return '';
-      const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
-      return COMPASS_8[idx];
+    const applyTcTemp = (tempVal, { manual = false } = {}) => {
+      if (typeof tempVal !== 'number' || Number.isNaN(tempVal)) return;
+      const rounded = Math.round(tempVal);
+      const color = tempToColor(rounded) || '#ffffff';
+      displayEl.style.setProperty('--msd-temp-color', color);
+      cornerEl.classList.add('is-loaded');
+
+      if (!hasRolledStartup) {
+        pendingStartupVal = rounded;
+        if (odoEl.children.length === 0) {
+          buildOdometerSlots(odoEl, String(rounded).split(''));
+        }
+        if (!startupRollTimer) {
+          startupRollTimer = setTimeout(() => {
+            hasRolledStartup = true;
+            startupRollTimer = null;
+            updateOdometerContainer(odoEl, pendingStartupVal, { flashy: true });
+          }, MSD_STARTUP_HOLD_MS + 220);
+        }
+      } else {
+        updateOdometerContainer(odoEl, rounded, { flashy: manual });
+      }
     };
 
-    const renderTcTempWind = ({ temp, windSpeed, windDeg }, { flashy = false } = {}) => {
-      if (typeof temp === 'number' && !Number.isNaN(temp)) {
-        const rounded = Math.round(temp);
-        const color = tempToColor(rounded) || '#ffffff';
-        displayEl.style.setProperty('--msd-temp-color', color);
-        moduleEl.style.setProperty('--msd-tc-temp-color', color);
-        updateOdometerContainer(odoEl, rounded, { flashy });
-      }
-
-      if (titleEl) {
-        let windPart = '';
-        if (typeof windSpeed === 'number' && !Number.isNaN(windSpeed)) {
-          const mph = Math.round(windSpeed);
-          if (mph < 1) {
-            windPart = 'CALM';
-          } else {
-            const dir = degToCompass8(windDeg);
-            windPart = dir ? `${mph} MPH ${dir}` : `${mph} MPH`;
-          }
-        }
-        const label = windPart ? `TC · ${windPart}` : 'TC';
-        titleEl.style.cursor = 'pointer';
-        titleEl.title = `${label} — Traverse City live temp & wind (Open-Meteo, 0 OneCall asks)`;
-        if (typeof window.msdFitCellTitle === 'function') {
-          window.msdFitCellTitle(titleEl, { maxLines: 1, rawText: label, fullText: label });
-        } else {
-          titleEl.textContent = label;
-        }
-      }
-      hasPaintedOnce = true;
-    };
-
-    const fetchTcTempWind = async ({ manual = false } = {}) => {
+    const fetchTcCornerTemp = async ({ manual = false } = {}) => {
       if (manual) {
         displayEl.classList.remove('is-refreshing');
         void displayEl.offsetWidth;
@@ -2890,50 +3035,42 @@ function initMsdDashboard() {
       try {
         const url =
           `https://api.open-meteo.com/v1/forecast?latitude=44.7631&longitude=-85.6206` +
-          `&current=temperature_2m,wind_speed_10m,wind_direction_10m` +
-          `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDetroit&_t=${Date.now()}`;
+          `&current=temperature_2m&temperature_unit=fahrenheit&timezone=America%2FDetroit&_t=${Date.now()}`;
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
-        const cur = json?.current;
-        if (!cur || typeof cur.temperature_2m !== 'number') return;
-        const payload = {
-          temp: cur.temperature_2m,
-          windSpeed: typeof cur.wind_speed_10m === 'number' ? cur.wind_speed_10m : null,
-          windDeg: typeof cur.wind_direction_10m === 'number' ? cur.wind_direction_10m : null,
-          ts: Date.now()
-        };
-        try { localStorage.setItem(TC_TEMP_CACHE_KEY, JSON.stringify(payload)); } catch (_) {}
-        renderTcTempWind(payload, { flashy: !hasPaintedOnce || manual });
+        const t = json?.current?.temperature_2m;
+        if (typeof t !== 'number') return;
+        try {
+          localStorage.setItem(TC_TEMP_CACHE_KEY, JSON.stringify({ temp: t, ts: Date.now() }));
+        } catch (_) {}
+        applyTcTemp(t, { manual });
       } catch (_) {}
     };
 
     try {
       const cached = JSON.parse(localStorage.getItem(TC_TEMP_CACHE_KEY) || 'null');
       if (cached && typeof cached.temp === 'number') {
-        renderTcTempWind(cached, { flashy: false });
-        requestAnimationFrame(() => renderTcTempWind(cached, { flashy: false }));
+        applyTcTemp(cached.temp, { manual: false });
       }
     } catch (_) {}
 
-    fetchTcTempWind({ manual: false });
+    fetchTcCornerTemp({ manual: false });
     if (MSD_TC_TEMP_REFRESH_MIN > 0) {
       setInterval(() => {
-        if (document.visibilityState === 'visible') fetchTcTempWind({ manual: false });
+        if (document.visibilityState === 'visible') fetchTcCornerTemp({ manual: false });
       }, MSD_TC_TEMP_REFRESH_MIN * 60 * 1000);
     }
 
-    moduleEl.style.cursor = 'pointer';
-    moduleEl.title = 'Traverse City Temperature — Click to refresh';
-    moduleEl.addEventListener('click', () => fetchTcTempWind({ manual: true }));
     if (titleEl) {
+      titleEl.style.cursor = 'pointer';
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
-        fetchTcTempWind({ manual: true });
+        fetchTcCornerTemp({ manual: true });
       });
     }
   };
-  initTcTempWindCell();
+  initTcCornerTempOverlay();
 
   // Independent single-click cycle for all 4 live camera cells:
   //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1 (if 2+ min elapsed in 2x2/3x3, click returns directly to 1x1)
