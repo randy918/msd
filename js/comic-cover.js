@@ -5,6 +5,8 @@
 // and 360° hue-rotate Color Shift Crossfade, and dynamically packs the dense grid.
 // =============================================================================
 
+import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
+
 const DEFAULT_PROXY_URL      = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
 const DEFAULT_JSON_URL       = './data/comic-covers.json';
 const DEFAULT_SF_MAG_JSON_URL = './data/sf-magazines.json';
@@ -417,8 +419,13 @@ export function initComicCoverModule(config = {}) {
 
   const modeLabelEl = document.getElementById('msdComicModeLabel');
   const cacheLightEl = document.getElementById('msdComicCacheLight');
+  const ctrlCellEl = document.getElementById('msdCellComicCtrl');
   const timerDotEl = document.getElementById('msdComicTimerDot');
-  let timerDotAnim = null;
+  const comicTimerDot = createSubjectFacingTimerDot({
+    dotEl: timerDotEl,
+    ctrlCellEl,
+    subjectCellEl: cellEl
+  });
 
   let isHeroVisible = defaultVisible;
   let isAutoAdvanceOn = autoAdvanceMs > 0;
@@ -1779,39 +1786,11 @@ export function initComicCoverModule(config = {}) {
   }
 
   function stopTimerDot() {
-    if (timerDotAnim) {
-      try { timerDotAnim.cancel(); } catch (_) {}
-      timerDotAnim = null;
-    }
-    if (timerDotEl) {
-      timerDotEl.style.opacity = '0';
-      timerDotEl.style.transform = 'translate3d(0px, -50%, 0)';
-    }
+    comicTimerDot.stop();
   }
 
   function startTimerDot(durationMs) {
-    stopTimerDot();
-    if (!timerDotEl || !timerDotEl.parentElement || !durationMs || durationMs <= 0) return;
-    const trackW = timerDotEl.parentElement.getBoundingClientRect().width;
-    if (trackW <= 0) return;
-    const p03 = (trackW * 0.03).toFixed(2);
-    const p97 = (trackW * 0.97).toFixed(2);
-    const p100 = trackW.toFixed(2);
-
-    // GPU-composited translate3d for sub-pixel buttery-smooth RIGHT -> LEFT countdown glide
-    timerDotAnim = timerDotEl.animate(
-      [
-        { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 0 },
-        { transform: `translate3d(${p97}px, -50%, 0)`,  opacity: 1, offset: 0.03 },
-        { transform: `translate3d(${p03}px, -50%, 0)`,  opacity: 1, offset: 0.97 },
-        { transform: 'translate3d(0px, -50%, 0)',       opacity: 0, offset: 1 }
-      ],
-      {
-        duration: durationMs,
-        easing: 'linear',
-        fill: 'forwards'
-      }
-    );
+    comicTimerDot.start(durationMs);
   }
 
   function scheduleAutoAdvance() {

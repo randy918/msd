@@ -17,6 +17,7 @@ import { initTcFreezingRainModule } from './tc-freezing-rain.js';
 import { initTulsaDopplerModule } from './tulsa-doppler.js';
 import { initTulsaRainModule } from './tulsa-rain.js';
 import { initSunMoonFillersModule } from './sun-moon-fillers.js';
+import { createSubjectFacingTimerDot, syncAllControllerTimerDots } from './ctrl-timer-dot.js';
 import { initAmc20TopModule } from './amc20-top.js';
 import {
   loadCloudViewPrefs,
@@ -3500,6 +3501,7 @@ function initMsdDashboard() {
     } finally {
       if (gridPackObserver) gridPackObserver.takeRecords();
       isPackingGrid = false;
+      requestAnimationFrame(syncAllControllerTimerDots);
     }
   };
 
@@ -4573,49 +4575,22 @@ function initMsdDashboard() {
       if (nextBtn) nextBtn.disabled = !isWorldVisible;
     };
 
-    let natureTimerDotAnim = null;
+    const worldTimerDot = createSubjectFacingTimerDot({
+      dotEl: timerDotEl,
+      ctrlCellEl,
+      subjectCellEl: cellEl
+    });
 
     const stopNatureTimerDot = () => {
-      if (natureTimerDotAnim) {
-        try { natureTimerDotAnim.cancel(); } catch (_) {}
-        natureTimerDotAnim = null;
-      }
-      if (timerDotEl) {
-        timerDotEl.style.opacity = '0';
-        timerDotEl.style.transform = 'translate3d(0px, -50%, 0)';
-      }
+      worldTimerDot.stop();
     };
 
     const resetTimerDot = () => {
-      stopNatureTimerDot();
-      if (!timerDotEl || !timerDotEl.parentElement) return;
-      if (!isWorldVisible || !isAutoHopOn || MSD_NATURE_CAM_CYCLE_MIN <= 0 || camsSleeping) return;
-      const ms = MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000;
-      const startGlide = () => {
-        const trackW = timerDotEl.parentElement.getBoundingClientRect().width;
-        if (trackW <= 0) return;
-        const p03  = (trackW * 0.03).toFixed(2);
-        const p97  = (trackW * 0.97).toFixed(2);
-        const p100 = trackW.toFixed(2);
-        natureTimerDotAnim = timerDotEl.animate(
-          [
-            { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 0 },
-            { transform: `translate3d(${p97}px, -50%, 0)`,  opacity: 1, offset: 0.03 },
-            { transform: `translate3d(${p03}px, -50%, 0)`,  opacity: 1, offset: 0.97 },
-            { transform: 'translate3d(0px, -50%, 0)',       opacity: 0, offset: 1 }
-          ],
-          {
-            duration: ms,
-            easing: 'linear',
-            fill: 'forwards'
-          }
-        );
-      };
-      if (timerDotEl.parentElement.getBoundingClientRect().width > 0) {
-        startGlide();
-      } else {
-        requestAnimationFrame(startGlide);
+      if (!isWorldVisible || !isAutoHopOn || MSD_NATURE_CAM_CYCLE_MIN <= 0 || camsSleeping) {
+        worldTimerDot.stop();
+        return;
       }
+      worldTimerDot.start(MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000);
     };
 
     const scheduleAutoHop = () => {

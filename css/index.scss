@@ -1277,15 +1277,45 @@
   overflow: visible;
 }
 
-/* 1-minute countdown dot gliding left -> right centered on the bottom cell border stroke */
-.msd-ctrl-timer-track {
+/* Countdown dot gliding along whichever of the 4 border strokes faces the controlled subject cell */
+.msd-ctrl-timer-track,
+.msd-ctrl-timer-track[data-side="bottom"] {
   position: absolute;
   left: var(--msd-module-radius, 1.25vw);
   right: var(--msd-module-radius, 1.25vw);
+  top: auto;
   bottom: calc(var(--msd-module-stroke-width, 0.7vw) * -0.5);
+  width: auto;
   height: 0;
   pointer-events: none;
   z-index: 4;
+}
+
+.msd-ctrl-timer-track[data-side="top"] {
+  left: var(--msd-module-radius, 1.25vw);
+  right: var(--msd-module-radius, 1.25vw);
+  top: calc(var(--msd-module-stroke-width, 0.7vw) * -0.5);
+  bottom: auto;
+  width: auto;
+  height: 0;
+}
+
+.msd-ctrl-timer-track[data-side="left"] {
+  top: var(--msd-module-radius, 1.25vw);
+  bottom: var(--msd-module-radius, 1.25vw);
+  left: calc(var(--msd-module-stroke-width, 0.7vw) * -0.5);
+  right: auto;
+  width: 0;
+  height: auto;
+}
+
+.msd-ctrl-timer-track[data-side="right"] {
+  top: var(--msd-module-radius, 1.25vw);
+  bottom: var(--msd-module-radius, 1.25vw);
+  right: calc(var(--msd-module-stroke-width, 0.7vw) * -0.5);
+  left: auto;
+  width: 0;
+  height: auto;
 }
 
 .msd-ctrl-timer-dot {
@@ -1293,6 +1323,7 @@
   top: 0;
   left: 0;
   margin-left: calc(var(--msd-ctrl-timer-dot-size, 0.5vw) * -0.5);
+  margin-top: 0;
   width: var(--msd-ctrl-timer-dot-size, 0.5vw);
   height: var(--msd-ctrl-timer-dot-size, 0.5vw);
   border-radius: 50%;
@@ -1302,6 +1333,13 @@
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
+}
+
+.msd-ctrl-timer-track[data-side="left"] .msd-ctrl-timer-dot,
+.msd-ctrl-timer-track[data-side="right"] .msd-ctrl-timer-dot {
+  margin-left: 0;
+  margin-top: calc(var(--msd-ctrl-timer-dot-size, 0.5vw) * -0.5);
+  transform: translate3d(-50%, 0px, 0);
 }
 
 .msd-ctrl-list {
