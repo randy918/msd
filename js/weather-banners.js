@@ -628,8 +628,9 @@ export function initWeatherBannersModule(config = {}) {
     // Remove any previously injected banner cells
     gridEl.querySelectorAll('.msd-cell-weather-banner').forEach((el) => el.remove());
 
-    // Keep Wind weather banners (e.g. WIND ADVISORY / HIGH WIND WARNING) adjacent to #msdCellWind
-    let windAnchor = document.getElementById('msdCellWind');
+    // Keep Wind weather banners adjacent to #msdCellWind, and other Tulsa weather banners near #msdCellDoppler
+    let windAnchor  = document.getElementById('msdCellWind');
+    let tulsaAnchor = document.getElementById('msdCellDoppler') || document.getElementById('msdCellTulsaSnow');
 
     list.forEach((banner) => {
       const subLines = Array.isArray(banner.subtitleLines) && banner.subtitleLines.length > 0
@@ -720,12 +721,22 @@ export function initWeatherBannersModule(config = {}) {
 
       const isWindWeatherBanner =
         /\bWIND\b/i.test(banner.event) && !/\bSOLAR\s+WIND\b/i.test(banner.event);
+      const isSpaceOrCalendarBanner =
+        /\b(SOLAR|GEOMAGNETIC|RADIO\s+BLACKOUT|METEOR\s+SHOWER|DST\s+(?:BEGINS|ENDS)|(?:SPRING|SUMMER|FALL|WINTER)\s+STARTS)\b/i.test(
+          banner.event
+        );
+      if (!isSpaceOrCalendarBanner) {
+        cell.dataset.assocGroup = 'tulsaWeather';
+      }
       if (isWindWeatherBanner) {
-        cell.dataset.assocGroup = 'wind';
+        cell.dataset.isWindBanner = '1';
       }
       if (isWindWeatherBanner && windAnchor && windAnchor.parentNode === gridEl) {
         windAnchor.after(cell);
         windAnchor = cell;
+      } else if (!isSpaceOrCalendarBanner && tulsaAnchor && tulsaAnchor.parentNode === gridEl) {
+        tulsaAnchor.after(cell);
+        tulsaAnchor = cell;
       } else {
         gridEl.appendChild(cell);
       }

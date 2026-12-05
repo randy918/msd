@@ -1364,15 +1364,15 @@ function applyFixedWeatherBackground() {
 }
 
 const MSD_ASSOCIATED_CELL_GROUPS = {
-  datetime:  ['msdCellDate', 'msdCellTime'],
-  comic:     ['msdCellComic', 'msdCellComicCtrl'],
-  paperback: ['msdCellPaperback', 'msdCellPaperbackCtrl'],
-  world:     ['msdCellNature', 'msdCellNatureCtrl'],
-  battery:   ['msdCellWatch', 'msdCellIphone'],
-  movies:    ['msdCellMovie', 'msdCellAmc20'],
-  skycam:    ['msdCellSkycamA', 'msdCellSkycamB'],
-  tc:        ['msdCellTcCam', 'msdCellTcWeather', 'msdCellTcFreezingRain'],
-  wind:      ['msdCellWind']
+  datetime:     ['msdCellDate', 'msdCellTime'],
+  tulsaWeather: ['msdCellTemp', 'msdCellWind', 'msdCellDoppler', 'msdCellTulsaSnow'],
+  comic:        ['msdCellComic', 'msdCellComicCtrl'],
+  paperback:    ['msdCellPaperback', 'msdCellPaperbackCtrl'],
+  world:        ['msdCellNature', 'msdCellNatureCtrl'],
+  battery:      ['msdCellWatch', 'msdCellIphone'],
+  movies:       ['msdCellMovie', 'msdCellAmc20'],
+  skycam:       ['msdCellSkycamA', 'msdCellSkycamB'],
+  tc:           ['msdCellTcCam', 'msdCellTcWeather', 'msdCellTcFreezingRain']
 };
 
 function initCurrentCellSelection() {
@@ -2024,9 +2024,15 @@ function initMsdDashboard() {
       const iphoneEl  = document.getElementById('msdCellIphone');
       const skycamAEl = document.getElementById('msdCellSkycamA');
       const skycamBEl = document.getElementById('msdCellSkycamB');
-      const tcCamEl   = document.getElementById('msdCellTcCam');
-      const tcSnowEl  = document.getElementById('msdCellTcWeather');
-      const tcFrzEl   = document.getElementById('msdCellTcFreezingRain');
+      const dateEl       = document.getElementById('msdCellDate');
+      const timeEl       = document.getElementById('msdCellTime');
+      const tempEl       = document.getElementById('msdCellTemp');
+      const windEl       = document.getElementById('msdCellWind');
+      const tulsaSnowEl  = document.getElementById('msdCellTulsaSnow');
+      const dopplerEl    = document.getElementById('msdCellDoppler');
+      const tcCamEl      = document.getElementById('msdCellTcCam');
+      const tcSnowEl     = document.getElementById('msdCellTcWeather');
+      const tcFrzEl      = document.getElementById('msdCellTcFreezingRain');
       const natureEl     = document.getElementById('msdCellNature');
       const natureCtrlEl = document.getElementById('msdCellNatureCtrl');
       const getCamSpan = (el) => {
@@ -2425,6 +2431,227 @@ function initMsdDashboard() {
         if (worldCtrlPos) {
           placeCell(natureCtrlEl, worldCtrlPos.r, worldCtrlPos.c, 1, 1);
           placed.add(natureCtrlEl);
+        }
+      }
+
+      // 3e. Connected Tulsa Weather Single-Cell Polyomino Cluster & Date+Time Pair:
+      //     - Categorically associates all Tulsa weather cells (#msdCellTemp, #msdCellWind,
+      //       #msdCellTulsaSnow, #msdCellDoppler, and Tulsa .msd-cell-weather-banner popups),
+      //       excluding Date & Time.
+      //     - Grows odd 1x1 connected patterns (vertical ribbons, L-corners, doglegs) off
+      //       Row 1 strictly into top-backed slots so zero trapped gaps ever form!
+      const tulsaBannerCells = cells.filter(
+        (el) =>
+          !placed.has(el) &&
+          isVisible(el) &&
+          el.classList.contains('msd-cell-weather-banner') &&
+          el.dataset.assocGroup === 'tulsaWeather'
+      );
+      const windBannerCells = tulsaBannerCells.filter((el) => el.dataset.isWindBanner === '1');
+      const otherTulsaBanners = tulsaBannerCells.filter((el) => el.dataset.isWindBanner !== '1');
+      const visibleWindGroup = [
+        ...(isVisible(windEl) && !placed.has(windEl) ? [windEl] : []),
+        ...windBannerCells
+      ];
+      const extraTulsaWx = [tulsaSnowEl, dopplerEl, ...otherTulsaBanners].filter(
+        (el) => el && isVisible(el) && !placed.has(el)
+      );
+
+      const tulsaWxCoords = [];
+      const placeDateAndTimePair = () => {
+        const dVis = isVisible(dateEl) && !placed.has(dateEl);
+        const tVis = isVisible(timeEl) && !placed.has(timeEl);
+        if (dVis && tVis) {
+          placeAdaptivePair(dateEl, 1, 1, timeEl, 1, 1, false);
+          placed.add(dateEl);
+          placed.add(timeEl);
+        } else if (dVis) {
+          const dp = findFirstFit(1, 1, 1);
+          placeCell(dateEl, dp.r, dp.c, 1, 1);
+          placed.add(dateEl);
+        } else if (tVis) {
+          const tp = findFirstFit(1, 1, 1);
+          placeCell(timeEl, tp.r, tp.c, 1, 1);
+          placed.add(timeEl);
+        }
+      };
+
+      if (visibleWindGroup.length > 0) {
+        // Rule #9: Wind + Wind banners sit immediately after VERSION (Row 1, Col 2+),
+        // joined directly by Tulsa Temp so the entire Tulsa Weather cluster connects!
+        for (const wCell of visibleWindGroup) {
+          const wp = findFirstFit(1, 1, 1);
+          placeCell(wCell, wp.r, wp.c, 1, 1);
+          placed.add(wCell);
+          tulsaWxCoords.push(wp);
+        }
+        if (isVisible(tempEl) && !placed.has(tempEl)) {
+          let tempPos = null;
+          for (const { r: wr, c: wc } of tulsaWxCoords) {
+            const adj = [
+              { r: wr,     c: wc + 1 },
+              { r: wr + 1, c: wc     },
+              { r: wr,     c: wc - 1 }
+            ].find((p) => isFree(p.r, p.c, 1, 1) && (p.r === 1 || occ.has(`${p.r - 1},${p.c}`)));
+            if (adj) {
+              tempPos = adj;
+              break;
+            }
+          }
+          if (!tempPos) tempPos = findFirstFit(1, 1, 1);
+          placeCell(tempEl, tempPos.r, tempPos.c, 1, 1);
+          placed.add(tempEl);
+          tulsaWxCoords.push(tempPos);
+        }
+        placeDateAndTimePair();
+      } else {
+        // Standard calm layout: VERSION (1,1) | DATE (1,2) | TIME (1,3) | TULSA TEMP (1,4)
+        placeDateAndTimePair();
+        if (isVisible(tempEl) && !placed.has(tempEl)) {
+          const tempPos = findFirstFit(1, 1, 1);
+          placeCell(tempEl, tempPos.r, tempPos.c, 1, 1);
+          placed.add(tempEl);
+          tulsaWxCoords.push(tempPos);
+        }
+      }
+
+      // If Comic is centered at (Row 2, Cols 2..3) and extra Tulsa weather popups want to
+      // cascade down Col 4 right under Tulsa Temp (1, 4), tuck COMICS on the left at (2, 1)
+      // so Col 4 stays open for the connected Tulsa Weather chain!
+      if (
+        extraTulsaWx.length > 0 &&
+        isVisible(comicEl) &&
+        placed.has(comicEl) &&
+        isComic2x4 &&
+        isVisible(comicCtrlEl) &&
+        !placed.has(comicCtrlEl)
+      ) {
+        const cR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
+        const cC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
+        if (cR === 2 && cC === 2 && isFree(2, 1, 1, 1)) {
+          placeCell(comicCtrlEl, 2, 1, 1, 1);
+          placed.add(comicCtrlEl);
+        }
+      }
+
+      // Grow odd 1x1 connected single-cell patterns off tulsaWxCoords into top-backed slots (zero trapped gaps!)
+      const unplacedTulsaWx = [];
+      for (const wxEl of extraTulsaWx) {
+        const candidates = [];
+        for (const { r: wr, c: wc } of tulsaWxCoords) {
+          const dirs = [
+            { r: wr + 1, c: wc     },
+            { r: wr,     c: wc - 1 },
+            { r: wr,     c: wc + 1 },
+            { r: wr - 1, c: wc     }
+          ];
+          for (const p of dirs) {
+            if (isFree(p.r, p.c, 1, 1) && (p.r === 1 || occ.has(`${p.r - 1},${p.c}`))) {
+              candidates.push(p);
+            }
+          }
+        }
+        if (candidates.length > 0) {
+          candidates.sort((a, b) => (a.r - b.r) || (b.c - a.c));
+          const best = candidates[0];
+          placeCell(wxEl, best.r, best.c, 1, 1);
+          placed.add(wxEl);
+          tulsaWxCoords.push(best);
+        } else {
+          unplacedTulsaWx.push(wxEl);
+        }
+      }
+
+      // If (1, 4) was sealed off underneath by an expanded block at (2, 4), group all remaining
+      // Tulsa weather popups into one connected top-backed 1x1 sub-cluster without leaving gaps!
+      if (unplacedTulsaWx.length > 0) {
+        const remainingNonWx1x1 = cells.filter(
+          (el) =>
+            !placed.has(el) &&
+            isVisible(el) &&
+            !unplacedTulsaWx.includes(el) &&
+            el !== paperbackEl &&
+            !(el === comicEl && isComic1x2)
+        ).length;
+
+        // Simulate whether starting at (sr, sc) can grow N connected top-backed 1x1 cells
+        const measureConnectedCapacity = (sr, sc, needed) => {
+          const simOcc = new Set(occ.keys());
+          if (!isFree(sr, sc, 1, 1) || !(sr <= 2 || simOcc.has(`${sr - 1},${sc}`))) return 0;
+          const picked = [{ r: sr, c: sc }];
+          simOcc.add(`${sr},${sc}`);
+          while (picked.length < needed) {
+            let next = null;
+            for (const { r: pr, c: pc } of picked) {
+              for (const np of [
+                { r: pr,     c: pc + 1 },
+                { r: pr + 1, c: pc     },
+                { r: pr,     c: pc - 1 },
+                { r: pr - 1, c: pc     }
+              ]) {
+                if (
+                  np.r >= 1 &&
+                  np.c >= 1 &&
+                  np.c <= COLS &&
+                  !simOcc.has(`${np.r},${np.c}`) &&
+                  (np.r === 1 || simOcc.has(`${np.r - 1},${np.c}`))
+                ) {
+                  if (!next || np.r < next.r || (np.r === next.r && np.c < next.c)) {
+                    next = np;
+                  }
+                }
+              }
+            }
+            if (!next) break;
+            picked.push(next);
+            simOcc.add(`${next.r},${next.c}`);
+          }
+          return picked.length;
+        };
+
+        let subSeed = null;
+        let skippedFreeAbove = 0;
+        for (let r = 2; r < 50 && !subSeed; r++) {
+          for (let c = 1; c <= COLS; c++) {
+            if (!isFree(r, c, 1, 1)) continue;
+            if (skippedFreeAbove <= remainingNonWx1x1) {
+              const cap = measureConnectedCapacity(r, c, unplacedTulsaWx.length);
+              if (cap >= unplacedTulsaWx.length) {
+                subSeed = { r, c };
+                break;
+              }
+            }
+            skippedFreeAbove++;
+          }
+        }
+        if (!subSeed) subSeed = findFirstFit(1, 1, 1);
+
+        const subCoords = [];
+        for (let i = 0; i < unplacedTulsaWx.length; i++) {
+          const wxEl = unplacedTulsaWx[i];
+          let pos = null;
+          if (i === 0) {
+            pos = subSeed;
+          } else {
+            const cands = [];
+            for (const { r: sr, c: sc } of subCoords) {
+              for (const np of [
+                { r: sr,     c: sc + 1 },
+                { r: sr + 1, c: sc     },
+                { r: sr,     c: sc - 1 },
+                { r: sr - 1, c: sc     }
+              ]) {
+                if (isFree(np.r, np.c, 1, 1) && (np.r === 1 || occ.has(`${np.r - 1},${np.c}`))) {
+                  cands.push(np);
+                }
+              }
+            }
+            cands.sort((a, b) => (a.r - b.r) || (a.c - b.c));
+            pos = cands[0] || findFirstFit(1, 1, 1);
+          }
+          placeCell(wxEl, pos.r, pos.c, 1, 1);
+          placed.add(wxEl);
+          subCoords.push(pos);
         }
       }
 
