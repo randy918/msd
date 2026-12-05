@@ -1,23 +1,36 @@
 // =============================================================================
-// 📡 TULSA-DOPPLER.JS - Weather 4.0 Curated Tulsa Doppler Radar Cell (4 Modes)
-// Mirrors Weather 4.0's exact visual curation:
-//   - 2x2 stitched CartoDB Dark Matter base map centered on Tulsa (36.10336, -95.92734)
-//   - Live RainViewer 12-frame (512px, color scheme 1) radar tiles with 1.2px softening blur
-//   - Exact Weather 4.0 Oklahoma state vector outline + crisp white Tulsa center dot
+// 📡 TULSA-DOPPLER.JS - Weather 4.0 Curated Tulsa Doppler Radar Popup Cell
+// Mirrors Weather 4.0's exact visual curation AND automatic popup judgement:
+//   - Offscreen 128×128 circular pixel scan using Weather 4.0's exact
+//     "remove-blue-haze" red/orange/yellow storm-core color matrix:
+//       a'  = 3.0*R + 0.0*G - 5.0*B + 1.0*A - 0.6
+//       a'' = a'*10.0 - 4.0 > 0.1
+//     against Close (z=7, threshold 300) & Far (z=5, threshold 150) circles,
+//     plus Weather 4.0's OpenWeather active-precip / alert / 3h forecast check.
+//   - Auto-pops up (#msdCellDoppler) ONLY when activity is detected (or when
+//     alwaysShow = true), and turns cleanly OFF when calm.
 // Modes: close-still (default), close-loop, far-still, far-loop
-//   - Click cell (map): cycles STILL <-> LOOP (no default looping!)
+//   - Click cell (map): cycles STILL <-> LOOP
 //   - Click title area: cycles CLOSE <-> FAR
 // =============================================================================
 
 const TULSA_LAT          = 36.10336;
 const TULSA_LON          = -95.92734;
 const RAINVIEWER_API_URL = 'https://api.rainviewer.com/public/weather-maps.json';
+const ONECALL_PROXY_URL  = 'https://randymillerportfolio.com/api/onecall-proxy.php';
+
 const RADAR_TILE_SIZE    = 512;
 const RADAR_COLOR_SCHEME = 1;
 const RADAR_FRAME_COUNT  = 12;
 const RADAR_FRAME_MS     = 500;
 const RADAR_END_PAUSE_MS = 1500;
 const TILE_ZOOM_SCALE    = 2 / 1.5; // Exact Weather 4.0 Oo = 2 / Do (Do = 1.5)
+
+// Exact Weather 4.0 "remove-blue-haze" storm-core color matrix constants
+const MATRIX_R           = 3.0;
+const MATRIX_G           = 0.0;
+const MATRIX_B           = -5.0;
+const MATRIX_OFFSET      = -0.6;
 
 const STORAGE_KEY_RANGE  = 'msd_doppler_range_v1'; // 'close' | 'far'
 const STORAGE_KEY_PLAY   = 'msd_doppler_play_v1';  // 'still' | 'loop'
@@ -74,13 +87,169 @@ function buildOklahomaSvgPath(z, tileX0, tileY0) {
   );
 }
 
+/**
+ * Exact Weather 4.0 offscreen 128×128 circular RainViewer pixel scanner.
+ * Counts visible yellow/orange/red storm-core pixels after applying the
+ * Weather 4.0 "remove-blue-haze" color matrix.
+ */
+async function scanRainViewerStormPixels(rvData, zoomLevel) {
+  const past = rvData?.radar?.past;
+  if (!Array.isArray(past) || past.length === 0) return 0;
+
+  const latestFrame = past[past.length - 1];
+  const host = rvData.host || 'https://tilecache.rainviewer.com';
+  const path = latestFrame.path;
+
+  const coords = latLonToTileFloat(TULSA_LAT, TULSA_LON, zoomLevel);
+  const x0 = Math.floor(coords.x);
+  const y0 = Math.floor(coords.y);
+  const xStart = coords.x - x0 < 0.5 ? x0 - 1 : x0;
+  const yStart = coords.y - y0 < 0.5 ? y0 - 1 : y0;
+  const gridLeftPct = (0.5 - (coords.x - xStart)) * 100;
+  const gridTopPct  = (0.5 - (coords.y - yStart)) * 100;
+
+  const tileUrls = [
+    `${host}${path}/${RADAR_TILE_SIZE}/${zoomLevel}/${xStart}/${yStart}/${RADAR_COLOR_SCHEME}/0_0.png?cors=true`,
+    `${host}${path}/${RADAR_TILE_SIZE}/${zoomLevel}/${xStart + 1}/${yStart}/${RADAR_COLOR_SCHEME}/0_0.png?cors=true`,
+    `${host}${path}/${RADAR_TILE_SIZE}/${zoomLevel}/${xStart}/${yStart + 1}/${RADAR_COLOR_SCHEME}/0_0.png?cors=true`,
+    `${host}${path}/${RADAR_TILE_SIZE}/${zoomLevel}/${xStart + 1}/${yStart + 1}/${RADAR_COLOR_SCHEME}/0_0.png?cors=true`
+  ];
+
+  const loadTile = async (url) => {
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tId = controller ? setTimeout(() => controller.abort(), 5500) : null;
+      const res = await fetch(url, controller ? { signal: controller.signal } : {});
+      if (tId) clearTimeout(tId);
+      if (!res.ok) return null; // 404 = empty clear-sky tile
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      return await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ img, objectUrl });
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(null);
+        };
+        img.src = objectUrl;
+      });
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const results = await Promise.all(tileUrls.map(loadTile));
+  try {
+    if (!results.some(Boolean)) return 0;
+
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return 0;
+
+    const gridLeft = (gridLeftPct / 100) * size;
+    const gridTop  = (gridTopPct / 100) * size;
+    if (results[0]) ctx.drawImage(results[0].img, gridLeft, gridTop, size, size);
+    if (results[1]) ctx.drawImage(results[1].img, gridLeft + size, gridTop, size, size);
+    if (results[2]) ctx.drawImage(results[2].img, gridLeft, gridTop + size, size, size);
+    if (results[3]) ctx.drawImage(results[3].img, gridLeft + size, gridTop + size, size, size);
+
+    const pixels = ctx.getImageData(0, 0, size, size).data;
+    const radius = size / 2;
+    const rSq = radius * radius;
+    let count = 0;
+
+    for (let y = 0; y < size; y++) {
+      const dy = y - radius;
+      for (let x = 0; x < size; x++) {
+        const dx = x - radius;
+        if (dx * dx + dy * dy <= rSq) {
+          const idx = (y * size + x) * 4;
+          const r = pixels[idx] / 255;
+          const g = pixels[idx + 1] / 255;
+          const b = pixels[idx + 2] / 255;
+          const a = pixels[idx + 3] / 255;
+          const aPrime = MATRIX_R * r + MATRIX_G * g + MATRIX_B * b + 1.0 * a + MATRIX_OFFSET;
+          const aDoublePrime = aPrime * 10.0 - 4.0;
+          if (aDoublePrime > 0.1) {
+            count++;
+          }
+        }
+      }
+    }
+    return count;
+  } finally {
+    results.forEach((r) => {
+      if (r?.objectUrl) URL.revokeObjectURL(r.objectUrl);
+    });
+  }
+}
+
+/**
+ * Exact Weather 4.0 OpenWeather OneCall fallback check (active precip, storm alerts, or imminent 3h precip).
+ */
+function checkOneCallPrecipOrStorm(data) {
+  if (!data) return { activeNow: false, fallbackHourly: false };
+
+  let activeNow = false;
+  const currentId = data.current?.weather?.[0]?.id;
+  if (currentId && currentId >= 200 && currentId < 700) {
+    activeNow = true;
+  }
+  const currentRain = data.current?.rain?.['1h'] || (typeof data.current?.rain === 'number' ? data.current.rain : 0);
+  const currentSnow = data.current?.snow?.['1h'] || (typeof data.current?.snow === 'number' ? data.current.snow : 0);
+  if (currentRain > 0.01 || currentSnow > 0.01) {
+    activeNow = true;
+  }
+  if (Array.isArray(data.alerts) && data.alerts.length > 0) {
+    const stormAlert = data.alerts.some((a) => {
+      const ev = String(a?.event || '').toLowerCase();
+      return (
+        ev.includes('thunderstorm') ||
+        ev.includes('tornado') ||
+        ev.includes('flood') ||
+        ev.includes('storm') ||
+        ev.includes('winter') ||
+        ev.includes('blizzard') ||
+        ev.includes('snow') ||
+        ev.includes('rain') ||
+        ev.includes('squall') ||
+        ev.includes('hail')
+      );
+    });
+    if (stormAlert) activeNow = true;
+  }
+
+  let fallbackHourly = false;
+  const hourly = Array.isArray(data.hourly) ? data.hourly : [];
+  for (let i = 0; i < Math.min(3, hourly.length); i++) {
+    const h = hourly[i];
+    const hId = h?.weather?.[0]?.id;
+    const hPop = h?.pop || 0;
+    const hRain = h?.rain?.['1h'] || (typeof h?.rain === 'number' ? h.rain : 0);
+    const hSnow = h?.snow?.['1h'] || (typeof h?.snow === 'number' ? h.snow : 0);
+    if (hId && hId >= 200 && hId < 700 && (hPop > 0.30 || hRain > 0.1 || hSnow > 0.1)) {
+      fallbackHourly = true;
+      break;
+    }
+  }
+
+  return { activeNow, fallbackHourly };
+}
+
 export function initTulsaDopplerModule({
   enabled = true,
+  alwaysShow = false,
   defaultRange = 'close',
   defaultPlay = 'still',
   closeZoom = 7,
   farZoom = 5,
-  refreshIntervalMs = 5 * 60 * 1000
+  closePixelThreshold = 300,
+  farPixelThreshold = 150,
+  refreshIntervalMs = 5 * 60 * 1000,
+  onVisibilityChange = null
 } = {}) {
   const cellEl   = document.getElementById('msdCellDoppler');
   const moduleEl = document.getElementById('msdModuleDoppler');
@@ -94,6 +263,9 @@ export function initTulsaDopplerModule({
     return null;
   }
 
+  let alwaysVisible = Boolean(alwaysShow);
+  let isCurrentlyVisible = null;
+  let lastRadarActive = false;
   let rangeMode  = defaultRange === 'far' ? 'far' : 'close';
   let playMode   = defaultPlay === 'loop' ? 'loop' : 'still';
   let rvData     = null;
@@ -123,16 +295,14 @@ export function initTulsaDopplerModule({
 
   const applyPlayMode = () => {
     stopLoop();
-    if (frameEls.length === 0) return;
+    if (!isCurrentlyVisible || frameEls.length === 0) return;
 
     if (playMode === 'still') {
-      // Show ONLY the newest live radar frame (no animation)
       frameIndex = frameEls.length - 1;
       showFrameAt(frameIndex);
       return;
     }
 
-    // Smooth Weather 4.0 loop: 500ms/frame + 1500ms hold on latest frame
     frameIndex = 0;
     const step = () => {
       showFrameAt(frameIndex);
@@ -156,6 +326,11 @@ export function initTulsaDopplerModule({
 
   const renderRadarStage = () => {
     stopLoop();
+    if (!isCurrentlyVisible) {
+      stageEl.innerHTML = '';
+      frameEls = [];
+      return;
+    }
     updateTitle();
 
     const z = rangeMode === 'close' ? closeZoom : farZoom;
@@ -171,7 +346,6 @@ export function initTulsaDopplerModule({
     const leftPct = 50 - fracX * 100 * TILE_ZOOM_SCALE;
     const topPct  = 50 - fracY * 100 * TILE_ZOOM_SCALE;
 
-    // Free, watermark-free Esri World Dark Gray Canvas base + reference labels (note ArcGIS uses /{z}/{y}/{x})
     const mapBaseUrls = [
       `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${tileY0}/${tileX0}`,
       `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${tileY0}/${tileX0 + 1}`,
@@ -191,13 +365,10 @@ export function initTulsaDopplerModule({
 
     stageEl.innerHTML = '';
 
-    // 1:1 square inner stage centered inside the 16:10 card so map tiles, RainViewer radar,
-    // and the Oklahoma vector outline are 100% unstretched (exact true aspect ratio!)
     const squareEl = document.createElement('div');
     squareEl.className = 'msd-doppler-square';
     stageEl.appendChild(squareEl);
 
-    // 1. Esri World Dark Gray 2x2 stitched base map (crushed to rich pure black via CSS filter)
     const mapBgEl = document.createElement('div');
     mapBgEl.className = 'msd-doppler-map-bg';
     mapBgEl.style.cssText = `
@@ -217,7 +388,6 @@ export function initTulsaDopplerModule({
     `;
     squareEl.appendChild(mapBgEl);
 
-    // 2. RainViewer 12-frame dynamic radar layer
     const framesWrapEl = document.createElement('div');
     framesWrapEl.className = 'msd-doppler-frames';
     frameEls = pastFrames.map((frame) => {
@@ -239,7 +409,6 @@ export function initTulsaDopplerModule({
     });
     squareEl.appendChild(framesWrapEl);
 
-    // 3. Exact Weather 4.0 Oklahoma state vector outline
     const okEl = document.createElement('div');
     okEl.className = 'msd-doppler-ok-outline';
     okEl.style.cssText = `
@@ -255,7 +424,6 @@ export function initTulsaDopplerModule({
     `;
     squareEl.appendChild(okEl);
 
-    // 4. Crisp white Tulsa center dot
     const dotEl = document.createElement('div');
     dotEl.className = 'msd-doppler-center-dot';
     stageEl.appendChild(dotEl);
@@ -264,17 +432,80 @@ export function initTulsaDopplerModule({
     applyPlayMode();
   };
 
-  const fetchRainViewerAndRender = async () => {
-    try {
-      const res = await fetch(`${RAINVIEWER_API_URL}?_t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        rvData = await res.json();
-      }
-    } catch (_) {
-      // Render map even if RainViewer temporarily hiccups
+  const applyVisibility = (radarActive) => {
+    lastRadarActive = Boolean(radarActive);
+    const shouldShow = alwaysVisible || lastRadarActive;
+    const changed = isCurrentlyVisible !== shouldShow;
+    isCurrentlyVisible = shouldShow;
+    cellEl.style.display = shouldShow ? '' : 'none';
+    if (shouldShow) {
+      renderRadarStage();
+    } else {
+      stopLoop();
+      stageEl.innerHTML = '';
+      frameEls = [];
     }
-    renderRadarStage();
+    if (changed && typeof onVisibilityChange === 'function') {
+      onVisibilityChange(shouldShow);
+    }
   };
+
+  const evaluateActivityAndRender = async () => {
+    let oneCallData = null;
+    try {
+      const [rvRes, ocRes] = await Promise.allSettled([
+        fetch(`${RAINVIEWER_API_URL}?_t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+        fetch(`${ONECALL_PROXY_URL}?lat=${TULSA_LAT}&lon=${TULSA_LON}&units=imperial&_t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
+      ]);
+      if (rvRes.status === 'fulfilled' && rvRes.value) {
+        rvData = rvRes.value;
+      }
+      if (ocRes.status === 'fulfilled' && ocRes.value) {
+        oneCallData = ocRes.value;
+      }
+    } catch (_) {}
+
+    if (alwaysVisible) {
+      applyVisibility(true);
+      return;
+    }
+
+    const [farPixels, closePixels] = rvData
+      ? await Promise.all([
+          scanRainViewerStormPixels(rvData, farZoom),
+          scanRainViewerStormPixels(rvData, closeZoom)
+        ])
+      : [0, 0];
+
+    const farActive   = farPixels >= farPixelThreshold;
+    const closeActive = closePixels >= closePixelThreshold;
+    const { activeNow, fallbackHourly } = checkOneCallPrecipOrStorm(oneCallData);
+    const shouldPopup = closeActive || farActive || activeNow || fallbackHourly;
+
+    if (typeof window !== 'undefined') {
+      window.MsdDopplerDebug = {
+        closePixels,
+        closeThreshold: closePixelThreshold,
+        closeActive,
+        farPixels,
+        farThreshold: farPixelThreshold,
+        farActive,
+        activeNow,
+        fallbackHourly,
+        visible: shouldPopup
+      };
+    }
+    console.log(
+      `📡 MSD Doppler Popup Check: Close=${closePixels}/${closePixelThreshold}, ` +
+      `Far=${farPixels}/${farPixelThreshold}, Now=${activeNow}, 3h=${fallbackHourly} -> ${shouldPopup ? 'SHOW' : 'HIDDEN'}`
+    );
+
+    applyVisibility(shouldPopup);
+  };
+
+  // Set initial hidden/shown state synchronously before first paint
+  cellEl.style.display = alwaysVisible ? '' : 'none';
+  isCurrentlyVisible = alwaysVisible;
 
   // Click cell map -> toggle STILL <-> LOOP
   moduleEl.addEventListener('click', (e) => {
@@ -295,15 +526,25 @@ export function initTulsaDopplerModule({
     });
   }
 
-  fetchRainViewerAndRender();
+  evaluateActivityAndRender();
 
   if (refreshIntervalMs > 0) {
     setInterval(() => {
       if (document.visibilityState === 'visible') {
-        fetchRainViewerAndRender();
+        evaluateActivityAndRender();
       }
     }, refreshIntervalMs);
   }
 
-  return { refresh: fetchRainViewerAndRender };
+  return {
+    refresh: evaluateActivityAndRender,
+    setAlwaysShow(nextVal) {
+      alwaysVisible = Boolean(nextVal);
+      if (alwaysVisible && !rvData) {
+        evaluateActivityAndRender();
+      } else {
+        applyVisibility(lastRadarActive);
+      }
+    }
+  };
 }

@@ -25,7 +25,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '18a';
+const VERSION_NUMBER = '18b';
 const VERSION_DATE   = '2026-12-04';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -600,10 +600,13 @@ const MSD_TC_FREEZING_RAIN_ENABLED    = true;                             // EDI
 const MSD_TC_FREEZING_RAIN_TEST_MODE  = false;                            // EDITABLE: true = force-preview the magenta TC Freezing Rain cell now; false = live auto-popup only
 const MSD_TC_FREEZING_RAIN_HOURS      = 48;                               // EDITABLE: Future forecast lookahead window (hours) for upcoming TC freezing rain
 const MSD_TC_FREEZING_RAIN_REFRESH_MIN = 5;                               // EDITABLE: Refresh interval (minutes) for TC freezing rain + NWS alerts
-const MSD_DOPPLER_ENABLED             = true;                             // EDITABLE: Enable/disable Tulsa Doppler radar cell
+const MSD_DOPPLER_ENABLED             = true;                             // EDITABLE: Master enable/disable Tulsa Doppler radar cell
+const MSD_DOPPLER_ALWAYS_SHOW         = false;                            // EDITABLE: false = Weather 4.0 auto-popup ONLY when red/storm radar activity or precip is present; true = always visible
 const MSD_DOPPLER_DEFAULT_RANGE       = 'close';                          // EDITABLE: 'close' (KINX Tulsa) or 'far' (South Plains regional)
 const MSD_DOPPLER_DEFAULT_PLAY        = 'still';                          // EDITABLE: 'still' (default, no auto-loop) or 'loop' (animated)
-const MSD_DOPPLER_REFRESH_MIN         = 5;                                // EDITABLE: Auto-refresh interval (minutes) for live NOAA radar
+const MSD_DOPPLER_CLOSE_THRESHOLD     = 300;                              // EDITABLE: Weather 4.0 close-circle (z=7) storm-core pixel threshold (--radar-threshold-right)
+const MSD_DOPPLER_FAR_THRESHOLD       = 150;                              // EDITABLE: Weather 4.0 far-circle (z=5) storm-core pixel threshold (--radar-threshold-left)
+const MSD_DOPPLER_REFRESH_MIN         = 5;                                // EDITABLE: Auto-refresh interval (minutes) for live radar activity check
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -2493,13 +2496,18 @@ function initMsdDashboard() {
   });
   window.testMsdTcFreezingRain = (mode = 'now') => tcFrzRainCtrl?.setTestMode(mode);
 
-  // Module 9d: Tulsa Doppler Radar Cell (Click image: Still/Loop, Click title: Close/Far)
-  initTulsaDopplerModule({
+  // Module 9d: Tulsa Doppler Radar Popup Cell (Weather 4.0 red/storm activity auto-popup; Click image: Still/Loop, Click title: Close/Far)
+  const dopplerCtrl = initTulsaDopplerModule({
     enabled: MSD_DOPPLER_ENABLED,
+    alwaysShow: MSD_DOPPLER_ALWAYS_SHOW,
     defaultRange: MSD_DOPPLER_DEFAULT_RANGE,
     defaultPlay: MSD_DOPPLER_DEFAULT_PLAY,
-    refreshIntervalMs: MSD_DOPPLER_REFRESH_MIN * 60 * 1000
+    closePixelThreshold: MSD_DOPPLER_CLOSE_THRESHOLD,
+    farPixelThreshold: MSD_DOPPLER_FAR_THRESHOLD,
+    refreshIntervalMs: MSD_DOPPLER_REFRESH_MIN * 60 * 1000,
+    onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
+  window.setMsdDopplerAlwaysShow = (val) => dopplerCtrl?.setAlwaysShow(val);
 
   // Module 10: AMC 20 (#1 Ranked Movie at AMC Southroads 20 Tulsa)
   initAmc20TopModule({
@@ -2687,8 +2695,8 @@ function initMsdDashboard() {
     refreshStaggerMs: 12000
   });
 
-  // Module 9c-cam: Dedicated Traverse City Live Cam (YouTube 24/7 stream — TIA-style 1x1/2x2/3x3/4x4 + sleep/wake)
-  const mountYoutubeSkycamCell = ({ enabled, cellId, frameId, titleId, youtubeId, titleText }) => {
+  // Module 9c-cam: Dedicated Traverse City Live Cam (YouTube 24/7 stream — TIA-style 1x1/2x2/3x3/4x4 + live Michigan clock + sleep/wake)
+  const mountYoutubeSkycamCell = ({ enabled, cellId, frameId, titleId, youtubeId, titleText, tz = '' }) => {
     const cellEl   = document.getElementById(cellId);
     const moduleEl = cellEl?.querySelector('.msd-module');
     const frameEl  = document.getElementById(frameId);
@@ -2697,10 +2705,36 @@ function initMsdDashboard() {
       if (cellEl) cellEl.style.display = 'none';
       return;
     }
-    if (titleEl && titleText) {
-      titleEl.textContent = titleText;
+
+    const updateCamTitle = () => {
+      if (!titleEl || !titleText) return;
+      let label = titleText;
+      if (tz) {
+        try {
+          const clock = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz,
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          })
+            .format(new Date())
+            .toUpperCase();
+          label = `${titleText} · ${clock}`;
+        } catch (_) {}
+      }
       titleEl.style.cursor = 'pointer';
-      titleEl.title = `Click to refresh ${titleText} live stream`;
+      titleEl.title = `${label} — Click to refresh live stream`;
+      if (typeof window.msdFitCellTitle === 'function') {
+        window.msdFitCellTitle(titleEl, { maxLines: 1, rawText: label, fullText: label });
+      } else {
+        titleEl.textContent = label;
+      }
+    };
+
+    updateCamTitle();
+    requestAnimationFrame(updateCamTitle);
+    if (tz) {
+      setInterval(updateCamTitle, 15000);
     }
     if (!frameEl) return;
 
@@ -2758,7 +2792,8 @@ function initMsdDashboard() {
     frameId: 'msdTcCamFrame',
     titleId: 'msdTcCamTitle',
     youtubeId: MSD_TC_CAM_YT_ID,
-    titleText: MSD_TC_CAM_TITLE
+    titleText: MSD_TC_CAM_TITLE,
+    tz: 'America/Detroit'
   });
 
   // Independent single-click cycle for all 4 live camera cells:

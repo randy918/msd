@@ -3,8 +3,8 @@
     "version": "1.0",
     "lastUpdated": "2026-12-04 05:42 PM",
     "era": "1955-1980 (Omni: 1978-1995)",
-    "totalSeries": 16,
-    "totalCovers": 800,
+    "totalSeries": 17,
+    "totalCovers": 802,
     "description": "Curated 1955-1980 Science Fiction magazine covers (Analog, Astounding, Amazing Stories, Galaxy, Worlds of If, F&SF, Fantastic, Omni, etc.) verified from open-access archives."
   },
   "series": [
@@ -1985,6 +1985,26 @@
           "date": "1976-03-01",
           "id": "Galaxy_v37n03_1976-03_modified",
           "url": "https://archive.org/download/Galaxy_v37n03_1976-03_modified/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Haunt of Horror",
+      "publisher": "Marvel",
+      "isSfMagazine": true,
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 2,
+      "issues": [
+        {
+          "date": "1973-06-01",
+          "id": "cv-28803-1",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/5/52212/999001-thehauntofhorror1_6_73.jpg"
+        },
+        {
+          "date": "1973-08-01",
+          "id": "cv-28803-2",
+          "url": "https://comicvine.gamespot.com/a/uploads/original/5/52212/999003-haunt2.jpg"
         }
       ]
     },
