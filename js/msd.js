@@ -7,6 +7,7 @@
 import { initTulsaTempHighlight, tempToColor } from './tulsa-temp.js';
 import { initSunSizzleModule } from './sun-sizzle.js';
 import { initComicCoverModule } from './comic-cover.js';
+import { initPaperbackCoverModule } from './paperback-cover.js';
 import { initMovieHeroModule } from './movie-hero.js';
 import { initWeatherBannersModule } from './weather-banners.js';
 import { initWatchVitalsModule } from './watch-vitals.js';
@@ -25,7 +26,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '18c';
+const VERSION_NUMBER = '18d';
 const VERSION_DATE   = '2026-12-04';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -347,6 +348,9 @@ const MSD_COMIC_SF_MAG_ENABLED       = true;                             // EDIT
 const MSD_COMIC_SF_MAG_JSON_URL      = './data/sf-magazines.json';       // EDITABLE: Verified 1955-1980 SF magazine cover manifest (Omni: full 1978-1995 run)
 const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = 1;                                // EDITABLE: Per-issue weight multiplier for SF magazine covers (1 = exact 1x parity with Marvel & Warren; only DC = 2x & ! = 4x)
 const MSD_COMIC_OMNI_MAX_YEAR        = 1995;                             // EDITABLE: End-year cutoff for Omni magazine covers (1995 = full print duration; lower e.g. 1985 to trim later years)
+const MSD_PAPERBACK_ENABLED          = true;                             // EDITABLE: Enable/disable 1x2 tall 1975-1980 Del Rey Paperback test cell (standalone category)
+const MSD_PAPERBACK_JSON_URL         = './data/delrey-paperbacks.json';  // EDITABLE: Verified flat 1975-1980 Del Rey mass-market paperback covers
+const MSD_PAPERBACK_AUTO_ADVANCE_SEC = 60;                               // EDITABLE: Auto-advance interval (seconds) for Del Rey paperback covers (0 = manual click only)
 const MSD_COMIC_AUTO_ADVANCE_SEC     = 60;                               // EDITABLE: Seconds between automatic random cover advances (60 = '1 MINUTE' toggle label)
 const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers
 const MSD_COMIC_DC_ISSUE_WEIGHT      = 2;                                // EDITABLE: Per-issue weight multiplier for DC titles (2 = every DC issue has 2x odds of every Marvel issue)
@@ -1899,8 +1903,9 @@ function initMsdDashboard() {
         placed.add(versionEl);
       }
 
-      const comicEl   = document.getElementById('msdCellComic');
-      const movieEl   = document.getElementById('msdCellMovie');
+      const comicEl     = document.getElementById('msdCellComic');
+      const paperbackEl = document.getElementById('msdCellPaperback');
+      const movieEl     = document.getElementById('msdCellMovie');
       const amc20El   = document.getElementById('msdCellAmc20');
       const skycamAEl = document.getElementById('msdCellSkycamA');
       const skycamBEl = document.getElementById('msdCellSkycamB');
@@ -1928,9 +1933,9 @@ function initMsdDashboard() {
           return rowA - rowB;
         });
       const expandedCamSet = new Set(expandedCams);
-      const count1x1Other = cells.filter(
-        (el) => !placed.has(el) && isVisible(el) && el !== comicEl && !expandedCamSet.has(el)
-      ).length;
+      const count1x1Other = cells
+        .filter((el) => !placed.has(el) && isVisible(el) && el !== comicEl && !expandedCamSet.has(el))
+        .reduce((sum, el) => sum + (el === paperbackEl ? 2 : 1), 0);
       const fullTopRows = Math.floor(((isVisible(versionEl) ? 1 : 0) + count1x1Other) / COLS);
       const maxCompactStartRow = Math.max(2, fullTopRows + 1);
 
@@ -2107,6 +2112,14 @@ function initMsdDashboard() {
       const loose1x1Placements = [];
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
+
+        // 1x2 Tall Paperback Cover Cell (1 col wide x 2 rows tall = late-70s paperback proportion)
+        if (el === paperbackEl) {
+          const pbPos = findFirstFit(1, 2, 1);
+          placeCell(paperbackEl, pbPos.r, pbPos.c, 1, 2);
+          placed.add(paperbackEl);
+          continue;
+        }
 
         if (tcGroupSet.has(el)) {
           if (el === visibleTc1x1[0]) {
@@ -2416,6 +2429,16 @@ function initMsdDashboard() {
     titleAnimDurationMs: MSD_COMIC_TITLE_ANIM_MS,
     defaultDcImg: MSD_COMIC_DEFAULT_DC_IMG,
     defaultMarvelImg: MSD_COMIC_DEFAULT_MARVEL_IMG
+  });
+
+  // Module 8b: 1x2 Tall Late-70s Del Rey Paperback Test Cell (1975–1980 Flat Covers)
+  initPaperbackCoverModule({
+    enabled: MSD_PAPERBACK_ENABLED,
+    jsonUrl: MSD_PAPERBACK_JSON_URL,
+    proxyUrl: MSD_COMIC_PROXY_URL,
+    autoAdvanceMs: MSD_PAPERBACK_AUTO_ADVANCE_SEC * 1000,
+    colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS,
+    onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
 
   // Module 8: Movies Hero Cell (horizontal hero movie from Movies app)

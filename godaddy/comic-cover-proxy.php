@@ -140,7 +140,7 @@ if (isset($_GET['customImage'])) {
 // CORS-safe Image Proxy for copying Comic Vine covers & live YouTube World frames straight to clipboard
 if (isset($_GET['imageProxy'])) {
     $imgUrl = trim((string)$_GET['imageProxy']);
-    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com|nocookie\.net|ytimg\.com|archive\.org|wikimedia\.org)/#i', $imgUrl)) {
+    if (!preg_match('#^https://([a-z0-9-]+\.)?(gamespot\.com|comicvine\.com|cbsistatic\.com|nocookie\.net|ytimg\.com|archive\.org|wikimedia\.org|openlibrary\.org)/#i', $imgUrl)) {
         http_response_code(400);
         exit('Invalid image host');
     }
