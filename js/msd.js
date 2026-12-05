@@ -4,7 +4,7 @@
 // Last Updated: 2026-11-21 01:50 pm
 // =============================================================================
 
-import { initTulsaTempHighlight } from './tulsa-temp.js';
+import { initTulsaTempHighlight, tempToColor } from './tulsa-temp.js';
 import { initSunSizzleModule } from './sun-sizzle.js';
 import { initComicCoverModule } from './comic-cover.js';
 import { initMovieHeroModule } from './movie-hero.js';
@@ -448,6 +448,8 @@ const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cel
 const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
 const MSD_TC_CAM_YT_ID                = '8-V9uEqFLwE';                    // EDITABLE: 24/7 YouTube Live video ID for Traverse City, MI
 const MSD_TC_CAM_TITLE                = 'TRAVERSE CITY';                  // EDITABLE: Cell title under Traverse City cam (e.g. 'TRAVERSE CITY' or 'TC')
+const MSD_TC_TEMP_ENABLED             = true;                             // EDITABLE: Enable/disable Traverse City live Temp + Wind cell (0 OneCall asks via Open-Meteo!)
+const MSD_TC_TEMP_REFRESH_MIN         = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City live temp + wind speed/dir
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
 const MSD_SKYCAM_REFRESH_MIN          = 4.2;                              // EDITABLE: Auto-reload stream before WetMet's ~5-min player auto-pause cutoff (minutes)
@@ -1903,6 +1905,7 @@ function initMsdDashboard() {
       const skycamAEl = document.getElementById('msdCellSkycamA');
       const skycamBEl = document.getElementById('msdCellSkycamB');
       const tcCamEl   = document.getElementById('msdCellTcCam');
+      const tcTempEl  = document.getElementById('msdCellTcTemp');
       const tcSnowEl  = document.getElementById('msdCellTcWeather');
       const tcFrzEl   = document.getElementById('msdCellTcFreezingRain');
       const getCamSpan = (el) => {
@@ -2046,8 +2049,9 @@ function initMsdDashboard() {
       if (placed.has(skycamAEl) && !placed.has(skycamBEl)) placePartnerAdjacent(skycamAEl, skycamBEl);
       if (placed.has(skycamBEl) && !placed.has(skycamAEl)) placePartnerAdjacent(skycamBEl, skycamAEl);
 
-      // If Traverse City Cam is expanded (2x2/3x3/4x4), tuck any active TC Snow / Freezing Rain popups right beside it
+      // If Traverse City Cam is expanded (2x2/3x3/4x4), tuck TC Temp + any active TC Snow / Freezing Rain popups right beside it
       if (placed.has(tcCamEl)) {
+        if (isVisible(tcTempEl) && !placed.has(tcTempEl)) placePartnerAdjacent(tcCamEl, tcTempEl);
         if (isVisible(tcSnowEl) && !placed.has(tcSnowEl)) placePartnerAdjacent(tcCamEl, tcSnowEl);
         if (isVisible(tcFrzEl) && !placed.has(tcFrzEl)) placePartnerAdjacent(tcCamEl, tcFrzEl);
       }
@@ -2094,8 +2098,8 @@ function initMsdDashboard() {
       }
 
       // Traverse City 1x1 Neighbor Guarantee: keep visible 1x1 TC cells (#msdCellTcCam,
-      // #msdCellTcWeather, #msdCellTcFreezingRain) paired side-by-side or stacked as neighbors!
-      const visibleTc1x1 = [tcCamEl, tcSnowEl, tcFrzEl].filter(
+      // #msdCellTcTemp, #msdCellTcWeather, #msdCellTcFreezingRain) paired together as neighbors!
+      const visibleTc1x1 = [tcCamEl, tcTempEl, tcSnowEl, tcFrzEl].filter(
         (x) => x && isVisible(x) && !placed.has(x)
       );
       const tcGroupSet = new Set(visibleTc1x1.length >= 2 ? visibleTc1x1 : []);
@@ -2109,11 +2113,12 @@ function initMsdDashboard() {
             placeAdaptivePair(visibleTc1x1[0], 1, 1, visibleTc1x1[1], 1, 1, false);
             placed.add(visibleTc1x1[0]);
             placed.add(visibleTc1x1[1]);
-            // If all 3 TC cells are simultaneously active, tuck the 3rd right next to the pair
-            if (visibleTc1x1[2] && !placed.has(visibleTc1x1[2])) {
-              placePartnerAdjacent(visibleTc1x1[1], visibleTc1x1[2]);
-              if (!placed.has(visibleTc1x1[2])) {
-                placePartnerAdjacent(visibleTc1x1[0], visibleTc1x1[2]);
+            // If TC Snow and/or Freezing Rain are also active alongside TC Cam + TC Temp, tuck them right beside the pair
+            for (let ti = 2; ti < visibleTc1x1.length; ti++) {
+              const extraTc = visibleTc1x1[ti];
+              if (!extraTc || placed.has(extraTc)) continue;
+              for (let prev = ti - 1; prev >= 0 && !placed.has(extraTc); prev--) {
+                placePartnerAdjacent(visibleTc1x1[prev], extraTc);
               }
             }
           }
@@ -2470,6 +2475,7 @@ function initMsdDashboard() {
   const tulsaSnowCtrl = initSnowWeatherCell({
     enabled: MSD_TULSA_SNOW_ENABLED,
     alwaysShow: MSD_TULSA_SNOW_ALWAYS_SHOW,
+    useOneCallProxy: true,
     cellId: 'msdCellTulsaSnow',
     moduleId: 'msdModuleTulsaSnow',
     tempId: 'msdTulsaSnowTempVal',
@@ -2795,6 +2801,116 @@ function initMsdDashboard() {
     titleText: MSD_TC_CAM_TITLE,
     tz: 'America/Detroit'
   });
+
+  // Module 9c-temp: Traverse City Live Temp + Wind Cell (100% Open-Meteo -> 0 OneCall asks!)
+  const initTcTempWindCell = () => {
+    const cellEl    = document.getElementById('msdCellTcTemp');
+    const moduleEl  = document.getElementById('msdModuleTcTemp');
+    const displayEl = document.getElementById('msdTcTempDisplay');
+    const odoEl     = document.getElementById('msdTcTempOdometer');
+    const titleEl   = document.getElementById('msdTcTempTitle');
+    if (!cellEl || !moduleEl || !displayEl || !odoEl) return;
+
+    if (!MSD_TC_TEMP_ENABLED) {
+      cellEl.style.display = 'none';
+      return;
+    }
+
+    const TC_TEMP_CACHE_KEY = 'msd_tc_temp_wind_cache_v1';
+    const COMPASS_8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    let hasPaintedOnce = false;
+
+    const degToCompass8 = (deg) => {
+      if (typeof deg !== 'number' || Number.isNaN(deg)) return '';
+      const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+      return COMPASS_8[idx];
+    };
+
+    const renderTcTempWind = ({ temp, windSpeed, windDeg }, { flashy = false } = {}) => {
+      if (typeof temp === 'number' && !Number.isNaN(temp)) {
+        const rounded = Math.round(temp);
+        const color = tempToColor(rounded) || '#ffffff';
+        displayEl.style.setProperty('--msd-temp-color', color);
+        moduleEl.style.setProperty('--msd-tc-temp-color', color);
+        updateOdometerContainer(odoEl, rounded, { flashy });
+      }
+
+      if (titleEl) {
+        let windPart = '';
+        if (typeof windSpeed === 'number' && !Number.isNaN(windSpeed)) {
+          const mph = Math.round(windSpeed);
+          if (mph < 1) {
+            windPart = 'CALM';
+          } else {
+            const dir = degToCompass8(windDeg);
+            windPart = dir ? `${mph} MPH ${dir}` : `${mph} MPH`;
+          }
+        }
+        const label = windPart ? `TC · ${windPart}` : 'TC';
+        titleEl.style.cursor = 'pointer';
+        titleEl.title = `${label} — Traverse City live temp & wind (Open-Meteo, 0 OneCall asks)`;
+        if (typeof window.msdFitCellTitle === 'function') {
+          window.msdFitCellTitle(titleEl, { maxLines: 1, rawText: label, fullText: label });
+        } else {
+          titleEl.textContent = label;
+        }
+      }
+      hasPaintedOnce = true;
+    };
+
+    const fetchTcTempWind = async ({ manual = false } = {}) => {
+      if (manual) {
+        displayEl.classList.remove('is-refreshing');
+        void displayEl.offsetWidth;
+        displayEl.classList.add('is-refreshing');
+      }
+      try {
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=44.7631&longitude=-85.6206` +
+          `&current=temperature_2m,wind_speed_10m,wind_direction_10m` +
+          `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDetroit&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const cur = json?.current;
+        if (!cur || typeof cur.temperature_2m !== 'number') return;
+        const payload = {
+          temp: cur.temperature_2m,
+          windSpeed: typeof cur.wind_speed_10m === 'number' ? cur.wind_speed_10m : null,
+          windDeg: typeof cur.wind_direction_10m === 'number' ? cur.wind_direction_10m : null,
+          ts: Date.now()
+        };
+        try { localStorage.setItem(TC_TEMP_CACHE_KEY, JSON.stringify(payload)); } catch (_) {}
+        renderTcTempWind(payload, { flashy: !hasPaintedOnce || manual });
+      } catch (_) {}
+    };
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(TC_TEMP_CACHE_KEY) || 'null');
+      if (cached && typeof cached.temp === 'number') {
+        renderTcTempWind(cached, { flashy: false });
+        requestAnimationFrame(() => renderTcTempWind(cached, { flashy: false }));
+      }
+    } catch (_) {}
+
+    fetchTcTempWind({ manual: false });
+    if (MSD_TC_TEMP_REFRESH_MIN > 0) {
+      setInterval(() => {
+        if (document.visibilityState === 'visible') fetchTcTempWind({ manual: false });
+      }, MSD_TC_TEMP_REFRESH_MIN * 60 * 1000);
+    }
+
+    moduleEl.style.cursor = 'pointer';
+    moduleEl.title = 'Traverse City Temperature — Click to refresh';
+    moduleEl.addEventListener('click', () => fetchTcTempWind({ manual: true }));
+    if (titleEl) {
+      titleEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fetchTcTempWind({ manual: true });
+      });
+    }
+  };
+  initTcTempWindCell();
 
   // Independent single-click cycle for all 4 live camera cells:
   //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1 (if 2+ min elapsed in 2x2/3x3, click returns directly to 1x1)

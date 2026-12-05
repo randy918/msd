@@ -78,6 +78,7 @@ function writeCache(cacheKey, data) {
 export function initSnowWeatherCell({
   enabled = true,
   alwaysShow = true,
+  useOneCallProxy = false,
   cellId,
   moduleId,
   tempId,
@@ -166,16 +167,18 @@ export function initSnowWeatherCell({
 
   const fetchWeatherAndSnow = async () => {
     const bust = Date.now();
-    const oneCallUrl = `${ONECALL_PROXY_URL}?lat=${lat}&lon=${lon}&units=imperial&_t=${bust}`;
     const openMeteoUrl =
       `${OPEN_METEO_BASE_URL}?latitude=${lat}&longitude=${lon}` +
       `&current=temperature_2m,snowfall,snow_depth&temperature_unit=fahrenheit` +
       `&timezone=${encodeURIComponent(tz)}&_t=${bust}`;
 
-    const [oneCallRes, meteoRes] = await Promise.allSettled([
-      fetch(oneCallUrl, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    const fetches = [
+      useOneCallProxy
+        ? fetch(`${ONECALL_PROXY_URL}?lat=${lat}&lon=${lon}&units=imperial&_t=${bust}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
+        : Promise.resolve(null),
       fetch(openMeteoUrl, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null))
-    ]);
+    ];
+    const [oneCallRes, meteoRes] = await Promise.allSettled(fetches);
 
     const oneCallJson = oneCallRes.status === 'fulfilled' ? oneCallRes.value : null;
     const meteoJson   = meteoRes.status === 'fulfilled' ? meteoRes.value : null;

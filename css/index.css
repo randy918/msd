@@ -704,6 +704,10 @@
   border-color: var(--msd-temp-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
 }
 
+.msd-module.msd-module-tc-temp:hover {
+  border-color: var(--msd-tc-temp-color, var(--msd-highlight-color, #0f62fe));
+}
+
 .msd-temp-display {
   display: inline-flex;
   flex-direction: row;
