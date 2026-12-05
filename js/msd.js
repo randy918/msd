@@ -26,7 +26,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19a';
+const VERSION_NUMBER = '19b';
 const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -475,6 +475,8 @@ const MSD_NATURE_CAM_JSON_URL         = './data/world-cams.json';         // EDI
 const MSD_NATURE_CAM_CYCLE_MIN        = 3;                                // EDITABLE: Auto-hop to a fresh random city every N minutes (0 = manual only)
 const MSD_NATURE_CAM_NO_DUP_WINDOW    = 20;                               // EDITABLE: Avoid repeating the last N cities when shuffling
 const MSD_WORLD_DAY_ONLY_BUFFER_MIN   = 60;                               // EDITABLE: For "dayOnly": true channels, ALWAYS include 60 min before sunrise & 60 min after sunset
+const MSD_WORLD_DOWN_COOLDOWN_MIN     = 30;                               // EDITABLE: Minutes to temporarily skip ("for the nonce") any YouTube World Cam reporting 'Video unavailable'
+const MSD_WORLD_DOWN_CHECK_TIMEOUT_MS = 6500;                             // EDITABLE: Watchdog (ms) if a YouTube embed stays stuck unplayable without starting playback
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Base overscan so 16:9 YouTube stream fills 16:10 cell
 const MSD_NATURE_CAM_EXTRA_ZOOM_1X1   = 1.05;                             // EDITABLE: Extra zoom multiplier for 1x1 World video (multiplies with base & per-channel "zoom")
@@ -2014,6 +2016,8 @@ function initMsdDashboard() {
       const tcCamEl   = document.getElementById('msdCellTcCam');
       const tcSnowEl  = document.getElementById('msdCellTcWeather');
       const tcFrzEl   = document.getElementById('msdCellTcFreezingRain');
+      const natureEl     = document.getElementById('msdCellNature');
+      const natureCtrlEl = document.getElementById('msdCellNatureCtrl');
       const getCamSpan = (el) => {
         if (!el) return 1;
         if (el.classList.contains('is-expanded-4x4')) return Math.min(4, COLS);
@@ -2051,6 +2055,7 @@ function initMsdDashboard() {
             el !== comicEl &&
             !(el === paperbackEl && isPaperback2x4) &&
             !(willPairCoversBelowCams && (el === comicCtrlEl || el === paperbackCtrlEl)) &&
+            !(el === natureCtrlEl && expandedCamSet.has(natureEl)) &&
             !expandedCamSet.has(el)
         )
         .reduce((sum, el) => sum + (el === paperbackEl ? 2 : 1), 0);
@@ -2247,6 +2252,18 @@ function initMsdDashboard() {
               sidePos = { r, c: leftC };
             }
           }
+          // Y-Down / Y-Up fallback before giving up if both Left & Right are blocked
+          if (!sidePos) {
+            const belowR = comicR + COMIC_ROWS;
+            for (let c = comicC; c < comicC + 2 && !sidePos; c++) {
+              if (isFree(belowR, c, 1, 1)) sidePos = { r: belowR, c };
+            }
+            if (!sidePos && comicR > 1) {
+              for (let c = comicC; c < comicC + 2 && !sidePos; c++) {
+                if (isFree(comicR - 1, c, 1, 1)) sidePos = { r: comicR - 1, c };
+              }
+            }
+          }
           if (sidePos) {
             placeCell(comicCtrlEl, sidePos.r, sidePos.c, 1, 1);
             placed.add(comicCtrlEl);
@@ -2305,10 +2322,80 @@ function initMsdDashboard() {
               pbSidePos = { r, c: leftC };
             }
           }
+          // Y-Down / Y-Up fallback before giving up if both Left & Right are blocked
+          if (!pbSidePos) {
+            const belowR = pbPos.r + COMIC_ROWS;
+            for (let c = pbPos.c; c < pbPos.c + 2 && !pbSidePos; c++) {
+              if (isFree(belowR, c, 1, 1)) pbSidePos = { r: belowR, c };
+            }
+            if (!pbSidePos && pbPos.r > 1) {
+              for (let c = pbPos.c; c < pbPos.c + 2 && !pbSidePos; c++) {
+                if (isFree(pbPos.r - 1, c, 1, 1)) pbSidePos = { r: pbPos.r - 1, c };
+              }
+            }
+          }
           if (pbSidePos) {
             placeCell(paperbackCtrlEl, pbSidePos.r, pbSidePos.c, 1, 1);
             placed.add(paperbackCtrlEl);
           }
+        }
+      }
+
+      // 3d. High-Priority Adjacent Lock for Expanded World Video + #msdCellNatureCtrl:
+      //     Whenever #msdCellNature is expanded (2x2 / 3x3 / 4x4), lock #msdCellNatureCtrl
+      //     adjacent BEFORE Paperback and loose 1x1 cells claim its neighbors — preferring
+      //     top-backed Left/Right first, then Y-Down (directly underneath), then Y-Up (directly above)!
+      if (placed.has(natureEl) && isVisible(natureCtrlEl) && !placed.has(natureCtrlEl)) {
+        const natSpan = getCamSpan(natureEl);
+        const natR = parseInt(String(natureEl.style.gridRow).split('/')[0], 10) || 2;
+        const natC = parseInt(String(natureEl.style.gridColumn).split('/')[0], 10) || 1;
+        let worldCtrlPos = null;
+
+        const lrCandidates = [];
+        if (natSpan < COLS) {
+          for (let r = natR; r < natR + natSpan; r++) {
+            for (const sc of [natC + natSpan, natC - 1]) {
+              if (sc >= 1 && sc <= COLS && isFree(r, sc, 1, 1)) {
+                const backed = r <= 2 || occ.has(`${r - 1},${sc}`) ? 1 : 0;
+                lrCandidates.push({ r, c: sc, backed });
+              }
+            }
+          }
+          lrCandidates.sort((a, b) => (b.backed - a.backed) || (a.r - b.r));
+        }
+
+        // 1) Top-backed Left / Right
+        if (lrCandidates.length > 0 && lrCandidates[0].backed) {
+          worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
+        }
+        // 2) Y-Down (directly below #msdCellNature — guaranteed top-backed by #msdCellNature itself!)
+        if (!worldCtrlPos) {
+          const belowR = natR + natSpan;
+          for (let sc = natC; sc < natC + natSpan; sc++) {
+            if (isFree(belowR, sc, 1, 1)) {
+              worldCtrlPos = { r: belowR, c: sc };
+              break;
+            }
+          }
+        }
+        // 3) Remaining Left / Right
+        if (!worldCtrlPos && lrCandidates.length > 0) {
+          worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
+        }
+        // 4) Y-Up (directly above #msdCellNature)
+        if (!worldCtrlPos && natR > 1) {
+          const aboveR = natR - 1;
+          for (let sc = natC; sc < natC + natSpan; sc++) {
+            if (isFree(aboveR, sc, 1, 1)) {
+              worldCtrlPos = { r: aboveR, c: sc };
+              break;
+            }
+          }
+        }
+
+        if (worldCtrlPos) {
+          placeCell(natureCtrlEl, worldCtrlPos.r, worldCtrlPos.c, 1, 1);
+          placed.add(natureCtrlEl);
         }
       }
 
@@ -2414,8 +2501,18 @@ function initMsdDashboard() {
           placed.add(skycamBEl);
           continue;
         }
-        if (el === skycamBEl && isVisible(skycamAEl) && !placed.has(skycamAEl)) {
+                if (el === skycamBEl && isVisible(skycamAEl) && !placed.has(skycamAEl)) {
           continue; // Placed together with skycamAEl
+        }
+
+        if (el === natureEl && isVisible(natureCtrlEl) && !placed.has(natureCtrlEl)) {
+          placeAdaptivePair(natureEl, 1, 1, natureCtrlEl, 1, 1, false);
+          placed.add(natureEl);
+          placed.add(natureCtrlEl);
+          continue;
+        }
+        if (el === natureCtrlEl && isVisible(natureEl) && !placed.has(natureEl)) {
+          continue; // Placed together with natureEl
         }
 
         const pos = findFirstFit(1, 1, 1);
@@ -2463,11 +2560,20 @@ function initMsdDashboard() {
           r >= comicR &&
           r < comicR + COMIC_ROWS &&
           (c === comicC - 1 || c === comicC + 2);
+        const isAboveBelowComic = (r, c) =>
+          c >= comicC &&
+          c < comicC + 2 &&
+          (r === comicR - 1 || r === comicR + COMIC_ROWS);
         const ctrlItem = loose1x1Placements.find((item) => item.el === comicCtrlEl);
-        if (ctrlItem && !isBesideComic(ctrlItem.r, ctrlItem.c)) {
-          const swapCandidates = loose1x1Placements
+        if (ctrlItem && !isBesideComic(ctrlItem.r, ctrlItem.c) && !isAboveBelowComic(ctrlItem.r, ctrlItem.c)) {
+          let swapCandidates = loose1x1Placements
             .filter((item) => item.el !== comicCtrlEl && item.r >= 2 && isBesideComic(item.r, item.c))
             .sort((a, b) => b.r - a.r);
+          if (swapCandidates.length === 0) {
+            swapCandidates = loose1x1Placements
+              .filter((item) => item.el !== comicCtrlEl && item.r >= 2 && isAboveBelowComic(item.r, item.c))
+              .sort((a, b) => b.r - a.r);
+          }
           if (swapCandidates.length > 0) {
             const target = swapCandidates[0];
             const oldCtrlR = ctrlItem.r;
@@ -2515,9 +2621,11 @@ function initMsdDashboard() {
         const pbC = parseInt(String(paperbackEl.style.gridColumn).split('/')[0], 10) || 1;
         const isBesidePb = (r, c) =>
           r >= pbR && r < pbR + pbH && (c === pbC - 1 || c === pbC + pbW);
+        const isAboveBelowPb = (r, c) =>
+          c >= pbC && c < pbC + pbW && (r === pbR - 1 || r === pbR + pbH);
         const pbCtrlItem = loose1x1Placements.find((item) => item.el === paperbackCtrlEl);
-        if (pbCtrlItem && !isBesidePb(pbCtrlItem.r, pbCtrlItem.c)) {
-          const swapCandidates = loose1x1Placements
+        if (pbCtrlItem && !isBesidePb(pbCtrlItem.r, pbCtrlItem.c) && !isAboveBelowPb(pbCtrlItem.r, pbCtrlItem.c)) {
+          let swapCandidates = loose1x1Placements
             .filter(
               (item) =>
                 item.el !== paperbackCtrlEl &&
@@ -2526,6 +2634,17 @@ function initMsdDashboard() {
                 isBesidePb(item.r, item.c)
             )
             .sort((a, b) => a.r - b.r);
+          if (swapCandidates.length === 0) {
+            swapCandidates = loose1x1Placements
+              .filter(
+                (item) =>
+                  item.el !== paperbackCtrlEl &&
+                  item.el !== comicCtrlEl &&
+                  item.r >= 2 &&
+                  isAboveBelowPb(item.r, item.c)
+              )
+              .sort((a, b) => a.r - b.r);
+          }
           if (swapCandidates.length > 0) {
             const target = swapCandidates[0];
             const oldCtrlR = pbCtrlItem.r;
@@ -2606,10 +2725,8 @@ function initMsdDashboard() {
       }
 
       // 5c. World Controller Side-Caption Affinity Pass (Desktop only — mobile stacks cleanly):
-      //     Prefer #msdCellNatureCtrl left or right of #msdCellNature (without creating single gaps
-      //     or displacing #msdCellComicCtrl / #msdCellPaperbackCtrl); when #msdCellNature is 4x4, sits cleanly above/below.
-      const natureEl     = document.getElementById('msdCellNature');
-      const natureCtrlEl = document.getElementById('msdCellNatureCtrl');
+      //     Prefer #msdCellNatureCtrl left or right of #msdCellNature, and always consider Y-Up / Y-Down
+      //     before giving up (without displacing #msdCellComicCtrl / #msdCellPaperbackCtrl).
       if (isVisible(natureEl) && isVisible(natureCtrlEl)) {
         const natSpan = getCamSpan(natureEl);
         const natR = parseInt(String(natureEl.style.gridRow).split('/')[0], 10) || 1;
@@ -3617,9 +3734,52 @@ function initMsdDashboard() {
       }
     } catch (_) {}
 
-    const RECENT_KEY   = 'msd_world_cam_recent_v1';
-    const VISIBLE_KEY  = 'msd_world_cam_visible_v1';
-    const AUTO_KEY     = 'msd_world_cam_auto_v1';
+    const RECENT_KEY    = 'msd_world_cam_recent_v1';
+    const VISIBLE_KEY   = 'msd_world_cam_visible_v1';
+    const AUTO_KEY      = 'msd_world_cam_auto_v1';
+    const TEMP_DOWN_KEY = 'msd_world_cam_temp_down_v1';
+
+    // Temporary ("for the nonce") cooldown map for YouTube streams showing 'Video unavailable'
+    const tempDownUntilMap = new Map();
+    try {
+      const savedDown = JSON.parse(sessionStorage.getItem(TEMP_DOWN_KEY) || '{}');
+      const nowInit = Date.now();
+      if (savedDown && typeof savedDown === 'object') {
+        Object.entries(savedDown).forEach(([id, exp]) => {
+          if (Number(exp) > nowInit) tempDownUntilMap.set(String(id), Number(exp));
+        });
+      }
+    } catch (_) {}
+
+    const persistTempDownMap = () => {
+      try {
+        const nowMs = Date.now();
+        const obj = {};
+        tempDownUntilMap.forEach((exp, id) => {
+          if (exp > nowMs) obj[id] = exp;
+          else tempDownUntilMap.delete(id);
+        });
+        sessionStorage.setItem(TEMP_DOWN_KEY, JSON.stringify(obj));
+      } catch (_) {}
+    };
+
+    const isCamTempDown = (camId, nowMs = Date.now()) => {
+      if (!camId) return false;
+      const exp = tempDownUntilMap.get(String(camId));
+      if (!exp) return false;
+      if (exp <= nowMs) {
+        tempDownUntilMap.delete(String(camId));
+        return false;
+      }
+      return true;
+    };
+
+    const markCamTempDown = (camId) => {
+      if (!camId) return;
+      const cooldownMs = Math.max(1, Number(MSD_WORLD_DOWN_COOLDOWN_MIN) || 30) * 60 * 1000;
+      tempDownUntilMap.set(String(camId), Date.now() + cooldownMs);
+      persistTempDownMap();
+    };
 
     let recentIds = [];
     try {
@@ -3777,6 +3937,7 @@ function initMsdDashboard() {
 
     const isWorldCamChoosableNow = (cam, nowMs = Date.now()) => {
       if (!cam) return false;
+      if (isCamTempDown(cam.id, nowMs)) return false;
       if (!cam.dayOnly) return true;
       const lat = Number(cam.lat);
       const lon = Number(cam.lon);
@@ -3955,8 +4116,64 @@ function initMsdDashboard() {
       });
     };
 
+    let currentLoadSeq       = 0;
+    let revealFallbackTimer  = null;
+    let playWatchdogTimer    = null;
+    let receivedYtTelemetry  = false;
+    let hasConfirmedPlayable = false;
+    let consecutiveAutoSkips = 0;
+
+    const clearCamHealthTimers = () => {
+      if (revealFallbackTimer) {
+        clearTimeout(revealFallbackTimer);
+        revealFallbackTimer = null;
+      }
+      if (playWatchdogTimer) {
+        clearTimeout(playWatchdogTimer);
+        playWatchdogTimer = null;
+      }
+    };
+
+    const revealCurrentFrame = (seq = currentLoadSeq) => {
+      if (seq !== currentLoadSeq || camsSleeping || !isWorldVisible) return;
+      if (revealFallbackTimer) {
+        clearTimeout(revealFallbackTimer);
+        revealFallbackTimer = null;
+      }
+      requestAnimationFrame(() => {
+        if (seq === currentLoadSeq && !camsSleeping && isWorldVisible) {
+          frameEl.classList.add('is-loaded');
+        }
+      });
+    };
+
+    const skipUnavailableCurrentCam = (reason = 'unavailable', seq = currentLoadSeq) => {
+      if (seq !== currentLoadSeq || !currentCam || camsSleeping || !isWorldVisible) return;
+      const badCam = currentCam;
+      clearCamHealthTimers();
+      markCamTempDown(badCam.id);
+      console.warn(
+        `⏭️ MSD World Cam Ch ${badCam.ch || '?'} (${badCam.title} · ${badCam.id}) temporarily down (${reason}) — skipping for ${MSD_WORLD_DOWN_COOLDOWN_MIN}m`
+      );
+      if (historyIdx >= 0 && camHistory[historyIdx]?.id === badCam.id) {
+        camHistory.splice(historyIdx, 1);
+        historyIdx = camHistory.length - 1;
+      }
+      if (++consecutiveAutoSkips <= Math.min(10, Math.max(3, pool.length - 1))) {
+        loadCam(pickRandomCam(), { pushHistory: true });
+      } else {
+        // Offline / captive-portal safety guard: stop spinning and reveal whatever is loaded
+        consecutiveAutoSkips = 0;
+        revealCurrentFrame(currentLoadSeq);
+      }
+    };
+
     const loadCam = (cam, { pushHistory = false } = {}) => {
       if (!cam) return;
+      const mySeq = ++currentLoadSeq;
+      clearCamHealthTimers();
+      receivedYtTelemetry = false;
+      hasConfirmedPlayable = false;
       currentCam = cam;
       hasUserAdjustedCurrentCam = false;
       if (moduleEl) moduleEl.classList.remove('is-dragging');
@@ -3984,6 +4201,35 @@ function initMsdDashboard() {
           ? `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(cam.id)}&_t=${Date.now()}`
           : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cam.id)}` +
             `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1${originParam}`;
+
+      // Fast pre-flight oEmbed check for deleted / private / 403 / 404 YouTube IDs
+      if (cam.type !== 'wetmet') {
+        const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${cam.id}`)}&format=json`;
+        fetch(oembedUrl, { mode: 'cors' })
+          .then((res) => {
+            if (mySeq !== currentLoadSeq) return;
+            if (res.status === 401 || res.status === 403 || res.status === 404) {
+              skipUnavailableCurrentCam(`oEmbed HTTP ${res.status}`, mySeq);
+            }
+          })
+          .catch(() => {});
+
+        const watchdogMs = Math.max(2500, Number(MSD_WORLD_DOWN_CHECK_TIMEOUT_MS) || 6500);
+        playWatchdogTimer = setTimeout(() => {
+          playWatchdogTimer = null;
+          if (
+            mySeq === currentLoadSeq &&
+            receivedYtTelemetry &&
+            !hasConfirmedPlayable &&
+            document.visibilityState === 'visible' &&
+            !camsSleeping &&
+            isWorldVisible
+          ) {
+            skipUnavailableCurrentCam('stuck unplayable', mySeq);
+          }
+        }, watchdogMs);
+      }
+
       scheduleAutoHop();
     };
 
@@ -4006,6 +4252,8 @@ function initMsdDashboard() {
     };
 
     const sleepNatureCam = () => {
+      currentLoadSeq++;
+      clearCamHealthTimers();
       if (autoTimerId) {
         clearTimeout(autoTimerId);
         autoTimerId = null;
@@ -4050,9 +4298,84 @@ function initMsdDashboard() {
 
     camPowerHooks.push({ sleep: sleepNatureCam, wake: wakeNatureCam });
 
+    const registerYtHealthListeners = () => {
+      if (!frameEl?.contentWindow || !currentCam || currentCam.type === 'wetmet') return;
+      try {
+        frameEl.contentWindow.postMessage(
+          JSON.stringify({ event: 'listening', id: 'msdWorldYt', channel: 'widget' }),
+          '*'
+        );
+        sendYtCommand('addEventListener', ['onError']);
+        sendYtCommand('addEventListener', ['onStateChange']);
+      } catch (_) {}
+    };
+
+    window.addEventListener('message', (e) => {
+      if (!frameEl?.contentWindow || e.source !== frameEl.contentWindow) return;
+      if (!currentCam || currentCam.type === 'wetmet' || camsSleeping || !isWorldVisible) return;
+      let msg = null;
+      try {
+        msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      } catch (_) {
+        return;
+      }
+      if (!msg || typeof msg !== 'object') return;
+      const seq = currentLoadSeq;
+
+      if (msg.event === 'onError') {
+        skipUnavailableCurrentCam(`YouTube onError ${msg.info}`, seq);
+        return;
+      }
+
+      if (msg.event === 'initialDelivery' || msg.event === 'infoDelivery') {
+        receivedYtTelemetry = true;
+        const vd = msg.info?.videoData;
+        if (vd && (vd.isPlayable === false || Boolean(vd.errorCode))) {
+          skipUnavailableCurrentCam(vd.errorCode || 'videoData.isPlayable=false', seq);
+          return;
+        }
+        const ps = msg.info?.playerState;
+        if (ps === 1 || ps === 3 || ps === 2) {
+          hasConfirmedPlayable = true;
+          consecutiveAutoSkips = 0;
+          revealCurrentFrame(seq);
+        } else if (ps === 0) {
+          skipUnavailableCurrentCam('live stream ended (state 0)', seq);
+        }
+        return;
+      }
+
+      if (msg.event === 'onStateChange') {
+        receivedYtTelemetry = true;
+        if (msg.info === 1 || msg.info === 3 || msg.info === 2) {
+          hasConfirmedPlayable = true;
+          consecutiveAutoSkips = 0;
+          revealCurrentFrame(seq);
+        } else if (msg.info === 0) {
+          skipUnavailableCurrentCam('live stream ended (onStateChange 0)', seq);
+        }
+      }
+    });
+
     frameEl.addEventListener('load', () => {
       if (!camsSleeping && isWorldVisible && frameEl.src && !frameEl.src.startsWith('about:blank')) {
-        requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+        const loadSeqSnapshot = currentLoadSeq;
+        if (currentCam?.type === 'wetmet') {
+          revealCurrentFrame(loadSeqSnapshot);
+          return;
+        }
+        registerYtHealthListeners();
+        setTimeout(() => {
+          if (loadSeqSnapshot === currentLoadSeq) registerYtHealthListeners();
+        }, 280);
+        setTimeout(() => {
+          if (loadSeqSnapshot === currentLoadSeq) registerYtHealthListeners();
+        }, 800);
+        // Smooth fallback reveal if postMessage hasn't rejected within 950ms
+        revealFallbackTimer = setTimeout(() => {
+          revealFallbackTimer = null;
+          revealCurrentFrame(loadSeqSnapshot);
+        }, 950);
         if (isSoundOn) {
           setTimeout(applySoundStateToIframe, 450);
           setTimeout(applySoundStateToIframe, 1200);
