@@ -37,20 +37,32 @@ export function tempToColor(temp) {
   return bucket ? bucket.color : TEMP_COLORS[TEMP_COLORS.length - 1].color;
 }
 
-function applyHighlightColorToRoot(payload, color) {
+function applyHighlightColorToRoot(payload, color, hoverTempOffset = 20) {
   if (!color) return;
-  const plus10Color =
-    (typeof payload?.temp === 'number' ? tempToColor(payload.temp + 10) : null) || color;
+  const hasTemp = typeof payload?.temp === 'number' && !Number.isNaN(payload.temp);
+  const plus10Color = (hasTemp ? tempToColor(payload.temp + 10) : null) || color;
+  let plus20Color = color;
+  if (hasTemp) {
+    const shiftedTemp = payload.temp + hoverTempOffset;
+    // Guard 100°F+ summer afternoons from hitting the 120°+ pure-black bucket on hover
+    plus20Color =
+      Math.round(shiftedTemp) >= 120
+        ? tempToColor(payload.temp - Math.abs(hoverTempOffset)) || color
+        : tempToColor(shiftedTemp) || color;
+  }
   const root = document.documentElement.style;
   root.setProperty('--msd-tulsa-temp-color', color);
   root.setProperty('--msd-highlight-color', color);
   root.setProperty('--msd-tulsa-temp-color-plus10', plus10Color);
   root.setProperty('--msd-highlight-color-plus10', plus10Color);
+  root.setProperty('--msd-tulsa-temp-color-plus20', plus20Color);
+  root.setProperty('--msd-highlight-color-plus20', plus20Color);
   if (typeof window !== 'undefined') {
     window.__MSD_TULSA_TEMP__ = {
-      temp: typeof payload?.temp === 'number' ? Math.round(payload.temp) : null,
+      temp: hasTemp ? Math.round(payload.temp) : null,
       color,
       colorPlus10: plus10Color,
+      colorPlus20: plus20Color,
       moonPhase: payload?.moonPhase ?? null,
       moonrise: payload?.moonrise ?? null,
       moonset: payload?.moonset ?? null
@@ -84,12 +96,12 @@ function writeCachedTulsaWeather(payload) {
 
 export async function fetchTulsaWeather() {
   const proxyUrl =
-    `${ONECALL_PROXY_URL}?lat=${TULSA_LAT}&lon=${TULSA_LON}&units=imperial`;
+    `${ONECALL_PROXY_URL}?lat=${TULSA_LAT}&lon=${TULSA_LON}&units=imperial&_t=${Date.now()}`;
   const directUrl =
     `https://api.openweathermap.org/data/3.0/onecall` +
     `?lat=${TULSA_LAT}&lon=${TULSA_LON}` +
     `&appid=${OPENWEATHER_API_KEY}&units=imperial` +
-    `&exclude=minutely,hourly,alerts`;
+    `&exclude=minutely`;
 
   let data = null;
 
@@ -143,6 +155,7 @@ export async function fetchTulsaWeather() {
 
 export function initTulsaTempHighlight({
   fallbackColor = '#0f62fe',
+  hoverTempOffset = 20,
   refreshIntervalMs = DEFAULT_REFRESH_MS,
   onUpdate = null
 } = {}) {
@@ -150,7 +163,7 @@ export function initTulsaTempHighlight({
   const cached = readCachedTulsaWeather();
   if (cached) {
     const cachedColor = tempToColor(cached.temp) || fallbackColor;
-    applyHighlightColorToRoot(cached, cachedColor);
+    applyHighlightColorToRoot(cached, cachedColor, hoverTempOffset);
     if (typeof onUpdate === 'function') {
       onUpdate({ ...cached, color: cachedColor, source: 'cache' });
     }
@@ -173,7 +186,7 @@ export function initTulsaTempHighlight({
       const weather = await fetchTulsaWeather();
       const color = tempToColor(weather.temp) || fallbackColor;
       writeCachedTulsaWeather(weather);
-      applyHighlightColorToRoot(weather, color);
+      applyHighlightColorToRoot(weather, color, hoverTempOffset);
       if (typeof onUpdate === 'function') {
         onUpdate({ ...weather, color, source: force ? 'manual' : 'live' });
       }

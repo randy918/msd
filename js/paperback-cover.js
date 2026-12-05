@@ -267,6 +267,97 @@ export function initPaperbackCoverModule({
     }
   };
 
+  let isPbCopiedActive = false;
+  let copiedPbKey = '';
+  let cachedPbPng = { url: '', blob: null };
+
+  const clearPbCopiedState = () => {
+    if (!isPbCopiedActive) return;
+    isPbCopiedActive = false;
+    copiedPbKey = '';
+    if (copyBtnEl) copyBtnEl.classList.remove('is-copied');
+  };
+
+  const syncPbCopiedForCurrent = () => {
+    if (!copyBtnEl) return;
+    const cur = getCurrentBook();
+    const matches = isPbCopiedActive && cur && getBookKey(cur) === copiedPbKey;
+    copyBtnEl.classList.toggle('is-copied', Boolean(matches));
+  };
+
+  window.addEventListener('blur', clearPbCopiedState);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearPbCopiedState();
+  });
+
+  const fetchRawPbCoverBlob = async (imageUrl) => {
+    if (imageUrl.startsWith('data:')) {
+      const r = await fetch(imageUrl);
+      return r.blob();
+    }
+    // 1) GoDaddy CORS-safe imageProxy (serves cached cover when comic-cover-proxy.php allows the host)
+    if (proxyUrl) {
+      try {
+        const pr = await fetch(`${proxyUrl}?imageProxy=${encodeURIComponent(imageUrl)}`, { mode: 'cors' });
+        const ct = (pr.headers.get('content-type') || '').toLowerCase();
+        if (pr.ok && !ct.includes('json') && !ct.includes('text/html') && !ct.includes('text/plain')) {
+          return await pr.blob();
+        }
+      } catch (_) {}
+    }
+    // 2) Direct CORS fetch from origin CDN (e.g. archive.org / openlibrary when redirect chain allows CORS)
+    try {
+      const dr = await fetch(imageUrl, { mode: 'cors' });
+      const ct = (dr.headers.get('content-type') || '').toLowerCase();
+      if (dr.ok && ct.startsWith('image/')) {
+        return await dr.blob();
+      }
+    } catch (_) {}
+    // 3) Universal CORS-enabled PNG relay fallback (handles non-CORS hosts like docsavage.org immediately!)
+    const relayUrl = `https://wsrv.nl/?url=${encodeURIComponent(imageUrl)}&output=png`;
+    const rr = await fetch(relayUrl, { mode: 'cors' });
+    if (rr.ok) {
+      return await rr.blob();
+    }
+    throw new Error(`Unable to fetch paperback cover (${rr.status})`);
+  };
+
+  const buildPbPngBlob = async (imageUrl) => {
+    if (cachedPbPng.url === imageUrl && cachedPbPng.blob) {
+      return cachedPbPng.blob;
+    }
+    const rawBlob = await fetchRawPbCoverBlob(imageUrl);
+    if (rawBlob.type === 'image/png') {
+      cachedPbPng = { url: imageUrl, blob: rawBlob };
+      return rawBlob;
+    }
+    const objUrl = URL.createObjectURL(rawBlob);
+    try {
+      const im = await new Promise((res, rej) => {
+        const el = new Image();
+        el.onload = () => res(el);
+        el.onerror = rej;
+        el.src = objUrl;
+      });
+      const c = document.createElement('canvas');
+      c.width = im.naturalWidth || im.width || 600;
+      c.height = im.naturalHeight || im.height || 960;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const pngBlob = await new Promise((res, rej) =>
+        c.toBlob((b) => (b ? res(b) : rej(new Error('PNG encode failed'))), 'image/png')
+      );
+      cachedPbPng = { url: imageUrl, blob: pngBlob };
+      return pngBlob;
+    } finally {
+      URL.revokeObjectURL(objUrl);
+    }
+  };
+
+  const warmPbPngCache = (imageUrl) => {
+    if (!imageUrl || cachedPbPng.url === imageUrl) return;
+    buildPbPngBlob(imageUrl).catch(() => {});
+  };
+
   const syncControllerButtons = () => {
     const cur = getCurrentBook();
     const curKey = getBookKey(cur);
@@ -292,7 +383,11 @@ export function initPaperbackCoverModule({
 
     if (prevBtnEl) prevBtnEl.disabled = !isHeroVisible || isTransitioning || historyIdx <= 0;
     if (nextBtnEl) nextBtnEl.disabled = !isHeroVisible || isTransitioning || books.length === 0;
-    if (copyBtnEl) copyBtnEl.disabled = !isHeroVisible || !cur;
+    if (copyBtnEl) {
+      copyBtnEl.disabled = !isHeroVisible || !cur;
+      syncPbCopiedForCurrent();
+      if (cur?.url) warmPbPngCache(cur.url);
+    }
     if (blackballBtnEl) blackballBtnEl.disabled = !isHeroVisible || !cur;
 
     if (whitelistBtnEl) {
@@ -770,49 +865,38 @@ export function initPaperbackCoverModule({
     });
   }
 
-  // 1-click 'C' clipboard copy in #msdCellPaperbackCtrl
+  // 1-click 'C' clipboard copy in #msdCellPaperbackCtrl (pre-warmed + dual Safari/Chromium fallback)
   if (copyBtnEl) {
-    copyBtnEl.addEventListener('click', (e) => {
+    copyBtnEl.addEventListener('click', async (e) => {
       e.stopPropagation();
       const cur = getCurrentBook();
-      if (!cur?.url || !navigator.clipboard || typeof ClipboardItem === 'undefined') return;
-      const pngPromise = (async () => {
-        let blob = null;
+      if (!isHeroVisible || !cur?.url || !navigator.clipboard || typeof ClipboardItem === 'undefined') return;
+      const curKey = getBookKey(cur);
+      const markCopied = () => {
+        isPbCopiedActive = true;
+        copiedPbKey = curKey;
+        syncPbCopiedForCurrent();
+      };
+      try {
+        const itemSource =
+          cachedPbPng.url === cur.url && cachedPbPng.blob
+            ? cachedPbPng.blob
+            : buildPbPngBlob(cur.url);
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': itemSource })]);
+        console.log(`📋 Copied full-res paperback cover to clipboard: ${cur.title}`);
+        markCopied();
+      } catch (err) {
         try {
-          const r = await fetch(cur.url, { mode: 'cors' });
-          if (r.ok) blob = await r.blob();
-        } catch (_) {}
-        if (!blob && proxyUrl) {
-          const r2 = await fetch(`${proxyUrl}?imageProxy=${encodeURIComponent(cur.url)}`, { mode: 'cors' });
-          if (r2.ok) blob = await r2.blob();
+          const pngBlob = await buildPbPngBlob(cur.url);
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+          console.log(`📋 Copied full-res paperback cover to clipboard: ${cur.title}`);
+          markCopied();
+        } catch (err2) {
+          const reason = err2?.message || err?.message || 'Copy failed';
+          console.warn('📋 Paperback cover clipboard copy failed:', reason);
+          copyBtnEl.title = `Copy failed: ${reason}`;
         }
-        if (!blob) throw new Error('Fetch failed');
-        const objUrl = URL.createObjectURL(blob);
-        try {
-          const im = await new Promise((res, rej) => {
-            const el = new Image();
-            el.onload = () => res(el);
-            el.onerror = rej;
-            el.src = objUrl;
-          });
-          const c = document.createElement('canvas');
-          c.width = im.naturalWidth || im.width;
-          c.height = im.naturalHeight || im.height;
-          c.getContext('2d').drawImage(im, 0, 0);
-          return await new Promise((res, rej) =>
-            c.toBlob((b) => (b ? res(b) : rej(new Error('PNG encode failed'))), 'image/png')
-          );
-        } finally {
-          URL.revokeObjectURL(objUrl);
-        }
-      })();
-      navigator.clipboard
-        .write([new ClipboardItem({ 'image/png': pngPromise })])
-        .then(() => {
-          copyBtnEl.classList.add('is-copied');
-          setTimeout(() => copyBtnEl.classList.remove('is-copied'), 1600);
-        })
-        .catch(() => {});
+      }
     });
   }
 

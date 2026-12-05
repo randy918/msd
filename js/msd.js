@@ -15,6 +15,8 @@ import { initIphoneBatteryModule } from './iphone-battery.js';
 import { initTcWeatherModule, initSnowWeatherCell } from './tc-weather.js';
 import { initTcFreezingRainModule } from './tc-freezing-rain.js';
 import { initTulsaDopplerModule } from './tulsa-doppler.js';
+import { initTulsaRainModule } from './tulsa-rain.js';
+import { initSunMoonFillersModule } from './sun-moon-fillers.js';
 import { initAmc20TopModule } from './amc20-top.js';
 import {
   loadCloudViewPrefs,
@@ -26,7 +28,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19e';
+const VERSION_NUMBER = '19j';
 const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -122,14 +124,18 @@ const DESKTOP_MODULE_RADIUS              = '1.2vw';                          // 
 const MOBILE_MODULE_RADIUS               = '2.4vw';                          // EDITABLE (m): Module corner radius on mobile
 const DESKTOP_MODULE_STROKE_WIDTH        = '0.8vw';                          // EDITABLE (d): Resting border thickness (matches Cast Results shows/movies)
 const MOBILE_MODULE_STROKE_WIDTH         = '1.2vw';                          // EDITABLE (m): Resting border thickness (matches Cast Results shows/movies)
-const DESKTOP_MODULE_STROKE_WIDTH_ACTIVE = '0.94vw';                         // EDITABLE (d): Total outward-grown border thickness on hover / current cell
-const MOBILE_MODULE_STROKE_WIDTH_ACTIVE  = '1.35vw';                         // EDITABLE (m): Total outward-grown border thickness on hover / current cell
+const DESKTOP_MODULE_STROKE_WIDTH_ACTIVE = '0.94vw';                         // EDITABLE (d): Total outward-grown border thickness on focused / clicked cell set
+const MOBILE_MODULE_STROKE_WIDTH_ACTIVE  = '1.35vw';                         // EDITABLE (m): Total outward-grown border thickness on focused / clicked cell set
+const DESKTOP_MODULE_STROKE_WIDTH_HOVER  = '0.94vw';                         // EDITABLE (d): Total outward-grown border thickness on pure hover-only cell set
+const MOBILE_MODULE_STROKE_WIDTH_HOVER   = '1.35vw';                         // EDITABLE (m): Total outward-grown border thickness on pure hover-only cell set
 const DESKTOP_MODULE_PAD                 = '1.4vw';                          // EDITABLE (d): Inner padding sp inside each module on desktop
 const MOBILE_MODULE_PAD                  = '2.5vw';                          // EDITABLE (m): Inner padding sp inside each module on mobile
 
 const MSD_MODULE_BG                      = 'rgba(255, 255, 255, 0.04)';      // EDITABLE: Module card interior fill
 const MSD_MODULE_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting module border stroke color (all cells)
 const MSD_HIGHLIGHT_FALLBACK_COLOR       = '#0f62fe';                        // EDITABLE: Fallback highlight before live Tulsa temp loads
+const MSD_HOVER_TEMP_OFFSET_DEG          = 20;                               // EDITABLE: Pure hover-only stroke uses current Tulsa temp +20° official Weather App color
+const MSD_HOVER_STROKE_COLOR             = 'var(--msd-highlight-color-plus20, #ff832b)'; // EDITABLE: Pure hover-only stroke color (unfocused sets)
 const MSD_MODULE_SHADOW                  = '0 0.8vw 2.4vw rgba(0, 0, 0, 0.45)'; // EDITABLE: Module drop shadow
 const MSD_MODULE_BACKDROP_FILTER         = 'blur(0.75vw)';                   // EDITABLE: Frosted glass blur (vw)
 
@@ -374,6 +380,14 @@ const DESKTOP_COMIC_ROW_SPAN          = '4';                             // EDIT
 const MOBILE_COMIC_GLOW_BLUR         = '4.5vw';                          // EDITABLE (m): External BlowGlow blur radius on mobile
 const MOBILE_COMIC_GLOW_OPACITY      = '0.85';                           // EDITABLE (m): External BlowGlow opacity on mobile
 const MOBILE_COMIC_TITLE_LINE_HEIGHT = '1.6';                            // EDITABLE (m): Line-height for 2-line comic cell title on mobile
+
+// 10b. Paperback Interior Sliver BlowGlow (Centered on Photo, Zero Outer Glow) (JCV)
+const MSD_PB_FILL_SCALE_X            = '1.12';                           // EDITABLE: Horizontal BlowGlow scale centered on paperback photo (matches Comic 1.12)
+const MSD_PB_FILL_SCALE_Y            = '1.05';                           // EDITABLE: Vertical BlowGlow scale (1.05 keeps top/mid/bottom colors aligned with photo!)
+const DESKTOP_PB_FILL_BLUR_1X2       = '1.25vw';                         // EDITABLE (d): Sliver BlowGlow blur radius in 1x2 paperback cell on desktop
+const DESKTOP_PB_FILL_BLUR_2X4       = '2.20vw';                         // EDITABLE (d): Sliver BlowGlow blur radius in 2x4 paperback cell on desktop
+const MOBILE_PB_FILL_BLUR_1X2        = '2.80vw';                         // EDITABLE (m): Sliver BlowGlow blur radius in 1x2 paperback cell on mobile
+const MOBILE_PB_FILL_BLUR_2X4        = '4.50vw';                         // EDITABLE (m): Sliver BlowGlow blur radius in 2x4 paperback cell on mobile
 
 // 11. Module #7: Comic Controller Cell (Toggles & Switches for Comic Hero Frame) (JCV)
 const MSD_CTRL_LABEL_FONT_STYLE      = 'wide';                           // EDITABLE: Toggle row label font style
@@ -628,6 +642,70 @@ const MSD_DOPPLER_CLOSE_THRESHOLD     = 300;                              // EDI
 const MSD_DOPPLER_FAR_THRESHOLD       = 150;                              // EDITABLE: Weather 4.0 far-circle (z=5) storm-core pixel threshold (--radar-threshold-left)
 const MSD_DOPPLER_REFRESH_MIN         = 5;                                // EDITABLE: Auto-refresh interval (minutes) for live radar activity check
 
+// 13e. Module #9g: Tulsa Imminent Rain Popup Cell (Next 8 Hours — Weather 4.0 Side-Scroller BGs) (JCV)
+const MSD_TULSA_RAIN_ENABLED          = true;                             // EDITABLE: Master enable/disable Tulsa Imminent Rain popup cell
+const MSD_TULSA_RAIN_LOOKAHEAD_HRS    = 8;                                // EDITABLE: Forecast window (8 = current hour "Now" + next 7 hrs, matching Weather App banner)
+const MSD_TULSA_RAIN_MIN_INCHES       = 0.05;                             // EDITABLE: Minimum hourly rain (inches) to trigger popup (0.05 = exact Weather App Un threshold)
+const MSD_TULSA_RAIN_MOD_MIN_INCHES   = 0.10;                             // EDITABLE: Hourly inches threshold for Moderate Rain side-scroller background (.10"-.29")
+const MSD_TULSA_RAIN_HEAVY_MIN_INCHES = 0.30;                             // EDITABLE: Hourly inches threshold for Heavy Rain side-scroller background (.30"+)
+const MSD_TULSA_RAIN_TEST_MODE        = false;                            // EDITABLE: true = force-preview sample rain cell anytime; false = live 8-hr forecast popup only
+const MSD_TULSA_RAIN_TEST_WHEN        = '8:00pm';                         // EDITABLE: Sample top time label when MSD_TULSA_RAIN_TEST_MODE = true (e.g. 'Now' or '8:00pm')
+const MSD_TULSA_RAIN_TEST_INCHES      = 0.08;                             // EDITABLE: Sample rain amount in inches when MSD_TULSA_RAIN_TEST_MODE = true (e.g. 0.08, 0.18, 0.31)
+const MSD_TULSA_RAIN_TEST_PERCENT     = 85;                               // EDITABLE: Sample rain probability (%) when MSD_TULSA_RAIN_TEST_MODE = true
+const MSD_TULSA_RAIN_TEST_INTENSITY   = '';                               // EDITABLE: '' = auto from inches | 'light' | 'moderate' | 'heavy'
+const MSD_RAIN_TITLE_MODE             = 'intensity-pop';                  // EDITABLE: 'intensity-pop' ('LIGHT RAIN · 80%') | 'intensity' ('LIGHT RAIN') | 'static'
+const MSD_RAIN_STATIC_TITLE           = 'TULSA RAIN';                     // EDITABLE: Cell title when MSD_RAIN_TITLE_MODE = 'static'
+const MSD_RAIN_BG_LIGHT_URL           = 'https://randymillerportfolio.com/weather/img/desc-light-rain.jpg';           // EDITABLE: Weather App side-scroller Light Rain BG
+const MSD_RAIN_BG_MODERATE_URL        = 'https://randymillerportfolio.com/weather/img/desc-moderate-rain.jpg';        // EDITABLE: Weather App side-scroller Moderate Rain BG
+const MSD_RAIN_BG_HEAVY_URL           = 'https://randymillerportfolio.com/weather/img/desc-heavy-intensity-rain.jpg'; // EDITABLE: Weather App side-scroller Heavy Rain BG
+const MSD_RAIN_BG_SCROLL_SEC          = '240s';                           // EDITABLE: Side-scroller horizontal pan loop duration ('240s' = exact Weather App speed)
+const MSD_RAIN_BG_SCRIM               = 'rgba(0, 22, 52, 0.24)';          // EDITABLE: Subtle blue-slate contrast veil over water droplets so white text stays crisp
+const MSD_RAIN_TOP_SHADOW             = 'linear-gradient(to bottom, rgba(0, 0, 0, 0.62), transparent)'; // EDITABLE: Exact Weather App banner top recessed shadow lip
+const MSD_RAIN_STROKE_COLOR           = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (lights up with Tulsa Weather set on hover/click)
+const MSD_RAIN_WHEN_FONT_STYLE        = 'light';                          // EDITABLE: Top time ('8:00pm' / 'Now') font style (exact Weather App 'light')
+const MSD_RAIN_WHEN_COLOR             = '#ffffff';                        // EDITABLE: Top time text color
+const MSD_RAIN_AMT_FONT_STYLE         = 'bold';                           // EDITABLE: Bottom inches ('.08"') font style (exact Weather App 'bold' = FiraSans-Black)
+const MSD_RAIN_AMT_COLOR              = '#ffffff';                        // EDITABLE: Bottom inches text color
+const MSD_RAIN_TEXT_SHADOW            = '0 0.12vw 0.48vw rgba(0, 12, 32, 0.62)'; // EDITABLE: Subtle crisp legibility shadow over bright raindrop highlights
+
+const DESKTOP_RAIN_TOP_SHADOW_H       = '2.20vw';                         // EDITABLE (d): Recessed top shadow lip height on desktop
+const DESKTOP_RAIN_WHEN_SIZE          = '2.45vw';                         // EDITABLE (d): Top time ('8:00pm' / 'Now') font size on desktop
+const DESKTOP_RAIN_WHEN_KERNING       = '0.01vw';                         // EDITABLE (d): Top time letter-spacing on desktop
+const DESKTOP_RAIN_AMT_SIZE           = '4.55vw';                         // EDITABLE (d): Bottom inches ('.08"') font size on desktop
+const DESKTOP_RAIN_AMT_KERNING        = '-0.06vw';                        // EDITABLE (d): Bottom inches letter-spacing on desktop
+const DESKTOP_RAIN_SP_BETWEEN         = '1.15vw';                         // EDITABLE (d): +/- ink-to-ink margin-top between '8:00pm' and '.08"' on desktop
+
+const MOBILE_RAIN_TOP_SHADOW_H        = '4.40vw';                         // EDITABLE (m): Recessed top shadow lip height on mobile
+const MOBILE_RAIN_WHEN_SIZE           = '4.95vw';                         // EDITABLE (m): Top time ('8:00pm' / 'Now') font size on mobile
+const MOBILE_RAIN_WHEN_KERNING        = '0.02vw';                         // EDITABLE (m): Top time letter-spacing on mobile
+const MOBILE_RAIN_AMT_SIZE            = '9.20vw';                         // EDITABLE (m): Bottom inches ('.08"') font size on mobile
+const MOBILE_RAIN_AMT_KERNING         = '-0.12vw';                        // EDITABLE (m): Bottom inches letter-spacing on mobile
+const MOBILE_RAIN_SP_BETWEEN          = '2.30vw';                         // EDITABLE (m): +/- ink-to-ink margin-top between '8:00pm' and '.08"' on mobile
+
+// 14. Temporary 1x1 Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset for 4xN Grid) (JCV)
+const MSD_GAP_FILLERS_ENABLED         = true;                             // EDITABLE: Auto-fill remaining 1x1 gaps to form a solid 4xN (d) / 2xN (m) rectangle
+const MSD_SUNMOON_HM_FONT_STYLE       = 'bold';                           // EDITABLE: Hour:minute ('7:20') font style ('bold' = FiraSans-Black, matches Time cell)
+const MSD_SUNMOON_AMPM_FONT_STYLE     = 'wide';                           // EDITABLE: 'a' / 'p' suffix font style
+const MSD_SUNMOON_COLOR               = '#ffffff';                        // EDITABLE: Main time digits color
+const MSD_SUNMOON_AMPM_COLOR          = 'rgba(255, 255, 255, 0.72)';      // EDITABLE: 'a' / 'p' suffix color
+const MSD_SUNMOON_BACKDROP_OPACITY    = '0.28';                           // EDITABLE: Horizon & sun/moon backdrop illustration opacity (o)
+const MSD_SUNMOON_SUN_COLOR           = '#ffb703';                        // EDITABLE: Sunrise warm gold disc tint
+const MSD_SUNMOON_SUNSET_COLOR        = '#fb8500';                        // EDITABLE: Sunset warm amber-orange disc tint
+const MSD_SUNMOON_MOON_COLOR          = '#cbd5e1';                        // EDITABLE: Moonrise / Moonset silver-blue crescent tint
+const MSD_SUNMOON_STROKE_COLOR        = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
+
+const DESKTOP_SUNMOON_HM_SIZE         = '3.65vw';                         // EDITABLE (d): Hour:minute font size on desktop
+const DESKTOP_SUNMOON_AMPM_SIZE       = '1.55vw';                         // EDITABLE (d): 'a' / 'p' suffix font size on desktop
+const DESKTOP_SUNMOON_HM_KERNING      = '-0.07vw';                        // EDITABLE (d): Hour:minute kerning on desktop
+const DESKTOP_SUNMOON_AMPM_SP_LEFT    = '0.16vw';                         // EDITABLE (d): +/- margin-left between digits and 'a'/'p' on desktop
+const DESKTOP_SUNMOON_BACKDROP_H      = '76%';                            // EDITABLE (d): Horizon SVG height (% of cell) on desktop
+
+const MOBILE_SUNMOON_HM_SIZE          = '7.40vw';                         // EDITABLE (m): Hour:minute font size on mobile
+const MOBILE_SUNMOON_AMPM_SIZE        = '3.10vw';                         // EDITABLE (m): 'a' / 'p' suffix font size on mobile
+const MOBILE_SUNMOON_HM_KERNING       = '-0.14vw';                        // EDITABLE (m): Hour:minute kerning on mobile
+const MOBILE_SUNMOON_AMPM_SP_LEFT     = '0.32vw';                         // EDITABLE (m): +/- margin-left between digits and 'a'/'p' on mobile
+const MOBILE_SUNMOON_BACKDROP_H       = '76%';                            // EDITABLE (m): Horizon SVG height (% of cell) on mobile
+
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
 function applyMsdJcvVariables() {
@@ -686,12 +764,15 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-module-stroke-width',         MOBILE_MODULE_STROKE_WIDTH);
   root.setProperty('--desktop-module-stroke-width-active', DESKTOP_MODULE_STROKE_WIDTH_ACTIVE);
   root.setProperty('--mobile-module-stroke-width-active',  MOBILE_MODULE_STROKE_WIDTH_ACTIVE);
+  root.setProperty('--desktop-module-stroke-width-hover',  DESKTOP_MODULE_STROKE_WIDTH_HOVER);
+  root.setProperty('--mobile-module-stroke-width-hover',   MOBILE_MODULE_STROKE_WIDTH_HOVER);
   root.setProperty('--desktop-module-pad',                 DESKTOP_MODULE_PAD);
   root.setProperty('--mobile-module-pad',                  MOBILE_MODULE_PAD);
 
   root.setProperty('--msd-module-bg',                      MSD_MODULE_BG);
   root.setProperty('--msd-module-stroke-color',            MSD_MODULE_STROKE_COLOR);
   root.setProperty('--msd-highlight-color',                MSD_HIGHLIGHT_FALLBACK_COLOR);
+  root.setProperty('--msd-hover-stroke-color',             MSD_HOVER_STROKE_COLOR);
   root.setProperty('--msd-module-shadow',                  MSD_MODULE_SHADOW);
   root.setProperty('--msd-module-backdrop-filter',         MSD_MODULE_BACKDROP_FILTER);
   root.setProperty('--msd-empty-slot-bg',           MSD_EMPTY_SLOT_BG);
@@ -873,6 +954,12 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-comic-glow-blur',         MOBILE_COMIC_GLOW_BLUR);
   root.setProperty('--mobile-comic-glow-opacity',      MOBILE_COMIC_GLOW_OPACITY);
   root.setProperty('--mobile-comic-title-line-height', MOBILE_COMIC_TITLE_LINE_HEIGHT);
+  root.setProperty('--msd-pb-fill-scale-x',            MSD_PB_FILL_SCALE_X);
+  root.setProperty('--msd-pb-fill-scale-y',            MSD_PB_FILL_SCALE_Y);
+  root.setProperty('--desktop-pb-fill-blur-1x2',       DESKTOP_PB_FILL_BLUR_1X2);
+  root.setProperty('--desktop-pb-fill-blur-2x4',       DESKTOP_PB_FILL_BLUR_2X4);
+  root.setProperty('--mobile-pb-fill-blur-1x2',        MOBILE_PB_FILL_BLUR_1X2);
+  root.setProperty('--mobile-pb-fill-blur-2x4',        MOBILE_PB_FILL_BLUR_2X4);
 
   // Module 7: Comic Controller Cell
   root.setProperty('--msd-ctrl-label-font-style',      MSD_CTRL_LABEL_FONT_STYLE);
@@ -1046,6 +1133,53 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-iphone-bolt-size',         MOBILE_IPHONE_BOLT_SIZE);
   root.setProperty('--mobile-iphone-bolt-sp-above',     MOBILE_IPHONE_BOLT_SP_ABOVE);
   root.setProperty('--mobile-iphone-bolt-sp-below',     MOBILE_IPHONE_BOLT_SP_BELOW);
+
+  // Module 9g: Tulsa Imminent Rain Popup Cell (m & d)
+  root.setProperty('--msd-rain-bg-light',               `url("${MSD_RAIN_BG_LIGHT_URL}")`);
+  root.setProperty('--msd-rain-bg-moderate',            `url("${MSD_RAIN_BG_MODERATE_URL}")`);
+  root.setProperty('--msd-rain-bg-heavy',               `url("${MSD_RAIN_BG_HEAVY_URL}")`);
+  root.setProperty('--msd-rain-bg-scroll-sec',          MSD_RAIN_BG_SCROLL_SEC);
+  root.setProperty('--msd-rain-bg-scrim',               MSD_RAIN_BG_SCRIM);
+  root.setProperty('--msd-rain-top-shadow',             MSD_RAIN_TOP_SHADOW);
+  root.setProperty('--msd-rain-stroke-color',           MSD_RAIN_STROKE_COLOR);
+  root.setProperty('--msd-rain-when-font-style',        MSD_RAIN_WHEN_FONT_STYLE);
+  root.setProperty('--msd-rain-when-color',             MSD_RAIN_WHEN_COLOR);
+  root.setProperty('--msd-rain-amt-font-style',         MSD_RAIN_AMT_FONT_STYLE);
+  root.setProperty('--msd-rain-amt-color',              MSD_RAIN_AMT_COLOR);
+  root.setProperty('--msd-rain-text-shadow',            MSD_RAIN_TEXT_SHADOW);
+  root.setProperty('--desktop-rain-top-shadow-h',       DESKTOP_RAIN_TOP_SHADOW_H);
+  root.setProperty('--desktop-rain-when-size',          DESKTOP_RAIN_WHEN_SIZE);
+  root.setProperty('--desktop-rain-when-kerning',       DESKTOP_RAIN_WHEN_KERNING);
+  root.setProperty('--desktop-rain-amt-size',           DESKTOP_RAIN_AMT_SIZE);
+  root.setProperty('--desktop-rain-amt-kerning',        DESKTOP_RAIN_AMT_KERNING);
+  root.setProperty('--desktop-rain-sp-between',         DESKTOP_RAIN_SP_BETWEEN);
+  root.setProperty('--mobile-rain-top-shadow-h',        MOBILE_RAIN_TOP_SHADOW_H);
+  root.setProperty('--mobile-rain-when-size',           MOBILE_RAIN_WHEN_SIZE);
+  root.setProperty('--mobile-rain-when-kerning',        MOBILE_RAIN_WHEN_KERNING);
+  root.setProperty('--mobile-rain-amt-size',            MOBILE_RAIN_AMT_SIZE);
+  root.setProperty('--mobile-rain-amt-kerning',         MOBILE_RAIN_AMT_KERNING);
+  root.setProperty('--mobile-rain-sp-between',          MOBILE_RAIN_SP_BETWEEN);
+
+  // Module 14: Temporary 1x1 Sun/Moon Gap-Filler Popup Cells (m & d)
+  root.setProperty('--msd-sunmoon-hm-font-style',       MSD_SUNMOON_HM_FONT_STYLE);
+  root.setProperty('--msd-sunmoon-ampm-font-style',     MSD_SUNMOON_AMPM_FONT_STYLE);
+  root.setProperty('--msd-sunmoon-color',               MSD_SUNMOON_COLOR);
+  root.setProperty('--msd-sunmoon-ampm-color',          MSD_SUNMOON_AMPM_COLOR);
+  root.setProperty('--msd-sunmoon-backdrop-opacity',    MSD_SUNMOON_BACKDROP_OPACITY);
+  root.setProperty('--msd-sunmoon-sun-color',           MSD_SUNMOON_SUN_COLOR);
+  root.setProperty('--msd-sunmoon-sunset-color',        MSD_SUNMOON_SUNSET_COLOR);
+  root.setProperty('--msd-sunmoon-moon-color',          MSD_SUNMOON_MOON_COLOR);
+  root.setProperty('--msd-sunmoon-stroke-color',        MSD_SUNMOON_STROKE_COLOR);
+  root.setProperty('--desktop-sunmoon-hm-size',         DESKTOP_SUNMOON_HM_SIZE);
+  root.setProperty('--desktop-sunmoon-ampm-size',       DESKTOP_SUNMOON_AMPM_SIZE);
+  root.setProperty('--desktop-sunmoon-hm-kerning',      DESKTOP_SUNMOON_HM_KERNING);
+  root.setProperty('--desktop-sunmoon-ampm-sp-left',    DESKTOP_SUNMOON_AMPM_SP_LEFT);
+  root.setProperty('--desktop-sunmoon-backdrop-h',      DESKTOP_SUNMOON_BACKDROP_H);
+  root.setProperty('--mobile-sunmoon-hm-size',          MOBILE_SUNMOON_HM_SIZE);
+  root.setProperty('--mobile-sunmoon-ampm-size',        MOBILE_SUNMOON_AMPM_SIZE);
+  root.setProperty('--mobile-sunmoon-hm-kerning',       MOBILE_SUNMOON_HM_KERNING);
+  root.setProperty('--mobile-sunmoon-ampm-sp-left',     MOBILE_SUNMOON_AMPM_SP_LEFT);
+  root.setProperty('--mobile-sunmoon-backdrop-h',       MOBILE_SUNMOON_BACKDROP_H);
 }
 
 applyMsdJcvVariables();
@@ -1366,14 +1500,15 @@ function applyFixedWeatherBackground() {
 
 const MSD_ASSOCIATED_CELL_GROUPS = {
   datetime:     ['msdCellDate', 'msdCellTime'],
-  tulsaWeather: ['msdCellTemp', 'msdCellWind', 'msdCellDoppler', 'msdCellTulsaSnow'],
+  tulsaWeather: ['msdCellTemp', 'msdCellWind', 'msdCellDoppler', 'msdCellTulsaRain', 'msdCellTulsaSnow'],
   comic:        ['msdCellComic', 'msdCellComicCtrl'],
   paperback:    ['msdCellPaperback', 'msdCellPaperbackCtrl'],
   world:        ['msdCellNature', 'msdCellNatureCtrl'],
   battery:      ['msdCellWatch', 'msdCellIphone'],
   movies:       ['msdCellMovie', 'msdCellAmc20'],
   skycam:       ['msdCellSkycamA', 'msdCellSkycamB'],
-  tc:           ['msdCellTcCam', 'msdCellTcWeather', 'msdCellTcFreezingRain']
+  tc:           ['msdCellTcCam', 'msdCellTcWeather', 'msdCellTcFreezingRain'],
+  sunMoon:      ['msdCellFillerSunrise', 'msdCellFillerSunset', 'msdCellFillerMoonrise', 'msdCellFillerMoonset']
 };
 
 function initCurrentCellSelection() {
@@ -1814,16 +1949,32 @@ if (typeof window !== 'undefined') {
 }
 
 let latestTulsaTemp = null;
+let latestTulsaRawData = null;
 let weatherBannersController = null;
+let tulsaRainController = null;
+let sunMoonFillersController = null;
 
 function handleTulsaWeatherUpdate(weather) {
   if (!weather) return;
+  if (weather?.rawData) {
+    latestTulsaRawData = weather.rawData;
+  }
   latestTulsaMoonData = {
     moonPhase: weather.moonPhase,
     moonrise: weather.moonrise,
     moonset: weather.moonset
   };
   updateDateMoonPhase(new Date());
+
+  // Update temporary 1x1 Sun/Moon gap-filler popups (Sunrise -> Sunset -> Moonrise -> Moonset)
+  if (weather?.rawData && sunMoonFillersController?.updateFromOneCall) {
+    sunMoonFillersController.updateFromOneCall(weather.rawData);
+  }
+
+  // Update spontaneous Imminent Rain popup cell (next 8 hours — 0 extra API asks)
+  if (weather?.rawData && tulsaRainController?.updateFromOneCall) {
+    tulsaRainController.updateFromOneCall(weather.rawData);
+  }
 
   // Update spontaneous Weather Alert Banner popup cells (bottom of grid)
   if (weather?.rawData && weatherBannersController?.updateFromOneCall) {
@@ -1864,6 +2015,12 @@ function handleTulsaWeatherUpdate(weather) {
 function initMsdDashboard() {
   applyFixedWeatherBackground();
 
+  // Module 14: Temporary 1x1 Sun/Moon Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset)
+  sunMoonFillersController = initSunMoonFillersModule({
+    enabled: MSD_GAP_FILLERS_ENABLED,
+    weatherAppUrl: MSD_WEATHER_APP_URL
+  });
+
   // Module 10: Spontaneous Weather Alert Banner Popup Cells (bottom of grid)
   weatherBannersController = initWeatherBannersModule({
     enabled: MSD_WEATHER_BANNERS_ENABLED,
@@ -1873,6 +2030,7 @@ function initMsdDashboard() {
 
   const tulsaWeatherController = initTulsaTempHighlight({
     fallbackColor: MSD_HIGHLIGHT_FALLBACK_COLOR,
+    hoverTempOffset: MSD_HOVER_TEMP_OFFSET_DEG,
     refreshIntervalMs: MSD_TULSA_REFRESH_MIN * 60 * 1000,
     onUpdate: handleTulsaWeatherUpdate
   });
@@ -1900,25 +2058,113 @@ function initMsdDashboard() {
   const standardCellEl = document.getElementById('msdCellVersion');
 
   let isPackingGrid = false;
+  let gridPackObserver = null;
+
+  const setGapFillerVisible = (fillerEl, show) => {
+    if (!fillerEl) return;
+    if (show) {
+      const wasHidden = fillerEl.classList.contains('is-hidden');
+      fillerEl.classList.remove('is-hidden');
+      fillerEl.setAttribute('aria-hidden', 'false');
+      if (wasHidden) {
+        void fillerEl.offsetWidth;
+        fillerEl.classList.add('is-visible');
+        requestAnimationFrame(() => sunMoonFillersController?.refreshTitles?.());
+      } else {
+        fillerEl.classList.add('is-visible');
+      }
+    } else {
+      fillerEl.classList.remove('is-visible');
+      fillerEl.classList.add('is-hidden');
+      fillerEl.setAttribute('aria-hidden', 'true');
+      fillerEl.style.removeProperty('grid-column');
+      fillerEl.style.removeProperty('grid-row');
+    }
+  };
+
   const packMsdDesktopGrid = () => {
     if (!gridEl || isPackingGrid) return;
     isPackingGrid = true;
     try {
-      const cells = Array.from(gridEl.children).filter((el) => el.classList.contains('msd-cell'));
+      const allGridCells = Array.from(gridEl.children).filter((el) => el.classList.contains('msd-cell'));
+      const fillerCells = [
+        document.getElementById('msdCellFillerSunrise'),
+        document.getElementById('msdCellFillerSunset'),
+        document.getElementById('msdCellFillerMoonrise'),
+        document.getElementById('msdCellFillerMoonset')
+      ].filter(Boolean);
+      const cells = allGridCells.filter((el) => !el.classList.contains('msd-cell-gap-filler'));
+      const isVisible = (el) =>
+        el && !el.classList.contains('is-hidden') && el.style.display !== 'none';
 
-      // Mobile (< 1024px): clear explicit desktop grid coordinates so 2-wide flows naturally
+      // Mobile (< 1024px): clear explicit desktop grid coordinates so 2-wide flows naturally,
+      // and enable 0..4 temporary Sun/Moon fillers to complete a clean 2xN rectangle!
       if (window.innerWidth < 1024) {
-        cells.forEach((el) => {
+        allGridCells.forEach((el) => {
           el.style.removeProperty('grid-column');
           el.style.removeProperty('grid-row');
         });
+        const mobCols = Math.max(1, parseInt(MOBILE_GRID_COLS, 10) || 2);
+        const mobOcc = new Set();
+        const mobFree = (r, c, w, h) => {
+          if (c < 1 || c + w - 1 > mobCols || r < 1) return false;
+          for (let dr = 0; dr < h; dr++) {
+            for (let dc = 0; dc < w; dc++) {
+              if (mobOcc.has(`${r + dr},${c + dc}`)) return false;
+            }
+          }
+          return true;
+        };
+        let mobMaxRow = 0;
+        for (const el of cells) {
+          if (!isVisible(el)) continue;
+          let mw = 1;
+          let mh = 1;
+          if (el.id === 'msdCellComic') {
+            mw = el.classList.contains('is-comic-1x2') ? 1 : mobCols;
+            mh = 2;
+          } else if (el.id === 'msdCellPaperback') {
+            mw = el.classList.contains('is-expanded-2x4') ? mobCols : 1;
+            mh = 2;
+          } else if (
+            el.classList.contains('is-expanded-2x2') ||
+            el.classList.contains('is-expanded-3x3') ||
+            el.classList.contains('is-expanded-4x4')
+          ) {
+            mw = mobCols;
+            mh = 1;
+          }
+          let placedMob = false;
+          for (let r = 1; r < 120 && !placedMob; r++) {
+            for (let c = 1; c <= mobCols - mw + 1; c++) {
+              if (mobFree(r, c, mw, mh)) {
+                for (let dr = 0; dr < mh; dr++) {
+                  for (let dc = 0; dc < mw; dc++) {
+                    mobOcc.add(`${r + dr},${c + dc}`);
+                    if (r + dr > mobMaxRow) mobMaxRow = r + dr;
+                  }
+                }
+                placedMob = true;
+                break;
+              }
+            }
+          }
+        }
+        let mobOpenSlots = 0;
+        if (MSD_GAP_FILLERS_ENABLED && mobMaxRow >= 1) {
+          for (let r = 1; r <= mobMaxRow; r++) {
+            for (let c = 1; c <= mobCols; c++) {
+              if (!mobOcc.has(`${r},${c}`)) mobOpenSlots++;
+            }
+          }
+        }
+        const mobNeed = Math.min(fillerCells.length, mobOpenSlots);
+        fillerCells.forEach((fEl, idx) => setGapFillerVisible(fEl, idx < mobNeed));
         return;
       }
 
       const COLS = Math.max(1, parseInt(DESKTOP_GRID_COLS, 10) || 4);
       const COMIC_ROWS = Math.max(1, parseInt(DESKTOP_COMIC_ROW_SPAN, 10) || 4);
-      const isVisible = (el) =>
-        el && !el.classList.contains('is-hidden') && el.style.display !== 'none';
 
       const occ = new Map(); // key `${r},${c}` -> true (1-indexed rows & cols)
       const isFree = (r, c, w = 1, h = 1) => {
@@ -2031,6 +2277,7 @@ function initMsdDashboard() {
       const windEl       = document.getElementById('msdCellWind');
       const tulsaSnowEl  = document.getElementById('msdCellTulsaSnow');
       const dopplerEl    = document.getElementById('msdCellDoppler');
+      const tulsaRainEl  = document.getElementById('msdCellTulsaRain');
       const tcCamEl      = document.getElementById('msdCellTcCam');
       const tcSnowEl     = document.getElementById('msdCellTcWeather');
       const tcFrzEl      = document.getElementById('msdCellTcFreezingRain');
@@ -2058,7 +2305,7 @@ function initMsdDashboard() {
         ...(isVisible(windEl) && !placed.has(windEl) ? [windEl] : []),
         ...windBannerCells
       ];
-      const extraTulsaWx = [dopplerEl, tulsaSnowEl, ...otherTulsaBanners].filter(
+      const extraTulsaWx = [dopplerEl, tulsaRainEl, tulsaSnowEl, ...otherTulsaBanners].filter(
         (el) => el && isVisible(el) && !placed.has(el)
       );
       const tulsaWxCoords = [];
@@ -3221,7 +3468,37 @@ function initMsdDashboard() {
           }
         }
       }
+      // 6. Temporary 1x1 Gap-Filler Pass (Next Sunrise -> Next Sunset -> Next Moonrise -> Next Moonset):
+      //    Plug any remaining open 1x1 coordinate(s) inside 1..maxOccupiedRow so the grid forms a
+      //    complete 4xN rectangle (e.g. 4x10, 4x11, 4x12) with zero leftover 1x1 gaps; hide unused fillers.
+      let maxOccupiedRow = 0;
+      for (const key of occ.keys()) {
+        const r = parseInt(key.split(',')[0], 10) || 0;
+        if (r > maxOccupiedRow) maxOccupiedRow = r;
+      }
+      const openGapSlots = [];
+      if (MSD_GAP_FILLERS_ENABLED && maxOccupiedRow >= 1) {
+        for (let r = 1; r <= maxOccupiedRow; r++) {
+          for (let c = 1; c <= COLS; c++) {
+            if (!occ.has(`${r},${c}`)) {
+              openGapSlots.push({ r, c });
+            }
+          }
+        }
+      }
+      const neededFillers = Math.min(fillerCells.length, openGapSlots.length);
+      for (let i = 0; i < fillerCells.length; i++) {
+        const fEl = fillerCells[i];
+        if (i < neededFillers) {
+          const slot = openGapSlots[i];
+          setGapFillerVisible(fEl, true);
+          placeCell(fEl, slot.r, slot.c, 1, 1);
+        } else {
+          setGapFillerVisible(fEl, false);
+        }
+      }
     } finally {
+      if (gridPackObserver) gridPackObserver.takeRecords();
       isPackingGrid = false;
     }
   };
@@ -3246,7 +3523,7 @@ function initMsdDashboard() {
     stdRowObserver.observe(standardCellEl);
   }
   if (typeof MutationObserver === 'function' && gridEl) {
-    const gridPackObserver = new MutationObserver((mutations) => {
+    gridPackObserver = new MutationObserver((mutations) => {
       if (isPackingGrid) return;
       const relevant = mutations.some(
         (m) =>
@@ -3466,6 +3743,60 @@ function initMsdDashboard() {
     onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
   window.setMsdDopplerAlwaysShow = (val) => dopplerCtrl?.setAlwaysShow(val);
+
+  // Module 9g: Spontaneous Tulsa Imminent Rain Popup Cell (Next 8 Hours — Weather 4.0 Side-Scroller BGs)
+  const parsedFadeSec = parseFloat(MSD_FADE_DURATION);
+  const fadeDurationMs = Number.isFinite(parsedFadeSec)
+    ? (String(MSD_FADE_DURATION).includes('ms') ? parsedFadeSec : parsedFadeSec * 1000)
+    : 650;
+  tulsaRainController = initTulsaRainModule({
+    enabled: MSD_TULSA_RAIN_ENABLED,
+    testMode: MSD_TULSA_RAIN_TEST_MODE,
+    testWhen: MSD_TULSA_RAIN_TEST_WHEN,
+    testInches: MSD_TULSA_RAIN_TEST_INCHES,
+    testPercent: MSD_TULSA_RAIN_TEST_PERCENT,
+    testIntensity: MSD_TULSA_RAIN_TEST_INTENSITY,
+    lookaheadHours: MSD_TULSA_RAIN_LOOKAHEAD_HRS,
+    minInches: MSD_TULSA_RAIN_MIN_INCHES,
+    moderateMinInches: MSD_TULSA_RAIN_MOD_MIN_INCHES,
+    heavyMinInches: MSD_TULSA_RAIN_HEAVY_MIN_INCHES,
+    titleMode: MSD_RAIN_TITLE_MODE,
+    staticTitle: MSD_RAIN_STATIC_TITLE,
+    weatherAppUrl: MSD_WEATHER_APP_URL,
+    fadeDurationMs,
+    refreshIntervalMs: MSD_TULSA_REFRESH_MIN * 60 * 1000,
+    onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
+  });
+  if (latestTulsaRawData) {
+    tulsaRainController.updateFromOneCall(latestTulsaRawData);
+  }
+  if (typeof window !== 'undefined') {
+    window.testTulsaRainPopup = (when = '8:00pm', inches = 0.08, percent = 85, intensity = '') => {
+      if (!when || inches === null || inches <= 0) {
+        tulsaRainController?.updateFromOneCall({ hourly: [] });
+        console.log('🌧️ MSD Tulsa Rain Popup Test: dismissed');
+        return;
+      }
+      const isNow = String(when).toLowerCase() === 'now';
+      const nowHour = Math.floor(Date.now() / 3600000) * 3600;
+      const fakeDt = isNow ? nowHour : nowHour + 3600;
+      tulsaRainController?.updateFromOneCall({
+        hourly: [
+          {
+            dt: fakeDt,
+            pop: Math.max(0.01, Math.min(1, Number(percent) / 100)),
+            rain: { '1h': Number(inches) * 25.4 },
+            weather: [{ id: intensity === 'heavy' ? 502 : intensity === 'moderate' ? 501 : 500, description: intensity ? `${intensity} rain` : '' }]
+          }
+        ]
+      });
+      if (!isNow) {
+        const wEl = document.getElementById('msdTulsaRainWhen');
+        if (wEl) wEl.textContent = String(when);
+      }
+      console.log(`🌧️ MSD Tulsa Rain Popup Test: when=${when}, inches=${inches}", pop=${percent}%`);
+    };
+  }
 
   // Module 10: AMC 20 (#1 Ranked Movie at AMC Southroads 20 Tulsa)
   initAmc20TopModule({

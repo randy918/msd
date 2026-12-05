@@ -19,6 +19,7 @@
   --msd-module-radius: var(--mobile-module-radius, 2.4vw);
   --msd-module-stroke-width: var(--mobile-module-stroke-width, 1.2vw);
   --msd-module-stroke-width-active: var(--mobile-module-stroke-width-active, 1.35vw);
+  --msd-module-stroke-width-hover: var(--mobile-module-stroke-width-hover, 1.35vw);
   --msd-module-pad: var(--mobile-module-pad, 2.5vw);
 
   /* Cell Referential Titles (m) */
@@ -141,6 +142,21 @@
   --msd-alert-modal-title-size: var(--mobile-alert-modal-title-size, 4.4vw);
   --msd-alert-modal-body-size: var(--mobile-alert-modal-body-size, 2.8vw);
   --msd-alert-modal-close-size: var(--mobile-alert-modal-close-size, 4.8vw);
+
+  /* Module 9g: Tulsa Imminent Rain Popup Cell (m) */
+  --msd-rain-top-shadow-h: var(--mobile-rain-top-shadow-h, 4.4vw);
+  --msd-rain-when-size: var(--mobile-rain-when-size, 4.95vw);
+  --msd-rain-when-kerning: var(--mobile-rain-when-kerning, 0.02vw);
+  --msd-rain-amt-size: var(--mobile-rain-amt-size, 9.2vw);
+  --msd-rain-amt-kerning: var(--mobile-rain-amt-kerning, -0.12vw);
+  --msd-rain-sp-between: var(--mobile-rain-sp-between, 2.3vw);
+
+  /* Module 14: Temporary 1x1 Sun/Moon Gap-Filler Popup Cells (m) */
+  --msd-sunmoon-hm-size: var(--mobile-sunmoon-hm-size, 7.4vw);
+  --msd-sunmoon-ampm-size: var(--mobile-sunmoon-ampm-size, 3.1vw);
+  --msd-sunmoon-hm-kerning: var(--mobile-sunmoon-hm-kerning, -0.14vw);
+  --msd-sunmoon-ampm-sp-left: var(--mobile-sunmoon-ampm-sp-left, 0.32vw);
+  --msd-sunmoon-backdrop-h: var(--mobile-sunmoon-backdrop-h, 76%);
 }
 
 @media (min-width: 1024px) {
@@ -161,6 +177,7 @@
     --msd-module-radius: var(--desktop-module-radius, 1.2vw);
     --msd-module-stroke-width: var(--desktop-module-stroke-width, 0.8vw);
     --msd-module-stroke-width-active: var(--desktop-module-stroke-width-active, 0.94vw);
+    --msd-module-stroke-width-hover: var(--desktop-module-stroke-width-hover, 0.94vw);
     --msd-module-pad: var(--desktop-module-pad, 1.4vw);
 
     /* Cell Referential Titles (d) */
@@ -283,6 +300,21 @@
     --msd-alert-modal-title-size: var(--desktop-alert-modal-title-size, 1.85vw);
     --msd-alert-modal-body-size: var(--desktop-alert-modal-body-size, 1.05vw);
     --msd-alert-modal-close-size: var(--desktop-alert-modal-close-size, 1.85vw);
+
+    /* Module 9g: Tulsa Imminent Rain Popup Cell (d) */
+    --msd-rain-top-shadow-h: var(--desktop-rain-top-shadow-h, 2.2vw);
+    --msd-rain-when-size: var(--desktop-rain-when-size, 2.45vw);
+    --msd-rain-when-kerning: var(--desktop-rain-when-kerning, 0.01vw);
+    --msd-rain-amt-size: var(--desktop-rain-amt-size, 4.55vw);
+    --msd-rain-amt-kerning: var(--desktop-rain-amt-kerning, -0.06vw);
+    --msd-rain-sp-between: var(--desktop-rain-sp-between, 1.15vw);
+
+    /* Module 14: Temporary 1x1 Sun/Moon Gap-Filler Popup Cells (d) */
+    --msd-sunmoon-hm-size: var(--desktop-sunmoon-hm-size, 3.65vw);
+    --msd-sunmoon-ampm-size: var(--desktop-sunmoon-ampm-size, 1.55vw);
+    --msd-sunmoon-hm-kerning: var(--desktop-sunmoon-hm-kerning, -0.07vw);
+    --msd-sunmoon-ampm-sp-left: var(--desktop-sunmoon-ampm-sp-left, 0.16vw);
+    --msd-sunmoon-backdrop-h: var(--desktop-sunmoon-backdrop-h, 76%);
   }
 }
 
@@ -427,14 +459,32 @@
   transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.18s ease;
 }
 
-.msd-module:not(.is-empty-slot):hover,
-.msd-module:not(.is-empty-slot).is-assoc-hover,
+/* 1) Focused / recently clicked set: stays lit in true current Tulsa temp color */
 .msd-module:not(.is-empty-slot).is-current-cell {
   z-index: 2;
   border-color: var(--msd-highlight-color, #0f62fe);
   box-shadow:
     0 0 0 max(0vw, calc(var(--msd-module-stroke-width-active) - var(--msd-module-stroke-width))) var(--msd-highlight-color, #0f62fe),
     var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
+}
+
+/* 2) Pure hover-only set (not in focus): lights up in current Tulsa temp +20° Weather App color */
+.msd-module:not(.is-empty-slot):not(.is-current-cell).is-assoc-hover {
+  z-index: 2;
+  border-color: var(--msd-hover-stroke-color, var(--msd-highlight-color-plus20, #ff832b));
+  box-shadow:
+    0 0 0 max(0vw, calc(var(--msd-module-stroke-width-hover) - var(--msd-module-stroke-width))) var(--msd-hover-stroke-color, var(--msd-highlight-color-plus20, #ff832b)),
+    var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .msd-module:not(.is-empty-slot):not(.is-current-cell):hover {
+    z-index: 2;
+    border-color: var(--msd-hover-stroke-color, var(--msd-highlight-color-plus20, #ff832b));
+    box-shadow:
+      0 0 0 max(0vw, calc(var(--msd-module-stroke-width-hover) - var(--msd-module-stroke-width))) var(--msd-hover-stroke-color, var(--msd-highlight-color-plus20, #ff832b)),
+      var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
+  }
 }
 
 /* Reserved empty slot for the future 4th module (and future modules) */
@@ -1035,6 +1085,8 @@
   /* 4x6 full-width cinema frame is ~1:1 aspect — fit full uncropped cover top-to-bottom over sliver BlowGlow */
   .msd-cell-comic.is-comic-4x6 .msd-comic-fill-glow {
     display: block;
+    --msd-pb-fill-scale-x: 1.48;
+    --msd-pb-fill-scale-y: 1.05;
     --msd-pb-fill-blur: 3.2vw;
   }
 
@@ -2880,9 +2932,13 @@
   display: none;
 }
 
+.msd-cell-paperback {
+  --msd-pb-fill-blur: var(--mobile-pb-fill-blur-1x2, 2.8vw);
+}
+
 /* Mobile (< 1024px, 2-col grid): 2x4 spans full 2-wide with 4-row showcase proportion */
 .msd-cell-paperback.is-expanded-2x4 {
-  --msd-pb-fill-blur: 5.4vw;
+  --msd-pb-fill-blur: var(--mobile-pb-fill-blur-2x4, 4.5vw);
   grid-column: span 2;
   grid-row: auto;
   height: auto;
@@ -2936,13 +2992,14 @@
 
 .msd-pb-fill-glow-img {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 50%;
+  left: 50%;
+  inset: auto;
   height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  transform: scale(1.26);
-  filter: blur(var(--msd-pb-fill-blur, 3.4vw)) saturate(var(--msd-comic-glow-saturation, 1.4)) brightness(var(--msd-comic-glow-brightness, 1.2));
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -50%) scale(var(--msd-pb-fill-scale-x, 1.12), var(--msd-pb-fill-scale-y, 1.05));
+  filter: blur(var(--msd-pb-fill-blur, 2.8vw)) saturate(var(--msd-comic-glow-saturation, 1.4)) brightness(var(--msd-comic-glow-brightness, 1.2));
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -2997,11 +3054,11 @@
 
 @media (min-width: 1024px) {
   .msd-cell-paperback {
-    --msd-pb-fill-blur: 1.45vw;
+    --msd-pb-fill-blur: var(--desktop-pb-fill-blur-1x2, 1.25vw);
   }
 
   .msd-cell-paperback.is-expanded-2x4 {
-    --msd-pb-fill-blur: 2.6vw;
+    --msd-pb-fill-blur: var(--desktop-pb-fill-blur-2x4, 2.2vw);
     grid-column: span 2;
     grid-row: span 4;
     height: 100%;
@@ -3882,5 +3939,208 @@
   .msd-doppler-center-dot {
     width: 0.55vw;
     height: 0.55vw;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 9g: TULSA IMMINENT RAIN POPUP CELL (Weather 4.0 Side-Scroller Rain BGs)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@keyframes msd-scroll-rain-bg {
+  0% {
+    background-position: 0 center;
+  }
+  100% {
+    background-position: 200vw center;
+  }
+}
+
+.msd-module-tulsa-rain {
+  --msd-rain-active-bg: var(--msd-rain-bg-light);
+  background-color: hsl(205, 100%, 27%);
+  background-image: var(--msd-rain-active-bg);
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: 0 center;
+  background-clip: padding-box;
+  border-color: var(--msd-rain-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: msd-scroll-rain-bg var(--msd-rain-bg-scroll-sec, 240s) linear infinite;
+  isolation: isolate;
+}
+
+.msd-module-tulsa-rain.is-rain-light {
+  --msd-rain-active-bg: var(--msd-rain-bg-light);
+}
+
+.msd-module-tulsa-rain.is-rain-moderate {
+  --msd-rain-active-bg: var(--msd-rain-bg-moderate);
+}
+
+.msd-module-tulsa-rain.is-rain-heavy {
+  --msd-rain-active-bg: var(--msd-rain-bg-heavy);
+}
+
+.msd-module-tulsa-rain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--msd-rain-bg-scrim, rgba(0, 22, 52, 0.24));
+  pointer-events: none;
+}
+
+.msd-rain-top-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--msd-rain-top-shadow-h, 2.2vw);
+  z-index: 2;
+  background: var(--msd-rain-top-shadow, linear-gradient(to bottom, rgba(0, 0, 0, 0.62), transparent));
+  pointer-events: none;
+}
+
+.msd-rain-stack {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+}
+
+.msd-rain-when {
+  font-family: var(--msd-rain-when-font-style, "light"), sans-serif;
+  font-weight: normal;
+  font-size: var(--msd-rain-when-size, 2.45vw);
+  letter-spacing: var(--msd-rain-when-kerning, 0.01vw);
+  padding-left: var(--msd-rain-when-kerning, 0.01vw);
+  color: var(--msd-rain-when-color, #ffffff);
+  text-shadow: var(--msd-rain-text-shadow, 0 0.12vw 0.48vw rgba(0, 12, 32, 0.62));
+  line-height: 1;
+  white-space: nowrap;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-rain-amt {
+  margin-top: var(--msd-rain-sp-between, 1.15vw);
+  font-family: var(--msd-rain-amt-font-style, "bold"), sans-serif;
+  font-weight: 900;
+  font-size: var(--msd-rain-amt-size, 4.55vw);
+  letter-spacing: var(--msd-rain-amt-kerning, -0.06vw);
+  padding-left: var(--msd-rain-amt-kerning, -0.06vw);
+  color: var(--msd-rain-amt-color, #ffffff);
+  text-shadow: var(--msd-rain-text-shadow, 0 0.12vw 0.48vw rgba(0, 12, 32, 0.62));
+  line-height: 1;
+  white-space: nowrap;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+@supports not (text-box-trim: trim-both) {
+  .msd-rain-when,
+  .msd-rain-amt {
+    line-height: 0.82;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 14: TEMPORARY 1x1 SUN / MOON GAP-FILLER POPUP CELLS
+   (Order: Next Sunrise -> Next Sunset -> Next Moonrise -> Next Moonset)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1023px) {
+  .msd-cell-gap-filler {
+    order: 10;
+  }
+}
+
+.msd-module-sunmoon {
+  border-color: var(--msd-sunmoon-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  isolation: isolate;
+}
+
+.msd-sunmoon-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: var(--msd-sunmoon-backdrop-opacity, 0.28);
+  pointer-events: none;
+}
+
+.msd-sunmoon-svg {
+  height: var(--msd-sunmoon-backdrop-h, 76%);
+  width: auto;
+  overflow: visible;
+}
+
+.msd-sunmoon-disc.is-sun {
+  fill: var(--msd-sunmoon-sun-color, #ffb703);
+}
+
+.msd-sunmoon-disc.is-sunset {
+  fill: var(--msd-sunmoon-sunset-color, #fb8500);
+}
+
+.msd-sunmoon-disc.is-moon {
+  fill: var(--msd-sunmoon-moon-color, #cbd5e1);
+}
+
+.msd-sunmoon-horizon {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.msd-sunmoon-arrow {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.msd-sunmoon-time-row {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.msd-sunmoon-hm {
+  font-family: var(--msd-sunmoon-hm-font-style, "bold"), sans-serif;
+  font-size: var(--msd-sunmoon-hm-size, 3.65vw);
+  letter-spacing: var(--msd-sunmoon-hm-kerning, -0.07vw);
+  color: var(--msd-sunmoon-color, #ffffff);
+  line-height: 1;
+  text-shadow: 0 0.12vw 0.48vw rgba(0, 0, 0, 0.55);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-sunmoon-ampm {
+  margin-left: var(--msd-sunmoon-ampm-sp-left, 0.16vw);
+  font-family: var(--msd-sunmoon-ampm-font-style, "wide"), sans-serif;
+  font-size: var(--msd-sunmoon-ampm-size, 1.55vw);
+  color: var(--msd-sunmoon-ampm-color, rgba(255, 255, 255, 0.72));
+  line-height: 1;
+  text-transform: lowercase;
+  text-shadow: 0 0.12vw 0.48vw rgba(0, 0, 0, 0.55);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+@supports not (text-box-trim: trim-both) {
+  .msd-sunmoon-hm,
+  .msd-sunmoon-ampm {
+    line-height: 0.82;
   }
 }
