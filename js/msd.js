@@ -2507,7 +2507,7 @@ function initMsdDashboard() {
     });
   }
 
-  // Module 5: Live NOAA GOES-19 SUVI Sun Sizzle movie (ever-updated)
+  // Module 5: Live NOAA GOES-19 SUVI Sun Sizzle movie (Retina Canvas2D `lighten` over synced page gradient)
   const sunSizzleController = initSunSizzleModule({
     enabled: MSD_SUN_SIZZLE_ENABLED,
     band: MSD_SUN_SIZZLE_BAND,
@@ -2516,7 +2516,15 @@ function initMsdDashboard() {
     autoRefreshMs: MSD_SUN_SIZZLE_AUTO_REFRESH_MIN * 60 * 1000,
     zoomStepPercent: MSD_SUN_ZOOM_STEP_PERCENT,
     zoomMaxSteps: MSD_SUN_ZOOM_MAX_STEPS,
+    blendMode: MSD_SUN_BLEND_MODE,
+    sunOpacity: parseFloat(MSD_SUN_OPACITY) || 1,
+    bgColorTop: MSD_BG_COLOR_TOP,
+    bgColorBottom: MSD_BG_COLOR_BOTTOM,
+    moduleBgTint: MSD_MODULE_BG,
+    hoverBgColor: MSD_SUN_HOVER_BG,
     desktop: {
+      sunHeight: DESKTOP_SUN_HEIGHT,
+      innerScale: DESKTOP_SUN_INNER_SCALE,
       resolution: DESKTOP_SUN_RESOLUTION,
       fetchLength: DESKTOP_SUN_FETCH_LENGTH,
       frameStep: DESKTOP_SUN_FRAME_STEP,
@@ -2525,6 +2533,8 @@ function initMsdDashboard() {
       crossfadeMs: DESKTOP_SUN_CROSSFADE_MS
     },
     mobile: {
+      sunHeight: MOBILE_SUN_HEIGHT,
+      innerScale: MOBILE_SUN_INNER_SCALE,
       resolution: MOBILE_SUN_RESOLUTION,
       fetchLength: MOBILE_SUN_FETCH_LENGTH,
       frameStep: MOBILE_SUN_FRAME_STEP,

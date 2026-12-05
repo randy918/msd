@@ -855,29 +855,14 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 5: LIVE SUN SIZZLE MOVIE (NOAA GOES-19 SUVI Fe195)
+   MODULE 5: LIVE SUN SIZZLE MOVIE (NOAA GOES-19 SUVI Fe195 — Canvas2D Lighten)
    ═══════════════════════════════════════════════════════════════════════════════ */
-/* Remove stacking-context isolation (z-index & backdrop-filter) at higher
-   specificity than .msd-module:not(.is-empty-slot).is-current-cell so
-   lighten-only blending ALWAYS melts the black solar trim into the page gradient. */
-.msd-module.msd-module-sun,
-.msd-module.msd-module-sun:not(.is-empty-slot):hover,
-.msd-module.msd-module-sun:not(.is-empty-slot).is-current-cell {
-  z-index: auto;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  isolation: auto;
-}
-
 .msd-module-sun {
+  padding: 0;
   border-color: var(--msd-sun-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
   user-select: none;
   -webkit-user-select: none;
-  transition: background-color 0.28s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.18s ease;
-}
-
-.msd-module.msd-module-sun:hover {
-  background-color: var(--msd-sun-hover-bg, #000000);
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.18s ease;
 }
 
 .msd-module-sun.is-zoomed {
@@ -891,39 +876,25 @@
 
 .msd-sun-frame {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) translate(var(--msd-sun-pan-x, 0%), var(--msd-sun-pan-y, 0%)) scale(var(--msd-sun-zoom, 1));
-  transform-origin: center center;
-  height: var(--msd-sun-height, 112%);
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  overflow: hidden;
-  mix-blend-mode: var(--msd-sun-blend-mode, lighten);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
   opacity: 0;
-  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out, transform 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
   pointer-events: none;
 }
 
-.msd-module-sun.is-dragging .msd-sun-frame {
-  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
-}
-
 .msd-sun-frame.is-loaded {
-  opacity: var(--msd-sun-opacity, 1);
+  opacity: 1;
 }
 
-.msd-sun-img {
+.msd-sun-canvas {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--msd-sun-inner-scale, 108%);
-  height: var(--msd-sun-inner-scale, 108%);
-  transform: translate(-50%, -50%);
-  object-fit: cover;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
-  border-radius: 50%;
-  transition: opacity 50ms ease-in-out;
   pointer-events: none;
 }
 

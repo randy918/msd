@@ -177,12 +177,11 @@
         <div id="msdTempTitle" class="msd-cell-title">Tulsa</div>
       </div>
 
-      <!-- MODULE 5: LIVE SUN SIZZLE MOVIE (NOAA GOES-19 SUVI Fe195) -->
+      <!-- MODULE 5: LIVE SUN SIZZLE MOVIE (NOAA GOES-19 SUVI Fe195 — Canvas2D Lighten for iOS/iPadOS + Desktop) -->
       <div class="msd-cell">
         <section id="msdModuleSun" class="msd-module msd-module-sun" aria-label="Live Sun Sizzle Movie">
           <div id="msdSunFrame" class="msd-sun-frame">
-            <img id="msdSunLayerA" class="msd-sun-img msd-sun-layer-a" alt="Live NOAA GOES-19 Sun" draggable="false">
-            <img id="msdSunLayerB" class="msd-sun-img msd-sun-layer-b" alt="" aria-hidden="true" draggable="false">
+            <canvas id="msdSunCanvas" class="msd-sun-canvas" aria-label="Live NOAA GOES-19 Sun"></canvas>
           </div>
           <div class="msd-sun-controls" aria-label="Sun zoom controls">
             <button id="msdSunZoomOut" class="msd-sun-btn msd-sun-btn-minus" type="button" aria-label="Shrink sun" disabled>−</button>

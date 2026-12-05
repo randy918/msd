@@ -1,7 +1,10 @@
 // =============================================================================
 // ☀️ SUN-SIZZLE.JS - Live NOAA GOES-19 SUVI "Sun Sizzle" Movie Player for MSD
-// Fetches ever-updated NOAA GOES-19 SUVI frames, cross-fades smoothly via dual
-// buffers, and computes the exact hour span from frame UTC timestamps.
+// Renders NOAA GOES-19 SUVI frames via Retina HTML5 Canvas 2D with native
+// CoreGraphics/Metal `globalCompositeOperation = 'lighten'` over the exact
+// viewport-aligned MSD page gradient — eliminating iOS / iPadOS WebKit's
+// CSS `mix-blend-mode` + `overflow: hidden` + `border-radius` black-circle bug
+// while preserving 100% identical desktop & mobile visual quality.
 // =============================================================================
 
 import { getSunViewPref, saveSunViewPref, onViewPrefsSync } from './view-prefs.js';
@@ -59,6 +62,11 @@ export function formatSunSpanTitle(urls, fallbackHours = 12) {
   return `LAST ${roundedHours} ${unit}`;
 }
 
+function parsePctVar(val, fallback = 100) {
+  const n = parseFloat(String(val || '').trim());
+  return Number.isFinite(n) && n > 0 ? n / 100 : fallback / 100;
+}
+
 export function initSunSizzleModule(config = {}) {
   const {
     enabled = true,
@@ -68,20 +76,34 @@ export function initSunSizzleModule(config = {}) {
     autoRefreshMs = 3 * 60 * 1000,
     zoomStepPercent = 25,
     zoomMaxSteps = 8,
+    blendMode = 'lighten',
+    sunOpacity = 1,
+    bgColorTop = 'hsl(270, 40%, 16%)',
+    bgColorBottom = 'hsl(270, 40%, 6%)',
+    moduleBgTint = 'rgba(255, 255, 255, 0.04)',
+    hoverBgColor = '#000000',
     desktop = {},
     mobile = {},
     moduleEl = document.getElementById('msdModuleSun'),
     frameEl = document.getElementById('msdSunFrame'),
-    layerA = document.getElementById('msdSunLayerA'),
-    layerB = document.getElementById('msdSunLayerB'),
+    canvasEl = document.getElementById('msdSunCanvas'),
     zoomInBtn = document.getElementById('msdSunZoomIn'),
     zoomOutBtn = document.getElementById('msdSunZoomOut'),
     titleEl = document.getElementById('msdSunTitle')
   } = config;
 
-  if (!enabled || !frameEl || !layerA || !layerB) {
+  if (!enabled || !moduleEl || !frameEl || !canvasEl) {
     return { refreshNow: () => {} };
   }
+
+  const ctx = canvasEl.getContext('2d', { alpha: false });
+  if (!ctx) {
+    return { refreshNow: () => {} };
+  }
+
+  // Reusable offscreen buffer for zero-dip frame crossfades prior to `lighten` composite
+  const blendCanvas = document.createElement('canvas');
+  const blendCtx    = blendCanvas.getContext('2d', { alpha: false });
 
   const getModeConfig = () => {
     const isDesktop = window.innerWidth >= 1024;
@@ -93,19 +115,65 @@ export function initSunSizzleModule(config = {}) {
       frameStep: Math.max(1, Math.round(src.frameStep ?? 5)),
       frameCount: Math.max(2, Math.round(src.frameCount ?? 144)),
       fps: Math.max(1, src.fps ?? 16),
-      crossfadeMs: Math.max(0, src.crossfadeMs ?? 50)
+      crossfadeMs: Math.max(0, src.crossfadeMs ?? 50),
+      sunHeightFrac: parsePctVar(src.sunHeight, 112),
+      innerScaleFrac: parsePctVar(src.innerScale, 108)
     };
   };
 
   let preloadedImages = [];
   let sizzleIndex = 0;
   let sizzleDirection = 1;
-  let activeLayer = 'a';
   let stepTimerId = null;
-  let cueTimerId = null;
   let hasRevealed = false;
   let isFetching = false;
   let lastSpanTitle = titleEl?.textContent?.trim() || 'LAST 12 HRS';
+
+  // Active solar frame state & crossfade state
+  let currentDrawImg = null;
+  let prevDrawImg = null;
+  let crossfadeStartMs = 0;
+  let crossfadeDurMs = 0;
+  let animRafId = null;
+
+  // Desktop mouse-only hover darken state (0 -> 1)
+  let hoverTarget = 0;
+  let hoverCurrent = 0;
+  let hoverLastMs = 0;
+
+  // Zoom & pan state + smooth 220ms zoom interpolation
+  const initialSunPref = getSunViewPref();
+  let zoomStep = Math.min(zoomMaxSteps, Math.max(0, initialSunPref.step || 0));
+  let panXPct = zoomStep > 0 ? (initialSunPref.panX || 0) : 0;
+  let panYPct = zoomStep > 0 ? (initialSunPref.panY || 0) : 0;
+
+  function getScaleForStep(step) {
+    return 1 + step * (zoomStepPercent / 100);
+  }
+
+  let renderScale = getScaleForStep(zoomStep);
+  let renderPanX  = panXPct;
+  let renderPanY  = panYPct;
+  let viewAnimFrom = null;
+  let viewAnimStartMs = 0;
+  const VIEW_ANIM_MS = 220;
+
+  let hasUserAdjustedSun = false;
+  let isPointerDown = false;
+  let didDrag = false;
+  let suppressNextClick = false;
+  let activePointerId = null;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartPanXPct = 0;
+  let dragStartPanYPct = 0;
+
+  const isImgReady = (img) => Boolean(img && img.complete && img.naturalWidth > 0);
+
+  const getBaseCircleDiameter = () => {
+    const cellH = moduleEl.clientHeight || 1;
+    return cellH * getModeConfig().sunHeightFrac;
+  };
 
   const revealFrame = () => {
     if (!hasRevealed) {
@@ -114,15 +182,167 @@ export function initSunSizzleModule(config = {}) {
     }
   };
 
-  // Show live full-res frame immediately while the full frame list fetches
+  const paintCanvas = (nowMs = performance.now()) => {
+    if (document.hidden) return;
+    const cRect = canvasEl.getBoundingClientRect();
+    const cssW  = cRect.width;
+    const cssH  = cRect.height;
+    if (cssW < 2 || cssH < 2) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const pxW = Math.max(2, Math.round(cssW * dpr));
+    const pxH = Math.max(2, Math.round(cssH * dpr));
+    if (canvasEl.width !== pxW || canvasEl.height !== pxH) {
+      canvasEl.width  = pxW;
+      canvasEl.height = pxH;
+    }
+
+    let needMoreFrames = false;
+
+    // 1. Update smooth zoom/reset interpolation if active
+    if (viewAnimFrom) {
+      const elapsed = nowMs - viewAnimStartMs;
+      if (elapsed >= VIEW_ANIM_MS) {
+        renderScale = getScaleForStep(zoomStep);
+        renderPanX  = panXPct;
+        renderPanY  = panYPct;
+        viewAnimFrom = null;
+      } else {
+        const t = Math.max(0, Math.min(1, elapsed / VIEW_ANIM_MS));
+        const ease = 1 - Math.pow(1 - t, 3); // cubic ease-out
+        const tgtScale = getScaleForStep(zoomStep);
+        renderScale = viewAnimFrom.scale + (tgtScale - viewAnimFrom.scale) * ease;
+        renderPanX  = viewAnimFrom.panX + (panXPct - viewAnimFrom.panX) * ease;
+        renderPanY  = viewAnimFrom.panY + (panYPct - viewAnimFrom.panY) * ease;
+        needMoreFrames = true;
+      }
+    }
+
+    // 2. Update smooth desktop mouse hover darken (0 <-> 1 over ~260ms)
+    if (Math.abs(hoverCurrent - hoverTarget) > 0.004) {
+      const dt = hoverLastMs > 0 ? Math.min(64, nowMs - hoverLastMs) : 16;
+      const step = dt / 260;
+      if (hoverCurrent < hoverTarget) {
+        hoverCurrent = Math.min(hoverTarget, hoverCurrent + step);
+      } else {
+        hoverCurrent = Math.max(hoverTarget, hoverCurrent - step);
+      }
+      hoverLastMs = nowMs;
+      needMoreFrames = true;
+    } else {
+      hoverCurrent = hoverTarget;
+      hoverLastMs = 0;
+    }
+
+    // 3. Evaluate frame crossfade progress
+    let fadeT = 1;
+    if (prevDrawImg && crossfadeDurMs > 0) {
+      const elapsed = nowMs - crossfadeStartMs;
+      if (elapsed < crossfadeDurMs) {
+        fadeT = Math.max(0, Math.min(1, elapsed / crossfadeDurMs));
+        needMoreFrames = true;
+      } else {
+        prevDrawImg = null;
+        fadeT = 1;
+      }
+    }
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // STEP A: Paint exact viewport-aligned slice of MSD's fixed page gradient + card frost tint
+    const fixedBgEl = document.getElementById('fixed-bg');
+    const bgRect    = fixedBgEl ? fixedBgEl.getBoundingClientRect() : { top: 0, height: window.innerHeight || 800 };
+    const gradY0    = bgRect.top - cRect.top;
+    const gradY1    = gradY0 + Math.max(100, bgRect.height);
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    const grad = ctx.createLinearGradient(0, gradY0, 0, gradY1);
+    grad.addColorStop(0, bgColorTop);
+    grad.addColorStop(1, bgColorBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    if (moduleBgTint) {
+      ctx.fillStyle = moduleBgTint;
+      ctx.fillRect(0, 0, cssW, cssH);
+    }
+
+    if (hoverCurrent > 0.002 && hoverBgColor) {
+      ctx.save();
+      ctx.globalAlpha = hoverCurrent;
+      ctx.fillStyle = hoverBgColor;
+      ctx.fillRect(0, 0, cssW, cssH);
+      ctx.restore();
+    }
+
+    // STEP B: Composite circular-cropped NOAA Sun frame via native Canvas2D `lighten`
+    if (isImgReady(currentDrawImg)) {
+      const { sunHeightFrac, innerScaleFrac } = getModeConfig();
+      const baseDia = cssH * sunHeightFrac;
+      const panXPx  = (renderPanX / 100) * baseDia;
+      const panYPx  = (renderPanY / 100) * baseDia;
+      const drawDia = baseDia * renderScale;
+      const imgSize = drawDia * innerScaleFrac;
+      const cx      = cssW * 0.5 + panXPx;
+      const cy      = cssH * 0.5 + panYPx;
+
+      let srcToComposite = currentDrawImg;
+      if (fadeT < 1 && isImgReady(prevDrawImg) && blendCtx) {
+        const bw = currentDrawImg.naturalWidth || 600;
+        const bh = currentDrawImg.naturalHeight || 600;
+        if (blendCanvas.width !== bw || blendCanvas.height !== bh) {
+          blendCanvas.width  = bw;
+          blendCanvas.height = bh;
+        }
+        blendCtx.globalCompositeOperation = 'source-over';
+        blendCtx.globalAlpha = 1;
+        blendCtx.drawImage(prevDrawImg, 0, 0, bw, bh);
+        blendCtx.globalAlpha = fadeT;
+        blendCtx.drawImage(currentDrawImg, 0, 0, bw, bh);
+        srcToComposite = blendCanvas;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, drawDia * 0.5, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.globalCompositeOperation = blendMode || 'lighten';
+      ctx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 1));
+      ctx.drawImage(srcToComposite, cx - imgSize * 0.5, cy - imgSize * 0.5, imgSize, imgSize);
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    if (needMoreFrames && !animRafId) {
+      animRafId = requestAnimationFrame((ts) => {
+        animRafId = null;
+        paintCanvas(ts);
+      });
+    }
+  };
+
+  const requestPaint = () => {
+    if (animRafId || document.hidden) return;
+    animRafId = requestAnimationFrame((ts) => {
+      animRafId = null;
+      paintCanvas(ts);
+    });
+  };
+
+  // Show live full-res frame immediately while the historical loop fetches
   const initialRes = getModeConfig().resolution;
-  const latestUrl = `${NOAA_SUVI_BASE_URL}/${band}/${initialRes}.jpg`;
-  layerA.onload = revealFrame;
-  layerA.src = latestUrl;
-  layerA.style.zIndex = '2';
-  layerA.style.opacity = '1';
-  layerB.style.zIndex = '1';
-  layerB.style.opacity = '0';
+  const starterImg = new Image();
+  starterImg.onload = () => {
+    if (!currentDrawImg) {
+      currentDrawImg = starterImg;
+      revealFrame();
+      requestPaint();
+    }
+  };
+  starterImg.src = `${NOAA_SUVI_BASE_URL}/${band}/${initialRes}.jpg`;
 
   function getNextStep(curIdx, curDir, total) {
     if (total <= 1) return { idx: 0, dir: 1, isEnd: true };
@@ -164,7 +384,7 @@ export function initSunSizzleModule(config = {}) {
     const step = getNextStep(sizzleIndex, sizzleDirection, total);
     const nextImg = preloadedImages[step.idx];
 
-    if (!nextImg || (!nextImg.complete && nextImg.naturalWidth === 0)) {
+    if (!isImgReady(nextImg)) {
       stepTimerId = setTimeout(runSizzleStep, 50);
       return;
     }
@@ -174,40 +394,22 @@ export function initSunSizzleModule(config = {}) {
     if (step.isEnd && pauseEndMs > 0) delay += pauseEndMs;
     const fadeDuration = Math.min(crossfadeMs, Math.round(delay * 0.7));
 
-    layerA.style.transitionDuration = `${fadeDuration}ms`;
-    layerB.style.transitionDuration = `${fadeDuration}ms`;
+    prevDrawImg = currentDrawImg;
+    currentDrawImg = nextImg;
+    crossfadeStartMs = performance.now();
+    crossfadeDurMs = fadeDuration;
 
-    const showLayer = activeLayer === 'a' ? layerB : layerA;
-    const hideLayer = activeLayer === 'a' ? layerA : layerB;
-    const nextActive = activeLayer === 'a' ? 'b' : 'a';
-
-    if (showLayer.src !== nextImg.src) {
-      showLayer.src = nextImg.src;
-    }
-
-    showLayer.style.zIndex = '2';
-    hideLayer.style.zIndex = '1';
-    showLayer.style.opacity = '1';
-    hideLayer.style.opacity = '0';
-
-    activeLayer = nextActive;
     sizzleIndex = step.idx;
     sizzleDirection = step.dir;
     revealFrame();
+    requestPaint();
 
-    // Cue the following frame on the newly hidden buffer after the crossfade completes
+    // Decode upcoming frame ahead of time for silky playback
     const cueStep = getNextStep(sizzleIndex, sizzleDirection, total);
     const cueImg = preloadedImages[cueStep.idx];
-    if (cueTimerId) clearTimeout(cueTimerId);
-    if (cueImg && cueImg.src) {
-      cueTimerId = setTimeout(() => {
-        if (activeLayer === nextActive && hideLayer.src !== cueImg.src) {
-          hideLayer.src = cueImg.src;
-          if (typeof hideLayer.decode === 'function') {
-            hideLayer.decode().catch(() => {});
-          }
-        }
-      }, fadeDuration + 10);
+    if (cueImg && typeof cueImg.decode === 'function' && cueImg.src && !cueImg._decoded) {
+      cueImg._decoded = true;
+      cueImg.decode().catch(() => {});
     }
 
     stepTimerId = setTimeout(runSizzleStep, delay);
@@ -232,13 +434,11 @@ export function initSunSizzleModule(config = {}) {
     const frameLimit = Math.max(2, Math.min(steppedUrls.length, frameCount));
     const selectedUrls = steppedUrls.slice(-frameLimit);
 
-    // Store true UTC span of the loaded loop; show it when at default 100% view
     lastSpanTitle = formatSunSpanTitle(selectedUrls, 12);
     if (titleEl && zoomStep === 0) {
       titleEl.textContent = lastSpanTitle;
     }
 
-    // Throttled background preload so Safari / mobile never aborts concurrent image fetches
     let loaded = 0;
     const newImages = selectedUrls.map(() => {
       const imgObj = new Image();
@@ -269,16 +469,11 @@ export function initSunSizzleModule(config = {}) {
         if (wasEmpty) {
           sizzleIndex = 0;
           sizzleDirection = 1;
-          activeLayer = 'a';
-          layerA.src = selectedUrls[0];
-          layerA.style.zIndex = '2';
-          layerA.style.opacity = '1';
-          if (selectedUrls[1]) {
-            layerB.src = selectedUrls[1];
-            layerB.style.zIndex = '1';
-            layerB.style.opacity = '0';
+          if (isImgReady(newImages[0])) {
+            currentDrawImg = newImages[0];
           }
           revealFrame();
+          requestPaint();
           startLoopIfNeeded();
         } else {
           sizzleIndex = Math.max(0, Math.min(preloadedImages.length - 1, sizzleIndex));
@@ -322,38 +517,16 @@ export function initSunSizzleModule(config = {}) {
     }
   }
 
-  // ── Zoom (+ / −) & Drag-to-Pan Controls (Persistent via localStorage + GoDaddy PHP) ──
-  // Default (step 0, scale 1.0, centered 0%, 0%) is also the permitted minimum.
-  // Each + / − click steps through the exact same percentages (e.g. 100% -> 125% -> 150%...).
-  const initialSunPref = getSunViewPref();
-  let zoomStep = Math.min(zoomMaxSteps, Math.max(0, initialSunPref.step || 0));
-  let panXPct = zoomStep > 0 ? (initialSunPref.panX || 0) : 0;
-  let panYPct = zoomStep > 0 ? (initialSunPref.panY || 0) : 0;
-  let hasUserAdjustedSun = false;
-  let isPointerDown = false;
-  let didDrag = false;
-  let suppressNextClick = false;
-  let activePointerId = null;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let dragStartPanXPct = 0;
-  let dragStartPanYPct = 0;
-
-  function getScaleForStep(step) {
-    return 1 + step * (zoomStepPercent / 100);
-  }
-
   function clampPan(nextXPct, nextYPct, step = zoomStep) {
-    if (step <= 0 || !moduleEl || !frameEl) {
+    if (step <= 0 || !moduleEl) {
       return { x: 0, y: 0 };
     }
     const scale = getScaleForStep(step);
-    const baseDia = frameEl.offsetWidth || 1;
+    const baseDia = getBaseCircleDiameter();
     const cellW = moduleEl.clientWidth || baseDia;
     const cellH = moduleEl.clientHeight || baseDia;
     const scaledDia = baseDia * scale;
 
-    // Allow panning all the way to every limb without losing the sun off-screen
     const maxPanXPx = Math.max((scale - 1) * baseDia * 0.35, (scaledDia - cellW) / 2);
     const maxPanYPx = Math.max((scale - 1) * baseDia * 0.35, (scaledDia - cellH) / 2);
     const maxXPct = (maxPanXPx / baseDia) * 100;
@@ -379,36 +552,36 @@ export function initSunSizzleModule(config = {}) {
     }
   }
 
+  function applyZoomAndPan({ animate = false } = {}) {
+    const clamped = clampPan(panXPct, panYPct, zoomStep);
+    panXPct = clamped.x;
+    panYPct = clamped.y;
+
+    if (animate) {
+      viewAnimFrom = { scale: renderScale, panX: renderPanX, panY: renderPanY };
+      viewAnimStartMs = performance.now();
+    } else {
+      viewAnimFrom = null;
+      renderScale = getScaleForStep(zoomStep);
+      renderPanX  = panXPct;
+      renderPanY  = panYPct;
+    }
+
+    moduleEl.classList.toggle('is-zoomed', zoomStep > 0);
+    if (zoomOutBtn) zoomOutBtn.disabled = zoomStep <= 0;
+    if (zoomInBtn) zoomInBtn.disabled = zoomStep >= zoomMaxSteps;
+    updateSunTitle();
+    requestPaint();
+  }
+
   function resetToDefaultView() {
     if (zoomStep === 0 && panXPct === 0 && panYPct === 0) return;
     hasUserAdjustedSun = true;
     zoomStep = 0;
     panXPct = 0;
     panYPct = 0;
-    applyZoomAndPan();
+    applyZoomAndPan({ animate: true });
     saveSunViewPref({ step: 0, panX: 0, panY: 0 });
-  }
-
-  function applyZoomAndPan() {
-    const scale = getScaleForStep(zoomStep);
-    const clamped = clampPan(panXPct, panYPct, zoomStep);
-    panXPct = clamped.x;
-    panYPct = clamped.y;
-
-    frameEl.style.setProperty('--msd-sun-zoom', String(scale));
-    frameEl.style.setProperty('--msd-sun-pan-x', `${panXPct.toFixed(3)}%`);
-    frameEl.style.setProperty('--msd-sun-pan-y', `${panYPct.toFixed(3)}%`);
-
-    if (moduleEl) {
-      moduleEl.classList.toggle('is-zoomed', zoomStep > 0);
-    }
-    if (zoomOutBtn) {
-      zoomOutBtn.disabled = zoomStep <= 0;
-    }
-    if (zoomInBtn) {
-      zoomInBtn.disabled = zoomStep >= zoomMaxSteps;
-    }
-    updateSunTitle();
   }
 
   if (titleEl) {
@@ -423,7 +596,7 @@ export function initSunSizzleModule(config = {}) {
       if (zoomStep < zoomMaxSteps) {
         hasUserAdjustedSun = true;
         zoomStep += 1;
-        applyZoomAndPan();
+        applyZoomAndPan({ animate: true });
         saveSunViewPref({ step: zoomStep, panX: panXPct, panY: panYPct });
       }
     });
@@ -439,90 +612,107 @@ export function initSunSizzleModule(config = {}) {
           panXPct = 0;
           panYPct = 0;
         }
-        applyZoomAndPan();
+        applyZoomAndPan({ animate: true });
         saveSunViewPref({ step: zoomStep, panX: panXPct, panY: panYPct });
       }
     });
   }
 
-  if (moduleEl) {
-    // Capture-phase click guard so dragging never toggles active cell selection
-    moduleEl.addEventListener(
-      'click',
-      (e) => {
-        if (suppressNextClick) {
-          e.stopPropagation();
-          e.preventDefault();
-          suppressNextClick = false;
-        }
-      },
-      true
-    );
+  // Mouse-only hover black background (never sticks on iPhone / iPad touch taps!)
+  moduleEl.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') {
+      hoverTarget = 1;
+      hoverLastMs = performance.now();
+      requestPaint();
+    }
+  });
+  moduleEl.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse' || hoverTarget > 0) {
+      hoverTarget = 0;
+      hoverLastMs = performance.now();
+      requestPaint();
+    }
+  });
 
-    moduleEl.addEventListener('pointerdown', (e) => {
-      if (zoomStep <= 0) return;
-      if (e.target && e.target.closest && e.target.closest('.msd-sun-controls')) return;
-      if (e.button !== undefined && e.button !== 0) return;
-
-      isPointerDown = true;
-      didDrag = false;
-      activePointerId = e.pointerId;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      dragStartPanXPct = panXPct;
-      dragStartPanYPct = panYPct;
-
-      moduleEl.classList.add('is-dragging');
-      if (typeof moduleEl.setPointerCapture === 'function') {
-        try {
-          moduleEl.setPointerCapture(e.pointerId);
-        } catch (_) {}
+  // Capture-phase click guard so dragging never triggers refresh click
+  moduleEl.addEventListener(
+    'click',
+    (e) => {
+      if (suppressNextClick) {
+        e.stopPropagation();
+        e.preventDefault();
+        suppressNextClick = false;
       }
-    });
+    },
+    true
+  );
 
-    moduleEl.addEventListener('pointermove', (e) => {
-      if (!isPointerDown || e.pointerId !== activePointerId || zoomStep <= 0) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-      if (!didDrag && Math.hypot(dx, dy) > 3) {
-        didDrag = true;
-      }
-      const baseDia = frameEl.offsetWidth || 1;
-      const nextXPct = dragStartPanXPct + (dx / baseDia) * 100;
-      const nextYPct = dragStartPanYPct + (dy / baseDia) * 100;
-      const clamped = clampPan(nextXPct, nextYPct, zoomStep);
-      panXPct = clamped.x;
-      panYPct = clamped.y;
+  moduleEl.addEventListener('pointerdown', (e) => {
+    if (zoomStep <= 0) return;
+    if (e.target && e.target.closest && e.target.closest('.msd-sun-controls')) return;
+    if (e.button !== undefined && e.button !== 0) return;
 
-      frameEl.style.setProperty('--msd-sun-pan-x', `${panXPct.toFixed(3)}%`);
-      frameEl.style.setProperty('--msd-sun-pan-y', `${panYPct.toFixed(3)}%`);
-    });
+    isPointerDown = true;
+    didDrag = false;
+    activePointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragStartPanXPct = panXPct;
+    dragStartPanYPct = panYPct;
 
-    const endDrag = (e) => {
-      if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-      isPointerDown = false;
-      if (didDrag) {
-        hasUserAdjustedSun = true;
-        saveSunViewPref({ step: zoomStep, panX: panXPct, panY: panYPct });
-        suppressNextClick = true;
-        setTimeout(() => {
-          suppressNextClick = false;
-        }, 0);
-      }
-      moduleEl.classList.remove('is-dragging');
-      if (activePointerId !== null && typeof moduleEl.releasePointerCapture === 'function') {
-        try {
-          moduleEl.releasePointerCapture(activePointerId);
-        } catch (_) {}
-      }
-      activePointerId = null;
-    };
+    moduleEl.classList.add('is-dragging');
+    if (typeof moduleEl.setPointerCapture === 'function') {
+      try { moduleEl.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
 
-    moduleEl.addEventListener('pointerup', endDrag);
-    moduleEl.addEventListener('pointercancel', endDrag);
+  moduleEl.addEventListener('pointermove', (e) => {
+    if (!isPointerDown || e.pointerId !== activePointerId || zoomStep <= 0) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (!didDrag && Math.hypot(dx, dy) > 3) {
+      didDrag = true;
+    }
+    const baseDia = getBaseCircleDiameter();
+    const nextXPct = dragStartPanXPct + (dx / baseDia) * 100;
+    const nextYPct = dragStartPanYPct + (dy / baseDia) * 100;
+    const clamped = clampPan(nextXPct, nextYPct, zoomStep);
+    panXPct = clamped.x;
+    panYPct = clamped.y;
+    viewAnimFrom = null;
+    renderPanX = panXPct;
+    renderPanY = panYPct;
+    requestPaint();
+  });
+
+  const endDrag = (e) => {
+    if (!isPointerDown || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+    isPointerDown = false;
+    if (didDrag) {
+      hasUserAdjustedSun = true;
+      saveSunViewPref({ step: zoomStep, panX: panXPct, panY: panYPct });
+      suppressNextClick = true;
+      setTimeout(() => { suppressNextClick = false; }, 0);
+    }
+    moduleEl.classList.remove('is-dragging');
+    if (activePointerId !== null && typeof moduleEl.releasePointerCapture === 'function') {
+      try { moduleEl.releasePointerCapture(activePointerId); } catch (_) {}
+    }
+    activePointerId = null;
+  };
+
+  moduleEl.addEventListener('pointerup', endDrag);
+  moduleEl.addEventListener('pointercancel', endDrag);
+
+  // Keep viewport-aligned gradient slice locked to #fixed-bg on scroll, resize & layout shifts
+  window.addEventListener('scroll', requestPaint, { passive: true });
+  window.addEventListener('resize', requestPaint, { passive: true });
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(requestPaint);
+    ro.observe(moduleEl);
   }
 
-  applyZoomAndPan();
+  applyZoomAndPan({ animate: false });
 
   onViewPrefsSync(() => {
     if (hasUserAdjustedSun || isPointerDown) return;
@@ -530,14 +720,14 @@ export function initSunSizzleModule(config = {}) {
     zoomStep = Math.min(zoomMaxSteps, Math.max(0, cloudPref.step || 0));
     panXPct = zoomStep > 0 ? (cloudPref.panX || 0) : 0;
     panYPct = zoomStep > 0 ? (cloudPref.panY || 0) : 0;
-    applyZoomAndPan();
+    applyZoomAndPan({ animate: false });
   });
 
-  // Initial live fetch + periodic refresh + tab-wakeup refresh
   refreshLiveSizzleFrames();
   setInterval(refreshLiveSizzleFrames, autoRefreshMs);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
+      requestPaint();
       refreshLiveSizzleFrames();
     }
   });
