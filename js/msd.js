@@ -25,8 +25,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '17d';
-const VERSION_DATE   = '2026-12-03';
+const VERSION_NUMBER = '18a';
+const VERSION_DATE   = '2026-12-04';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -345,7 +345,7 @@ const MSD_COMIC_PROXY_URL            = 'https://randymillerportfolio.com/api/com
 const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDITABLE: Curated alphabetical Silver Age ranges JSON
 const MSD_COMIC_SF_MAG_ENABLED       = true;                             // EDITABLE: Include 1955-1980 Science Fiction magazines (Analog, Astounding, Amazing, Galaxy, If, F&SF, Fantastic, Omni, etc.)
 const MSD_COMIC_SF_MAG_JSON_URL      = './data/sf-magazines.json';       // EDITABLE: Verified 1955-1980 SF magazine cover manifest (Omni: full 1978-1995 run)
-const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = 2;                                // EDITABLE: Per-issue weight multiplier for SF magazine covers (2 = matches DC 2x tier)
+const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = 1;                                // EDITABLE: Per-issue weight multiplier for SF magazine covers (1 = exact 1x parity with Marvel & Warren; only DC = 2x & ! = 4x)
 const MSD_COMIC_OMNI_MAX_YEAR        = 1995;                             // EDITABLE: End-year cutoff for Omni magazine covers (1995 = full print duration; lower e.g. 1985 to trim later years)
 const MSD_COMIC_AUTO_ADVANCE_SEC     = 60;                               // EDITABLE: Seconds between automatic random cover advances (60 = '1 MINUTE' toggle label)
 const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers

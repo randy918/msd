@@ -30,10 +30,25 @@ function isComicVinePlaceholderUrl(url) {
 }
 
 /**
- * Maintain alphabetical order by title in memory even if JSON is hand-edited.
+ * Deduplicate identical series entries & maintain alphabetical order by title in memory.
  */
 export function sortSeriesAlphabetically(series = []) {
-  return [...series].sort((a, b) =>
+  const seen = new Set();
+  const unique = [];
+  for (const s of series) {
+    if (!s || !s.title) continue;
+    const sig = [
+      String(s.title).trim().toLowerCase(),
+      Number(s.startYear) || 0,
+      Number(s.startIssue) || 1,
+      Number(s.endIssue) || 1,
+      String(s.issuePrefix || '').trim().toLowerCase()
+    ].join('|');
+    if (seen.has(sig)) continue;
+    seen.add(sig);
+    unique.push(s);
+  }
+  return unique.sort((a, b) =>
     String(a?.title || '').trim().localeCompare(String(b?.title || '').trim(), undefined, { sensitivity: 'base' })
   );
 }
@@ -65,12 +80,12 @@ function getTodayKey() {
  *   - 1955-1980 SF Magazine = sfMagIssueWeight (2x)
  *   - Any whitelisted cover = superseding whitelistIssueWeight (4x, replacing 1x/2x)
  */
-function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 2) {
+function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 1) {
   if (!Array.isArray(seriesList) || seriesList.length === 0) {
     return { buckets: [], bonusEntries: [], totalWeight: 0 };
   }
   const dcWeight = Math.max(0.1, Number(dcIssueWeight) || 1);
-  const sfWeight = Math.max(0.1, Number(sfMagIssueWeight) || 2);
+  const sfWeight = Math.max(0.1, Number(sfMagIssueWeight) || 1);
   const wlWeight = Math.max(1, Number(whitelistIssueWeight) || 4);
   let totalWeight = 0;
 
@@ -166,7 +181,7 @@ function drawFromWeightedPool(pool, ticketFloat) {
 /**
  * Pick a deterministic (series, issueNumber) from the weighted per-issue pool for a given seed.
  */
-function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 2) {
+function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 1) {
   const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight, sfMagIssueWeight);
   if (pool.totalWeight <= 0) return null;
   const hash = hashString(`${getTodayKey()}::${seedOffset}`);
@@ -347,7 +362,7 @@ export function initComicCoverModule(config = {}) {
     jsonUrl = DEFAULT_JSON_URL,
     sfMagEnabled = true,
     sfMagJsonUrl = DEFAULT_SF_MAG_JSON_URL,
-    sfMagIssueWeight = 2,
+    sfMagIssueWeight = 1,
     omniMaxYear = 1995,
     autoAdvanceMs = 45000,
     noDupHistorySize = 30,

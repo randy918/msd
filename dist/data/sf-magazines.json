@@ -1,0 +1,4172 @@
+{
+  "meta": {
+    "version": "1.0",
+    "lastUpdated": "2026-12-04 05:42 PM",
+    "era": "1955-1980 (Omni: 1978-1995)",
+    "totalSeries": 16,
+    "totalCovers": 800,
+    "description": "Curated 1955-1980 Science Fiction magazine covers (Analog, Astounding, Amazing Stories, Galaxy, Worlds of If, F&SF, Fantastic, Omni, etc.) verified from open-access archives."
+  },
+  "series": [
+    {
+      "title": "Amazing Stories",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 63,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "Amazing_Stories_v29n01_1955-01_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v29n01_1955-01_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-03-01",
+          "id": "Amazing_Stories_v29n02_1955-03_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v29n02_1955-03_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "Amazing_Stories_v29n03_1955-05_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v29n03_1955-05_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-07-01",
+          "id": "Amazing_Stories_v29n04_1955-07_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v29n04_1955-07_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-09-01",
+          "id": "Amazing_Stories_v29n05_1955-09_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v29n05_1955-09_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-11-01",
+          "id": "Amazing_Stories_v29n06_1955-11_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v29n06_1955-11_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-12-01",
+          "id": "Amazing_Stories_v29n07_1955-12_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v29n07_1955-12_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Amazing_Stories_v30n01_1956-01_Missing_ibcbc",
+          "url": "https://archive.org/download/Amazing_Stories_v30n01_1956-01_Missing_ibcbc/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "Amazing_Stories_v30n02_1956-02_Missing_ibcbc",
+          "url": "https://archive.org/download/Amazing_Stories_v30n02_1956-02_Missing_ibcbc/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "Amazing_Stories_v30n03_1956-03",
+          "url": "https://archive.org/download/Amazing_Stories_v30n03_1956-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-04-01",
+          "id": "Amazing_Stories_v30n04_1956-04_UnkSc-cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v30n04_1956-04_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-05-01",
+          "id": "Amazing_Stories_v30n05_1956-05_Gorgon776",
+          "url": "https://archive.org/download/Amazing_Stories_v30n05_1956-05_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Amazing_Stories_v30n06_1956-06_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v30n06_1956-06_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-07-01",
+          "id": "Amazing_Stories_v30n07_1956-07_color",
+          "url": "https://archive.org/download/Amazing_Stories_v30n07_1956-07_color/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Amazing_Stories_v30n08_1956-08_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v30n08_1956-08_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-09-01",
+          "id": "Amazing_Stories_v30n09_1956-09_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v30n09_1956-09_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Amazing_Stories_v30n10_1956-10_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v30n10_1956-10_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-11-01",
+          "id": "Amazing_Stories_v30n11_1956-11_Gorgon776",
+          "url": "https://archive.org/download/Amazing_Stories_v30n11_1956-11_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "Amazing_Stories_v30n12_1956-12_cape1736_fixed",
+          "url": "https://archive.org/download/Amazing_Stories_v30n12_1956-12_cape1736_fixed/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Amazing_Stories_Volume_31_Number_11_",
+          "url": "https://archive.org/services/img/Amazing_Stories_Volume_31_Number_11_"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Amazing_Stories_v31n01_1957-01_UnkSc-cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n01_1957-01_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "amazing-stories-sf-novel-01-twenty-million-miles-to-earth-henry-slesar-1957",
+          "url": "https://archive.org/download/amazing-stories-sf-novel-01-twenty-million-miles-to-earth-henry-slesar-1957/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Amazing_Stories_v31n02_1957-02_UnkSc-cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n02_1957-02_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-03-01",
+          "id": "AmazingStoriesV31n03195703Cape1736",
+          "url": "https://archive.org/download/AmazingStoriesV31n03195703Cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Amazing_Stories_v31n04_1957-04_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n04_1957-04_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Amazing_Stories_v31n05_1957-05_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n05_1957-05_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Amazing_Stories_v31n06_1957-06_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n06_1957-06_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Amazing_Stories_v31n07_1957-07_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n07_1957-07_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Amazing_Stories_v31n08_1957-08_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n08_1957-08_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Amazing_Stories_v31n09_1957-09_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n09_1957-09_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Amazing_Stories_v31n10_1957-10_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n10_1957-10_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Amazing_Stories_v31n11_1957-11_cape1736_edit",
+          "url": "https://archive.org/download/Amazing_Stories_v31n11_1957-11_cape1736_edit/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Amazing_Stories_v31n12_1957-12_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v31n12_1957-12_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Amazing_Stories_v32n01_1958-01_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n01_1958-01_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-02-01",
+          "id": "Amazing_Stories_v32n02_1958-02_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n02_1958-02_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Amazing_Stories_v32n03_1958-03_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n03_1958-03_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-04-01",
+          "id": "Amazing_Stories_v32n04_1958-04_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n04_1958-04_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "Amazing_Stories_v32n05_1958-05_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n05_1958-05_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Amazing_Stories_v32n06_1958-06_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n06_1958-06_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-07-01",
+          "id": "Amazing_Stories_v32n07_1958-07_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n07_1958-07_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "Amazing_Stories_v32n08_1958-08_re-edit",
+          "url": "https://archive.org/download/Amazing_Stories_v32n08_1958-08_re-edit/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-09-01",
+          "id": "Amazing_Stories_v32n09_1958-09_UnkSc-cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n09_1958-09_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Amazing_Stories_v32n10_1958-10_UnkSc-cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n10_1958-10_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Amazing_Stories_v32n11_1958-11_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n11_1958-11_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-12-01",
+          "id": "Amazing_Stories_v32n12_1958-12_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v32n12_1958-12_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-01-01",
+          "id": "Amazing_Stories_v33n01_1959-01_UnkSc-cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v33n01_1959-01_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-02-01",
+          "id": "Amazing_Stories_v33n02_1959-02",
+          "url": "https://archive.org/download/Amazing_Stories_v33n02_1959-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-03-01",
+          "id": "Amazing_Stories_v33n03_1959-03",
+          "url": "https://archive.org/download/Amazing_Stories_v33n03_1959-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-04-01",
+          "id": "Amazing_Stories_v33n04_1959-04_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v33n04_1959-04_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-05-01",
+          "id": "Amazing_Stories_v33n05_1959-05_cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v33n05_1959-05_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-09-01",
+          "id": "Amazing_Stories_v33n09_1959-09_UnkSc-cape1736",
+          "url": "https://archive.org/download/Amazing_Stories_v33n09_1959-09_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-11-01",
+          "id": "Amazing_Stories_v33n11_1959-11_FIXED",
+          "url": "https://archive.org/download/Amazing_Stories_v33n11_1959-11_FIXED/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-12-01",
+          "id": "Amazing_Stories_v33n12_1959-12_DaisyChainsaw",
+          "url": "https://archive.org/download/Amazing_Stories_v33n12_1959-12_DaisyChainsaw/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-01-01",
+          "id": "tgboas",
+          "url": "https://archive.org/download/tgboas/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-02-01",
+          "id": "amazing-stories-february-1960",
+          "url": "https://archive.org/download/amazing-stories-february-1960/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-12-01",
+          "id": "Amazing_Stories_v34n12_1960-12",
+          "url": "https://archive.org/download/Amazing_Stories_v34n12_1960-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1963-05-01",
+          "id": "amazing-stories-v-37-n-05-1963-05",
+          "url": "https://archive.org/download/amazing-stories-v-37-n-05-1963-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-11-01",
+          "id": "AmazingStoriesV42N04196811",
+          "url": "https://archive.org/download/AmazingStoriesV42N04196811/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-11-01",
+          "id": "AmazingStoriesV45N04197111",
+          "url": "https://archive.org/download/AmazingStoriesV45N04197111/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1972-03-01",
+          "id": "AmazingStoriesV45N06197203",
+          "url": "https://archive.org/download/AmazingStoriesV45N06197203/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1973-03-01",
+          "id": "amazingstoriesv46n06197303",
+          "url": "https://archive.org/download/amazingstoriesv46n06197303/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1978-05-01",
+          "id": "amazing-stories-v-51-n-03-1978-05",
+          "url": "https://archive.org/download/amazing-stories-v-51-n-03-1978-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-05-01",
+          "id": "amazing-stories-v-52-n-03-1979-05",
+          "url": "https://archive.org/download/amazing-stories-v-52-n-03-1979-05/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Analog Science Fiction",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1960,
+      "startIssue": 1,
+      "endIssue": 20,
+      "issues": [
+        {
+          "date": "1963-09-01",
+          "id": "analog-science-fiction-and-fact-1963-09",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-1963-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-04-01",
+          "id": "analog-v-85-n-02-1970-04",
+          "url": "https://archive.org/download/analog-v-85-n-02-1970-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-07-01",
+          "id": "AnalogScienceFictionAndFactVolLXXXVNo.5July1971AKVer.1.1",
+          "url": "https://archive.org/services/img/AnalogScienceFictionAndFactVolLXXXVNo.5July1971AKVer.1.1"
+        },
+        {
+          "date": "1974-04-01",
+          "id": "analog-science-fiction-and-fact-april-1974",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-april-1974/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-05-01",
+          "id": "analog-science-fiction-and-fact-may-1974",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-may-1974/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-06-01",
+          "id": "analog-science-fiction-and-fact-june-1974",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-june-1974/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-09-01",
+          "id": "analog-science-fiction-and-fact-september-1974",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-september-1974/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-10-01",
+          "id": "analog-science-fiction-and-fact-october-1974",
+          "url": "https://archive.org/services/img/analog-science-fiction-and-fact-october-1974"
+        },
+        {
+          "date": "1974-11-01",
+          "id": "analog-science-fiction-and-fact-november-1974",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-november-1974/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-12-01",
+          "id": "analog-science-fiction-and-fact-december-1974",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-december-1974/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1975-01-01",
+          "id": "analog-science-fiction-and-fact-january-1975",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-january-1975/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1975-02-01",
+          "id": "analog-science-fiction-and-fact-february-1975",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-february-1975/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1975-03-01",
+          "id": "analog-science-fiction-and-fact-march-1975",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-march-1975/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1975-08-01",
+          "id": "analog-science-fiction-and-fact-august-1975",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-august-1975/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1975-10-01",
+          "id": "analog-science-fiction-and-fact-october-1975",
+          "url": "https://archive.org/services/img/analog-science-fiction-and-fact-october-1975"
+        },
+        {
+          "date": "1975-12-01",
+          "id": "analog-science-fiction-and-fact-december-1975",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-december-1975/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1976-03-01",
+          "id": "analog-science-fiction-and-fact-march-1976",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-march-1976/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1976-04-01",
+          "id": "analog-science-fiction-and-fact-april-1976",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-april-1976/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1976-05-01",
+          "id": "analog-science-fiction-and-fact-may-1976",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-may-1976/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1976-07-01",
+          "id": "analog-science-fiction-and-fact-july-1976",
+          "url": "https://archive.org/download/analog-science-fiction-and-fact-july-1976/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Astounding Science Fiction",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 64,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "Astounding_v54n05_1955-01_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v54n05_1955-01_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-01-01",
+          "id": "HenryKuttnerC.L.MooreNoBoundariesBallantine1221955",
+          "url": "https://archive.org/download/HenryKuttnerC.L.MooreNoBoundariesBallantine1221955/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-01-01",
+          "id": "astounding-uk-v-11-n-01-1955-01",
+          "url": "https://archive.org/download/astounding-uk-v-11-n-01-1955-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-02-01",
+          "id": "astounding-uk-v-11-n-02-1955-02",
+          "url": "https://archive.org/download/astounding-uk-v-11-n-02-1955-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-03-01",
+          "id": "astounding-uk-v-11-n-03-1955-03",
+          "url": "https://archive.org/download/astounding-uk-v-11-n-03-1955-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-04-01",
+          "id": "astounding-uk-v-11-n-04-1955-04",
+          "url": "https://archive.org/download/astounding-uk-v-11-n-04-1955-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "astounding-uk-v-11-n-05-1955-05",
+          "url": "https://archive.org/download/astounding-uk-v-11-n-05-1955-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-06-01",
+          "id": "Astounding_v55n04_1955-06_UnkSc-cape1736",
+          "url": "https://archive.org/download/Astounding_v55n04_1955-06_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-07-01",
+          "id": "Astounding_v55n05_1955-07_ATLPM",
+          "url": "https://archive.org/download/Astounding_v55n05_1955-07_ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-08-01",
+          "id": "Astounding_British_Ed._v11n08_1955-08",
+          "url": "https://archive.org/download/Astounding_British_Ed._v11n08_1955-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-09-01",
+          "id": "Astounding_British_Ed._v11n09_1955-09",
+          "url": "https://archive.org/download/Astounding_British_Ed._v11n09_1955-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-10-01",
+          "id": "Astounding_v56n02_1955-10_cape1736",
+          "url": "https://archive.org/download/Astounding_v56n02_1955-10_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-11-01",
+          "id": "Astounding_v56n03_1955-11_UnkSc-cape1736",
+          "url": "https://archive.org/download/Astounding_v56n03_1955-11_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-12-01",
+          "id": "Astounding_British_Ed._v11n12_1955-12",
+          "url": "https://archive.org/download/Astounding_British_Ed._v11n12_1955-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Astounding_v56n05_1956-01_UnkSc-cape1736",
+          "url": "https://archive.org/download/Astounding_v56n05_1956-01_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "Astounding_v56n06_1956-02_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v56n06_1956-02_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "Astounding_v57n01_1956-03_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v57n01_1956-03_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-04-01",
+          "id": "Astounding_v57n02_1956-04_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v57n02_1956-04_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-05-01",
+          "id": "Astounding_v57n03_1956-05_SLiV",
+          "url": "https://archive.org/download/Astounding_v57n03_1956-05_SLiV/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Astounding_v57n04_1956-06_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v57n04_1956-06_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-07-01",
+          "id": "Astounding_British_Ed._v12n07_1956-07",
+          "url": "https://archive.org/download/Astounding_British_Ed._v12n07_1956-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Astounding_v57n06_1956-08_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v57n06_1956-08_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-09-01",
+          "id": "Astounding_v58n01_1956-09_dtsg0318-LennyS",
+          "url": "https://archive.org/download/Astounding_v58n01_1956-09_dtsg0318-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Astounding_v58n02_1956-10_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v58n02_1956-10_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-11-01",
+          "id": "Astounding_v58n03_1956-11_ATLPM",
+          "url": "https://archive.org/download/Astounding_v58n03_1956-11_ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "Astounding_British_Ed._v12n12_1956-12",
+          "url": "https://archive.org/download/Astounding_British_Ed._v12n12_1956-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Astounding_v58n05_1957-01_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v58n05_1957-01_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Astounding_v58n06_1957-02_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v58n06_1957-02_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-03-01",
+          "id": "Astounding_v59n01_1957-03_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v59n01_1957-03_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Astounding_v59n02_1957-04_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v59n02_1957-04_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Astounding_v59n03_1957-05_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v59n03_1957-05_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Astounding_v59n04_1957-06_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v59n04_1957-06_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Astounding_v59n05_1957-07_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v59n05_1957-07_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Astounding_v59n06_1957-08_Hybr11",
+          "url": "https://archive.org/download/Astounding_v59n06_1957-08_Hybr11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Astounding_v60n01_1957-09_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v60n01_1957-09_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Astounding_v60n02_1957-10_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v60n02_1957-10_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Astounding_v60n03_1957-11_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v60n03_1957-11_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Astounding_v60n04_1957-12_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v60n04_1957-12_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Astounding_v60n05_1958-01_dtsg0318",
+          "url": "https://archive.org/download/Astounding_v60n05_1958-01_dtsg0318/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-02-01",
+          "id": "Astounding_v60n06_1958-02_ATLPM",
+          "url": "https://archive.org/download/Astounding_v60n06_1958-02_ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Astounding_v61n01_1958-03_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v61n01_1958-03_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "Astounding_British_Ed._v14n05_1958-05",
+          "url": "https://archive.org/download/Astounding_British_Ed._v14n05_1958-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Astounding_v61n04_1958-06_dtsg0318",
+          "url": "https://archive.org/download/Astounding_v61n04_1958-06_dtsg0318/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-07-01",
+          "id": "Astounding_v61n05_1958-07_LPM",
+          "url": "https://archive.org/download/Astounding_v61n05_1958-07_LPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "Astounding_British_Ed._v14n08_1958-08",
+          "url": "https://archive.org/download/Astounding_British_Ed._v14n08_1958-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-09-01",
+          "id": "Astounding_v62n01_1958-09_Gorgon776",
+          "url": "https://archive.org/download/Astounding_v62n01_1958-09_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Astounding_v62n02_1958-10_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v62n02_1958-10_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Astounding_British_Ed._v14n11_1958-11",
+          "url": "https://archive.org/download/Astounding_British_Ed._v14n11_1958-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-12-01",
+          "id": "Astounding_v62n04_1958-12_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v62n04_1958-12_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-01-01",
+          "id": "Astounding_British_Ed._v15n01_1959-01",
+          "url": "https://archive.org/download/Astounding_British_Ed._v15n01_1959-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-01-01",
+          "id": "Astounding_v62n05_1959-01_dtsg0318",
+          "url": "https://archive.org/download/Astounding_v62n05_1959-01_dtsg0318/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-02-01",
+          "id": "Astounding_British_Ed._v15n02_1959-02",
+          "url": "https://archive.org/download/Astounding_British_Ed._v15n02_1959-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-03-01",
+          "id": "Astounding_British_Ed._v15n03_1959-03",
+          "url": "https://archive.org/download/Astounding_British_Ed._v15n03_1959-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-04-01",
+          "id": "Astounding_v63n02_1959-04_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v63n02_1959-04_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-05-01",
+          "id": "Astounding_v63n03_1959-05_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v63n03_1959-05_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-06-01",
+          "id": "Astounding_v63n04_1959-06_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v63n04_1959-06_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-07-01",
+          "id": "Astounding_v63n05_1959-07_UnkSc-cape1736",
+          "url": "https://archive.org/download/Astounding_v63n05_1959-07_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-09-01",
+          "id": "Astounding_v64n01_1959-09_UnkSc-cape1736",
+          "url": "https://archive.org/download/Astounding_v64n01_1959-09_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-10-01",
+          "id": "Astounding_v64n02_1959-10_EXciter-LennyS",
+          "url": "https://archive.org/download/Astounding_v64n02_1959-10_EXciter-LennyS/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-11-01",
+          "id": "Astounding_v64n03_1959-11_UnkSc-cape1736",
+          "url": "https://archive.org/download/Astounding_v64n03_1959-11_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-12-01",
+          "id": "Astounding_v64n04_1959-12_UnkSc-cape1736",
+          "url": "https://archive.org/download/Astounding_v64n04_1959-12_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-01-01",
+          "id": "Astounding_Science_Fiction_Volume_5_Number_6_",
+          "url": "https://archive.org/download/Astounding_Science_Fiction_Volume_5_Number_6_/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-06-01",
+          "id": "timothy",
+          "url": "https://archive.org/download/timothy/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-01-01",
+          "id": "ARequiemForAstoundingByAlvaRogersAdvent1964",
+          "url": "https://archive.org/download/ARequiemForAstoundingByAlvaRogersAdvent1964/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Fantastic Stories",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 35,
+      "issues": [
+        {
+          "date": "1955-02-01",
+          "id": "Fantastic_v04n01_1955-02",
+          "url": "https://archive.org/download/Fantastic_v04n01_1955-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-04-01",
+          "id": "Fantastic_v04n02_1955-04",
+          "url": "https://archive.org/download/Fantastic_v04n02_1955-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-06-01",
+          "id": "Fantastic_v04n03_1955-06",
+          "url": "https://archive.org/download/Fantastic_v04n03_1955-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-08-01",
+          "id": "Fantastic_v04n04_1955-08",
+          "url": "https://archive.org/download/Fantastic_v04n04_1955-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-10-01",
+          "id": "Fantastic_v04n05_1955-10",
+          "url": "https://archive.org/download/Fantastic_v04n05_1955-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-12-01",
+          "id": "Fantastic_v04n06_1955-12",
+          "url": "https://archive.org/download/Fantastic_v04n06_1955-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "Fantastic_v05n01_1956-02",
+          "url": "https://archive.org/download/Fantastic_v05n01_1956-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Fantastic_v05n03_1956-06",
+          "url": "https://archive.org/download/Fantastic_v05n03_1956-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Fantastic_v05n04_1956-08",
+          "url": "https://archive.org/download/Fantastic_v05n04_1956-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Fantastic_v05n05_1956-10",
+          "url": "https://archive.org/download/Fantastic_v05n05_1956-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "Fantastic_v05n06_1956-12",
+          "url": "https://archive.org/download/Fantastic_v05n06_1956-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Fantastic_Volume_6_Number_8_",
+          "url": "https://archive.org/services/img/Fantastic_Volume_6_Number_8_"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Fantastic_v06n01_1957-02",
+          "url": "https://archive.org/download/Fantastic_v06n01_1957-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-03-01",
+          "id": "Fantastic_v06n02_1957-03",
+          "url": "https://archive.org/download/Fantastic_v06n02_1957-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Fantastic_v06n04_1957-05",
+          "url": "https://archive.org/download/Fantastic_v06n04_1957-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Fantastic_v06n05_1957-06",
+          "url": "https://archive.org/download/Fantastic_v06n05_1957-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Fantastic_v06n06_1957-07",
+          "url": "https://archive.org/download/Fantastic_v06n06_1957-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Fantastic_v06n07_1957-08",
+          "url": "https://archive.org/download/Fantastic_v06n07_1957-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Fantastic_v06n08_1957-09",
+          "url": "https://archive.org/download/Fantastic_v06n08_1957-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Fantastic_v06n09_1957-10",
+          "url": "https://archive.org/download/Fantastic_v06n09_1957-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Fantastic_v06n11_1957-12",
+          "url": "https://archive.org/download/Fantastic_v06n11_1957-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Fantastic_v07n03_1958-03",
+          "url": "https://archive.org/download/Fantastic_v07n03_1958-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-09-01",
+          "id": "Fantastic_v07n09_1958-09",
+          "url": "https://archive.org/download/Fantastic_v07n09_1958-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Fantastic_v07n10_1958-10",
+          "url": "https://archive.org/download/Fantastic_v07n10_1958-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Fantastic_v07n11_1958-11",
+          "url": "https://archive.org/download/Fantastic_v07n11_1958-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-12-01",
+          "id": "Fantastic_v07n12_1958-12",
+          "url": "https://archive.org/download/Fantastic_v07n12_1958-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-03-01",
+          "id": "Fantastic_v08n03_1959-03",
+          "url": "https://archive.org/download/Fantastic_v08n03_1959-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-06-01",
+          "id": "Fantastic_v08n06_1959-06",
+          "url": "https://archive.org/download/Fantastic_v08n06_1959-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-07-01",
+          "id": "Fantastic_v08n07_1959-07",
+          "url": "https://archive.org/download/Fantastic_v08n07_1959-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-08-01",
+          "id": "Fantastic_v08n08_1959-08",
+          "url": "https://archive.org/download/Fantastic_v08n08_1959-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-09-01",
+          "id": "Fantastic_v08n09_1959-09",
+          "url": "https://archive.org/download/Fantastic_v08n09_1959-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-10-01",
+          "id": "Fantastic_v08n10_1959-10",
+          "url": "https://archive.org/download/Fantastic_v08n10_1959-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-11-01",
+          "id": "Fantastic_v08n11_1959-11",
+          "url": "https://archive.org/download/Fantastic_v08n11_1959-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-12-01",
+          "id": "Fantastic_v08n12_1959-12",
+          "url": "https://archive.org/download/Fantastic_v08n12_1959-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-06-01",
+          "id": "Fantastic_Stories_Of_Imagination_Volume_10_Number_6_",
+          "url": "https://archive.org/services/img/Fantastic_Stories_Of_Imagination_Volume_10_Number_6_"
+        }
+      ]
+    },
+    {
+      "title": "Fantastic Universe",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 61,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "Fantastic_Universe_v02n06_1955-01",
+          "url": "https://archive.org/download/Fantastic_Universe_v02n06_1955-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-01-01",
+          "id": "Fantastic_Universe_v02n06_1955-01_Gorgon776The_Elves",
+          "url": "https://archive.org/download/Fantastic_Universe_v02n06_1955-01_Gorgon776The_Elves/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-02-01",
+          "id": "FantasticUniverseV03n01195502.KingSizedtsg0318",
+          "url": "https://archive.org/download/FantasticUniverseV03n01195502.KingSizedtsg0318/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-03-01",
+          "id": "FantasticUniverseV03n02195503DaisyChainsaw",
+          "url": "https://archive.org/download/FantasticUniverseV03n02195503DaisyChainsaw/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-04-01",
+          "id": "Fantastic_Universe_v03n03_1955-04",
+          "url": "https://archive.org/download/Fantastic_Universe_v03n03_1955-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "FantasticUniverseV03n04195505ATLPM",
+          "url": "https://archive.org/download/FantasticUniverseV03n04195505ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-06-01",
+          "id": "Fantastic_Universe_v03n05_1955-06",
+          "url": "https://archive.org/download/Fantastic_Universe_v03n05_1955-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-07-01",
+          "id": "Fantastic_Universe_v03n06_1955-07",
+          "url": "https://archive.org/download/Fantastic_Universe_v03n06_1955-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-08-01",
+          "id": "Fantastic_Universe_v04n01_1955-08",
+          "url": "https://archive.org/download/Fantastic_Universe_v04n01_1955-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-09-01",
+          "id": "Fantastic_Universe_v04n02_1955-09",
+          "url": "https://archive.org/download/Fantastic_Universe_v04n02_1955-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-10-01",
+          "id": "Fantastic_Universe_v04n03_1955-10",
+          "url": "https://archive.org/download/Fantastic_Universe_v04n03_1955-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-11-01",
+          "id": "Fantastic_Universe_v04n04_1955-11",
+          "url": "https://archive.org/download/Fantastic_Universe_v04n04_1955-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-12-01",
+          "id": "Fantastic_Universe_v04n05_1955-12",
+          "url": "https://archive.org/download/Fantastic_Universe_v04n05_1955-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Fantastic_Universe_v04n06_1956-01",
+          "url": "https://archive.org/download/Fantastic_Universe_v04n06_1956-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Fantastic_Universe_v04n06_1956-01_ATLPM",
+          "url": "https://archive.org/download/Fantastic_Universe_v04n06_1956-01_ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "Fantastic_Universe_v05n01_1956-02",
+          "url": "https://archive.org/download/Fantastic_Universe_v05n01_1956-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "Fantastic_Universe_v05n02_1956-03",
+          "url": "https://archive.org/download/Fantastic_Universe_v05n02_1956-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-04-01",
+          "id": "Fantastic_Universe_v05n03_1956-04",
+          "url": "https://archive.org/download/Fantastic_Universe_v05n03_1956-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-05-01",
+          "id": "Fantastic_Universe_v05n04_1956-05",
+          "url": "https://archive.org/services/img/Fantastic_Universe_v05n04_1956-05"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Fantastic_Universe_v05n05_1956-06",
+          "url": "https://archive.org/download/Fantastic_Universe_v05n05_1956-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-07-01",
+          "id": "Fantastic_Universe_v05n06_1956-07",
+          "url": "https://archive.org/download/Fantastic_Universe_v05n06_1956-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Fantastic_Universe_v06n01_1956-08",
+          "url": "https://archive.org/download/Fantastic_Universe_v06n01_1956-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-09-01",
+          "id": "Fantastic_Universe_v06n02_1956-09",
+          "url": "https://archive.org/download/Fantastic_Universe_v06n02_1956-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Fantastic_Universe_v06n03_1956-10",
+          "url": "https://archive.org/download/Fantastic_Universe_v06n03_1956-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-11-01",
+          "id": "Fantastic_Universe_v06n04_1956-11",
+          "url": "https://archive.org/download/Fantastic_Universe_v06n04_1956-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "Fantastic_Universe_v06n05_1956-12",
+          "url": "https://archive.org/download/Fantastic_Universe_v06n05_1956-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Fantastic_Universe_v07n01_1957-01",
+          "url": "https://archive.org/download/Fantastic_Universe_v07n01_1957-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Fantastic_Universe_v07n01_1957-01_UnkSc-cape1736",
+          "url": "https://archive.org/download/Fantastic_Universe_v07n01_1957-01_UnkSc-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Fantastic_Universe_v07n02_1957-02",
+          "url": "https://archive.org/download/Fantastic_Universe_v07n02_1957-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-03-01",
+          "id": "Fantastic_Universe_v07n03_1957-03",
+          "url": "https://archive.org/download/Fantastic_Universe_v07n03_1957-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Fantastic_Universe_v07n04_1957-04",
+          "url": "https://archive.org/download/Fantastic_Universe_v07n04_1957-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Fantastic_Universe_v07n05_1957-05",
+          "url": "https://archive.org/download/Fantastic_Universe_v07n05_1957-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Fantastic_Universe_v07n06_1957-06",
+          "url": "https://archive.org/download/Fantastic_Universe_v07n06_1957-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Fantastic_Universe_v08n01_1957-07",
+          "url": "https://archive.org/download/Fantastic_Universe_v08n01_1957-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Fantastic_Universe_v08n02_1957-08",
+          "url": "https://archive.org/download/Fantastic_Universe_v08n02_1957-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Fantastic_Universe_v08n03_1957-09",
+          "url": "https://archive.org/download/Fantastic_Universe_v08n03_1957-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "FantasticUniverseV08n04195710ATLPM",
+          "url": "https://archive.org/download/FantasticUniverseV08n04195710ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Fantastic_Universe_v08n05_1957-11",
+          "url": "https://archive.org/download/Fantastic_Universe_v08n05_1957-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Fantastic_Universe_v08n06_1957-12",
+          "url": "https://archive.org/download/Fantastic_Universe_v08n06_1957-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Fantastic_Universe_v09n01_1958-01",
+          "url": "https://archive.org/download/Fantastic_Universe_v09n01_1958-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Fantastic_Universe_v09n01_1958-01_Gorgon776The_Elves",
+          "url": "https://archive.org/download/Fantastic_Universe_v09n01_1958-01_Gorgon776The_Elves/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-02-01",
+          "id": "Fantastic_Universe_v09n02_1958-02",
+          "url": "https://archive.org/download/Fantastic_Universe_v09n02_1958-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Fantastic_Universe_v09n03_1958-03",
+          "url": "https://archive.org/download/Fantastic_Universe_v09n03_1958-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-04-01",
+          "id": "Fantastic_Universe_v09n04_1958-04",
+          "url": "https://archive.org/download/Fantastic_Universe_v09n04_1958-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "FantasticUniverseV09n05195805ATLPM",
+          "url": "https://archive.org/download/FantasticUniverseV09n05195805ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "FantasticUniverseV09n06195806ATLPM",
+          "url": "https://archive.org/download/FantasticUniverseV09n06195806ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-07-01",
+          "id": "Fantastic_Universe_v10n01_1958-07",
+          "url": "https://archive.org/download/Fantastic_Universe_v10n01_1958-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "Fantastic_Universe_v10n02_1958-08",
+          "url": "https://archive.org/download/Fantastic_Universe_v10n02_1958-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-09-01",
+          "id": "FantasticUniverseV10n03195809ATLPM",
+          "url": "https://archive.org/download/FantasticUniverseV10n03195809ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "FantasticUniverseV10n04195810",
+          "url": "https://archive.org/download/FantasticUniverseV10n04195810/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Fantastic_Universe_v10n05_1958-11",
+          "url": "https://archive.org/download/Fantastic_Universe_v10n05_1958-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-01-01",
+          "id": "Fantastic_Universe_v11n01_1959-01",
+          "url": "https://archive.org/download/Fantastic_Universe_v11n01_1959-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-01-01",
+          "id": "Fantastic_Universe_v11n01_1959-01_ATLPM",
+          "url": "https://archive.org/download/Fantastic_Universe_v11n01_1959-01_ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-03-01",
+          "id": "Fantastic_Universe_v11n02_1959-03",
+          "url": "https://archive.org/download/Fantastic_Universe_v11n02_1959-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-05-01",
+          "id": "Fantastic_Universe_v11n03_1959-05",
+          "url": "https://archive.org/download/Fantastic_Universe_v11n03_1959-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-07-01",
+          "id": "Fantastic_Universe_v11n04_1959-07",
+          "url": "https://archive.org/download/Fantastic_Universe_v11n04_1959-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-09-01",
+          "id": "Fantastic_Universe_v11n05_1959-09",
+          "url": "https://archive.org/download/Fantastic_Universe_v11n05_1959-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-10-01",
+          "id": "Fantastic_Universe_v11n06_1959-10",
+          "url": "https://archive.org/download/Fantastic_Universe_v11n06_1959-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-11-01",
+          "id": "Fantastic_Universe_v12n01_1959-11",
+          "url": "https://archive.org/download/Fantastic_Universe_v12n01_1959-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-12-01",
+          "id": "FantasticUniverseV12n02195912Steve82Sleipnir",
+          "url": "https://archive.org/download/FantasticUniverseV12n02195912Steve82Sleipnir/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-01-01",
+          "id": "FantasticUniverseV12n03196001ATLPM",
+          "url": "https://archive.org/download/FantasticUniverseV12n03196001ATLPM/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Fantasy & Science Fiction",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 69,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "Fantasy_Science_Fiction_v008n01_1955-01",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v008n01_1955-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-02-01",
+          "id": "Fantasy_Science_Fiction_v008n02_1955-02",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v008n02_1955-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-03-01",
+          "id": "Fantasy_Science_Fiction_v008n03_1955-03",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v008n03_1955-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-04-01",
+          "id": "Fantasy_Science_Fiction_v008n04_1955-04_AK",
+          "url": "https://archive.org/services/img/Fantasy_Science_Fiction_v008n04_1955-04_AK"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "Fantasy_Science_Fiction_v008n05_1955-05",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v008n05_1955-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-06-01",
+          "id": "Fantasy_Science_Fiction_v008n06_1955-06",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v008n06_1955-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-07-01",
+          "id": "Fantasy_Science_Fiction_v009n01_1955-07",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v009n01_1955-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-08-01",
+          "id": "Fantasy_Science_Fiction_v009n02_1955-08",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v009n02_1955-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-09-01",
+          "id": "Fantasy_Science_Fiction_v009n03_1955-09",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v009n03_1955-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-10-01",
+          "id": "TheCricketBall",
+          "url": "https://archive.org/download/TheCricketBall/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-11-01",
+          "id": "Fantasy_Science_Fiction_v009n05_1955-11",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v009n05_1955-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-12-01",
+          "id": "Fantasy_Science_Fiction_v009n06_1955-12_cape1736",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v009n06_1955-12_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Fantasy_Science_Fiction_v010n01_1956-01_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v010n01_1956-01_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "Fantasy_Science_Fiction_v010n02_1956-02_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v010n02_1956-02_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "Fantasy_Science_Fiction_v010n03_1956-03_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v010n03_1956-03_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-04-01",
+          "id": "Fantasy_Science_Fiction_v010n04_1956-04_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v010n04_1956-04_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-05-01",
+          "id": "Fantasy_Science_Fiction_v010n05_1956-05_PDF",
+          "url": "https://archive.org/services/img/Fantasy_Science_Fiction_v010n05_1956-05_PDF"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Fantasy_Science_Fiction_v010n06_1956-06_MadMaxAU",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v010n06_1956-06_MadMaxAU/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-07-01",
+          "id": "Fantasy_Science_Fiction_v011n01_1956-07_MadMaxAU",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v011n01_1956-07_MadMaxAU/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Fantasy_Science_Fiction_v011n02_1956-08_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v011n02_1956-08_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-09-01",
+          "id": "Fantasy_Science_Fiction_v011n03_1956-09_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v011n03_1956-09_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Fantasy_Science_Fiction_v011n04_1956-10_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v011n04_1956-10_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-11-01",
+          "id": "Fantasy_Science_Fiction_v011n05_1956-11_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v011n05_1956-11_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "Fantasy_Science_Fiction_v011n06_1956-12_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v011n06_1956-12_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Fantasy_Science_Fiction_v012n01_1957-01",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v012n01_1957-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Fantasy_Science_Fiction_v012n02_1957-02_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v012n02_1957-02_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-03-01",
+          "id": "Fantasy_Science_Fiction_v012n03_1957-03_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v012n03_1957-03_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Fantasy_Science_Fiction_v012n04_1957-04_smithhillfolk-AT",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v012n04_1957-04_smithhillfolk-AT/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Fantasy_Science_Fiction_v012n05_1957-05_AK",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v012n05_1957-05_AK/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Fantasy_Science_Fiction_v012n06_1957-06_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v012n06_1957-06_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Fantasy_Science_Fiction_v013n01_1957-07_AK",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v013n01_1957-07_AK/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Fantasy_Science_Fiction_v013n02_1957-08_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v013n02_1957-08_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Fantasy_Science_Fiction_v013n03_1957-09_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v013n03_1957-09_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Fantasy_Science_Fiction_v013n04_1957-10_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v013n04_1957-10_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Fantasy_Science_Fiction_v013n05_1957-11_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v013n05_1957-11_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Fantasy_Science_Fiction_v013n06_1957-12_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v013n06_1957-12_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Fantasy_Science_Fiction_v014n01_1958-01_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v014n01_1958-01_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-02-01",
+          "id": "Fantasy_Science_Fiction_v014n02_1958-02_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v014n02_1958-02_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Fantasy_Science_Fiction_v014n03_1958-03_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v014n03_1958-03_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-04-01",
+          "id": "Fantasy_Science_Fiction_v014n04_1958-04_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v014n04_1958-04_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "Fantasy_Science_Fiction_v014n05_1958-05_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v014n05_1958-05_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Fantasy_Science_Fiction_v014n06_1958-06_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v014n06_1958-06_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-07-01",
+          "id": "Fantasy_Science_Fiction_v015n01_1958-07_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v015n01_1958-07_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "Fantasy_Science_Fiction_v015n02_1958-08_Gorgon776",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v015n02_1958-08_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-09-01",
+          "id": "Fantasy_Science_Fiction_v015n03_1958-09_Gorgon776",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v015n03_1958-09_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Fantasy_Science_Fiction_v015n04_1958-10_Gorgon776",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v015n04_1958-10_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Fantasy_Science_Fiction_v015n05_1958-11_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v015n05_1958-11_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-12-01",
+          "id": "Fantasy_Science_Fiction_v015n06_1958-12_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v015n06_1958-12_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-01-01",
+          "id": "Fantasy_Science_Fiction_v016n01_1959-01_Gorgon776",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v016n01_1959-01_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-02-01",
+          "id": "Fantasy_Science_Fiction_v016n02_1959-02_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v016n02_1959-02_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-03-01",
+          "id": "Fantasy_Science_Fiction_v016n03_1959-03_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v016n03_1959-03_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-04-01",
+          "id": "Fantasy_Science_Fiction_v016n04_1959-04_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v016n04_1959-04_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-05-01",
+          "id": "Fantasy_Science_Fiction_v016n05_1959-05_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v016n05_1959-05_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-06-01",
+          "id": "Fantasy_Science_Fiction_v016n06_1959-06_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v016n06_1959-06_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-07-01",
+          "id": "Fantasy_Science_Fiction_v017n01_1959-07_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v017n01_1959-07_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-08-01",
+          "id": "Fantasy_Science_Fiction_v017n02_1959-08_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v017n02_1959-08_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-09-01",
+          "id": "Fantasy_Science_Fiction_v017n03_1959-09_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v017n03_1959-09_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-10-01",
+          "id": "Fantasy_Science_Fiction_v017n04_1959-10_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v017n04_1959-10_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-11-01",
+          "id": "Fantasy_Science_Fiction_v017n05_1959-11_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v017n05_1959-11_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-12-01",
+          "id": "Fantasy_Science_Fiction_v017n06_1959-12_PDF",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v017n06_1959-12_PDF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-04-01",
+          "id": "fantasy-science-fiction-v-18-n-04-1960-04",
+          "url": "https://archive.org/download/fantasy-science-fiction-v-18-n-04-1960-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-12-01",
+          "id": "Fantasy_Science_Fiction_v39n06_1970-12",
+          "url": "https://archive.org/download/Fantasy_Science_Fiction_v39n06_1970-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1977-05-01",
+          "id": "the-magazine-of-fantasy-and-science-fiction-may-1977",
+          "url": "https://archive.org/download/the-magazine-of-fantasy-and-science-fiction-may-1977/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1977-07-01",
+          "id": "the-magazine-of-fantasy-and-science-fiction-july-1977",
+          "url": "https://archive.org/download/the-magazine-of-fantasy-and-science-fiction-july-1977/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1977-08-01",
+          "id": "the-magazine-of-fantasy-and-science-fiction-august-1977",
+          "url": "https://archive.org/download/the-magazine-of-fantasy-and-science-fiction-august-1977/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1977-10-01",
+          "id": "the-magazine-of-fantasy-and-science-fiction-october-1977",
+          "url": "https://archive.org/download/the-magazine-of-fantasy-and-science-fiction-october-1977/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1977-11-01",
+          "id": "the-magazine-of-fantasy-and-science-fiction-november-1977",
+          "url": "https://archive.org/download/the-magazine-of-fantasy-and-science-fiction-november-1977/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1978-01-01",
+          "id": "the-magazine-of-fantasy-and-science-fiction-january-1978",
+          "url": "https://archive.org/download/the-magazine-of-fantasy-and-science-fiction-january-1978/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1978-04-01",
+          "id": "the-magazine-of-fantasy-and-science-fiction-april-1978",
+          "url": "https://archive.org/download/the-magazine-of-fantasy-and-science-fiction-april-1978/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Galaxy Science Fiction",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 70,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "Galaxy_Science_Fiction_Novel_32_F._L._Wallace_Address_Centauri_1955",
+          "url": "https://archive.org/download/Galaxy_Science_Fiction_Novel_32_F._L._Wallace_Address_Centauri_1955/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-01-01",
+          "id": "Galaxy_v09n04_1955-01",
+          "url": "https://archive.org/download/Galaxy_v09n04_1955-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-02-01",
+          "id": "Galaxy_v09n05_1955-02",
+          "url": "https://archive.org/download/Galaxy_v09n05_1955-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-03-01",
+          "id": "Galaxy_v09n06_1955-03",
+          "url": "https://archive.org/download/Galaxy_v09n06_1955-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-04-01",
+          "id": "Galaxy_v10n01_1955-04",
+          "url": "https://archive.org/download/Galaxy_v10n01_1955-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "Galaxy_v10n02_1955-05",
+          "url": "https://archive.org/download/Galaxy_v10n02_1955-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-06-01",
+          "id": "Galaxy_v10n03_1955-06",
+          "url": "https://archive.org/download/Galaxy_v10n03_1955-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-07-01",
+          "id": "Galaxy_v10n04_1955-07",
+          "url": "https://archive.org/download/Galaxy_v10n04_1955-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-08-01",
+          "id": "Galaxy_v10n05_1955-08",
+          "url": "https://archive.org/download/Galaxy_v10n05_1955-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-09-01",
+          "id": "Galaxy_v10n06_1955-09",
+          "url": "https://archive.org/download/Galaxy_v10n06_1955-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-10-01",
+          "id": "Galaxy_v11n01_1955-10",
+          "url": "https://archive.org/download/Galaxy_v11n01_1955-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-11-01",
+          "id": "Galaxy_v11n02_1955-11",
+          "url": "https://archive.org/download/Galaxy_v11n02_1955-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Galaxy_v11n03_1956-01",
+          "url": "https://archive.org/download/Galaxy_v11n03_1956-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "Galaxy_v11n04_1956-02",
+          "url": "https://archive.org/download/Galaxy_v11n04_1956-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "Galaxy_v11n05_1956-03",
+          "url": "https://archive.org/download/Galaxy_v11n05_1956-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-04-01",
+          "id": "Galaxy_v11n06_1956-04",
+          "url": "https://archive.org/download/Galaxy_v11n06_1956-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-05-01",
+          "id": "Galaxy_v12n01_1956-05",
+          "url": "https://archive.org/download/Galaxy_v12n01_1956-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Galaxy_v12n02_1956-06",
+          "url": "https://archive.org/download/Galaxy_v12n02_1956-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-07-01",
+          "id": "Galaxy_v12n03_1956-07",
+          "url": "https://archive.org/download/Galaxy_v12n03_1956-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Galaxy_v12n04_1956-08",
+          "url": "https://archive.org/download/Galaxy_v12n04_1956-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-09-01",
+          "id": "Galaxy_v12n05_1956-09",
+          "url": "https://archive.org/download/Galaxy_v12n05_1956-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Galaxy_v12n06_1956-10",
+          "url": "https://archive.org/download/Galaxy_v12n06_1956-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-11-01",
+          "id": "Galaxy_v13n01_1956-11",
+          "url": "https://archive.org/download/Galaxy_v13n01_1956-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "Galaxy_v13n02_1956-12",
+          "url": "https://archive.org/download/Galaxy_v13n02_1956-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Galaxy_v13n03_1957-01",
+          "url": "https://archive.org/download/Galaxy_v13n03_1957-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Galaxy_v13n04_1957-02",
+          "url": "https://archive.org/download/Galaxy_v13n04_1957-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-03-01",
+          "id": "Galaxy_v13n05_1957-03",
+          "url": "https://archive.org/download/Galaxy_v13n05_1957-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Galaxy_v13n06_1957-04",
+          "url": "https://archive.org/download/Galaxy_v13n06_1957-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Galaxy_v14n01_1957-05",
+          "url": "https://archive.org/download/Galaxy_v14n01_1957-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Galaxy_v14n02_1957-06",
+          "url": "https://archive.org/download/Galaxy_v14n02_1957-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Galaxy_v14n03_1957-07",
+          "url": "https://archive.org/download/Galaxy_v14n03_1957-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Galaxy_v14n04_1957-08",
+          "url": "https://archive.org/download/Galaxy_v14n04_1957-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Galaxy_v14n05_1957-09",
+          "url": "https://archive.org/download/Galaxy_v14n05_1957-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Galaxy_v14n06_1957-10",
+          "url": "https://archive.org/download/Galaxy_v14n06_1957-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Galaxy_v15n01_1957-11",
+          "url": "https://archive.org/download/Galaxy_v15n01_1957-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Galaxy_v15n02_1957-12",
+          "url": "https://archive.org/download/Galaxy_v15n02_1957-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Galaxy_Science_Fiction_Volume_16_Number_2_",
+          "url": "https://archive.org/services/img/Galaxy_Science_Fiction_Volume_16_Number_2_"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Galaxy_v15n03_1958-01",
+          "url": "https://archive.org/download/Galaxy_v15n03_1958-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-02-01",
+          "id": "Galaxy_v15n04_1958-02",
+          "url": "https://archive.org/download/Galaxy_v15n04_1958-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Galaxy_v15n05_1958-03",
+          "url": "https://archive.org/download/Galaxy_v15n05_1958-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-04-01",
+          "id": "Galaxy_v15n06_1958-04",
+          "url": "https://archive.org/download/Galaxy_v15n06_1958-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "Galaxy_v16n01_1958-05",
+          "url": "https://archive.org/download/Galaxy_v16n01_1958-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Galaxy_v16n02_1958-06",
+          "url": "https://archive.org/download/Galaxy_v16n02_1958-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-07-01",
+          "id": "Galaxy_v16n03_1958-07_modified",
+          "url": "https://archive.org/download/Galaxy_v16n03_1958-07_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "Galaxy_v16n04_1958-08",
+          "url": "https://archive.org/download/Galaxy_v16n04_1958-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-09-01",
+          "id": "Galaxy_v16n05_1958-09",
+          "url": "https://archive.org/download/Galaxy_v16n05_1958-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Galaxy_v16n06_1958-10",
+          "url": "https://archive.org/download/Galaxy_v16n06_1958-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Galaxy_v17n01_1958-11",
+          "url": "https://archive.org/download/Galaxy_v17n01_1958-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-12-01",
+          "id": "Galaxy_v17n02_1958-12",
+          "url": "https://archive.org/download/Galaxy_v17n02_1958-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-02-01",
+          "id": "Galaxy_v17n03_1959-02",
+          "url": "https://archive.org/download/Galaxy_v17n03_1959-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-04-01",
+          "id": "Galaxy_v17n04_1959-04",
+          "url": "https://archive.org/download/Galaxy_v17n04_1959-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-06-01",
+          "id": "Galaxy_v17n05_1959-06",
+          "url": "https://archive.org/services/img/Galaxy_v17n05_1959-06"
+        },
+        {
+          "date": "1959-08-01",
+          "id": "Galaxy_v17n06_1959-08",
+          "url": "https://archive.org/download/Galaxy_v17n06_1959-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-10-01",
+          "id": "Galaxy_v18n01_1959-10",
+          "url": "https://archive.org/download/Galaxy_v18n01_1959-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-12-01",
+          "id": "Galaxy_v18n02_1959-12",
+          "url": "https://archive.org/download/Galaxy_v18n02_1959-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-06-01",
+          "id": "Galaxy_v19n05_1961-06_modified",
+          "url": "https://archive.org/download/Galaxy_v19n05_1961-06_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-12-01",
+          "id": "Galaxy_v20n02_1961-12_modified",
+          "url": "https://archive.org/download/Galaxy_v20n02_1961-12_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1962-02-01",
+          "id": "Galaxy_v20n02_1962-02",
+          "url": "https://archive.org/download/Galaxy_v20n02_1962-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-06-01",
+          "id": "Galaxy_v22n05_1964-06_modified",
+          "url": "https://archive.org/download/Galaxy_v22n05_1964-06_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-12-01",
+          "id": "Galaxy_v25n02_1966-12_modified",
+          "url": "https://archive.org/download/Galaxy_v25n02_1966-12_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-06-01",
+          "id": "Galaxy_v25n05_1967-06_modified",
+          "url": "https://archive.org/download/Galaxy_v25n05_1967-06_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-08-01",
+          "id": "galaxy_v25n06_1967-08_20240223",
+          "url": "https://archive.org/download/galaxy_v25n06_1967-08_20240223/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-10-01",
+          "id": "Galaxy_v26n01_1967-10_modified",
+          "url": "https://archive.org/download/Galaxy_v26n01_1967-10_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-12-01",
+          "id": "Galaxy_v26n02_1967-12_modified",
+          "url": "https://archive.org/download/Galaxy_v26n02_1967-12_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-02-01",
+          "id": "Galaxy_v26n03_1968-02_modified",
+          "url": "https://archive.org/download/Galaxy_v26n03_1968-02_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-12-01",
+          "id": "Galaxy_v27n05_1968-12_modified",
+          "url": "https://archive.org/download/Galaxy_v27n05_1968-12_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-08-01",
+          "id": "Galaxy_v28n06_1969-08_modified",
+          "url": "https://archive.org/download/Galaxy_v28n06_1969-08_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-11-01",
+          "id": "galaxy_v29n03_1969-11_202402",
+          "url": "https://archive.org/download/galaxy_v29n03_1969-11_202402/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-08-01",
+          "id": "Galaxy_v35n08_1974-08_modified",
+          "url": "https://archive.org/download/Galaxy_v35n08_1974-08_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1976-03-01",
+          "id": "Galaxy_v37n03_1976-03_modified",
+          "url": "https://archive.org/download/Galaxy_v37n03_1976-03_modified/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Imagination",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 26,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "Imagination_v06n01_1955-01_cape1736",
+          "url": "https://archive.org/download/Imagination_v06n01_1955-01_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-01-01",
+          "id": "Imagination_v06n01_Greenleaf_Jan_1955_cape1736",
+          "url": "https://archive.org/download/Imagination_v06n01_Greenleaf_Jan_1955_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-02-01",
+          "id": "Imagination_v06n02_1955-02_Gorgon776",
+          "url": "https://archive.org/download/Imagination_v06n02_1955-02_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-03-01",
+          "id": "Imagination_v06n03_1955-03_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v06n03_1955-03_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-04-01",
+          "id": "Imagination_v06n04_1955-04_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v06n04_1955-04_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "Imagination_v06n05_1955-05_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v06n05_1955-05_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-06-01",
+          "id": "Imagination_v06n06_1955-06_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v06n06_1955-06_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-07-01",
+          "id": "Imagination_v06n07_1955-07_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v06n07_1955-07_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-10-01",
+          "id": "Imagination_v06n08_1955-10_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v06n08_1955-10_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-12-01",
+          "id": "Imagination_v06n09_1955-12_UnkSc",
+          "url": "https://archive.org/download/Imagination_v06n09_1955-12_UnkSc/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "Imagination_v07n01_1956-02_cape1736",
+          "url": "https://archive.org/download/Imagination_v07n01_1956-02_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-04-01",
+          "id": "Imagination_v07n02_1956-04",
+          "url": "https://archive.org/services/img/Imagination_v07n02_1956-04"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Imagination_v07n03_1956-06_UnkSc",
+          "url": "https://archive.org/download/Imagination_v07n03_1956-06_UnkSc/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Imagination_v07n04_1956-08_cape1736",
+          "url": "https://archive.org/download/Imagination_v07n04_1956-08_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Imagination_v07n05_1956-10_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v07n05_1956-10_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "Imagination_v07n06_1956-12_cape1736",
+          "url": "https://archive.org/download/Imagination_v07n06_1956-12_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Imagination_v08n01_1957-02",
+          "url": "https://archive.org/download/Imagination_v08n01_1957-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Imagination_v08n02_1957-04_Gorgon776",
+          "url": "https://archive.org/download/Imagination_v08n02_1957-04_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Imagination_v08n03_1957-06_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v08n03_1957-06_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Imagination_v08n04_1957-08_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v08n04_1957-08_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Imagination_v08n05_1957-10_EXciter",
+          "url": "https://archive.org/download/Imagination_v08n05_1957-10_EXciter/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Imagination_v08n06_1957-12_Gorgon776",
+          "url": "https://archive.org/download/Imagination_v08n06_1957-12_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-02-01",
+          "id": "Imagination_v09n01_1958-02_LennyS-cape1736",
+          "url": "https://archive.org/download/Imagination_v09n01_1958-02_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-04-01",
+          "id": "Imagination_v09n02_1958-04_cape1736",
+          "url": "https://archive.org/download/Imagination_v09n02_1958-04_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "Imagination_v09n04_1958-08_cape1736",
+          "url": "https://archive.org/download/Imagination_v09n04_1958-08_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Imagination_v09n05_1958-10_Gorgon776",
+          "url": "https://archive.org/download/Imagination_v09n05_1958-10_Gorgon776/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Imaginative Tales",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 21,
+      "issues": [
+        {
+          "date": "1955-03-01",
+          "id": "Imaginative_Tales_v01n04_1955-03",
+          "url": "https://archive.org/download/Imaginative_Tales_v01n04_1955-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "Imaginative_Tales_v01n05_1955-05",
+          "url": "https://archive.org/download/Imaginative_Tales_v01n05_1955-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-07-01",
+          "id": "Imaginative_Tales_v01n06_1955-07",
+          "url": "https://archive.org/download/Imaginative_Tales_v01n06_1955-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-09-01",
+          "id": "Imaginative_Tales_v02n01_1955-09",
+          "url": "https://archive.org/download/Imaginative_Tales_v02n01_1955-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-11-01",
+          "id": "Imaginative_Tales_v02n02_1955-11",
+          "url": "https://archive.org/download/Imaginative_Tales_v02n02_1955-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Imaginative_Tales_v03n01_1956-01",
+          "url": "https://archive.org/download/Imaginative_Tales_v03n01_1956-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Imaginative_Tales_v03n01_1956-01_ATLPM",
+          "url": "https://archive.org/download/Imaginative_Tales_v03n01_1956-01_ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "Imaginative_Tales_v03n02_1956-03",
+          "url": "https://archive.org/download/Imaginative_Tales_v03n02_1956-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-05-01",
+          "id": "Imaginative_Tales_v03n03_1956-05",
+          "url": "https://archive.org/download/Imaginative_Tales_v03n03_1956-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-07-01",
+          "id": "Imaginative_Tales_v03n04_1956-07",
+          "url": "https://archive.org/download/Imaginative_Tales_v03n04_1956-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-11-01",
+          "id": "Imaginative_Tales_v03n06_1956-11",
+          "url": "https://archive.org/download/Imaginative_Tales_v03n06_1956-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Imaginative_Tales_v04n01_1957-01",
+          "url": "https://archive.org/download/Imaginative_Tales_v04n01_1957-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-03-01",
+          "id": "Imaginative_Tales_v04n02_1957-03",
+          "url": "https://archive.org/download/Imaginative_Tales_v04n02_1957-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Imaginative_Tales_v04n03_1957-05",
+          "url": "https://archive.org/download/Imaginative_Tales_v04n03_1957-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Imaginative_Tales_v04n04_1957-07",
+          "url": "https://archive.org/download/Imaginative_Tales_v04n04_1957-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Imaginative_Tales_v04n05_1957-09",
+          "url": "https://archive.org/services/img/Imaginative_Tales_v04n05_1957-09"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Imaginative_Tales_v04n06_1957-11",
+          "url": "https://archive.org/download/Imaginative_Tales_v04n06_1957-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Imaginative_Tales_v05n01_1958-01",
+          "url": "https://archive.org/download/Imaginative_Tales_v05n01_1958-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Imaginative_Tales_v05n01_1958-01_slpn",
+          "url": "https://archive.org/download/Imaginative_Tales_v05n01_1958-01_slpn/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Imaginative_Tales_v05n02_1958-03",
+          "url": "https://archive.org/download/Imaginative_Tales_v05n02_1958-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "Imaginative_Tales_v05n03_1958-05",
+          "url": "https://archive.org/download/Imaginative_Tales_v05n03_1958-05/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Infinity Science Fiction",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 21,
+      "issues": [
+        {
+          "date": "1955-11-01",
+          "id": "infinity-v-01-n-01-1955-11",
+          "url": "https://archive.org/download/infinity-v-01-n-01-1955-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "infinity-v-01-n-02-1956-02",
+          "url": "https://archive.org/download/infinity-v-01-n-02-1956-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "infinity-v-01-n-03-1956-03",
+          "url": "https://archive.org/download/infinity-v-01-n-03-1956-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "Infinity_v01n03_1956-06_LennyS-cape1736",
+          "url": "https://archive.org/download/Infinity_v01n03_1956-06_LennyS-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "Infinity_v01n04_1956-08",
+          "url": "https://archive.org/services/img/Infinity_v01n04_1956-08"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "Infinity_v01n05_1956-10_Daisy_Chainsaw",
+          "url": "https://archive.org/download/Infinity_v01n05_1956-10_Daisy_Chainsaw/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "infinity-v-01-n-06-1956-12",
+          "url": "https://archive.org/download/infinity-v-01-n-06-1956-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "Infinity_v02n01_1957-02_slpn",
+          "url": "https://archive.org/download/Infinity_v02n01_1957-02_slpn/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Infinity_v02n02_1957-04_ATLPM",
+          "url": "https://archive.org/download/Infinity_v02n02_1957-04_ATLPM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "Infinity_v02n03_1957-06_Gorgon776",
+          "url": "https://archive.org/download/Infinity_v02n03_1957-06_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Infinity_v02n04_1957-07_Gorgon776",
+          "url": "https://archive.org/download/Infinity_v02n04_1957-07_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Infinity_v02n05_1957-09",
+          "url": "https://archive.org/download/Infinity_v02n05_1957-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Infinity_v02n06_1957-10_slpn",
+          "url": "https://archive.org/download/Infinity_v02n06_1957-10_slpn/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Infinity_v03n01_1957-11_Gorgon776",
+          "url": "https://archive.org/download/Infinity_v03n01_1957-11_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Infinity_v03n02_1958-01",
+          "url": "https://archive.org/download/Infinity_v03n02_1958-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Infinity_v03n03_1958-03_Qshadow-cape1736",
+          "url": "https://archive.org/download/Infinity_v03n03_1958-03_Qshadow-cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-04-01",
+          "id": "Infinity_v03n04_1958-04_EXciter-dtsg0318",
+          "url": "https://archive.org/download/Infinity_v03n04_1958-04_EXciter-dtsg0318/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Infinity_v03n05_1958-06_-ibc_-bc",
+          "url": "https://archive.org/download/Infinity_v03n05_1958-06_-ibc_-bc/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "infinity-v-03-n-06-1958-08",
+          "url": "https://archive.org/download/infinity-v-03-n-06-1958-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Infinity_v04n01_1958-10",
+          "url": "https://archive.org/download/Infinity_v04n01_1958-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Infinity_v04n02_1958-11_slpn",
+          "url": "https://archive.org/download/Infinity_v04n02_1958-11_slpn/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Omni",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1978,
+      "startIssue": 1,
+      "endIssue": 151,
+      "issues": [
+        {
+          "date": "1978-10-01",
+          "id": "omni-1978-10",
+          "url": "https://archive.org/download/omni-1978-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1978-11-01",
+          "id": "omni-1978-11",
+          "url": "https://archive.org/download/omni-1978-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1978-12-01",
+          "id": "omni-1978-12",
+          "url": "https://archive.org/download/omni-1978-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-01-01",
+          "id": "omni-1979-01",
+          "url": "https://archive.org/download/omni-1979-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-02-01",
+          "id": "omni-1979-02",
+          "url": "https://archive.org/download/omni-1979-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-03-01",
+          "id": "omni-1979-03",
+          "url": "https://archive.org/download/omni-1979-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-04-01",
+          "id": "omni-1979-04",
+          "url": "https://archive.org/download/omni-1979-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-05-01",
+          "id": "omni-1979-05",
+          "url": "https://archive.org/download/omni-1979-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-06-01",
+          "id": "omni-1979-06",
+          "url": "https://archive.org/download/omni-1979-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-07-01",
+          "id": "omni-1979-07",
+          "url": "https://archive.org/download/omni-1979-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-08-01",
+          "id": "omni-1979-08",
+          "url": "https://archive.org/download/omni-1979-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-09-01",
+          "id": "omni-1979-09",
+          "url": "https://archive.org/download/omni-1979-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-10-01",
+          "id": "omni-1979-10",
+          "url": "https://archive.org/download/omni-1979-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-11-01",
+          "id": "omni-1979-11",
+          "url": "https://archive.org/download/omni-1979-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1979-12-01",
+          "id": "omni-1979-12",
+          "url": "https://archive.org/download/omni-1979-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1980-01-01",
+          "id": "omni-1980-01",
+          "url": "https://archive.org/download/omni-1980-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1980-02-01",
+          "id": "omni-1980-02",
+          "url": "https://archive.org/download/omni-1980-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "omni-1981-03",
+          "url": "https://archive.org/download/omni-1981-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-04-01",
+          "id": "omni-1981-04",
+          "url": "https://archive.org/download/omni-1981-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-05-01",
+          "id": "omni-1981-05",
+          "url": "https://archive.org/download/omni-1981-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-06-01",
+          "id": "omni-1981-06",
+          "url": "https://archive.org/download/omni-1981-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-07-01",
+          "id": "omni-1981-07",
+          "url": "https://archive.org/download/omni-1981-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-08-01",
+          "id": "omni-1981-08",
+          "url": "https://archive.org/download/omni-1981-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-09-01",
+          "id": "omni-1981-09",
+          "url": "https://archive.org/download/omni-1981-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-10-01",
+          "id": "omni-1981-10",
+          "url": "https://archive.org/download/omni-1981-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-11-01",
+          "id": "omni-1981-11",
+          "url": "https://archive.org/download/omni-1981-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1981-12-01",
+          "id": "omni-1981-12",
+          "url": "https://archive.org/download/omni-1981-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-01-01",
+          "id": "omni-1982-01",
+          "url": "https://archive.org/download/omni-1982-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-02-01",
+          "id": "omni-1982-02",
+          "url": "https://archive.org/download/omni-1982-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-03-01",
+          "id": "omni-1982-03",
+          "url": "https://archive.org/download/omni-1982-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-04-01",
+          "id": "omni-1982-04",
+          "url": "https://archive.org/download/omni-1982-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-05-01",
+          "id": "omni-1982-05",
+          "url": "https://archive.org/download/omni-1982-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "omni-1982-06",
+          "url": "https://archive.org/download/omni-1982-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-07-01",
+          "id": "omni-1982-07",
+          "url": "https://archive.org/download/omni-1982-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-08-01",
+          "id": "omni-1982-08",
+          "url": "https://archive.org/download/omni-1982-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "omni-1982-09",
+          "url": "https://archive.org/download/omni-1982-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-10-01",
+          "id": "omni-1982-10",
+          "url": "https://archive.org/download/omni-1982-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-11-01",
+          "id": "omni-1982-11",
+          "url": "https://archive.org/download/omni-1982-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "omni-1982-12",
+          "url": "https://archive.org/download/omni-1982-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1983-01-01",
+          "id": "omni-1983-01",
+          "url": "https://archive.org/download/omni-1983-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-01-01",
+          "id": "omni-1984-01",
+          "url": "https://archive.org/download/omni-1984-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-02-01",
+          "id": "OMNI198402",
+          "url": "https://archive.org/download/OMNI198402/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-03-01",
+          "id": "omni-1984-03",
+          "url": "https://archive.org/download/omni-1984-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-04-01",
+          "id": "omni-1984-04",
+          "url": "https://archive.org/download/omni-1984-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-05-01",
+          "id": "omni-1984-05",
+          "url": "https://archive.org/download/omni-1984-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-06-01",
+          "id": "omni-1984-06",
+          "url": "https://archive.org/download/omni-1984-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-07-01",
+          "id": "omni-1984-07",
+          "url": "https://archive.org/download/omni-1984-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-08-01",
+          "id": "omni-1984-08",
+          "url": "https://archive.org/download/omni-1984-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-09-01",
+          "id": "omni-1984-09",
+          "url": "https://archive.org/download/omni-1984-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-10-01",
+          "id": "omni-1984-10",
+          "url": "https://archive.org/download/omni-1984-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-11-01",
+          "id": "omni-1984-11",
+          "url": "https://archive.org/download/omni-1984-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1984-12-01",
+          "id": "omni-1984-12",
+          "url": "https://archive.org/download/omni-1984-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-01-01",
+          "id": "omni-1985-01",
+          "url": "https://archive.org/download/omni-1985-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-02-01",
+          "id": "omni-1985-02",
+          "url": "https://archive.org/download/omni-1985-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-03-01",
+          "id": "omni-1985-03",
+          "url": "https://archive.org/download/omni-1985-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-04-01",
+          "id": "omni-1985-04",
+          "url": "https://archive.org/download/omni-1985-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-05-01",
+          "id": "omni-1985-05",
+          "url": "https://archive.org/download/omni-1985-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-06-01",
+          "id": "omni-1985-06",
+          "url": "https://archive.org/download/omni-1985-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-07-01",
+          "id": "omni-1985-07",
+          "url": "https://archive.org/download/omni-1985-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-08-01",
+          "id": "omni-1985-08",
+          "url": "https://archive.org/download/omni-1985-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-09-01",
+          "id": "omni-1985-09",
+          "url": "https://archive.org/download/omni-1985-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-10-01",
+          "id": "omni-1985-10",
+          "url": "https://archive.org/download/omni-1985-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-11-01",
+          "id": "omni-1985-11",
+          "url": "https://archive.org/download/omni-1985-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1985-12-01",
+          "id": "omni-1985-12",
+          "url": "https://archive.org/download/omni-1985-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "omni-1986-01",
+          "url": "https://archive.org/download/omni-1986-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-02-01",
+          "id": "omni-1986-02",
+          "url": "https://archive.org/download/omni-1986-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-03-01",
+          "id": "omni-1986-03",
+          "url": "https://archive.org/download/omni-1986-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-04-01",
+          "id": "omni-1986-04",
+          "url": "https://archive.org/download/omni-1986-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-05-01",
+          "id": "omni-1986-05",
+          "url": "https://archive.org/download/omni-1986-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-06-01",
+          "id": "omni-1986-06",
+          "url": "https://archive.org/download/omni-1986-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-07-01",
+          "id": "omni-1986-07",
+          "url": "https://archive.org/download/omni-1986-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-08-01",
+          "id": "omni-1986-08",
+          "url": "https://archive.org/download/omni-1986-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-09-01",
+          "id": "omni-1986-09",
+          "url": "https://archive.org/download/omni-1986-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-10-01",
+          "id": "omni-1986-10",
+          "url": "https://archive.org/download/omni-1986-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-11-01",
+          "id": "omni-1986-11",
+          "url": "https://archive.org/download/omni-1986-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1986-12-01",
+          "id": "omni-1986-12",
+          "url": "https://archive.org/download/omni-1986-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "omni-1987-01",
+          "url": "https://archive.org/download/omni-1987-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-02-01",
+          "id": "omni-1987-02",
+          "url": "https://archive.org/download/omni-1987-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-03-01",
+          "id": "omni-1987-03",
+          "url": "https://archive.org/download/omni-1987-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-04-01",
+          "id": "omni-1987-04",
+          "url": "https://archive.org/download/omni-1987-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-05-01",
+          "id": "omni-1987-05",
+          "url": "https://archive.org/download/omni-1987-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-06-01",
+          "id": "omni-1987-06",
+          "url": "https://archive.org/download/omni-1987-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-07-01",
+          "id": "omni-1987-07",
+          "url": "https://archive.org/download/omni-1987-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-08-01",
+          "id": "omni-1987-08",
+          "url": "https://archive.org/download/omni-1987-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-09-01",
+          "id": "omni-1987-09",
+          "url": "https://archive.org/download/omni-1987-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-10-01",
+          "id": "omni-1987-10",
+          "url": "https://archive.org/download/omni-1987-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-11-01",
+          "id": "omni-1987-11",
+          "url": "https://archive.org/download/omni-1987-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1987-12-01",
+          "id": "omni-1987-12",
+          "url": "https://archive.org/download/omni-1987-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-01-01",
+          "id": "omni-1988-01",
+          "url": "https://archive.org/download/omni-1988-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-02-01",
+          "id": "omni-1988-02",
+          "url": "https://archive.org/download/omni-1988-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-03-01",
+          "id": "omni-1988-03",
+          "url": "https://archive.org/download/omni-1988-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-04-01",
+          "id": "omni-1988-04",
+          "url": "https://archive.org/download/omni-1988-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-05-01",
+          "id": "omni-1988-05",
+          "url": "https://archive.org/download/omni-1988-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-06-01",
+          "id": "omni-1988-06",
+          "url": "https://archive.org/download/omni-1988-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-07-01",
+          "id": "omni-1988-07",
+          "url": "https://archive.org/download/omni-1988-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-08-01",
+          "id": "omni-1988-08",
+          "url": "https://archive.org/download/omni-1988-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-09-01",
+          "id": "omni-1988-09",
+          "url": "https://archive.org/download/omni-1988-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-10-01",
+          "id": "omni-1988-10",
+          "url": "https://archive.org/download/omni-1988-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1988-12-01",
+          "id": "omni-1988-12",
+          "url": "https://archive.org/download/omni-1988-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-01-01",
+          "id": "omni-1989-01",
+          "url": "https://archive.org/download/omni-1989-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-02-01",
+          "id": "omni-1989-02",
+          "url": "https://archive.org/download/omni-1989-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-03-01",
+          "id": "omni-1989-03",
+          "url": "https://archive.org/download/omni-1989-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-04-01",
+          "id": "omni-1989-04",
+          "url": "https://archive.org/services/img/omni-1989-04"
+        },
+        {
+          "date": "1989-05-01",
+          "id": "omni-1989-05",
+          "url": "https://archive.org/download/omni-1989-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-06-01",
+          "id": "omni-1989-06",
+          "url": "https://archive.org/download/omni-1989-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-07-01",
+          "id": "omni-1989-07",
+          "url": "https://archive.org/download/omni-1989-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-08-01",
+          "id": "omni-1989-08",
+          "url": "https://archive.org/download/omni-1989-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-09-01",
+          "id": "omni-1989-09",
+          "url": "https://archive.org/download/omni-1989-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-10-01",
+          "id": "omni-1989-10",
+          "url": "https://archive.org/download/omni-1989-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-11-01",
+          "id": "omni-1989-11",
+          "url": "https://archive.org/download/omni-1989-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1989-12-01",
+          "id": "omni-1989-12",
+          "url": "https://archive.org/download/omni-1989-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-01-01",
+          "id": "omni-1990-01",
+          "url": "https://archive.org/download/omni-1990-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-02-01",
+          "id": "omni-1990-02",
+          "url": "https://archive.org/download/omni-1990-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-03-01",
+          "id": "omni-1990-03",
+          "url": "https://archive.org/download/omni-1990-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-04-01",
+          "id": "omni-1990-04",
+          "url": "https://archive.org/download/omni-1990-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-05-01",
+          "id": "omni-1990-05",
+          "url": "https://archive.org/download/omni-1990-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-06-01",
+          "id": "omni-1990-06",
+          "url": "https://archive.org/download/omni-1990-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-07-01",
+          "id": "omni-1990-07",
+          "url": "https://archive.org/download/omni-1990-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-08-01",
+          "id": "omni-1990-08",
+          "url": "https://archive.org/download/omni-1990-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-09-01",
+          "id": "omni-1990-09",
+          "url": "https://archive.org/download/omni-1990-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-10-01",
+          "id": "omni-1990-10",
+          "url": "https://archive.org/download/omni-1990-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-11-01",
+          "id": "omni-1990-11",
+          "url": "https://archive.org/download/omni-1990-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1990-12-01",
+          "id": "omni-1990-12",
+          "url": "https://archive.org/download/omni-1990-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1992-01-01",
+          "id": "omni-1992-01",
+          "url": "https://archive.org/download/omni-1992-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1992-08-01",
+          "id": "omni-1992-08",
+          "url": "https://archive.org/download/omni-1992-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-01-01",
+          "id": "omni-1993-01",
+          "url": "https://archive.org/download/omni-1993-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-02-01",
+          "id": "omni-1993-02",
+          "url": "https://archive.org/download/omni-1993-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-04-01",
+          "id": "omni-1993-04",
+          "url": "https://archive.org/download/omni-1993-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-05-01",
+          "id": "omni-1993-05",
+          "url": "https://archive.org/download/omni-1993-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-06-01",
+          "id": "omni-1993-06",
+          "url": "https://archive.org/download/omni-1993-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-07-01",
+          "id": "omni-1993-07",
+          "url": "https://archive.org/download/omni-1993-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-08-01",
+          "id": "omni-1993-08",
+          "url": "https://archive.org/download/omni-1993-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-09-01",
+          "id": "omni-1993-09",
+          "url": "https://archive.org/download/omni-1993-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-10-01",
+          "id": "omni-1993-10",
+          "url": "https://archive.org/download/omni-1993-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-11-01",
+          "id": "omni-1993-11",
+          "url": "https://archive.org/download/omni-1993-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1993-12-01",
+          "id": "omni-1993-12",
+          "url": "https://archive.org/download/omni-1993-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-01-01",
+          "id": "omni-1994-01",
+          "url": "https://archive.org/download/omni-1994-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-02-01",
+          "id": "omni-1994-02",
+          "url": "https://archive.org/download/omni-1994-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-03-01",
+          "id": "omni-1994-03",
+          "url": "https://archive.org/download/omni-1994-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-05-01",
+          "id": "omni-1994-05",
+          "url": "https://archive.org/download/omni-1994-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-06-01",
+          "id": "omni-1994-06",
+          "url": "https://archive.org/download/omni-1994-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-07-01",
+          "id": "omni-1994-07",
+          "url": "https://archive.org/download/omni-1994-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-08-01",
+          "id": "omni-1994-08",
+          "url": "https://archive.org/download/omni-1994-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-09-01",
+          "id": "omni-1994-09",
+          "url": "https://archive.org/download/omni-1994-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-10-01",
+          "id": "omni-1994-10",
+          "url": "https://archive.org/download/omni-1994-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-11-01",
+          "id": "omni-1994-11",
+          "url": "https://archive.org/download/omni-1994-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1994-12-01",
+          "id": "omni-1994-12",
+          "url": "https://archive.org/download/omni-1994-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-01-01",
+          "id": "omni-1995-01",
+          "url": "https://archive.org/download/omni-1995-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-02-01",
+          "id": "omni-1995-02",
+          "url": "https://archive.org/download/omni-1995-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-03-01",
+          "id": "omni-1995-03",
+          "url": "https://archive.org/download/omni-1995-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1995-04-01",
+          "id": "omni-1995-04",
+          "url": "https://archive.org/download/omni-1995-04/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Science Fiction Adventures",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1956,
+      "startIssue": 1,
+      "endIssue": 8,
+      "issues": [
+        {
+          "date": "1956-12-01",
+          "id": "Science_Fiction_Adventures_New_Series_v01n01_1956-12",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_New_Series_v01n01_1956-12/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "Science_Fiction_Adventures_New_Series_v01n03_1957-04",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_New_Series_v01n03_1957-04/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Science_Fiction_Adventures_New_Series_v01n05_1957-08",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_New_Series_v01n05_1957-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Science_Fiction_Adventures_New_Series_v02n03_1958-01",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_New_Series_v02n03_1958-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Science_Fiction_Adventures_New_Series_v02n03_1958-01_cape1736",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_New_Series_v02n03_1958-01_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "Science_Fiction_Adventures_British_Ed._02v01_1958-05",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_British_Ed._02v01_1958-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Science_Fiction_Adventures_New_Series_v02n06_1958-06",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_New_Series_v02n06_1958-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-03-01",
+          "id": "Science_Fiction_Adventures_British_Ed._07v02_1959-03_slpn",
+          "url": "https://archive.org/download/Science_Fiction_Adventures_British_Ed._07v02_1959-03_slpn/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Science Fiction Stories",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 31,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "Science_Fiction_Stories_v05n04_1955-01",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v05n04_1955-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-01-01",
+          "id": "Science_Fiction_Stories_v05n04_1955-01_Gorgon776",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v05n04_1955-01_Gorgon776/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-09-01",
+          "id": "Science_Fiction_Stories_v06n02_1955-09",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v06n02_1955-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-11-01",
+          "id": "Science_Fiction_Stories_v06n03_1955-11",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v06n03_1955-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Science_Fiction_Stories_v06n04_1956-01",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v06n04_1956-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-01-01",
+          "id": "Science_Fiction_Stories_v06n04_1956-01_cape1736",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v06n04_1956-01_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-03-01",
+          "id": "Science_Fiction_Stories_v06n05_1956-03",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v06n05_1956-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-05-01",
+          "id": "Science_Fiction_Stories_v06n06_1956-05",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v06n06_1956-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-07-01",
+          "id": "Science_Fiction_Stories_v07n01_1956-07",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v07n01_1956-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-09-01",
+          "id": "Science_Fiction_Stories_v07n02_1956-09",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v07n02_1956-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-11-01",
+          "id": "Science_Fiction_Stories_v07n03_1956-11",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v07n03_1956-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Science_Fiction_Stories_v07n04_1957-01",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v07n04_1957-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-01-01",
+          "id": "Science_Fiction_Stories_v07n04_1957-01_cape1736",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v07n04_1957-01_cape1736/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-05-01",
+          "id": "Science_Fiction_Stories_v07n06_1957-05",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v07n06_1957-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-07-01",
+          "id": "Science_Fiction_Stories_v08n01_1957-07",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n01_1957-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-09-01",
+          "id": "Science_Fiction_Stories_v08n02_1957-09",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n02_1957-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-11-01",
+          "id": "Science_Fiction_Stories_v08n03_1957-11",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n03_1957-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Science_Fiction_Stories_v08n04_1958-01",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n04_1958-01/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-01-01",
+          "id": "Science_Fiction_Stories_v08n04_1958-01.",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n04_1958-01./page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-03-01",
+          "id": "Science_Fiction_Stories_v08n05_1958-03",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n05_1958-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-05-01",
+          "id": "Science_Fiction_Stories_v08n06_1958-05",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n06_1958-05/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Science_Fiction_Stories_v08n07_1958-06",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v08n07_1958-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-07-01",
+          "id": "Science_Fiction_Stories_v09n01_1958-07",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v09n01_1958-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "Science_Fiction_Stories_v09n02_1958-08",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v09n02_1958-08/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-09-01",
+          "id": "Science_Fiction_Stories_v09n03_1958-09",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v09n03_1958-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-11-01",
+          "id": "Science_Fiction_Stories_v09n04_1958-11",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v09n04_1958-11/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-02-01",
+          "id": "Science_Fiction_Stories_v09n06_1959-02",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v09n06_1959-02/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-03-01",
+          "id": "Science_Fiction_Stories_v10n01_1959-03",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v10n01_1959-03/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-07-01",
+          "id": "Science_Fiction_Stories_v10n03_1959-07",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v10n03_1959-07/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-09-01",
+          "id": "Science_Fiction_Stories_v10n04_1959-09",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v10n04_1959-09/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-11-01",
+          "id": "Science_Fiction_Stories_v10n05_1959-11",
+          "url": "https://archive.org/download/Science_Fiction_Stories_v10n05_1959-11/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Super-Science Fiction",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1956,
+      "startIssue": 1,
+      "endIssue": 8,
+      "issues": [
+        {
+          "date": "1957-02-01",
+          "id": "Super-Science_Fiction_v01n02_1957-02.Headline_dtsg0318-PeterM",
+          "url": "https://archive.org/download/Super-Science_Fiction_v01n02_1957-02.Headline_dtsg0318-PeterM/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "Super-Science_Fiction_v01n05_1957-08_LS-slpn",
+          "url": "https://archive.org/download/Super-Science_Fiction_v01n05_1957-08_LS-slpn/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "Super-Science_Fiction_v01n06_1957-10",
+          "url": "https://archive.org/download/Super-Science_Fiction_v01n06_1957-10/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "Super-Science_Fiction_v02n01_1957-12_LennyS-aMouse",
+          "url": "https://archive.org/download/Super-Science_Fiction_v02n01_1957-12_LennyS-aMouse/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "Super-Science_Fiction_v02n04_1958-06",
+          "url": "https://archive.org/download/Super-Science_Fiction_v02n04_1958-06/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "Super-Science_Fiction_v02n06_1958-10_LS-slpn",
+          "url": "https://archive.org/download/Super-Science_Fiction_v02n06_1958-10_LS-slpn/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-04-01",
+          "id": "Super-Science_Fiction_v03n03_1959-04_LennyS-aMouse",
+          "url": "https://archive.org/download/Super-Science_Fiction_v03n03_1959-04_LennyS-aMouse/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-08-01",
+          "id": "Super-Science_Fiction_v03n05_1959-08_LS-slpn",
+          "url": "https://archive.org/services/img/Super-Science_Fiction_v03n05_1959-08_LS-slpn"
+        }
+      ]
+    },
+    {
+      "title": "Worlds of If",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 151,
+      "issues": [
+        {
+          "date": "1955-01-01",
+          "id": "1955-01_IF",
+          "url": "https://archive.org/download/1955-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-02-01",
+          "id": "1955-02_IF",
+          "url": "https://archive.org/download/1955-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-03-01",
+          "id": "1955-03_IF",
+          "url": "https://archive.org/download/1955-03_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-04-01",
+          "id": "1955-04_IF",
+          "url": "https://archive.org/download/1955-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-05-01",
+          "id": "1955-05_IF_modified",
+          "url": "https://archive.org/download/1955-05_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-06-01",
+          "id": "1955-06_IF",
+          "url": "https://archive.org/download/1955-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-08-01",
+          "id": "1955-08_IF",
+          "url": "https://archive.org/download/1955-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-10-01",
+          "id": "1955-10_IF",
+          "url": "https://archive.org/download/1955-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1955-12-01",
+          "id": "1955-12_IF",
+          "url": "https://archive.org/download/1955-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-02-01",
+          "id": "1956-02_IF_modified",
+          "url": "https://archive.org/download/1956-02_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-04-01",
+          "id": "1956-04_IF_modified",
+          "url": "https://archive.org/download/1956-04_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-06-01",
+          "id": "1956-06_IF_modified",
+          "url": "https://archive.org/download/1956-06_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-08-01",
+          "id": "1956-08_IF",
+          "url": "https://archive.org/download/1956-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-10-01",
+          "id": "1956-10_IF_modified",
+          "url": "https://archive.org/download/1956-10_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1956-12-01",
+          "id": "1956-12_IF",
+          "url": "https://archive.org/download/1956-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-02-01",
+          "id": "1957-02_IF",
+          "url": "https://archive.org/download/1957-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-04-01",
+          "id": "1957-04_IF",
+          "url": "https://archive.org/download/1957-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-06-01",
+          "id": "1957-06_IF",
+          "url": "https://archive.org/download/1957-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-08-01",
+          "id": "1957-08_IF_modified",
+          "url": "https://archive.org/download/1957-08_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-10-01",
+          "id": "1957-10_IF",
+          "url": "https://archive.org/download/1957-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1957-12-01",
+          "id": "1957-12_IF",
+          "url": "https://archive.org/download/1957-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-02-01",
+          "id": "1958-02_IF",
+          "url": "https://archive.org/download/1958-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-04-01",
+          "id": "1958-04_IF",
+          "url": "https://archive.org/download/1958-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-06-01",
+          "id": "1958-06_IF",
+          "url": "https://archive.org/download/1958-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-08-01",
+          "id": "1958-08_IF_modified",
+          "url": "https://archive.org/download/1958-08_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-10-01",
+          "id": "1958-10_IF",
+          "url": "https://archive.org/download/1958-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1958-12-01",
+          "id": "1958-12_IF",
+          "url": "https://archive.org/download/1958-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-02-01",
+          "id": "1959-02_IF",
+          "url": "https://archive.org/download/1959-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-07-01",
+          "id": "1959-07_IF",
+          "url": "https://archive.org/download/1959-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-09-01",
+          "id": "1959-09_IF",
+          "url": "https://archive.org/download/1959-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1959-11-01",
+          "id": "1959-11_IF",
+          "url": "https://archive.org/download/1959-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-01-01",
+          "id": "1960-01_IF",
+          "url": "https://archive.org/download/1960-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-03-01",
+          "id": "1960-03_IF",
+          "url": "https://archive.org/download/1960-03_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-05-01",
+          "id": "1960-05_IF",
+          "url": "https://archive.org/download/1960-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-07-01",
+          "id": "1960-07_IF",
+          "url": "https://archive.org/download/1960-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-09-01",
+          "id": "1960-09_IF",
+          "url": "https://archive.org/download/1960-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1960-11-01",
+          "id": "1960-11_IF",
+          "url": "https://archive.org/download/1960-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-01-01",
+          "id": "1961-01_IF",
+          "url": "https://archive.org/download/1961-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-03-01",
+          "id": "1961-03_IF",
+          "url": "https://archive.org/download/1961-03_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-05-01",
+          "id": "1961-05_IF",
+          "url": "https://archive.org/download/1961-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-07-01",
+          "id": "1961-07_IF",
+          "url": "https://archive.org/download/1961-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-09-01",
+          "id": "1961-09_IF",
+          "url": "https://archive.org/download/1961-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1961-11-01",
+          "id": "1961-11_IF",
+          "url": "https://archive.org/download/1961-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1962-01-01",
+          "id": "1962-01_IF",
+          "url": "https://archive.org/download/1962-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1962-03-01",
+          "id": "1962-03_IF_modified",
+          "url": "https://archive.org/download/1962-03_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1962-05-01",
+          "id": "1962-05_IF",
+          "url": "https://archive.org/download/1962-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1962-07-01",
+          "id": "1962-07_IF",
+          "url": "https://archive.org/download/1962-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1962-09-01",
+          "id": "1962-09_IF",
+          "url": "https://archive.org/download/1962-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1962-11-01",
+          "id": "1962-11_IF_modified",
+          "url": "https://archive.org/download/1962-11_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1963-01-01",
+          "id": "1963-01_IF",
+          "url": "https://archive.org/download/1963-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1963-03-01",
+          "id": "1963-03_IF",
+          "url": "https://archive.org/download/1963-03_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1963-05-01",
+          "id": "1963-05_IF_modified",
+          "url": "https://archive.org/download/1963-05_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1963-07-01",
+          "id": "1963-07_IF",
+          "url": "https://archive.org/download/1963-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1963-09-01",
+          "id": "1963-09_IF",
+          "url": "https://archive.org/download/1963-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1963-11-01",
+          "id": "1963-11_IF",
+          "url": "https://archive.org/download/1963-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-01-01",
+          "id": "1964-01_IF_modified",
+          "url": "https://archive.org/download/1964-01_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-03-01",
+          "id": "1964-03_IF_modified",
+          "url": "https://archive.org/download/1964-03_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-05-01",
+          "id": "1964-05_IF",
+          "url": "https://archive.org/download/1964-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-07-01",
+          "id": "1964-07_IF",
+          "url": "https://archive.org/download/1964-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-08-01",
+          "id": "1964-08_IF",
+          "url": "https://archive.org/download/1964-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-10-01",
+          "id": "1964-10_IF",
+          "url": "https://archive.org/download/1964-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-11-01",
+          "id": "1964-11_IF",
+          "url": "https://archive.org/download/1964-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1964-12-01",
+          "id": "1964-12_IF",
+          "url": "https://archive.org/download/1964-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-01-01",
+          "id": "1965-01_IF",
+          "url": "https://archive.org/download/1965-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-02-01",
+          "id": "1965-02_IF",
+          "url": "https://archive.org/download/1965-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-03-01",
+          "id": "1965-03_IF",
+          "url": "https://archive.org/download/1965-03_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-04-01",
+          "id": "1965-04_IF",
+          "url": "https://archive.org/download/1965-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-05-01",
+          "id": "1965-05_IF",
+          "url": "https://archive.org/download/1965-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-06-01",
+          "id": "1965-06_IF",
+          "url": "https://archive.org/download/1965-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-07-01",
+          "id": "1965-07_IF",
+          "url": "https://archive.org/download/1965-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-08-01",
+          "id": "1965-08_IF",
+          "url": "https://archive.org/download/1965-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-09-01",
+          "id": "1965-09_IF",
+          "url": "https://archive.org/download/1965-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-10-01",
+          "id": "1965-10_IF",
+          "url": "https://archive.org/download/1965-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-11-01",
+          "id": "1965-11_IF",
+          "url": "https://archive.org/download/1965-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1965-12-01",
+          "id": "1965-12_IF",
+          "url": "https://archive.org/download/1965-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-01-01",
+          "id": "1966-01_IF_modified",
+          "url": "https://archive.org/download/1966-01_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-02-01",
+          "id": "1966-02_IF",
+          "url": "https://archive.org/download/1966-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-03-01",
+          "id": "1966-04_IF",
+          "url": "https://archive.org/download/1966-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-04-01",
+          "id": "1966-03_IF",
+          "url": "https://archive.org/download/1966-03_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-05-01",
+          "id": "1966-05_IF",
+          "url": "https://archive.org/download/1966-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-06-01",
+          "id": "1966-06_IF",
+          "url": "https://archive.org/download/1966-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-07-01",
+          "id": "1966-07_IF",
+          "url": "https://archive.org/download/1966-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-08-01",
+          "id": "1966-08_IF",
+          "url": "https://archive.org/download/1966-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-09-01",
+          "id": "1966-09_IF",
+          "url": "https://archive.org/download/1966-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-10-01",
+          "id": "1966-10_IF",
+          "url": "https://archive.org/download/1966-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-11-01",
+          "id": "1966-11_IF",
+          "url": "https://archive.org/download/1966-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1966-12-01",
+          "id": "1966-12_IF",
+          "url": "https://archive.org/download/1966-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-01-01",
+          "id": "1967-01_IF",
+          "url": "https://archive.org/download/1967-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-02-01",
+          "id": "1967-02_IF",
+          "url": "https://archive.org/download/1967-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-04-01",
+          "id": "1967-04_IF",
+          "url": "https://archive.org/download/1967-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-05-01",
+          "id": "1967-05_IF",
+          "url": "https://archive.org/download/1967-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-06-01",
+          "id": "1967-06_IF",
+          "url": "https://archive.org/download/1967-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-07-01",
+          "id": "1967-07_IF",
+          "url": "https://archive.org/download/1967-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-08-01",
+          "id": "1967-08_IF",
+          "url": "https://archive.org/download/1967-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-09-01",
+          "id": "1967-09_IF",
+          "url": "https://archive.org/download/1967-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-10-01",
+          "id": "1967-10_IF",
+          "url": "https://archive.org/download/1967-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1967-11-01",
+          "id": "1967-11_IF",
+          "url": "https://archive.org/download/1967-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-01-01",
+          "id": "1968-01_IF",
+          "url": "https://archive.org/download/1968-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-02-01",
+          "id": "1968-02_IF",
+          "url": "https://archive.org/download/1968-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-03-01",
+          "id": "1968-03_IF_modified",
+          "url": "https://archive.org/download/1968-03_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-04-01",
+          "id": "1968-04_IF",
+          "url": "https://archive.org/download/1968-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-05-01",
+          "id": "1968-05_IF_modified",
+          "url": "https://archive.org/download/1968-05_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-06-01",
+          "id": "1968-06_IF",
+          "url": "https://archive.org/download/1968-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-07-01",
+          "id": "1968-07_IF_modified",
+          "url": "https://archive.org/download/1968-07_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-08-01",
+          "id": "1968-08_IF",
+          "url": "https://archive.org/download/1968-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-09-01",
+          "id": "1968-09_IF",
+          "url": "https://archive.org/download/1968-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-10-01",
+          "id": "1968-10_IF",
+          "url": "https://archive.org/download/1968-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-11-01",
+          "id": "1968-11_IF",
+          "url": "https://archive.org/download/1968-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1968-12-01",
+          "id": "1968-12_IF_modified",
+          "url": "https://archive.org/download/1968-12_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-01-01",
+          "id": "1969-01_IF",
+          "url": "https://archive.org/download/1969-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-02-01",
+          "id": "1969-02_IF",
+          "url": "https://archive.org/download/1969-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-03-01",
+          "id": "1969-03_IF_modified",
+          "url": "https://archive.org/download/1969-03_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-04-01",
+          "id": "1969-04_IF",
+          "url": "https://archive.org/download/1969-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-05-01",
+          "id": "1969-05_IF",
+          "url": "https://archive.org/download/1969-05_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-07-01",
+          "id": "1969-07_IF",
+          "url": "https://archive.org/download/1969-07_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-09-01",
+          "id": "1969-09_IF",
+          "url": "https://archive.org/download/1969-09_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-10-01",
+          "id": "1969-10_IF",
+          "url": "https://archive.org/download/1969-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-11-01",
+          "id": "1969-11_IF",
+          "url": "https://archive.org/download/1969-11_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1969-12-01",
+          "id": "1969-12_IF",
+          "url": "https://archive.org/download/1969-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-01-01",
+          "id": "1970-01_IF",
+          "url": "https://archive.org/download/1970-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-02-01",
+          "id": "1970-02_IF",
+          "url": "https://archive.org/download/1970-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-03-01",
+          "id": "1970-03_IF_modified",
+          "url": "https://archive.org/download/1970-03_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-04-01",
+          "id": "1970-04_IF",
+          "url": "https://archive.org/download/1970-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-05-01",
+          "id": "1970-05-06_IF",
+          "url": "https://archive.org/download/1970-05-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-07-01",
+          "id": "1970-07-08_IF",
+          "url": "https://archive.org/download/1970-07-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-09-01",
+          "id": "1970-09-10_IF",
+          "url": "https://archive.org/download/1970-09-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1970-11-01",
+          "id": "1970-11-12_IF",
+          "url": "https://archive.org/download/1970-11-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-01-01",
+          "id": "1971-01_IF",
+          "url": "https://archive.org/download/1971-01_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-03-01",
+          "id": "1971-03_IF",
+          "url": "https://archive.org/download/1971-03_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-06-01",
+          "id": "1971-06_IF",
+          "url": "https://archive.org/download/1971-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-08-01",
+          "id": "1971-08_IF",
+          "url": "https://archive.org/download/1971-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-10-01",
+          "id": "1971-10_IF",
+          "url": "https://archive.org/download/1971-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1971-12-01",
+          "id": "1971-12_IF",
+          "url": "https://archive.org/download/1971-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1972-02-01",
+          "id": "1972-02_IF",
+          "url": "https://archive.org/download/1972-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1972-04-01",
+          "id": "1972-04_IF",
+          "url": "https://archive.org/download/1972-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1972-06-01",
+          "id": "1972-06_IF",
+          "url": "https://archive.org/download/1972-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1972-08-01",
+          "id": "1972-08_IF",
+          "url": "https://archive.org/download/1972-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1972-10-01",
+          "id": "1972-10_IF",
+          "url": "https://archive.org/download/1972-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1972-12-01",
+          "id": "1972-12_IF",
+          "url": "https://archive.org/download/1972-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1973-02-01",
+          "id": "1973-02_IF",
+          "url": "https://archive.org/download/1973-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1973-04-01",
+          "id": "1973-04_IF",
+          "url": "https://archive.org/download/1973-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1973-06-01",
+          "id": "1973-06_IF",
+          "url": "https://archive.org/download/1973-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1973-08-01",
+          "id": "1973-08_IF",
+          "url": "https://archive.org/download/1973-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1973-10-01",
+          "id": "1973-10_IF",
+          "url": "https://archive.org/download/1973-10_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1973-12-01",
+          "id": "1973-12_IF",
+          "url": "https://archive.org/download/1973-12_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-02-01",
+          "id": "1974-02_IF",
+          "url": "https://archive.org/download/1974-02_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-04-01",
+          "id": "1974-04_IF",
+          "url": "https://archive.org/download/1974-04_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-06-01",
+          "id": "1974-06_IF",
+          "url": "https://archive.org/download/1974-06_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-08-01",
+          "id": "1974-08_IF",
+          "url": "https://archive.org/download/1974-08_IF/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-09-01",
+          "id": "1974-09-10_IF_modified",
+          "url": "https://archive.org/download/1974-09-10_IF_modified/page/n0_w1000.jpg"
+        },
+        {
+          "date": "1974-12-01",
+          "id": "1974-12_IF_modified",
+          "url": "https://archive.org/download/1974-12_IF_modified/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Worlds of Tomorrow",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1963,
+      "startIssue": 1,
+      "endIssue": 1,
+      "issues": [
+        {
+          "date": "1963-01-01",
+          "id": "Worlds_Of_Tomorrow_Volume_1_Number_3_",
+          "url": "https://archive.org/download/Worlds_Of_Tomorrow_Volume_1_Number_3_/page/n0_w1000.jpg"
+        }
+      ]
+    }
+  ]
+}
