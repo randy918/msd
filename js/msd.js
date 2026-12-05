@@ -26,8 +26,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '18k';
-const VERSION_DATE   = '2026-12-04';
+const VERSION_NUMBER = '19a';
+const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -1361,17 +1361,94 @@ function applyFixedWeatherBackground() {
   metaTheme.content = MSD_BG_OVERSCROLL_COLOR;
 }
 
+const MSD_ASSOCIATED_CELL_GROUPS = {
+  comic:     ['msdCellComic', 'msdCellComicCtrl'],
+  paperback: ['msdCellPaperback', 'msdCellPaperbackCtrl'],
+  world:     ['msdCellNature', 'msdCellNatureCtrl'],
+  battery:   ['msdCellWatch', 'msdCellIphone'],
+  movies:    ['msdCellMovie', 'msdCellAmc20'],
+  skycam:    ['msdCellSkycamA', 'msdCellSkycamB'],
+  tc:        ['msdCellTcCam', 'msdCellTcWeather', 'msdCellTcFreezingRain'],
+  wind:      ['msdCellWind']
+};
+
 function initCurrentCellSelection() {
-  const modules = document.querySelectorAll('.msd-module:not(.is-empty-slot)');
-  modules.forEach((mod) => {
-    mod.addEventListener('click', () => {
-      const wasCurrent = mod.classList.contains('is-current-cell');
-      modules.forEach((m) => m.classList.remove('is-current-cell'));
-      if (!wasCurrent) {
-        mod.classList.add('is-current-cell');
-      }
+  Object.entries(MSD_ASSOCIATED_CELL_GROUPS).forEach(([groupName, ids]) => {
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.dataset.assocGroup = groupName;
     });
   });
+
+  const isCellShown = (cell) =>
+    Boolean(cell && !cell.classList.contains('is-hidden') && cell.style.display !== 'none');
+
+  const getAssociatedGroupModules = (mod) => {
+    if (!mod) return [];
+    const cell = mod.closest('.msd-cell');
+    if (!cell) return [mod];
+    const group = cell.dataset.assocGroup;
+    if (!group) {
+      const sameCellMods = Array.from(cell.querySelectorAll('.msd-module:not(.is-empty-slot)'));
+      return sameCellMods.length > 0 ? sameCellMods : [mod];
+    }
+    const peerCells = Array.from(
+      document.querySelectorAll(`.msd-cell[data-assoc-group="${group}"]`)
+    ).filter(isCellShown);
+    const mods = [];
+    peerCells.forEach((c) => {
+      c.querySelectorAll('.msd-module:not(.is-empty-slot)').forEach((m) => mods.push(m));
+    });
+    return mods.length > 0 ? mods : [mod];
+  };
+
+  const clearAssocHover = () => {
+    document
+      .querySelectorAll('.msd-module.is-assoc-hover')
+      .forEach((m) => m.classList.remove('is-assoc-hover'));
+  };
+
+  // Visual-only hover stroke sync across associated cell sets (mouse/pen only — no sticky touch hover)
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    const mod = e.target?.closest?.('.msd-module:not(.is-empty-slot)');
+    clearAssocHover();
+    if (!mod) return;
+    getAssociatedGroupModules(mod).forEach((m) => m.classList.add('is-assoc-hover'));
+  });
+
+  document.addEventListener('pointerout', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    const nextMod = e.relatedTarget?.closest?.('.msd-module:not(.is-empty-slot)');
+    if (!nextMod) {
+      clearAssocHover();
+    }
+  });
+
+  // Visual-only active stroke sync across associated sets (capture phase so e.stopPropagation()
+  // inside camera shields or controller buttons never blocks stroke lighting; zero click action change!)
+  document.addEventListener(
+    'click',
+    (e) => {
+      const mod = e.target?.closest?.('.msd-module:not(.is-empty-slot)');
+      if (!mod) return;
+      const clickedControl = Boolean(e.target?.closest?.('button, a, input, select, label'));
+      const wasCurrent = mod.classList.contains('is-current-cell');
+      document
+        .querySelectorAll('.msd-module.is-current-cell')
+        .forEach((m) => m.classList.remove('is-current-cell'));
+      if (!wasCurrent || clickedControl) {
+        getAssociatedGroupModules(mod).forEach((m) => m.classList.add('is-current-cell'));
+        // Re-sync on next frame in case an ON/OFF toggle button just revealed its partner cell
+        requestAnimationFrame(() => {
+          if (mod.classList.contains('is-current-cell')) {
+            getAssociatedGroupModules(mod).forEach((m) => m.classList.add('is-current-cell'));
+          }
+        });
+      }
+    },
+    true
+  );
 }
 
 function dismissStartupLoader() {
@@ -1930,6 +2007,8 @@ function initMsdDashboard() {
       const isPaperback2x4  = Boolean(paperbackEl && paperbackEl.classList.contains('is-expanded-2x4'));
       const movieEl         = document.getElementById('msdCellMovie');
       const amc20El   = document.getElementById('msdCellAmc20');
+      const watchEl   = document.getElementById('msdCellWatch');
+      const iphoneEl  = document.getElementById('msdCellIphone');
       const skycamAEl = document.getElementById('msdCellSkycamA');
       const skycamBEl = document.getElementById('msdCellSkycamB');
       const tcCamEl   = document.getElementById('msdCellTcCam');
@@ -2313,6 +2392,22 @@ function initMsdDashboard() {
           continue; // Placed together with movieEl
         }
 
+        if (el === watchEl && isVisible(iphoneEl) && !placed.has(iphoneEl)) {
+          placeAdaptivePair(watchEl, 1, 1, iphoneEl, 1, 1, false);
+          placed.add(watchEl);
+          placed.add(iphoneEl);
+          const wR = parseInt(String(watchEl.style.gridRow).split('/')[0], 10) || 1;
+          const wC = parseInt(String(watchEl.style.gridColumn).split('/')[0], 10) || 1;
+          const iR = parseInt(String(iphoneEl.style.gridRow).split('/')[0], 10) || 1;
+          const iC = parseInt(String(iphoneEl.style.gridColumn).split('/')[0], 10) || 1;
+          loose1x1Placements.push({ el: watchEl, r: wR, c: wC });
+          loose1x1Placements.push({ el: iphoneEl, r: iR, c: iC });
+          continue;
+        }
+        if (el === iphoneEl && isVisible(watchEl) && !placed.has(watchEl)) {
+          continue; // Placed together with watchEl
+        }
+
         if (el === skycamAEl && isVisible(skycamBEl) && !placed.has(skycamBEl)) {
           placeAdaptivePair(skycamAEl, 1, 1, skycamBEl, 1, 1, false);
           placed.add(skycamAEl);
@@ -2569,6 +2664,53 @@ function initMsdDashboard() {
             natCtrlItem.c = oldTgtC;
             target.r = oldCtrlR;
             target.c = oldCtrlC;
+          }
+        }
+      }
+
+      // 5d. Device Battery Pair Adjacency Pass (#msdCellWatch + #msdCellIphone):
+      //     If a controller affinity swap (5 / 5b-pb / 5c) displaced Watch or iPhone/iPad
+      //     (e.g. WORLD controller claiming the top slot of a column and stranding Doppler
+      //     between iPhone/iPad and Watch), reunite the two battery cells via a clean 1x1 <-> 1x1
+      //     swap without touching any controller cells.
+      if (isVisible(watchEl) && isVisible(iphoneEl)) {
+        const getRC = (el) => ({
+          r: parseInt(String(el.style.gridRow).split('/')[0], 10) || 1,
+          c: parseInt(String(el.style.gridColumn).split('/')[0], 10) || 1
+        });
+        const wPos = getRC(watchEl);
+        const iPos = getRC(iphoneEl);
+        const isOrthoAdj = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
+        if (!isOrthoAdj(wPos, iPos)) {
+          const protectedEls = new Set([watchEl, iphoneEl, comicCtrlEl, paperbackCtrlEl, natureCtrlEl]);
+          const firstIsWatch = wPos.r < iPos.r || (wPos.r === iPos.r && wPos.c <= iPos.c);
+          const attempts = firstIsWatch
+            ? [
+                { anchorPos: wPos, moverEl: iphoneEl, moverPos: iPos },
+                { anchorPos: iPos, moverEl: watchEl,  moverPos: wPos }
+              ]
+            : [
+                { anchorPos: iPos, moverEl: watchEl,  moverPos: wPos },
+                { anchorPos: wPos, moverEl: iphoneEl, moverPos: iPos }
+              ];
+          for (const { anchorPos, moverEl, moverPos } of attempts) {
+            const adjSwap = loose1x1Placements
+              .filter((it) => !protectedEls.has(it.el) && it.r >= 2 && isOrthoAdj(it, anchorPos))
+              .sort((a, b) => a.r - b.r)[0];
+            if (adjSwap) {
+              const tgtR = adjSwap.r;
+              const tgtC = adjSwap.c;
+              const moverItem = loose1x1Placements.find((it) => it.el === moverEl);
+              placeCell(moverEl, tgtR, tgtC, 1, 1);
+              placeCell(adjSwap.el, moverPos.r, moverPos.c, 1, 1);
+              if (moverItem) {
+                moverItem.r = tgtR;
+                moverItem.c = tgtC;
+              }
+              adjSwap.r = moverPos.r;
+              adjSwap.c = moverPos.c;
+              break;
+            }
           }
         }
       }

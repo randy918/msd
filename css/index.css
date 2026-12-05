@@ -428,6 +428,7 @@
 }
 
 .msd-module:not(.is-empty-slot):hover,
+.msd-module:not(.is-empty-slot).is-assoc-hover,
 .msd-module:not(.is-empty-slot).is-current-cell {
   z-index: 2;
   border-color: var(--msd-highlight-color, #0f62fe);

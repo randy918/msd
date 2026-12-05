@@ -720,6 +720,9 @@ export function initWeatherBannersModule(config = {}) {
 
       const isWindWeatherBanner =
         /\bWIND\b/i.test(banner.event) && !/\bSOLAR\s+WIND\b/i.test(banner.event);
+      if (isWindWeatherBanner) {
+        cell.dataset.assocGroup = 'wind';
+      }
       if (isWindWeatherBanner && windAnchor && windAnchor.parentNode === gridEl) {
         windAnchor.after(cell);
         windAnchor = cell;
