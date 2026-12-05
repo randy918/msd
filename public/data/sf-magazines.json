@@ -1,11 +1,11 @@
 {
   "meta": {
-    "version": "1.0",
-    "lastUpdated": "2026-12-04 08:29 PM",
-    "era": "1955-1980 SF Magazines + Complete Omni, Heavy Metal & Métal Hurlant",
-    "totalSeries": 20,
-    "totalCovers": 1341,
-    "description": "Curated 1955-1980 Science Fiction magazine covers (Analog, Astounding, Amazing Stories, Galaxy, Worlds of If, F&SF, Fantastic, Omni, etc.) verified from open-access archives."
+    "version": "1.1",
+    "lastUpdated": "2026-12-04 09:59 PM",
+    "era": "1955-1980 SF Magazines + Complete Omni, Heavy Metal, Métal Hurlant, Starlog & Cinefantastique",
+    "totalSeries": 23,
+    "totalCovers": 1912,
+    "description": "Curated Science Fiction & Fantasy magazine covers (Analog, Astounding, Amazing Stories, Galaxy, Worlds of If, F&SF, Fantastic, Omni, Heavy Metal, Métal Hurlant, Starlog, Cinefantastique, etc.) verified from open-access archives."
   },
   "series": [
     {
@@ -770,6 +770,1054 @@
           "date": "1964-01-01",
           "id": "ARequiemForAstoundingByAlvaRogersAdvent1964",
           "url": "https://archive.org/download/ARequiemForAstoundingByAlvaRogersAdvent1964/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Cinefantastique",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 173,
+      "issues": [
+        {
+          "date": "1970-10-01",
+          "id": "cfq_cinefantastique_vol_01_no_1_fall_1970",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2001%20No%201%20Fall%20%20%281970%29_jp2.zip/Cinefantastique%20Vol%2001%20No%201%20Fall%20%20%281970%29_jp2%2FCinefantastique%20Vol%2001%20No%201%20Fall%20%20%281970%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 1 #1"
+        },
+        {
+          "date": "1970-01-01",
+          "id": "cfq_cinefantastique_vol_01_no_2_winter_1970",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2001%20No%202%20Winter%20%281970%29_jp2.zip/Cinefantastique%20Vol%2001%20No%202%20Winter%20%281970%29_jp2%2FCinefantastique%20Vol%2001%20No%202%20Winter%20%281970%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 1 #2"
+        },
+        {
+          "date": "1971-04-01",
+          "id": "cfq_cinefantastique_vol_01_no_3_spring_1971",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2001%20No%203%20Spring%20%281971%29_jp2.zip/Cinefantastique%20Vol%2001%20No%203%20Spring%20%281971%29_jp2%2FCinefantastique%20Vol%2001%20No%203%20Spring%20%281971%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 1 #3"
+        },
+        {
+          "date": "1971-10-01",
+          "id": "cfq_cinefantastique_vol_01_no_4_fall_1971",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2001%20No%204%20Fall%20%281971%29_jp2.zip/Cinefantastique%20Vol%2001%20No%204%20Fall%20%281971%29_jp2%2FCinefantastique%20Vol%2001%20No%204%20Fall%20%281971%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 1 #4"
+        },
+        {
+          "date": "1972-04-01",
+          "id": "cfq_cinefantastique_vol_02_no_1_spring_1972",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2002%20No%201%20Spring%20%281972%29_jp2.zip/Cinefantastique%20Vol%2002%20No%201%20Spring%20%281972%29_jp2%2FCinefantastique%20Vol%2002%20No%201%20Spring%20%281972%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 2 #1"
+        },
+        {
+          "date": "1972-07-01",
+          "id": "cfq_cinefantastique_vol_02_no_2_summer_1972",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2002%20No%202%20Summer%20%281972%29_jp2.zip/Cinefantastique%20Vol%2002%20No%202%20Summer%20%281972%29_jp2%2FCinefantastique%20Vol%2002%20No%202%20Summer%20%281972%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 2 #2"
+        },
+        {
+          "date": "1973-01-01",
+          "id": "cfq_cinefantastique_vol_02_no_3_winter_1973",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2002%20No%203%20Winter%20%281973%29_jp2.zip/Cinefantastique%20Vol%2002%20No%203%20Winter%20%281973%29_jp2%2FCinefantastique%20Vol%2002%20No%203%20Winter%20%281973%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 2 #3"
+        },
+        {
+          "date": "1973-07-01",
+          "id": "cfq_cinefantastique_vol_02_no_4_summer_1973",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2002%20No%204%20summer%20%281973%29_jp2.zip/Cinefantastique%20Vol%2002%20No%204%20summer%20%281973%29_jp2%2FCinefantastique%20Vol%2002%20No%204%20summer%20%281973%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 2 #4"
+        },
+        {
+          "date": "1973-03-01",
+          "id": "cfq_cinefantastique_vol_03_no_1_1973",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2003%20No%201%20%281973%29_jp2.zip/Cinefantastique%20Vol%2003%20No%201%20%281973%29_jp2%2FCinefantastique%20Vol%2003%20No%201%20%281973%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 3 #1"
+        },
+        {
+          "date": "1974-06-01",
+          "id": "cfq_cinefantastique_vol_03_no_2_1974",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2003%20No%202%20%281974%29_jp2.zip/Cinefantastique%20Vol%2003%20No%202%20%281974%29_jp2%2FCinefantastique%20Vol%2003%20No%202%20%281974%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 3 #2"
+        },
+        {
+          "date": "1974-09-01",
+          "id": "cfq_cinefantastique_vol_03_no_3_1974",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2003%20No%203%20%281974%29_jp2.zip/Cinefantastique%20Vol%2003%20No%203%20%281974%29_jp2%2FCinefantastique%20Vol%2003%20No%203%20%281974%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 3 #3"
+        },
+        {
+          "date": "1974-12-01",
+          "id": "cfq_cinefantastique_vol_03_no_4_1974",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2003%20No%204%20%281974%29_jp2.zip/Cinefantastique%20Vol%2003%20No%204%20%281974%29_jp2%2FCinefantastique%20Vol%2003%20No%204%20%281974%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 3 #4"
+        },
+        {
+          "date": "1975-03-01",
+          "id": "cfq_cinefantastique_vol_04_no1_1975",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2004%20No1%20%281975%29_jp2.zip/Cinefantastique%20Vol%2004%20No1%20%281975%29_jp2%2FCinefantastique%20Vol%2004%20No1%20%281975%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 4 #1"
+        },
+        {
+          "date": "1975-06-01",
+          "id": "cfq_cinefantastique_vol_04_no2_1975",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2004%20No2%20%281975%29_jp2.zip/Cinefantastique%20Vol%2004%20No2%20%281975%29_jp2%2FCinefantastique%20Vol%2004%20No2%20%281975%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 4 #2"
+        },
+        {
+          "date": "1975-09-01",
+          "id": "cfq_cinefantastique_vol_04_no3_1975",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2004%20No3%20%281975%29_jp2.zip/Cinefantastique%20Vol%2004%20No3%20%281975%29_jp2%2FCinefantastique%20Vol%2004%20No3%20%281975%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 4 #3"
+        },
+        {
+          "date": "1976-12-01",
+          "id": "cfq_cinefantastique_vol_04_no4_1976",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2004%20No4%20%281976%29_jp2.zip/Cinefantastique%20Vol%2004%20No4%20%281976%29_jp2%2FCinefantastique%20Vol%2004%20No4%20%281976%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 4 #4"
+        },
+        {
+          "date": "1976-03-01",
+          "id": "cfq_cinefantastique_vol_05_no_1_1976",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2005%20No%201%20%281976%29_jp2.zip/Cinefantastique%20Vol%2005%20No%201%20%281976%29_jp2%2FCinefantastique%20Vol%2005%20No%201%20%281976%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 5 #1"
+        },
+        {
+          "date": "1976-06-01",
+          "id": "cfq_cinefantastique_vol_05_no_2_1976",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2005%20No%202%20%281976%29_jp2.zip/Cinefantastique%20Vol%2005%20No%202%20%281976%29_jp2%2FCinefantastique%20Vol%2005%20No%202%20%281976%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 5 #2"
+        },
+        {
+          "date": "1976-09-01",
+          "id": "cfq_cinefantastique_vol_05_no_3_1976",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2005%20No%203%20%281976%29_jp2.zip/Cinefantastique%20Vol%2005%20No%203%20%281976%29_jp2%2FCinefantastique%20Vol%2005%20No%203%20%281976%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 5 #3"
+        },
+        {
+          "date": "1976-12-01",
+          "id": "cfq_cinefantastique_vol_05_no_4_1976",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2005%20No%204%20%281976%29_jp2.zip/Cinefantastique%20Vol%2005%20No%204%20%281976%29_jp2%2FCinefantastique%20Vol%2005%20No%204%20%281976%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 5 #4"
+        },
+        {
+          "date": "1977-03-01",
+          "id": "cfq_cinefantastique_vol_06_no_1_1977",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2006%20No%201%20%281977%29_jp2.zip/Cinefantastique%20Vol%2006%20No%201%20%281977%29_jp2%2FCinefantastique%20Vol%2006%20No%201%20%281977%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 6 #1"
+        },
+        {
+          "date": "1977-06-01",
+          "id": "cfq_cinefantastique_vol_06_no_2_1977",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2006%20No%202%20%281977%29_jp2.zip/Cinefantastique%20Vol%2006%20No%202%20%281977%29_jp2%2FCinefantastique%20Vol%2006%20No%202%20%281977%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 6 #2"
+        },
+        {
+          "date": "1977-09-01",
+          "id": "cfq_cinefantastique_vol_06_no_3_1977",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2006%20No%203%20%281977%29_jp2.zip/Cinefantastique%20Vol%2006%20No%203%20%281977%29_jp2%2FCinefantastique%20Vol%2006%20No%203%20%281977%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 6 #3"
+        },
+        {
+          "date": "1978-12-01",
+          "id": "cfq_cinefantastique_vol_06_no_4_vol_07_no_1_1978",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2006%20No%204%20Vol%2007%20No%201%281978%29_jp2.zip/Cinefantastique%20Vol%2006%20No%204%20Vol%2007%20No%201%281978%29_jp2%2FCinefantastique%20Vol%2006%20No%204%20Vol%2007%20No%201%281978%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 6 #4 / Vol. 7 #1"
+        },
+        {
+          "date": "1978-06-01",
+          "id": "cfq_cinefantastique_vol_07_no_2_1978",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2007%20No%202%20%281978%29_jp2.zip/Cinefantastique%20Vol%2007%20No%202%20%281978%29_jp2%2FCinefantastique%20Vol%2007%20No%202%20%281978%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 7 #2"
+        },
+        {
+          "date": "1978-09-01",
+          "id": "cfq_cinefantastique_vol_07_no_3_4_1978",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2007%20No%203-4%20%281978%29_jp2.zip/Cinefantastique%20Vol%2007%20No%203-4%20%281978%29_jp2%2FCinefantastique%20Vol%2007%20No%203-4%20%281978%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 7 #3-4"
+        },
+        {
+          "date": "1978-03-01",
+          "id": "cfq_cinefantastique_vol_08_no_1_1978",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2008%20No%201%20%281978%29_jp2.zip/Cinefantastique%20Vol%2008%20No%201%20%281978%29_jp2%2FCinefantastique%20Vol%2008%20No%201%20%281978%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 8 #1"
+        },
+        {
+          "date": "1979-06-01",
+          "id": "cfq_cinefantastique_vol_08_no_2_3_1979",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2008%20No%202-3%20%281979%29_jp2.zip/Cinefantastique%20Vol%2008%20No%202-3%20%281979%29_jp2%2FCinefantastique%20Vol%2008%20No%202-3%20%281979%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 8 #2-3"
+        },
+        {
+          "date": "1979-12-01",
+          "id": "cfq_cinefantastique_vol_08_no_4_1979",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2008%20No%204%20%281979%29_jp2.zip/Cinefantastique%20Vol%2008%20No%204%20%281979%29_jp2%2FCinefantastique%20Vol%2008%20No%204%20%281979%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 8 #4"
+        },
+        {
+          "date": "1979-03-01",
+          "id": "cfq_cinefantastique_vol_09_no_1_1979",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2009%20No%201%20%281979%29_jp2.zip/Cinefantastique%20Vol%2009%20No%201%20%281979%29_jp2%2FCinefantastique%20Vol%2009%20No%201%20%281979%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 9 #1"
+        },
+        {
+          "date": "1979-06-01",
+          "id": "cfq_cinefantastique_vol_09_no_2_1979",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2009%20No%202%20%281979%29_jp2.zip/Cinefantastique%20Vol%2009%20No%202%20%281979%29_jp2%2FCinefantastique%20Vol%2009%20No%202%20%281979%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 9 #2"
+        },
+        {
+          "date": "1980-09-01",
+          "id": "cfq_cinefantastique_vol_09_no_3_4_1980",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2009%20No%203-4%20%20%281980%29_jp2.zip/Cinefantastique%20Vol%2009%20No%203-4%20%20%281980%29_jp2%2FCinefantastique%20Vol%2009%20No%203-4%20%20%281980%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 9 #3-4"
+        },
+        {
+          "date": "1980-03-01",
+          "id": "cfq_cinefantastique_vol_10_no_1_1980",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2010%20No%201%20%281980%29_jp2.zip/Cinefantastique%20Vol%2010%20No%201%20%281980%29_jp2%2FCinefantastique%20Vol%2010%20No%201%20%281980%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 10 #1"
+        },
+        {
+          "date": "1980-06-01",
+          "id": "cfq_cinefantastique_vol_10_no_2_1980",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2010%20No%202%20%281980%29_jp2.zip/Cinefantastique%20Vol%2010%20No%202%20%281980%29_jp2%2FCinefantastique%20Vol%2010%20No%202%20%281980%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 10 #2"
+        },
+        {
+          "date": "1980-09-01",
+          "id": "cfq_cinefantastique_vol_10_no_3_1980",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2010%20No%203%20%281980%29_jp2.zip/Cinefantastique%20Vol%2010%20No%203%20%281980%29_jp2%2FCinefantastique%20Vol%2010%20No%203%20%281980%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 10 #3"
+        },
+        {
+          "date": "1980-12-01",
+          "id": "cfq_cinefantastique_vol_10_no_4_1980",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2010%20No%204%20%281980%29_jp2.zip/Cinefantastique%20Vol%2010%20No%204%20%281980%29_jp2%2FCinefantastique%20Vol%2010%20No%204%20%281980%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 10 #4"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "cfq_cinefantastique_vol_11_no_1_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2011%20No%201%20%281981%29_jp2.zip/Cinefantastique%20Vol%2011%20No%201%20%281981%29_jp2%2FCinefantastique%20Vol%2011%20No%201%20%281981%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 11 #1"
+        },
+        {
+          "date": "1981-10-01",
+          "id": "cfq_cinefantastique_vol_11_no_2_fall_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2011%20No%202%20%28Fall%2C%201981%29_jp2.zip/Cinefantastique%20Vol%2011%20No%202%20%28Fall%2C%201981%29_jp2%2FCinefantastique%20Vol%2011%20No%202%20%28Fall%2C%201981%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 11 #2"
+        },
+        {
+          "date": "1981-09-01",
+          "id": "cfq_cinefantastique_vol_11_no_3_sept_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2011%20No%203%20%28Sept%201981%29_jp2.zip/Cinefantastique%20Vol%2011%20No%203%20%28Sept%201981%29_jp2%2FCinefantastique%20Vol%2011%20No%203%20%28Sept%201981%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 11 #3"
+        },
+        {
+          "date": "1981-12-01",
+          "id": "cfq_cinefantastique_vol_11_no_4_december_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2011%20No%204%20%28December%201981%29_jp2.zip/Cinefantastique%20Vol%2011%20No%204%20%28December%201981%29_jp2%2FCinefantastique%20Vol%2011%20No%204%20%28December%201981%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 11 #4"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "cfq_cinefantastique_vol_12_no_1_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2012%20No%201%20%281981%29_jp2.zip/Cinefantastique%20Vol%2012%20No%201%20%281981%29_jp2%2FCinefantastique%20Vol%2012%20No%201%20%281981%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 12 #1"
+        },
+        {
+          "date": "1981-06-01",
+          "id": "cfq_cinefantastique_vol_12_no_2_3_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2012%20No%202-3%20%281981%29_jp2.zip/Cinefantastique%20Vol%2012%20No%202-3%20%281981%29_jp2%2FCinefantastique%20Vol%2012%20No%202-3%20%281981%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 12 #2-3"
+        },
+        {
+          "date": "1981-12-01",
+          "id": "cfq_cinefantastique_vol_12_no_4_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2012%20No%204%20%281981%29_jp2.zip/Cinefantastique%20Vol%2012%20No%204%20%281981%29_jp2%2FCinefantastique%20Vol%2012%20No%204%20%281981%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 12 #4"
+        },
+        {
+          "date": "1981-05-01",
+          "id": "cfq_cinefantastique_vol_12_no_5_6_1981",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2012%20No%205-6%20%281981%29_jp2.zip/Cinefantastique%20Vol%2012%20No%205-6%20%281981%29_jp2%2FCinefantastique%20Vol%2012%20No%205-6%20%281981%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 12 #5-6"
+        },
+        {
+          "date": "1982-03-01",
+          "id": "cfq_cinefantastique_vol_13_no_1_1982",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2013%20No%201%20%281982%29_jp2.zip/Cinefantastique%20Vol%2013%20No%201%20%281982%29_jp2%2FCinefantastique%20Vol%2013%20No%201%20%281982%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 13 #1"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "cfq_cinefantastique_vol_13_no_2_3_1982",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2013%20No%202-3%20%281982%29_jp2.zip/Cinefantastique%20Vol%2013%20No%202-3%20%281982%29_jp2%2FCinefantastique%20Vol%2013%20No%202-3%20%281982%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 13 #2-3"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "cfq_cinefantastique_vol_13_no_4_1982",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2013%20No%204%20%281982%29_jp2.zip/Cinefantastique%20Vol%2013%20No%204%20%281982%29_jp2%2FCinefantastique%20Vol%2013%20No%204%20%281982%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 13 #4"
+        },
+        {
+          "date": "1982-05-01",
+          "id": "cfq_cinefantastique_vol_13_no_5_1982",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2013%20No%205%20%281982%29_jp2.zip/Cinefantastique%20Vol%2013%20No%205%20%281982%29_jp2%2FCinefantastique%20Vol%2013%20No%205%20%281982%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 13 #5"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "cfq_cinefantastique_vol_13_no_6_vol_14_no_1_1982",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2013%20No%206-Vol%2014%20No%201%20%281982%29_jp2.zip/Cinefantastique%20Vol%2013%20No%206-Vol%2014%20No%201%20%281982%29_jp2%2FCinefantastique%20Vol%2013%20No%206-Vol%2014%20No%201%20%281982%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 13 #6 / Vol. 14 #1"
+        },
+        {
+          "date": "1983-06-01",
+          "id": "cfq_cinefantastique_vol_14_no_2_1983",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2014%20No%202%20%281983%29_jp2.zip/Cinefantastique%20Vol%2014%20No%202%20%281983%29_jp2%2FCinefantastique%20Vol%2014%20No%202%20%281983%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 14 #2"
+        },
+        {
+          "date": "1984-05-01",
+          "id": "cfq_cinefantastique_vol_14_no_3_may_1984",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2014%20No%203%20%28May%201984%29_jp2.zip/Cinefantastique%20Vol%2014%20No%203%20%28May%201984%29_jp2%2FCinefantastique%20Vol%2014%20No%203%20%28May%201984%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 14 #3"
+        },
+        {
+          "date": "1984-09-01",
+          "id": "cfq_cinefantastique_vol_14_no_4_5_sept_1984",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2014%20No%204-5%20%28Sept%201984%29_jp2.zip/Cinefantastique%20Vol%2014%20No%204-5%20%28Sept%201984%29_jp2%2FCinefantastique%20Vol%2014%20No%204-5%20%28Sept%201984%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 14 #4-5"
+        },
+        {
+          "date": "1985-01-01",
+          "id": "cfq_cinefantastique_vol_15_no_1_jan_1985",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2015%20No%201%20%28Jan%201985%29_jp2.zip/Cinefantastique%20Vol%2015%20No%201%20%28Jan%201985%29_jp2%2FCinefantastique%20Vol%2015%20No%201%20%28Jan%201985%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 15 #1"
+        },
+        {
+          "date": "1985-05-01",
+          "id": "cfq_cinefantastique_vol_15_no_2_may_1985",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2015%20No%202%20%28May%201985%29_jp2.zip/Cinefantastique%20Vol%2015%20No%202%20%28May%201985%29_jp2%2FCinefantastique%20Vol%2015%20No%202%20%28May%201985%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 15 #2"
+        },
+        {
+          "date": "1985-07-01",
+          "id": "cfq_cinefantastique_vol_15_no_3_july_1985",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2015%20No%203%20%28July%201985%29_jp2.zip/Cinefantastique%20Vol%2015%20No%203%20%28July%201985%29_jp2%2FCinefantastique%20Vol%2015%20No%203%20%28July%201985%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 15 #3"
+        },
+        {
+          "date": "1985-10-01",
+          "id": "cfq_cinefantastique_vol_15_no_4_oct_1985",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2015%20No%204%20%28Oct%201985%29_jp2.zip/Cinefantastique%20Vol%2015%20No%204%20%28Oct%201985%29_jp2%2FCinefantastique%20Vol%2015%20No%204%20%28Oct%201985%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 15 #4"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "cfq_cinefantastique_vol_15_no_5_jan_1986",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2015%20No%205%20%28Jan%201986%29_jp2.zip/Cinefantastique%20Vol%2015%20No%205%20%28Jan%201986%29_jp2%2FCinefantastique%20Vol%2015%20No%205%20%28Jan%201986%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 15 #5"
+        },
+        {
+          "date": "1986-03-01",
+          "id": "cfq_cinefantastique_vol_16_no_1_march_1986",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2016%20No%201%20%28March%201986%29_jp2.zip/Cinefantastique%20Vol%2016%20No%201%20%28March%201986%29_jp2%2FCinefantastique%20Vol%2016%20No%201%20%28March%201986%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 16 #1"
+        },
+        {
+          "date": "1986-05-01",
+          "id": "cfq_cinefantastique_vol_16_no_2_may_1986",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2016%20No%202%20%28May%201986%29_jp2.zip/Cinefantastique%20Vol%2016%20No%202%20%28May%201986%29_jp2%2FCinefantastique%20Vol%2016%20No%202%20%28May%201986%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 16 #2"
+        },
+        {
+          "date": "1986-07-01",
+          "id": "cfq_cinefantastique_vol_16_no_3_july_1986",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2016%20No%203%20%28July%201986%29_jp2.zip/Cinefantastique%20Vol%2016%20No%203%20%28July%201986%29_jp2%2FCinefantastique%20Vol%2016%20No%203%20%28July%201986%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 16 #3"
+        },
+        {
+          "date": "1986-10-01",
+          "id": "cfq_cinefantastique_vol_16_no_4_5_oct_1986",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2016%20No%204-5%20Oct%20%281986%29_jp2.zip/Cinefantastique%20Vol%2016%20No%204-5%20Oct%20%281986%29_jp2%2FCinefantastique%20Vol%2016%20No%204-5%20Oct%20%281986%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 16 #4-5"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "cfq_cinefantastique_vol_17_no_1_jan_1987",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2017%20No%201%20%28Jan%201987%29_jp2.zip/Cinefantastique%20Vol%2017%20No%201%20%28Jan%201987%29_jp2%2FCinefantastique%20Vol%2017%20No%201%20%28Jan%201987%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 17 #1"
+        },
+        {
+          "date": "1987-03-01",
+          "id": "cfq_cinefantastique_vol_17_no_2_mar_1987",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2017%20No%202%20%28Mar%201987%29_jp2.zip/Cinefantastique%20Vol%2017%20No%202%20%28Mar%201987%29_jp2%2FCinefantastique%20Vol%2017%20No%202%20%28Mar%201987%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 17 #2"
+        },
+        {
+          "date": "1987-06-01",
+          "id": "cfq_cinefantastique_vol_17_no_3_4_june_1987",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2017%20No%203-4%20%28June%201987%29_jp2.zip/Cinefantastique%20Vol%2017%20No%203-4%20%28June%201987%29_jp2%2FCinefantastique%20Vol%2017%20No%203-4%20%28June%201987%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 17 #3-4"
+        },
+        {
+          "date": "1987-09-01",
+          "id": "cfq_cinefantastique_vol_17_no_5_sept_1987",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2017%20No%205%20%28Sept%201987%29_jp2.zip/Cinefantastique%20Vol%2017%20No%205%20%28Sept%201987%29_jp2%2FCinefantastique%20Vol%2017%20No%205%20%28Sept%201987%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 17 #5"
+        },
+        {
+          "date": "1987-12-01",
+          "id": "cfq_cinefantastique_vol_18_no_1_dec_1987",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2018%20No%201%20%28Dec%201987%29_jp2.zip/Cinefantastique%20Vol%2018%20No%201%20%28Dec%201987%29_jp2%2FCinefantastique%20Vol%2018%20No%201%20%28Dec%201987%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 18 #1"
+        },
+        {
+          "date": "1988-03-01",
+          "id": "cfq_cinefantastique_vol_18_no_2_3_march_1988",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2018%20No%202-3%20%28March%201988%29_jp2.zip/Cinefantastique%20Vol%2018%20No%202-3%20%28March%201988%29_jp2%2FCinefantastique%20Vol%2018%20No%202-3%20%28March%201988%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 18 #2-3"
+        },
+        {
+          "date": "1988-05-01",
+          "id": "cfq_cinefantastique_vol_18_no_4_may_1988",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2018%20No%204%20%28May%201988%29_jp2.zip/Cinefantastique%20Vol%2018%20No%204%20%28May%201988%29_jp2%2FCinefantastique%20Vol%2018%20No%204%20%28May%201988%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 18 #4"
+        },
+        {
+          "date": "1988-07-01",
+          "id": "cfq_cinefantastique_vol_18_no_5_july_1988",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2018%20No%205%20%28July%201988%29_jp2.zip/Cinefantastique%20Vol%2018%20No%205%20%28July%201988%29_jp2%2FCinefantastique%20Vol%2018%20No%205%20%28July%201988%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 18 #5"
+        },
+        {
+          "date": "1989-03-01",
+          "id": "cfq_cinefantastique_vol_19_no_1_2_1989",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2019%20No%201-2%20%281989%29_jp2.zip/Cinefantastique%20Vol%2019%20No%201-2%20%281989%29_jp2%2FCinefantastique%20Vol%2019%20No%201-2%20%281989%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 19 #1-2"
+        },
+        {
+          "date": "1989-03-01",
+          "id": "cfq_cinefantastique_vol_19_no_3_march_1989",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2019%20No%203%20%28March%201989%29_jp2.zip/Cinefantastique%20Vol%2019%20No%203%20%28March%201989%29_jp2%2FCinefantastique%20Vol%2019%20No%203%20%28March%201989%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 19 #3"
+        },
+        {
+          "date": "1989-05-01",
+          "id": "cfq_cinefantastique_vol_19_no_4_may_1989",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2019%20No%204%20%28May%2C%201989%29_jp2.zip/Cinefantastique%20Vol%2019%20No%204%20%28May%2C%201989%29_jp2%2FCinefantastique%20Vol%2019%20No%204%20%28May%2C%201989%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 19 #4"
+        },
+        {
+          "date": "1989-07-01",
+          "id": "cfq_cinefantastique_vol_19_no_5_july_1989",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2019%20No%205%20%28July%2C%201989%29_jp2.zip/Cinefantastique%20Vol%2019%20No%205%20%28July%2C%201989%29_jp2%2FCinefantastique%20Vol%2019%20No%205%20%28July%2C%201989%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 19 #5"
+        },
+        {
+          "date": "1989-11-01",
+          "id": "cfq_cinefantastique_vol_20_no_1_2_nov_1989",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2020%20No%201-2%20%28Nov%201989%29_jp2.zip/Cinefantastique%20Vol%2020%20No%201-2%20%28Nov%201989%29_jp2%2FCinefantastique%20Vol%2020%20No%201-2%20%28Nov%201989%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 20 #1-2"
+        },
+        {
+          "date": "1990-01-01",
+          "id": "cfq_cinefantastique_vol_20_no_3_jan_1990",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2020%20No%203%20%28Jan%201990%29_jp2.zip/Cinefantastique%20Vol%2020%20No%203%20%28Jan%201990%29_jp2%2FCinefantastique%20Vol%2020%20No%203%20%28Jan%201990%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 20 #3"
+        },
+        {
+          "date": "1990-03-01",
+          "id": "cfq_cinefantastique_vol_20_no_4_march_1990",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2020%20No%204%20%28March%201990%29_jp2.zip/Cinefantastique%20Vol%2020%20No%204%20%28March%201990%29_jp2%2FCinefantastique%20Vol%2020%20No%204%20%28March%201990%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 20 #4"
+        },
+        {
+          "date": "1990-05-01",
+          "id": "cfq_cinefantastique_vol_20_no_5_may_1990",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2020%20No%205%20%28May%201990%29_jp2.zip/Cinefantastique%20Vol%2020%20No%205%20%28May%201990%29_jp2%2FCinefantastique%20Vol%2020%20No%205%20%28May%201990%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 20 #5"
+        },
+        {
+          "date": "1990-07-01",
+          "id": "cfq_cinefantastique_vol_21_no_1_july_1990",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2021%20No%201%20%28July%201990%29_jp2.zip/Cinefantastique%20Vol%2021%20No%201%20%28July%201990%29_jp2%2FCinefantastique%20Vol%2021%20No%201%20%28July%201990%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 21 #1"
+        },
+        {
+          "date": "1990-09-01",
+          "id": "cfq_cinefantastique_vol_21_no_2_sept_1990",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2021%20No%202%20%28Sept.%2C%201990%29_jp2.zip/Cinefantastique%20Vol%2021%20No%202%20%28Sept.%2C%201990%29_jp2%2FCinefantastique%20Vol%2021%20No%202%20%28Sept.%2C%201990%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 21 #2"
+        },
+        {
+          "date": "1990-12-01",
+          "id": "cfq_cinefantastique_vol_21_no_3_dec_1990",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2021%20No%203%20%28Dec.%2C%201990%29_jp2.zip/Cinefantastique%20Vol%2021%20No%203%20%28Dec.%2C%201990%29_jp2%2FCinefantastique%20Vol%2021%20No%203%20%28Dec.%2C%201990%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 21 #3"
+        },
+        {
+          "date": "1991-02-01",
+          "id": "cfq_cinefantastique_vol_21_no_4_feb_1991",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2021%20No%204%20%20%28Feb%201991%29_jp2.zip/Cinefantastique%20Vol%2021%20No%204%20%20%28Feb%201991%29_jp2%2FCinefantastique%20Vol%2021%20No%204%20%20%28Feb%201991%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 21 #4"
+        },
+        {
+          "date": "1991-04-01",
+          "id": "cfq_cinefantastique_vol_21_no_5_april_1991",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2021%20No%205%20%20%28April%201991%29_jp2.zip/Cinefantastique%20Vol%2021%20No%205%20%20%28April%201991%29_jp2%2FCinefantastique%20Vol%2021%20No%205%20%20%28April%201991%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 21 #5"
+        },
+        {
+          "date": "1991-06-01",
+          "id": "cfq_cinefantastique_vol_21_no_6_june_1991",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2021%20No%206%20%28June%201991%29_jp2.zip/Cinefantastique%20Vol%2021%20No%206%20%28June%201991%29_jp2%2FCinefantastique%20Vol%2021%20No%206%20%28June%201991%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 21 #6"
+        },
+        {
+          "date": "1991-08-01",
+          "id": "cfq_cinefantastique_vol_22_no_1_aug_1991",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2022%20No%201%20%28Aug%201991%29_jp2.zip/Cinefantastique%20Vol%2022%20No%201%20%28Aug%201991%29_jp2%2FCinefantastique%20Vol%2022%20No%201%20%28Aug%201991%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 22 #1"
+        },
+        {
+          "date": "1991-10-01",
+          "id": "cfq_cinefantastique_vol_22_no_2_oct_1991",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2022%20No%202%20%20%28Oct%201991%29_jp2.zip/Cinefantastique%20Vol%2022%20No%202%20%20%28Oct%201991%29_jp2%2FCinefantastique%20Vol%2022%20No%202%20%20%28Oct%201991%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 22 #2"
+        },
+        {
+          "date": "1991-12-01",
+          "id": "cfq_cinefantastique_vol_22_no_3_dec_1991",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2022%20No%203%20%28Dec%201991%29_jp2.zip/Cinefantastique%20Vol%2022%20No%203%20%28Dec%201991%29_jp2%2FCinefantastique%20Vol%2022%20No%203%20%28Dec%201991%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 22 #3"
+        },
+        {
+          "date": "1992-02-01",
+          "id": "cfq_cinefantastique_vol_22_no_4_feb_1992",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2022%20No%204%20%28Feb%201992%29_jp2.zip/Cinefantastique%20Vol%2022%20No%204%20%28Feb%201992%29_jp2%2FCinefantastique%20Vol%2022%20No%204%20%28Feb%201992%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 22 #4"
+        },
+        {
+          "date": "1992-04-01",
+          "id": "cfq_cinefantastique_vol_22_no_5_april_1992",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2022%20No%205%20%28April%201992%29_jp2.zip/Cinefantastique%20Vol%2022%20No%205%20%28April%201992%29_jp2%2FCinefantastique%20Vol%2022%20No%205%20%28April%201992%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 22 #5"
+        },
+        {
+          "date": "1992-06-01",
+          "id": "cfq_cinefantastique_vol_22_no_6_june_1992",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2022%20No%206%20%28June%201992%29_jp2.zip/Cinefantastique%20Vol%2022%20No%206%20%28June%201992%29_jp2%2FCinefantastique%20Vol%2022%20No%206%20%28June%201992%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 22 #6"
+        },
+        {
+          "date": "1992-08-01",
+          "id": "cfq_cinefantastique_vol_23_no_1_aug_1992",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2023%20No%201%20%28Aug%201992%29_jp2.zip/Cinefantastique%20Vol%2023%20No%201%20%28Aug%201992%29_jp2%2FCinefantastique%20Vol%2023%20No%201%20%28Aug%201992%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 23 #1"
+        },
+        {
+          "date": "1992-10-01",
+          "id": "cfq_cinefantastique_vol_23_no_2_3_oct_1992",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2023%20No%202-3%20%28Oct%201992%29_jp2.zip/Cinefantastique%20Vol%2023%20No%202-3%20%28Oct%201992%29_jp2%2FCinefantastique%20Vol%2023%20No%202-3%20%28Oct%201992%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 23 #2-3"
+        },
+        {
+          "date": "1992-12-01",
+          "id": "cfq_cinefantastique_vol_23_no_4_dec_1992",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2023%20No%204%20%28Dec%201992%29_jp2.zip/Cinefantastique%20Vol%2023%20No%204%20%28Dec%201992%29_jp2%2FCinefantastique%20Vol%2023%20No%204%20%28Dec%201992%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 23 #4"
+        },
+        {
+          "date": "1993-02-01",
+          "id": "cfq_cinefantastique_vol_23_no_5_feb_1993",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2023%20No%205%20%28Feb%201993%29_jp2.zip/Cinefantastique%20Vol%2023%20No%205%20%28Feb%201993%29_jp2%2FCinefantastique%20Vol%2023%20No%205%20%28Feb%201993%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 23 #5"
+        },
+        {
+          "date": "1993-02-01",
+          "id": "cfq_cinefantastique_vol_23_no_6_feb_1993",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2023%20No%206%20%28Feb%201993%29_jp2.zip/Cinefantastique%20Vol%2023%20No%206%20%28Feb%201993%29_jp2%2FCinefantastique%20Vol%2023%20No%206%20%28Feb%201993%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 23 #6"
+        },
+        {
+          "date": "1993-06-01",
+          "id": "cfq_cinefantastique_vol_24_no_1_june_1993",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2024%20No%201%20%28June%201993%29_jp2.zip/Cinefantastique%20Vol%2024%20No%201%20%28June%201993%29_jp2%2FCinefantastique%20Vol%2024%20No%201%20%28June%201993%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 24 #1"
+        },
+        {
+          "date": "1993-08-01",
+          "id": "cfq_cinefantastique_vol_24_no_2_aug_1993",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2024%20No%202%20%28Aug%201993%29_jp2.zip/Cinefantastique%20Vol%2024%20No%202%20%28Aug%201993%29_jp2%2FCinefantastique%20Vol%2024%20No%202%20%28Aug%201993%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 24 #2"
+        },
+        {
+          "date": "1993-10-01",
+          "id": "cfq_cinefantastique_vol_24_no_3_4_oct_1993",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2024%20No%203-4%20%28Oct%201993%29_jp2.zip/Cinefantastique%20Vol%2024%20No%203-4%20%28Oct%201993%29_jp2%2FCinefantastique%20Vol%2024%20No%203-4%20%28Oct%201993%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 24 #3-4"
+        },
+        {
+          "date": "1993-12-01",
+          "id": "cfq_cinefantastique_vol_24_no_5_dec_1993",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2024%20No%205%20%28Dec%201993%29_jp2.zip/Cinefantastique%20Vol%2024%20No%205%20%28Dec%201993%29_jp2%2FCinefantastique%20Vol%2024%20No%205%20%28Dec%201993%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 24 #5"
+        },
+        {
+          "date": "1994-02-01",
+          "id": "cfq_cinefantastique_vol_24_no_6_vol_25_no_1_feb_1994",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2024%20No%206-Vol%2025%20No%201%20%28Feb%201994%29_jp2.zip/Cinefantastique%20Vol%2024%20No%206-Vol%2025%20No%201%20%28Feb%201994%29_jp2%2FCinefantastique%20Vol%2024%20No%206-Vol%2025%20No%201%20%28Feb%201994%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 24 #6 / Vol. 25 #1"
+        },
+        {
+          "date": "1994-04-01",
+          "id": "cfq_cinefantastique_vol_25_no_2_april_1994",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2025%20No%202%20%28April%201994%29_jp2.zip/Cinefantastique%20Vol%2025%20No%202%20%28April%201994%29_jp2%2FCinefantastique%20Vol%2025%20No%202%20%28April%201994%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 25 #2"
+        },
+        {
+          "date": "1994-06-01",
+          "id": "cfq_cinefantastique_vol_25_no_3_june_1994",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2025%20No%203%20%28June%201994%29_jp2.zip/Cinefantastique%20Vol%2025%20No%203%20%28June%201994%29_jp2%2FCinefantastique%20Vol%2025%20No%203%20%28June%201994%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 25 #3"
+        },
+        {
+          "date": "1994-08-01",
+          "id": "cfq_cinefantastique_vol_25_no_4_aug_1994",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2025%20No%204%20%28Aug%201994%29_jp2.zip/Cinefantastique%20Vol%2025%20No%204%20%28Aug%201994%29_jp2%2FCinefantastique%20Vol%2025%20No%204%20%28Aug%201994%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 25 #4"
+        },
+        {
+          "date": "1994-10-01",
+          "id": "cfq_cinefantastique_vol_25_no_5_oct_1994",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2025%20No%205%20%28Oct%201994%29_jp2.zip/Cinefantastique%20Vol%2025%20No%205%20%28Oct%201994%29_jp2%2FCinefantastique%20Vol%2025%20No%205%20%28Oct%201994%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 25 #5"
+        },
+        {
+          "date": "1994-12-01",
+          "id": "cfq_cinefantastique_vol_25_no_6_vol_26_no_1_dec_1994",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2025%20No%206-Vol%2026%20No%201%20%28Dec%201994%29_jp2.zip/Cinefantastique%20Vol%2025%20No%206-Vol%2026%20No%201%20%28Dec%201994%29_jp2%2FCinefantastique%20Vol%2025%20No%206-Vol%2026%20No%201%20%28Dec%201994%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 25 #6 / Vol. 26 #1"
+        },
+        {
+          "date": "1995-02-01",
+          "id": "cfq_cinefantastique_vol_26_no_2_feb_1995",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2026%20No%202%20%28Feb%201995%29_jp2.zip/Cinefantastique%20Vol%2026%20No%202%20%28Feb%201995%29_jp2%2FCinefantastique%20Vol%2026%20No%202%20%28Feb%201995%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 26 #2"
+        },
+        {
+          "date": "1995-04-01",
+          "id": "cfq_cinefantastique_vol_26_no_3_april_1995",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2026%20No%203%20%28April%201995%29_jp2.zip/Cinefantastique%20Vol%2026%20No%203%20%28April%201995%29_jp2%2FCinefantastique%20Vol%2026%20No%203%20%28April%201995%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 26 #3"
+        },
+        {
+          "date": "1995-06-01",
+          "id": "cfq_cinefantastique_vol_26_no_4_june_1995",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2026%20No%204%20%28June%201995%29_jp2.zip/Cinefantastique%20Vol%2026%20No%204%20%28June%201995%29_jp2%2FCinefantastique%20Vol%2026%20No%204%20%28June%201995%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 26 #4"
+        },
+        {
+          "date": "1995-08-01",
+          "id": "cfq_cinefantastique_vol_26_no_5_aug_1995",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2026%20No%205%20%28Aug%201995%29_jp2.zip/Cinefantastique%20Vol%2026%20No%205%20%28Aug%201995%29_jp2%2FCinefantastique%20Vol%2026%20No%205%20%28Aug%201995%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 26 #5"
+        },
+        {
+          "date": "1995-10-01",
+          "id": "cfq_cinefantastique_vol_26_no_6_vol_27_no_1_oct_1995",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2026%20No%206-Vol%2027%20No%201%20%28Oct%201995%29_jp2.zip/Cinefantastique%20Vol%2026%20No%206-Vol%2027%20No%201%20%28Oct%201995%29_jp2%2FCinefantastique%20Vol%2026%20No%206-Vol%2027%20No%201%20%28Oct%201995%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 26 #6 / Vol. 27 #1"
+        },
+        {
+          "date": "1995-11-01",
+          "id": "cfq_cinefantastique_vol_27_no_2_nov_1995",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%202%20%28Nov%201995%29_jp2.zip/Cinefantastique%20Vol%2027%20No%202%20%28Nov%201995%29_jp2%2FCinefantastique%20Vol%2027%20No%202%20%28Nov%201995%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #2"
+        },
+        {
+          "date": "1995-12-01",
+          "id": "cfq_cinefantastique_vol_27_no_3_dec_1995",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%203%20%28Dec%201995%29_jp2.zip/Cinefantastique%20Vol%2027%20No%203%20%28Dec%201995%29_jp2%2FCinefantastique%20Vol%2027%20No%203%20%28Dec%201995%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #3"
+        },
+        {
+          "date": "1996-01-01",
+          "id": "cfq_cinefantastique_vol_27_no_4_5_jan_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%204-5%20%28Jan%201996%29_jp2.zip/Cinefantastique%20Vol%2027%20No%204-5%20%28Jan%201996%29_jp2%2FCinefantastique%20Vol%2027%20No%204-5%20%28Jan%201996%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #4-5"
+        },
+        {
+          "date": "1996-02-01",
+          "id": "cfq_cinefantastique_vol_27_no_6_feb_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%206%20%28Feb%201996%29_jp2.zip/Cinefantastique%20Vol%2027%20No%206%20%28Feb%201996%29_jp2%2FCinefantastique%20Vol%2027%20No%206%20%28Feb%201996%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #6"
+        },
+        {
+          "date": "1996-03-01",
+          "id": "cfq_cinefantastique_vol_27_no_7_march_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%207%20%28March%201996%29_jp2.zip/Cinefantastique%20Vol%2027%20No%207%20%28March%201996%29_jp2%2FCinefantastique%20Vol%2027%20No%207%20%28March%201996%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #7"
+        },
+        {
+          "date": "1996-04-01",
+          "id": "cfq_cinefantastique_vol_27_no_8_april_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%208%20%28April%201996%29_jp2.zip/Cinefantastique%20Vol%2027%20No%208%20%28April%201996%29_jp2%2FCinefantastique%20Vol%2027%20No%208%20%28April%201996%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #8"
+        },
+        {
+          "date": "1996-05-01",
+          "id": "cfq_cinefantastique_vol_27_no_9_may_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%209%20%28May%201996%29_jp2.zip/Cinefantastique%20Vol%2027%20No%209%20%28May%201996%29_jp2%2FCinefantastique%20Vol%2027%20No%209%20%28May%201996%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #9"
+        },
+        {
+          "date": "1996-06-01",
+          "id": "cfq_cinefantastique_vol_27_no_10_june_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%2010%20%28June%201996%29_jp2.zip/Cinefantastique%20Vol%2027%20No%2010%20%28June%201996%29_jp2%2FCinefantastique%20Vol%2027%20No%2010%20%28June%201996%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #10"
+        },
+        {
+          "date": "1996-07-01",
+          "id": "cfq_cinefantastique_vol_27_no_11_12_july_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2027%20No%2011-12%20%28July%201996%29_jp2.zip/Cinefantastique%20Vol%2027%20No%2011-12%20%28July%201996%29_jp2%2FCinefantastique%20Vol%2027%20No%2011-12%20%28July%201996%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 27 #11-12"
+        },
+        {
+          "date": "1996-08-01",
+          "id": "cfq_cinefantastique_vol_28_no_1_aug_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%201%20%28Aug%201996%29_jp2.zip/Cinefantastique%20Vol%2028%20No%201%20%28Aug%201996%29_jp2%2FCinefantastique%20Vol%2028%20No%201%20%28Aug%201996%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #1"
+        },
+        {
+          "date": "1996-09-01",
+          "id": "cfq_cinefantastique_vol_28_no_2_sep_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%202%20%28Sep%201996%29_jp2.zip/Cinefantastique%20Vol%2028%20No%202%20%28Sep%201996%29_jp2%2FCinefantastique%20Vol%2028%20No%202%20%28Sep%201996%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #2"
+        },
+        {
+          "date": "1996-10-01",
+          "id": "cfq_cinefantastique_vol_28_no_3_oct_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%203%20%28Oct%201996%29_jp2.zip/Cinefantastique%20Vol%2028%20No%203%20%28Oct%201996%29_jp2%2FCinefantastique%20Vol%2028%20No%203%20%28Oct%201996%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #3"
+        },
+        {
+          "date": "1996-11-01",
+          "id": "cfq_cinefantastique_vol_28_no_4_5_nov_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%204-5%20%28Nov%201996%29_jp2.zip/Cinefantastique%20Vol%2028%20No%204-5%20%28Nov%201996%29_jp2%2FCinefantastique%20Vol%2028%20No%204-5%20%28Nov%201996%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #4-5"
+        },
+        {
+          "date": "1996-12-01",
+          "id": "cfq_cinefantastique_vol_28_no_6_dec_1996",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%206%20%28Dec%201996%29_jp2.zip/Cinefantastique%20Vol%2028%20No%206%20%28Dec%201996%29_jp2%2FCinefantastique%20Vol%2028%20No%206%20%28Dec%201996%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #6"
+        },
+        {
+          "date": "1997-01-01",
+          "id": "cfq_cinefantastique_vol_28_no_7_jan_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%207%20%28Jan%201997%29_jp2.zip/Cinefantastique%20Vol%2028%20No%207%20%28Jan%201997%29_jp2%2FCinefantastique%20Vol%2028%20No%207%20%28Jan%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #7"
+        },
+        {
+          "date": "1997-02-01",
+          "id": "cfq_cinefantastique_vol_28_no_8_feb_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%208%20%28Feb%201997%29_jp2.zip/Cinefantastique%20Vol%2028%20No%208%20%28Feb%201997%29_jp2%2FCinefantastique%20Vol%2028%20No%208%20%28Feb%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #8"
+        },
+        {
+          "date": "1997-03-01",
+          "id": "cfq_cinefantastique_vol_28_no_9_mar_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%209%20%28Mar%201997%29_jp2.zip/Cinefantastique%20Vol%2028%20No%209%20%28Mar%201997%29_jp2%2FCinefantastique%20Vol%2028%20No%209%20%28Mar%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #9"
+        },
+        {
+          "date": "1997-04-01",
+          "id": "cfq_cinefantastique_vol_28_no_10_apr_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%2010%20%28Apr%201997%29_jp2.zip/Cinefantastique%20Vol%2028%20No%2010%20%28Apr%201997%29_jp2%2FCinefantastique%20Vol%2028%20No%2010%20%28Apr%201997%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #10"
+        },
+        {
+          "date": "1997-05-01",
+          "id": "cfq_cinefantastique_vol_28_no_11_may_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%2011%20%28May%201997%29_jp2.zip/Cinefantastique%20Vol%2028%20No%2011%20%28May%201997%29_jp2%2FCinefantastique%20Vol%2028%20No%2011%20%28May%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #11"
+        },
+        {
+          "date": "1997-06-01",
+          "id": "cfq_cinefantastique_vol_28_no_12_june_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2028%20No%2012%20%28June%201997%29_jp2.zip/Cinefantastique%20Vol%2028%20No%2012%20%28June%201997%29_jp2%2FCinefantastique%20Vol%2028%20No%2012%20%28June%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 28 #12"
+        },
+        {
+          "date": "1997-07-01",
+          "id": "cfq_cinefantastique_vol_29_no_1_jul_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%201%20%28Jul%201997%29_jp2.zip/Cinefantastique%20Vol%2029%20No%201%20%28Jul%201997%29_jp2%2FCinefantastique%20Vol%2029%20No%201%20%28Jul%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #1"
+        },
+        {
+          "date": "1997-08-01",
+          "id": "cfq_cinefantastique_vol_29_no_2_aug_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%202%20%28Aug%201997%29_jp2.zip/Cinefantastique%20Vol%2029%20No%202%20%28Aug%201997%29_jp2%2FCinefantastique%20Vol%2029%20No%202%20%28Aug%201997%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #2"
+        },
+        {
+          "date": "1997-09-01",
+          "id": "cfq_cinefantastique_vol_29_no_3_sept_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%203%20%28Sept%201997%29_jp2.zip/Cinefantastique%20Vol%2029%20No%203%20%28Sept%201997%29_jp2%2FCinefantastique%20Vol%2029%20No%203%20%28Sept%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #3"
+        },
+        {
+          "date": "1997-10-01",
+          "id": "cfq_cinefantastique_vol_29_no_4_5_oct_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%204-5%20%28Oct%201997%29_jp2.zip/Cinefantastique%20Vol%2029%20No%204-5%20%28Oct%201997%29_jp2%2FCinefantastique%20Vol%2029%20No%204-5%20%28Oct%201997%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #4-5"
+        },
+        {
+          "date": "1997-11-01",
+          "id": "cfq_cinefantastique_vol_29_no_6_7_nov_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%206-7%20%28Nov%201997%29_jp2.zip/Cinefantastique%20Vol%2029%20No%206-7%20%28Nov%201997%29_jp2%2FCinefantastique%20Vol%2029%20No%206-7%20%28Nov%201997%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #6-7"
+        },
+        {
+          "date": "1997-12-01",
+          "id": "cfq_cinefantastique_vol_29_no_8_dec_1997",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%208%20%28Dec%201997%29_jp2.zip/Cinefantastique%20Vol%2029%20No%208%20%28Dec%201997%29_jp2%2FCinefantastique%20Vol%2029%20No%208%20%28Dec%201997%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #8"
+        },
+        {
+          "date": "1998-01-01",
+          "id": "cfq_cinefantastique_vol_29_no_9_jan_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%209%20%28Jan%201998%29_jp2.zip/Cinefantastique%20Vol%2029%20No%209%20%28Jan%201998%29_jp2%2FCinefantastique%20Vol%2029%20No%209%20%28Jan%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #9"
+        },
+        {
+          "date": "1998-02-01",
+          "id": "cfq_cinefantastique_vol_29_no_10_feb_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%2010%20%28Feb%201998%29_jp2.zip/Cinefantastique%20Vol%2029%20No%2010%20%28Feb%201998%29_jp2%2FCinefantastique%20Vol%2029%20No%2010%20%28Feb%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #10"
+        },
+        {
+          "date": "1998-03-01",
+          "id": "cfq_cinefantastique_vol_29_no_11_mar_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%2011%20%28Mar%201998%29_jp2.zip/Cinefantastique%20Vol%2029%20No%2011%20%28Mar%201998%29_jp2%2FCinefantastique%20Vol%2029%20No%2011%20%28Mar%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #11"
+        },
+        {
+          "date": "1998-04-01",
+          "id": "cfq_cinefantastique_vol_29_no_12_apr_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2029%20No%2012%20%28Apr%201998%29_jp2.zip/Cinefantastique%20Vol%2029%20No%2012%20%28Apr%201998%29_jp2%2FCinefantastique%20Vol%2029%20No%2012%20%28Apr%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 29 #12"
+        },
+        {
+          "date": "1998-05-01",
+          "id": "cfq_cinefantastique_vol_30_no_1_may_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%201%20%28May%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%201%20%28May%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%201%20%28May%201998%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #1"
+        },
+        {
+          "date": "1998-06-01",
+          "id": "cfq_cinefantastique_vol_30_no_2_jun_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%202%20%28Jun%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%202%20%28Jun%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%202%20%28Jun%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #2"
+        },
+        {
+          "date": "1998-07-01",
+          "id": "cfq_cinefantastique_vol_30_no_3_jul_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%203%20%28Jul%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%203%20%28Jul%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%203%20%28Jul%201998%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #3"
+        },
+        {
+          "date": "1998-08-01",
+          "id": "cfq_cinefantastique_vol_30_no_4_aug_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%204%20%28Aug%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%204%20%28Aug%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%204%20%28Aug%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #4"
+        },
+        {
+          "date": "1998-09-01",
+          "id": "cfq_cinefantastique_vol_30_no_5_6_sep_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%205-6%20%28Sep%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%205-6%20%28Sep%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%205-6%20%28Sep%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #5-6"
+        },
+        {
+          "date": "1998-10-01",
+          "id": "cfq_cinefantastique_vol_30_no_7_8_oct_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%207-8%20%28Oct%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%207-8%20%28Oct%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%207-8%20%28Oct%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #7-8"
+        },
+        {
+          "date": "1998-11-01",
+          "id": "cfq_cinefantastique_vol_30_no_9_10_nov_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%209-10%20%28Nov%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%209-10%20%28Nov%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%209-10%20%28Nov%201998%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #9-10"
+        },
+        {
+          "date": "1998-12-01",
+          "id": "cfq_cinefantastique_vol_30_no_11_dec_1998",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%2011%20%28Dec%201998%29_jp2.zip/Cinefantastique%20Vol%2030%20No%2011%20%28Dec%201998%29_jp2%2FCinefantastique%20Vol%2030%20No%2011%20%28Dec%201998%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #11"
+        },
+        {
+          "date": "1999-01-01",
+          "id": "cfq_cinefantastique_vol_30_no_12_jan_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2030%20No%2012%20%28Jan%201999%29_jp2.zip/Cinefantastique%20Vol%2030%20No%2012%20%28Jan%201999%29_jp2%2FCinefantastique%20Vol%2030%20No%2012%20%28Jan%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 30 #12"
+        },
+        {
+          "date": "1999-02-01",
+          "id": "cfq_cinefantastique_vol_31_no_1_2_feb_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%201-2%20%28Feb%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%201-2%20%28Feb%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%201-2%20%28Feb%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #1-2"
+        },
+        {
+          "date": "1999-03-01",
+          "id": "cfq_cinefantastique_vol_31_no_3_mar_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%203%20%28Mar%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%203%20%28Mar%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%203%20%28Mar%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #3"
+        },
+        {
+          "date": "1999-04-01",
+          "id": "cfq_cinefantastique_vol_31_no_4_ap_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%204%20%28Ap%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%204%20%28Ap%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%204%20%28Ap%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #4"
+        },
+        {
+          "date": "1999-05-01",
+          "id": "cfq_cinefantastique_vol_31_no_5_may_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%205%20%28May%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%205%20%28May%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%205%20%28May%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #5"
+        },
+        {
+          "date": "1999-06-01",
+          "id": "cfq_cinefantastique_vol_31_no_6_june_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%206%20%28June%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%206%20%28June%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%206%20%28June%201999%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #6"
+        },
+        {
+          "date": "1999-08-01",
+          "id": "cfq_cinefantastique_vol_31_no_7_aug_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%207%20%28Aug%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%207%20%28Aug%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%207%20%28Aug%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #7"
+        },
+        {
+          "date": "1999-10-01",
+          "id": "cfq_cinefantastique_vol_31_no_8_oct_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%208%20%28Oct%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%208%20%28Oct%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%208%20%28Oct%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #8"
+        },
+        {
+          "date": "1999-12-01",
+          "id": "cfq_cinefantastique_vol_31_no_9_dec_1999",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%209%20%28Dec%201999%29_jp2.zip/Cinefantastique%20Vol%2031%20No%209%20%28Dec%201999%29_jp2%2FCinefantastique%20Vol%2031%20No%209%20%28Dec%201999%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #9"
+        },
+        {
+          "date": "2000-02-01",
+          "id": "cfq_cinefantastique_vol_31_no_10_feb_2000",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%2010%20%28Feb%202000%29_jp2.zip/Cinefantastique%20Vol%2031%20No%2010%20%28Feb%202000%29_jp2%2FCinefantastique%20Vol%2031%20No%2010%20%28Feb%202000%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #10"
+        },
+        {
+          "date": "2000-04-01",
+          "id": "cfq_cinefantastique_vol_31_no_11_apr_2000",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%2011%20%28Apr%202000%29_jp2.zip/Cinefantastique%20Vol%2031%20No%2011%20%28Apr%202000%29_jp2%2FCinefantastique%20Vol%2031%20No%2011%20%28Apr%202000%29_0001.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #11"
+        },
+        {
+          "date": "2000-06-01",
+          "id": "cfq_cinefantastique_vol_31_no_12_vol_32_no_1_jun_2000",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2031%20No%2012%20Vol%2032%20No%201%28Jun%202000%29_jp2.zip/Cinefantastique%20Vol%2031%20No%2012%20Vol%2032%20No%201%28Jun%202000%29_jp2%2FCinefantastique%20Vol%2031%20No%2012%20Vol%2032%20No%201%28Jun%202000%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 31 #12 / Vol. 32 #1"
+        },
+        {
+          "date": "2000-08-01",
+          "id": "cfq_cinefantastique_vol_32_no_2_aug_2000",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2032%20No%202%20%28Aug%202000%29_jp2.zip/Cinefantastique%20Vol%2032%20No%202%20%28Aug%202000%29_jp2%2FCinefantastique%20Vol%2032%20No%202%20%28Aug%202000%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 32 #2"
+        },
+        {
+          "date": "2000-10-01",
+          "id": "cfq_cinefantastique_vol_32_no_3_oct_2000",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2032%20No%203%20%28Oct%202000%29_jp2.zip/Cinefantastique%20Vol%2032%20No%203%20%28Oct%202000%29_jp2%2FCinefantastique%20Vol%2032%20No%203%20%28Oct%202000%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 32 #3"
+        },
+        {
+          "date": "2000-12-01",
+          "id": "cfq_cinefantastique_vol_32_no_4_5_dec_2000",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2032%20No%204-5%20%28Dec%202000%29_jp2.zip/Cinefantastique%20Vol%2032%20No%204-5%20%28Dec%202000%29_jp2%2FCinefantastique%20Vol%2032%20No%204-5%20%28Dec%202000%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 32 #4-5"
+        },
+        {
+          "date": "2001-02-01",
+          "id": "cfq_cinefantastique_vol_32_no_6_feb_2001",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2032%20No%206%20%28Feb%202001%29_jp2.zip/Cinefantastique%20Vol%2032%20No%206%20%28Feb%202001%29_jp2%2FCinefantastique%20Vol%2032%20No%206%20%28Feb%202001%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 32 #6"
+        },
+        {
+          "date": "2001-04-01",
+          "id": "cfq_cinefantastique_vol_33_no_1_2_apr_2001",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2033%20No%201-2%20%28Apr%202001%29_jp2.zip/Cinefantastique%20Vol%2033%20No%201-2%20%28Apr%202001%29_jp2%2FCinefantastique%20Vol%2033%20No%201-2%20%28Apr%202001%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 33 #1-2"
+        },
+        {
+          "date": "2001-06-01",
+          "id": "cfq_cinefantastique_vol_33_no_3_jun_2001",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2033%20No%203%20%28Jun%202001%29_jp2.zip/Cinefantastique%20Vol%2033%20No%203%20%28Jun%202001%29_jp2%2FCinefantastique%20Vol%2033%20No%203%20%28Jun%202001%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 33 #3"
+        },
+        {
+          "date": "2001-08-01",
+          "id": "cfq_cinefantastique_vol_33_no_4_aug_2001",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2033%20No%204%20%28Aug%202001%29_jp2.zip/Cinefantastique%20Vol%2033%20No%204%20%28Aug%202001%29_jp2%2FCinefantastique%20Vol%2033%20No%204%20%28Aug%202001%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 33 #4"
+        },
+        {
+          "date": "2001-10-01",
+          "id": "cfq_cinefantastique_vol_33_no_5_oct_2001",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2033%20No%205%20%28Oct%202001%29_jp2.zip/Cinefantastique%20Vol%2033%20No%205%20%28Oct%202001%29_jp2%2FCinefantastique%20Vol%2033%20No%205%20%28Oct%202001%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 33 #5"
+        },
+        {
+          "date": "2001-12-01",
+          "id": "cfq_cinefantastique_vol_33_no_6_dec_2001",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2033%20No%206%20%28Dec%202001%29_jp2.zip/Cinefantastique%20Vol%2033%20No%206%20%28Dec%202001%29_jp2%2FCinefantastique%20Vol%2033%20No%206%20%28Dec%202001%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 33 #6"
+        },
+        {
+          "date": "2002-02-01",
+          "id": "cfq_cinefantastique_vol_34_no_1_feb_2002",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2034%20No%201%20%28Feb%202002%29_jp2.zip/Cinefantastique%20Vol%2034%20No%201%20%28Feb%202002%29_jp2%2FCinefantastique%20Vol%2034%20No%201%20%28Feb%202002%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 34 #1"
+        },
+        {
+          "date": "2002-04-01",
+          "id": "cfq_cinefantastique_vol_34_no_2_apr_2002",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2034%20No%202%20%28Apr%202002%29_jp2.zip/Cinefantastique%20Vol%2034%20No%202%20%28Apr%202002%29_jp2%2FCinefantastique%20Vol%2034%20No%202%20%28Apr%202002%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 34 #2"
+        },
+        {
+          "date": "2002-06-01",
+          "id": "cfq_cinefantastique_vol_34_no_3_4_jun_2002",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2034%20No%203-4%20%28Jun%202002%29_jp2.zip/Cinefantastique%20Vol%2034%20No%203-4%20%28Jun%202002%29_jp2%2FCinefantastique%20Vol%2034%20No%203-4%20%28Jun%202002%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 34 #3-4"
+        },
+        {
+          "date": "2002-08-01",
+          "id": "cfq_cinefantastique_vol_34_no_5_aug_2002",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2034%20No%205%20%28Aug%202002%29_jp2.zip/Cinefantastique%20Vol%2034%20No%205%20%28Aug%202002%29_jp2%2FCinefantastique%20Vol%2034%20No%205%20%28Aug%202002%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 34 #5"
+        },
+        {
+          "date": "2002-10-01",
+          "id": "cfq_cinefantastique_vol_34_no_6_oct_2002",
+          "url": "https://archive.org/download/cinefantastique_1970-2002/Cinefantastique%20Vol%2034%20No%206%20%28Oct%202002%29_jp2.zip/Cinefantastique%20Vol%2034%20No%206%20%28Oct%202002%29_jp2%2FCinefantastique%20Vol%2034%20No%206%20%28Oct%202002%29_0000.jp2&ext=jpg",
+          "issueTag": "Vol. 34 #6"
         }
       ]
     },
@@ -6246,6 +7294,2414 @@
           "date": "1959-11-01",
           "id": "Science_Fiction_Stories_v10n05_1959-11",
           "url": "https://archive.org/download/Science_Fiction_Stories_v10n05_1959-11/page/n0_w1000.jpg"
+        }
+      ]
+    },
+    {
+      "title": "Starlog",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1976,
+      "startIssue": 1,
+      "endIssue": 374,
+      "issues": [
+        {
+          "date": "1976-08-01",
+          "id": "starlog_magazine_issue_001",
+          "url": "https://archive.org/download/starlog_magazine_issue_001/page/n0_w1000.jpg",
+          "issueTag": "#1"
+        },
+        {
+          "date": "1976-11-01",
+          "id": "starlog_magazine_issue_002",
+          "url": "https://archive.org/download/starlog_magazine_issue_002/page/n0_w1000.jpg",
+          "issueTag": "#2"
+        },
+        {
+          "date": "1977-01-01",
+          "id": "starlog_magazine_issue_003",
+          "url": "https://archive.org/download/starlog_magazine_issue_003/page/n0_w1000.jpg",
+          "issueTag": "#3"
+        },
+        {
+          "date": "1977-03-01",
+          "id": "starlog_magazine_issue_004",
+          "url": "https://archive.org/download/starlog_magazine_issue_004/page/n0_w1000.jpg",
+          "issueTag": "#4"
+        },
+        {
+          "date": "1977-05-01",
+          "id": "starlog_magazine_issue_005",
+          "url": "https://archive.org/download/starlog_magazine_issue_005/page/n0_w1000.jpg",
+          "issueTag": "#5"
+        },
+        {
+          "date": "1977-06-01",
+          "id": "starlog_magazine_issue_006",
+          "url": "https://archive.org/download/starlog_magazine_issue_006/page/n0_w1000.jpg",
+          "issueTag": "#6"
+        },
+        {
+          "date": "1977-08-01",
+          "id": "starlog_magazine_issue_007",
+          "url": "https://archive.org/download/starlog_magazine_issue_007/page/n0_w1000.jpg",
+          "issueTag": "#7"
+        },
+        {
+          "date": "1977-09-01",
+          "id": "starlog_magazine_issue_008",
+          "url": "https://archive.org/download/starlog_magazine_issue_008/page/n0_w1000.jpg",
+          "issueTag": "#8"
+        },
+        {
+          "date": "1977-10-01",
+          "id": "starlog_magazine_issue_009",
+          "url": "https://archive.org/download/starlog_magazine_issue_009/page/n0_w1000.jpg",
+          "issueTag": "#9"
+        },
+        {
+          "date": "1977-12-01",
+          "id": "starlog_magazine_issue_010",
+          "url": "https://archive.org/download/starlog_magazine_issue_010/page/n0_w1000.jpg",
+          "issueTag": "#10"
+        },
+        {
+          "date": "1978-01-01",
+          "id": "starlog_magazine_issue_011",
+          "url": "https://archive.org/download/starlog_magazine_issue_011/page/n0_w1000.jpg",
+          "issueTag": "#11"
+        },
+        {
+          "date": "1978-03-01",
+          "id": "starlog_magazine_issue_012",
+          "url": "https://archive.org/download/starlog_magazine_issue_012/page/n0_w1000.jpg",
+          "issueTag": "#12"
+        },
+        {
+          "date": "1978-05-01",
+          "id": "starlog_magazine_issue_013",
+          "url": "https://archive.org/download/starlog_magazine_issue_013/page/n0_w1000.jpg",
+          "issueTag": "#13"
+        },
+        {
+          "date": "1978-06-01",
+          "id": "starlog_magazine_issue_014",
+          "url": "https://archive.org/download/starlog_magazine_issue_014/page/n0_w1000.jpg",
+          "issueTag": "#14"
+        },
+        {
+          "date": "1978-08-01",
+          "id": "starlog_magazine_issue_015",
+          "url": "https://archive.org/download/starlog_magazine_issue_015/page/n0_w1000.jpg",
+          "issueTag": "#15"
+        },
+        {
+          "date": "1978-09-01",
+          "id": "starlog_magazine_issue_016",
+          "url": "https://archive.org/download/starlog_magazine_issue_016/page/n0_w1000.jpg",
+          "issueTag": "#16"
+        },
+        {
+          "date": "1978-10-01",
+          "id": "starlog_magazine_issue_017",
+          "url": "https://archive.org/download/starlog_magazine_issue_017/page/n0_w1000.jpg",
+          "issueTag": "#17"
+        },
+        {
+          "date": "1978-12-01",
+          "id": "starlog_magazine_issue_018",
+          "url": "https://archive.org/download/starlog_magazine_issue_018/page/n0_w1000.jpg",
+          "issueTag": "#18"
+        },
+        {
+          "date": "1979-02-01",
+          "id": "starlog_magazine_issue_019",
+          "url": "https://archive.org/download/starlog_magazine_issue_019/page/n0_w1000.jpg",
+          "issueTag": "#19"
+        },
+        {
+          "date": "1979-03-01",
+          "id": "starlog_magazine_issue_020",
+          "url": "https://archive.org/download/starlog_magazine_issue_020/page/n0_w1000.jpg",
+          "issueTag": "#20"
+        },
+        {
+          "date": "1979-04-01",
+          "id": "starlog_magazine_issue_021",
+          "url": "https://archive.org/download/starlog_magazine_issue_021/page/n0_w1000.jpg",
+          "issueTag": "#21"
+        },
+        {
+          "date": "1979-05-01",
+          "id": "starlog_magazine_issue_022",
+          "url": "https://archive.org/download/starlog_magazine_issue_022/page/n0_w1000.jpg",
+          "issueTag": "#22"
+        },
+        {
+          "date": "1979-06-01",
+          "id": "starlog_magazine_issue_023",
+          "url": "https://archive.org/download/starlog_magazine_issue_023/page/n0_w1000.jpg",
+          "issueTag": "#23"
+        },
+        {
+          "date": "1979-07-01",
+          "id": "starlog_magazine_issue_024",
+          "url": "https://archive.org/download/starlog_magazine_issue_024/page/n0_w1000.jpg",
+          "issueTag": "#24"
+        },
+        {
+          "date": "1979-08-01",
+          "id": "starlog_magazine_issue_025",
+          "url": "https://archive.org/download/starlog_magazine_issue_025/page/n0_w1000.jpg",
+          "issueTag": "#25"
+        },
+        {
+          "date": "1979-09-01",
+          "id": "starlog_magazine_issue_026",
+          "url": "https://archive.org/download/starlog_magazine_issue_026/page/n0_w1000.jpg",
+          "issueTag": "#26"
+        },
+        {
+          "date": "1979-10-01",
+          "id": "starlog_magazine_issue_027",
+          "url": "https://archive.org/download/starlog_magazine_issue_027/page/n0_w1000.jpg",
+          "issueTag": "#27"
+        },
+        {
+          "date": "1979-11-01",
+          "id": "starlog_magazine_issue_028",
+          "url": "https://archive.org/download/starlog_magazine_issue_028/page/n0_w1000.jpg",
+          "issueTag": "#28"
+        },
+        {
+          "date": "1979-12-01",
+          "id": "starlog_magazine_issue_029",
+          "url": "https://archive.org/download/starlog_magazine_issue_029/page/n0_w1000.jpg",
+          "issueTag": "#29"
+        },
+        {
+          "date": "1980-01-01",
+          "id": "starlog_magazine_issue_030",
+          "url": "https://archive.org/download/starlog_magazine_issue_030/page/n0_w1000.jpg",
+          "issueTag": "#30"
+        },
+        {
+          "date": "1980-02-01",
+          "id": "starlog_magazine_issue_031",
+          "url": "https://archive.org/download/starlog_magazine_issue_031/page/n0_w1000.jpg",
+          "issueTag": "#31"
+        },
+        {
+          "date": "1980-03-01",
+          "id": "starlog_magazine_issue_032",
+          "url": "https://archive.org/download/starlog_magazine_issue_032/page/n0_w1000.jpg",
+          "issueTag": "#32"
+        },
+        {
+          "date": "1980-04-01",
+          "id": "starlog_magazine_issue_033",
+          "url": "https://archive.org/download/starlog_magazine_issue_033/page/n0_w1000.jpg",
+          "issueTag": "#33"
+        },
+        {
+          "date": "1980-05-01",
+          "id": "starlog_magazine_issue_034",
+          "url": "https://archive.org/download/starlog_magazine_issue_034/page/n0_w1000.jpg",
+          "issueTag": "#34"
+        },
+        {
+          "date": "1980-06-01",
+          "id": "starlog_magazine_issue_035",
+          "url": "https://archive.org/download/starlog_magazine_issue_035/page/n0_w1000.jpg",
+          "issueTag": "#35"
+        },
+        {
+          "date": "1980-07-01",
+          "id": "starlog_magazine_issue_036",
+          "url": "https://archive.org/download/starlog_magazine_issue_036/page/n0_w1000.jpg",
+          "issueTag": "#36"
+        },
+        {
+          "date": "1980-08-01",
+          "id": "starlog_magazine_issue_037",
+          "url": "https://archive.org/download/starlog_magazine_issue_037/page/n0_w1000.jpg",
+          "issueTag": "#37"
+        },
+        {
+          "date": "1980-09-01",
+          "id": "starlog_magazine_issue_038",
+          "url": "https://archive.org/download/starlog_magazine_issue_038/page/n0_w1000.jpg",
+          "issueTag": "#38"
+        },
+        {
+          "date": "1980-10-01",
+          "id": "starlog_magazine_issue_039",
+          "url": "https://archive.org/download/starlog_magazine_issue_039/page/n0_w1000.jpg",
+          "issueTag": "#39"
+        },
+        {
+          "date": "1980-11-01",
+          "id": "starlog_magazine_issue_040",
+          "url": "https://archive.org/download/starlog_magazine_issue_040/page/n0_w1000.jpg",
+          "issueTag": "#40"
+        },
+        {
+          "date": "1980-12-01",
+          "id": "starlog_magazine_issue_041",
+          "url": "https://archive.org/download/starlog_magazine_issue_041/page/n0_w1000.jpg",
+          "issueTag": "#41"
+        },
+        {
+          "date": "1981-01-01",
+          "id": "starlog_magazine_issue_042",
+          "url": "https://archive.org/download/starlog_magazine_issue_042/page/n0_w1000.jpg",
+          "issueTag": "#42"
+        },
+        {
+          "date": "1981-02-01",
+          "id": "starlog_magazine_issue_043",
+          "url": "https://archive.org/download/starlog_magazine_issue_043/page/n0_w1000.jpg",
+          "issueTag": "#43"
+        },
+        {
+          "date": "1981-03-01",
+          "id": "starlog_magazine_issue_044",
+          "url": "https://archive.org/download/starlog_magazine_issue_044/page/n0_w1000.jpg",
+          "issueTag": "#44"
+        },
+        {
+          "date": "1981-04-01",
+          "id": "starlog_magazine_issue_045",
+          "url": "https://archive.org/download/starlog_magazine_issue_045/page/n0_w1000.jpg",
+          "issueTag": "#45"
+        },
+        {
+          "date": "1981-05-01",
+          "id": "starlog_magazine_issue_046",
+          "url": "https://archive.org/download/starlog_magazine_issue_046/page/n0_w1000.jpg",
+          "issueTag": "#46"
+        },
+        {
+          "date": "1981-06-01",
+          "id": "starlog_magazine_issue_047",
+          "url": "https://archive.org/download/starlog_magazine_issue_047/page/n0_w1000.jpg",
+          "issueTag": "#47"
+        },
+        {
+          "date": "1981-07-01",
+          "id": "starlog_magazine_issue_048",
+          "url": "https://archive.org/download/starlog_magazine_issue_048/page/n0_w1000.jpg",
+          "issueTag": "#48"
+        },
+        {
+          "date": "1981-08-01",
+          "id": "starlog_magazine_issue_049",
+          "url": "https://archive.org/download/starlog_magazine_issue_049/page/n0_w1000.jpg",
+          "issueTag": "#49"
+        },
+        {
+          "date": "1981-09-01",
+          "id": "starlog_magazine_issue_050",
+          "url": "https://archive.org/download/starlog_magazine_issue_050/page/n0_w1000.jpg",
+          "issueTag": "#50"
+        },
+        {
+          "date": "1981-10-01",
+          "id": "starlog_magazine_issue_051",
+          "url": "https://archive.org/download/starlog_magazine_issue_051/page/n0_w1000.jpg",
+          "issueTag": "#51"
+        },
+        {
+          "date": "1981-11-01",
+          "id": "starlog_magazine_issue_052",
+          "url": "https://archive.org/download/starlog_magazine_issue_052/page/n0_w1000.jpg",
+          "issueTag": "#52"
+        },
+        {
+          "date": "1981-12-01",
+          "id": "starlog_magazine_issue_053",
+          "url": "https://archive.org/download/starlog_magazine_issue_053/page/n0_w1000.jpg",
+          "issueTag": "#53"
+        },
+        {
+          "date": "1982-01-01",
+          "id": "starlog_magazine_issue_054",
+          "url": "https://archive.org/download/starlog_magazine_issue_054/page/n0_w1000.jpg",
+          "issueTag": "#54"
+        },
+        {
+          "date": "1982-02-01",
+          "id": "starlog_magazine_issue_055",
+          "url": "https://archive.org/download/starlog_magazine_issue_055/page/n0_w1000.jpg",
+          "issueTag": "#55"
+        },
+        {
+          "date": "1982-03-01",
+          "id": "starlog_magazine_issue_056",
+          "url": "https://archive.org/download/starlog_magazine_issue_056/page/n0_w1000.jpg",
+          "issueTag": "#56"
+        },
+        {
+          "date": "1982-04-01",
+          "id": "starlog_magazine_issue_057",
+          "url": "https://archive.org/download/starlog_magazine_issue_057/page/n0_w1000.jpg",
+          "issueTag": "#57"
+        },
+        {
+          "date": "1982-05-01",
+          "id": "starlog_magazine_issue_058",
+          "url": "https://archive.org/download/starlog_magazine_issue_058/page/n0_w1000.jpg",
+          "issueTag": "#58"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "starlog_magazine_issue_059",
+          "url": "https://archive.org/download/starlog_magazine_issue_059/page/n0_w1000.jpg",
+          "issueTag": "#59"
+        },
+        {
+          "date": "1982-07-01",
+          "id": "starlog_magazine_issue_060",
+          "url": "https://archive.org/download/starlog_magazine_issue_060/page/n0_w1000.jpg",
+          "issueTag": "#60"
+        },
+        {
+          "date": "1982-08-01",
+          "id": "starlog_magazine_issue_061",
+          "url": "https://archive.org/download/starlog_magazine_issue_061/page/n0_w1000.jpg",
+          "issueTag": "#61"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "starlog_magazine_issue_062",
+          "url": "https://archive.org/download/starlog_magazine_issue_062/page/n0_w1000.jpg",
+          "issueTag": "#62"
+        },
+        {
+          "date": "1982-10-01",
+          "id": "starlog_magazine_issue_063",
+          "url": "https://archive.org/download/starlog_magazine_issue_063/page/n0_w1000.jpg",
+          "issueTag": "#63"
+        },
+        {
+          "date": "1982-11-01",
+          "id": "starlog_magazine_issue_064",
+          "url": "https://archive.org/download/starlog_magazine_issue_064/page/n0_w1000.jpg",
+          "issueTag": "#64"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "starlog_magazine_issue_065",
+          "url": "https://archive.org/download/starlog_magazine_issue_065/page/n0_w1000.jpg",
+          "issueTag": "#65"
+        },
+        {
+          "date": "1983-01-01",
+          "id": "starlog_magazine_issue_066",
+          "url": "https://archive.org/download/starlog_magazine_issue_066/page/n0_w1000.jpg",
+          "issueTag": "#66"
+        },
+        {
+          "date": "1983-02-01",
+          "id": "starlog_magazine_issue_067",
+          "url": "https://archive.org/download/starlog_magazine_issue_067/page/n0_w1000.jpg",
+          "issueTag": "#67"
+        },
+        {
+          "date": "1983-03-01",
+          "id": "starlog_magazine_issue_068",
+          "url": "https://archive.org/download/starlog_magazine_issue_068/page/n0_w1000.jpg",
+          "issueTag": "#68"
+        },
+        {
+          "date": "1983-04-01",
+          "id": "starlog_magazine_issue_069",
+          "url": "https://archive.org/download/starlog_magazine_issue_069/page/n0_w1000.jpg",
+          "issueTag": "#69"
+        },
+        {
+          "date": "1983-05-01",
+          "id": "starlog_magazine_issue_070",
+          "url": "https://archive.org/download/starlog_magazine_issue_070/page/n0_w1000.jpg",
+          "issueTag": "#70"
+        },
+        {
+          "date": "1983-06-01",
+          "id": "starlog_magazine_issue_071",
+          "url": "https://archive.org/download/starlog_magazine_issue_071/page/n0_w1000.jpg",
+          "issueTag": "#71"
+        },
+        {
+          "date": "1983-07-01",
+          "id": "starlog_magazine_issue_072",
+          "url": "https://archive.org/download/starlog_magazine_issue_072/page/n0_w1000.jpg",
+          "issueTag": "#72"
+        },
+        {
+          "date": "1983-08-01",
+          "id": "starlog_magazine_issue_073",
+          "url": "https://archive.org/download/starlog_magazine_issue_073/page/n0_w1000.jpg",
+          "issueTag": "#73"
+        },
+        {
+          "date": "1983-09-01",
+          "id": "starlog_magazine_issue_074",
+          "url": "https://archive.org/download/starlog_magazine_issue_074/page/n0_w1000.jpg",
+          "issueTag": "#74"
+        },
+        {
+          "date": "1983-10-01",
+          "id": "starlog_magazine_issue_075",
+          "url": "https://archive.org/download/starlog_magazine_issue_075/page/n0_w1000.jpg",
+          "issueTag": "#75"
+        },
+        {
+          "date": "1983-11-01",
+          "id": "starlog_magazine_issue_076",
+          "url": "https://archive.org/download/starlog_magazine_issue_076/page/n0_w1000.jpg",
+          "issueTag": "#76"
+        },
+        {
+          "date": "1983-12-01",
+          "id": "starlog_magazine_issue_077",
+          "url": "https://archive.org/download/starlog_magazine_issue_077/page/n0_w1000.jpg",
+          "issueTag": "#77"
+        },
+        {
+          "date": "1984-01-01",
+          "id": "starlog_magazine_issue_078",
+          "url": "https://archive.org/download/starlog_magazine_issue_078/page/n0_w1000.jpg",
+          "issueTag": "#78"
+        },
+        {
+          "date": "1984-02-01",
+          "id": "starlog_magazine_issue_079",
+          "url": "https://archive.org/download/starlog_magazine_issue_079/page/n0_w1000.jpg",
+          "issueTag": "#79"
+        },
+        {
+          "date": "1984-03-01",
+          "id": "starlog_magazine_issue_080",
+          "url": "https://archive.org/download/starlog_magazine_issue_080/page/n0_w1000.jpg",
+          "issueTag": "#80"
+        },
+        {
+          "date": "1984-04-01",
+          "id": "starlog_magazine_issue_081",
+          "url": "https://archive.org/download/starlog_magazine_issue_081/page/n0_w1000.jpg",
+          "issueTag": "#81"
+        },
+        {
+          "date": "1984-05-01",
+          "id": "starlog_magazine_issue_082",
+          "url": "https://archive.org/download/starlog_magazine_issue_082/page/n0_w1000.jpg",
+          "issueTag": "#82"
+        },
+        {
+          "date": "1984-06-01",
+          "id": "starlog_magazine_issue_083",
+          "url": "https://archive.org/download/starlog_magazine_issue_083/page/n0_w1000.jpg",
+          "issueTag": "#83"
+        },
+        {
+          "date": "1984-07-01",
+          "id": "starlog_magazine_issue_084",
+          "url": "https://archive.org/download/starlog_magazine_issue_084/page/n0_w1000.jpg",
+          "issueTag": "#84"
+        },
+        {
+          "date": "1984-08-01",
+          "id": "starlog_magazine_issue_085",
+          "url": "https://archive.org/download/starlog_magazine_issue_085/page/n0_w1000.jpg",
+          "issueTag": "#85"
+        },
+        {
+          "date": "1984-09-01",
+          "id": "starlog_magazine_issue_086",
+          "url": "https://archive.org/download/starlog_magazine_issue_086/page/n0_w1000.jpg",
+          "issueTag": "#86"
+        },
+        {
+          "date": "1984-10-01",
+          "id": "starlog_magazine_issue_087",
+          "url": "https://archive.org/download/starlog_magazine_issue_087/page/n0_w1000.jpg",
+          "issueTag": "#87"
+        },
+        {
+          "date": "1984-11-01",
+          "id": "starlog_magazine_issue_088",
+          "url": "https://archive.org/download/starlog_magazine_issue_088/page/n0_w1000.jpg",
+          "issueTag": "#88"
+        },
+        {
+          "date": "1984-12-01",
+          "id": "starlog_magazine_issue_089",
+          "url": "https://archive.org/download/starlog_magazine_issue_089/page/n0_w1000.jpg",
+          "issueTag": "#89"
+        },
+        {
+          "date": "1985-01-01",
+          "id": "starlog_magazine_issue_090",
+          "url": "https://archive.org/download/starlog_magazine_issue_090/page/n0_w1000.jpg",
+          "issueTag": "#90"
+        },
+        {
+          "date": "1985-02-01",
+          "id": "starlog_magazine_issue_091",
+          "url": "https://archive.org/download/starlog_magazine_issue_091/page/n0_w1000.jpg",
+          "issueTag": "#91"
+        },
+        {
+          "date": "1985-03-01",
+          "id": "starlog_magazine_issue_092",
+          "url": "https://archive.org/download/starlog_magazine_issue_092/page/n0_w1000.jpg",
+          "issueTag": "#92"
+        },
+        {
+          "date": "1985-04-01",
+          "id": "starlog_magazine_issue_093",
+          "url": "https://archive.org/download/starlog_magazine_issue_093/page/n0_w1000.jpg",
+          "issueTag": "#93"
+        },
+        {
+          "date": "1985-05-01",
+          "id": "starlog_magazine_issue_094",
+          "url": "https://archive.org/download/starlog_magazine_issue_094/page/n0_w1000.jpg",
+          "issueTag": "#94"
+        },
+        {
+          "date": "1985-06-01",
+          "id": "starlog_magazine_issue_095",
+          "url": "https://archive.org/download/starlog_magazine_issue_095/page/n0_w1000.jpg",
+          "issueTag": "#95"
+        },
+        {
+          "date": "1985-07-01",
+          "id": "starlog_magazine_issue_096",
+          "url": "https://archive.org/download/starlog_magazine_issue_096/page/n0_w1000.jpg",
+          "issueTag": "#96"
+        },
+        {
+          "date": "1985-08-01",
+          "id": "starlog_magazine_issue_097",
+          "url": "https://archive.org/download/starlog_magazine_issue_097/page/n0_w1000.jpg",
+          "issueTag": "#97"
+        },
+        {
+          "date": "1985-09-01",
+          "id": "starlog_magazine_issue_098",
+          "url": "https://archive.org/download/starlog_magazine_issue_098/page/n0_w1000.jpg",
+          "issueTag": "#98"
+        },
+        {
+          "date": "1985-10-01",
+          "id": "starlog_magazine_issue_099",
+          "url": "https://archive.org/download/starlog_magazine_issue_099/page/n0_w1000.jpg",
+          "issueTag": "#99"
+        },
+        {
+          "date": "1985-11-01",
+          "id": "starlog_magazine_issue_100",
+          "url": "https://archive.org/download/starlog_magazine_issue_100/page/n0_w1000.jpg",
+          "issueTag": "#100"
+        },
+        {
+          "date": "1985-12-01",
+          "id": "starlog_magazine_issue_101",
+          "url": "https://archive.org/download/starlog_magazine_issue_101/page/n0_w1000.jpg",
+          "issueTag": "#101"
+        },
+        {
+          "date": "1986-01-01",
+          "id": "starlog_magazine_issue_102",
+          "url": "https://archive.org/download/starlog_magazine_issue_102/page/n0_w1000.jpg",
+          "issueTag": "#102"
+        },
+        {
+          "date": "1986-02-01",
+          "id": "starlog_magazine_issue_103",
+          "url": "https://archive.org/download/starlog_magazine_issue_103/page/n0_w1000.jpg",
+          "issueTag": "#103"
+        },
+        {
+          "date": "1986-03-01",
+          "id": "starlog_magazine_issue_104",
+          "url": "https://archive.org/download/starlog_magazine_issue_104/page/n0_w1000.jpg",
+          "issueTag": "#104"
+        },
+        {
+          "date": "1986-04-01",
+          "id": "starlog_magazine_issue_105",
+          "url": "https://archive.org/download/starlog_magazine_issue_105/page/n0_w1000.jpg",
+          "issueTag": "#105"
+        },
+        {
+          "date": "1986-05-01",
+          "id": "starlog_magazine_issue_106",
+          "url": "https://archive.org/download/starlog_magazine_issue_106/page/n0_w1000.jpg",
+          "issueTag": "#106"
+        },
+        {
+          "date": "1986-06-01",
+          "id": "starlog_magazine_issue_107",
+          "url": "https://archive.org/download/starlog_magazine_issue_107/page/n0_w1000.jpg",
+          "issueTag": "#107"
+        },
+        {
+          "date": "1986-07-01",
+          "id": "starlog_magazine_issue_108",
+          "url": "https://archive.org/download/starlog_magazine_issue_108/page/n0_w1000.jpg",
+          "issueTag": "#108"
+        },
+        {
+          "date": "1986-08-01",
+          "id": "starlog_magazine_issue_109",
+          "url": "https://archive.org/download/starlog_magazine_issue_109/page/n0_w1000.jpg",
+          "issueTag": "#109"
+        },
+        {
+          "date": "1986-09-01",
+          "id": "starlog_magazine_issue_110",
+          "url": "https://archive.org/download/starlog_magazine_issue_110/page/n0_w1000.jpg",
+          "issueTag": "#110"
+        },
+        {
+          "date": "1986-10-01",
+          "id": "starlog_magazine_issue_111",
+          "url": "https://archive.org/download/starlog_magazine_issue_111/page/n0_w1000.jpg",
+          "issueTag": "#111"
+        },
+        {
+          "date": "1986-11-01",
+          "id": "starlog_magazine_issue_112",
+          "url": "https://archive.org/download/starlog_magazine_issue_112/page/n0_w1000.jpg",
+          "issueTag": "#112"
+        },
+        {
+          "date": "1986-12-01",
+          "id": "starlog_magazine_issue_113",
+          "url": "https://archive.org/download/starlog_magazine_issue_113/page/n0_w1000.jpg",
+          "issueTag": "#113"
+        },
+        {
+          "date": "1987-01-01",
+          "id": "starlog_magazine_issue_114",
+          "url": "https://archive.org/download/starlog_magazine_issue_114/page/n0_w1000.jpg",
+          "issueTag": "#114"
+        },
+        {
+          "date": "1987-02-01",
+          "id": "starlog_magazine_issue_115",
+          "url": "https://archive.org/download/starlog_magazine_issue_115/page/n0_w1000.jpg",
+          "issueTag": "#115"
+        },
+        {
+          "date": "1987-03-01",
+          "id": "starlog_magazine_issue_116",
+          "url": "https://archive.org/download/starlog_magazine_issue_116/page/n0_w1000.jpg",
+          "issueTag": "#116"
+        },
+        {
+          "date": "1987-04-01",
+          "id": "starlog_magazine_issue_117",
+          "url": "https://archive.org/download/starlog_magazine_issue_117/page/n0_w1000.jpg",
+          "issueTag": "#117"
+        },
+        {
+          "date": "1987-05-01",
+          "id": "starlog_magazine_issue_118",
+          "url": "https://archive.org/download/starlog_magazine_issue_118/page/n0_w1000.jpg",
+          "issueTag": "#118"
+        },
+        {
+          "date": "1987-06-01",
+          "id": "starlog_magazine_issue_119",
+          "url": "https://archive.org/download/starlog_magazine_issue_119/page/n0_w1000.jpg",
+          "issueTag": "#119"
+        },
+        {
+          "date": "1987-07-01",
+          "id": "starlog_magazine_issue_120",
+          "url": "https://archive.org/download/starlog_magazine_issue_120/page/n0_w1000.jpg",
+          "issueTag": "#120"
+        },
+        {
+          "date": "1987-08-01",
+          "id": "starlog_magazine_issue_121",
+          "url": "https://archive.org/download/starlog_magazine_issue_121/page/n0_w1000.jpg",
+          "issueTag": "#121"
+        },
+        {
+          "date": "1987-09-01",
+          "id": "starlog_magazine_issue_122",
+          "url": "https://archive.org/download/starlog_magazine_issue_122/page/n0_w1000.jpg",
+          "issueTag": "#122"
+        },
+        {
+          "date": "1987-10-01",
+          "id": "starlog_magazine_issue_123",
+          "url": "https://archive.org/download/starlog_magazine_issue_123/page/n0_w1000.jpg",
+          "issueTag": "#123"
+        },
+        {
+          "date": "1987-11-01",
+          "id": "starlog_magazine_issue_124",
+          "url": "https://archive.org/download/starlog_magazine_issue_124/page/n0_w1000.jpg",
+          "issueTag": "#124"
+        },
+        {
+          "date": "1987-12-01",
+          "id": "starlog_magazine_issue_125",
+          "url": "https://archive.org/download/starlog_magazine_issue_125/page/n0_w1000.jpg",
+          "issueTag": "#125"
+        },
+        {
+          "date": "1988-01-01",
+          "id": "starlog_magazine_issue_126",
+          "url": "https://archive.org/download/starlog_magazine_issue_126/page/n0_w1000.jpg",
+          "issueTag": "#126"
+        },
+        {
+          "date": "1988-02-01",
+          "id": "starlog_magazine_issue_127",
+          "url": "https://archive.org/download/starlog_magazine_issue_127/page/n0_w1000.jpg",
+          "issueTag": "#127"
+        },
+        {
+          "date": "1988-03-01",
+          "id": "starlog_magazine_issue_128",
+          "url": "https://archive.org/download/starlog_magazine_issue_128/page/n0_w1000.jpg",
+          "issueTag": "#128"
+        },
+        {
+          "date": "1988-04-01",
+          "id": "starlog_magazine_issue_129",
+          "url": "https://archive.org/download/starlog_magazine_issue_129/page/n0_w1000.jpg",
+          "issueTag": "#129"
+        },
+        {
+          "date": "1988-05-01",
+          "id": "starlog_magazine_issue_130",
+          "url": "https://archive.org/download/starlog_magazine_issue_130/page/n0_w1000.jpg",
+          "issueTag": "#130"
+        },
+        {
+          "date": "1988-06-01",
+          "id": "starlog_magazine_issue_131",
+          "url": "https://archive.org/download/starlog_magazine_issue_131/page/n0_w1000.jpg",
+          "issueTag": "#131"
+        },
+        {
+          "date": "1988-07-01",
+          "id": "starlog_magazine_issue_132",
+          "url": "https://archive.org/download/starlog_magazine_issue_132/page/n0_w1000.jpg",
+          "issueTag": "#132"
+        },
+        {
+          "date": "1988-08-01",
+          "id": "starlog_magazine_issue_133",
+          "url": "https://archive.org/download/starlog_magazine_issue_133/page/n0_w1000.jpg",
+          "issueTag": "#133"
+        },
+        {
+          "date": "1988-09-01",
+          "id": "starlog_magazine_issue_134",
+          "url": "https://archive.org/download/starlog_magazine_issue_134/page/n0_w1000.jpg",
+          "issueTag": "#134"
+        },
+        {
+          "date": "1988-10-01",
+          "id": "starlog_magazine_issue_135",
+          "url": "https://archive.org/download/starlog_magazine_issue_135/page/n0_w1000.jpg",
+          "issueTag": "#135"
+        },
+        {
+          "date": "1988-11-01",
+          "id": "starlog_magazine_issue_136",
+          "url": "https://archive.org/download/starlog_magazine_issue_136/page/n0_w1000.jpg",
+          "issueTag": "#136"
+        },
+        {
+          "date": "1988-12-01",
+          "id": "starlog_magazine_issue_137",
+          "url": "https://archive.org/download/starlog_magazine_issue_137/page/n0_w1000.jpg",
+          "issueTag": "#137"
+        },
+        {
+          "date": "1989-01-01",
+          "id": "starlog_magazine_issue_138",
+          "url": "https://archive.org/download/starlog_magazine_issue_138/page/n0_w1000.jpg",
+          "issueTag": "#138"
+        },
+        {
+          "date": "1989-02-01",
+          "id": "starlog_magazine_issue_139",
+          "url": "https://archive.org/download/starlog_magazine_issue_139/page/n0_w1000.jpg",
+          "issueTag": "#139"
+        },
+        {
+          "date": "1989-03-01",
+          "id": "starlog_magazine_issue_140",
+          "url": "https://archive.org/download/starlog_magazine_issue_140/page/n0_w1000.jpg",
+          "issueTag": "#140"
+        },
+        {
+          "date": "1989-04-01",
+          "id": "starlog_magazine_issue_141",
+          "url": "https://archive.org/download/starlog_magazine_issue_141/page/n0_w1000.jpg",
+          "issueTag": "#141"
+        },
+        {
+          "date": "1989-05-01",
+          "id": "starlog_magazine_issue_142",
+          "url": "https://archive.org/download/starlog_magazine_issue_142/page/n0_w1000.jpg",
+          "issueTag": "#142"
+        },
+        {
+          "date": "1989-06-01",
+          "id": "starlog_magazine_issue_143",
+          "url": "https://archive.org/download/starlog_magazine_issue_143/page/n0_w1000.jpg",
+          "issueTag": "#143"
+        },
+        {
+          "date": "1989-07-01",
+          "id": "starlog_magazine_issue_144",
+          "url": "https://archive.org/download/starlog_magazine_issue_144/page/n0_w1000.jpg",
+          "issueTag": "#144"
+        },
+        {
+          "date": "1989-08-01",
+          "id": "starlog_magazine_issue_145",
+          "url": "https://archive.org/download/starlog_magazine_issue_145/page/n0_w1000.jpg",
+          "issueTag": "#145"
+        },
+        {
+          "date": "1989-09-01",
+          "id": "starlog_magazine_issue_146",
+          "url": "https://archive.org/download/starlog_magazine_issue_146/page/n0_w1000.jpg",
+          "issueTag": "#146"
+        },
+        {
+          "date": "1989-10-01",
+          "id": "starlog_magazine_issue_147",
+          "url": "https://archive.org/download/starlog_magazine_issue_147/page/n0_w1000.jpg",
+          "issueTag": "#147"
+        },
+        {
+          "date": "1989-11-01",
+          "id": "starlog_magazine_issue_148",
+          "url": "https://archive.org/download/starlog_magazine_issue_148/page/n0_w1000.jpg",
+          "issueTag": "#148"
+        },
+        {
+          "date": "1989-12-01",
+          "id": "starlog_magazine_issue_149",
+          "url": "https://archive.org/download/starlog_magazine_issue_149/page/n0_w1000.jpg",
+          "issueTag": "#149"
+        },
+        {
+          "date": "1990-01-01",
+          "id": "starlog_magazine_issue_150",
+          "url": "https://archive.org/download/starlog_magazine_issue_150/page/n0_w1000.jpg",
+          "issueTag": "#150"
+        },
+        {
+          "date": "1990-02-01",
+          "id": "starlog_magazine_issue_151",
+          "url": "https://archive.org/download/starlog_magazine_issue_151/page/n0_w1000.jpg",
+          "issueTag": "#151"
+        },
+        {
+          "date": "1990-03-01",
+          "id": "starlog_magazine_issue_152",
+          "url": "https://archive.org/download/starlog_magazine_issue_152/page/n0_w1000.jpg",
+          "issueTag": "#152"
+        },
+        {
+          "date": "1990-04-01",
+          "id": "starlog_magazine_issue_153",
+          "url": "https://archive.org/download/starlog_magazine_issue_153/page/n0_w1000.jpg",
+          "issueTag": "#153"
+        },
+        {
+          "date": "1990-05-01",
+          "id": "starlog_magazine_issue_154",
+          "url": "https://archive.org/download/starlog_magazine_issue_154/page/n0_w1000.jpg",
+          "issueTag": "#154"
+        },
+        {
+          "date": "1990-06-01",
+          "id": "starlog_magazine_issue_155",
+          "url": "https://archive.org/download/starlog_magazine_issue_155/page/n0_w1000.jpg",
+          "issueTag": "#155"
+        },
+        {
+          "date": "1990-07-01",
+          "id": "starlog_magazine_issue_156",
+          "url": "https://archive.org/download/starlog_magazine_issue_156/page/n0_w1000.jpg",
+          "issueTag": "#156"
+        },
+        {
+          "date": "1990-08-01",
+          "id": "starlog_magazine_issue_157",
+          "url": "https://archive.org/download/starlog_magazine_issue_157/page/n0_w1000.jpg",
+          "issueTag": "#157"
+        },
+        {
+          "date": "1990-09-01",
+          "id": "starlog_magazine_issue_158",
+          "url": "https://archive.org/download/starlog_magazine_issue_158/page/n0_w1000.jpg",
+          "issueTag": "#158"
+        },
+        {
+          "date": "1990-10-01",
+          "id": "starlog_magazine_issue_159",
+          "url": "https://archive.org/download/starlog_magazine_issue_159/page/n0_w1000.jpg",
+          "issueTag": "#159"
+        },
+        {
+          "date": "1990-11-01",
+          "id": "starlog_magazine_issue_160",
+          "url": "https://archive.org/download/starlog_magazine_issue_160/page/n0_w1000.jpg",
+          "issueTag": "#160"
+        },
+        {
+          "date": "1990-12-01",
+          "id": "starlog_magazine_issue_161",
+          "url": "https://archive.org/download/starlog_magazine_issue_161/page/n0_w1000.jpg",
+          "issueTag": "#161"
+        },
+        {
+          "date": "1991-01-01",
+          "id": "starlog_magazine_issue_162",
+          "url": "https://archive.org/download/starlog_magazine_issue_162/page/n0_w1000.jpg",
+          "issueTag": "#162"
+        },
+        {
+          "date": "1991-02-01",
+          "id": "starlog_magazine_issue_163",
+          "url": "https://archive.org/download/starlog_magazine_issue_163/page/n0_w1000.jpg",
+          "issueTag": "#163"
+        },
+        {
+          "date": "1991-03-01",
+          "id": "starlog_magazine_issue_164",
+          "url": "https://archive.org/download/starlog_magazine_issue_164/page/n0_w1000.jpg",
+          "issueTag": "#164"
+        },
+        {
+          "date": "1991-04-01",
+          "id": "starlog_magazine_issue_165",
+          "url": "https://archive.org/download/starlog_magazine_issue_165/page/n0_w1000.jpg",
+          "issueTag": "#165"
+        },
+        {
+          "date": "1991-05-01",
+          "id": "starlog_magazine_issue_166",
+          "url": "https://archive.org/download/starlog_magazine_issue_166/page/n0_w1000.jpg",
+          "issueTag": "#166"
+        },
+        {
+          "date": "1991-06-01",
+          "id": "starlog_magazine_issue_167",
+          "url": "https://archive.org/download/starlog_magazine_issue_167/page/n0_w1000.jpg",
+          "issueTag": "#167"
+        },
+        {
+          "date": "1991-07-01",
+          "id": "starlog_magazine_issue_168",
+          "url": "https://archive.org/download/starlog_magazine_issue_168/page/n0_w1000.jpg",
+          "issueTag": "#168"
+        },
+        {
+          "date": "1991-08-01",
+          "id": "starlog_magazine_issue_169",
+          "url": "https://archive.org/download/starlog_magazine_issue_169/page/n0_w1000.jpg",
+          "issueTag": "#169"
+        },
+        {
+          "date": "1991-09-01",
+          "id": "starlog_magazine_issue_170",
+          "url": "https://archive.org/download/starlog_magazine_issue_170/page/n0_w1000.jpg",
+          "issueTag": "#170"
+        },
+        {
+          "date": "1991-10-01",
+          "id": "starlog_magazine_issue_171",
+          "url": "https://archive.org/download/starlog_magazine_issue_171/page/n0_w1000.jpg",
+          "issueTag": "#171"
+        },
+        {
+          "date": "1991-11-01",
+          "id": "starlog_magazine_issue_172",
+          "url": "https://archive.org/download/starlog_magazine_issue_172/page/n0_w1000.jpg",
+          "issueTag": "#172"
+        },
+        {
+          "date": "1991-12-01",
+          "id": "starlog_magazine_issue_173",
+          "url": "https://archive.org/download/starlog_magazine_issue_173/page/n0_w1000.jpg",
+          "issueTag": "#173"
+        },
+        {
+          "date": "1992-01-01",
+          "id": "starlog_magazine_issue_174",
+          "url": "https://archive.org/download/starlog_magazine_issue_174/page/n0_w1000.jpg",
+          "issueTag": "#174"
+        },
+        {
+          "date": "1992-02-01",
+          "id": "starlog_magazine_issue_175",
+          "url": "https://archive.org/download/starlog_magazine_issue_175/page/n0_w1000.jpg",
+          "issueTag": "#175"
+        },
+        {
+          "date": "1992-03-01",
+          "id": "starlog_magazine_issue_176",
+          "url": "https://archive.org/download/starlog_magazine_issue_176/page/n0_w1000.jpg",
+          "issueTag": "#176"
+        },
+        {
+          "date": "1992-04-01",
+          "id": "starlog_magazine_issue_177",
+          "url": "https://archive.org/download/starlog_magazine_issue_177/page/n0_w1000.jpg",
+          "issueTag": "#177"
+        },
+        {
+          "date": "1992-05-01",
+          "id": "starlog_magazine_issue_178",
+          "url": "https://archive.org/download/starlog_magazine_issue_178/page/n0_w1000.jpg",
+          "issueTag": "#178"
+        },
+        {
+          "date": "1992-06-01",
+          "id": "starlog_magazine_issue_179",
+          "url": "https://archive.org/download/starlog_magazine_issue_179/page/n0_w1000.jpg",
+          "issueTag": "#179"
+        },
+        {
+          "date": "1992-07-01",
+          "id": "starlog_magazine_issue_180",
+          "url": "https://archive.org/download/starlog_magazine_issue_180/page/n0_w1000.jpg",
+          "issueTag": "#180"
+        },
+        {
+          "date": "1992-08-01",
+          "id": "starlog_magazine_issue_181",
+          "url": "https://archive.org/download/starlog_magazine_issue_181/page/n0_w1000.jpg",
+          "issueTag": "#181"
+        },
+        {
+          "date": "1992-09-01",
+          "id": "starlog_magazine_issue_182",
+          "url": "https://archive.org/download/starlog_magazine_issue_182/page/n0_w1000.jpg",
+          "issueTag": "#182"
+        },
+        {
+          "date": "1992-10-01",
+          "id": "starlog_magazine_issue_183",
+          "url": "https://archive.org/download/starlog_magazine_issue_183/page/n0_w1000.jpg",
+          "issueTag": "#183"
+        },
+        {
+          "date": "1992-11-01",
+          "id": "starlog_magazine_issue_184",
+          "url": "https://archive.org/download/starlog_magazine_issue_184/page/n0_w1000.jpg",
+          "issueTag": "#184"
+        },
+        {
+          "date": "1992-12-01",
+          "id": "starlog_magazine_issue_185",
+          "url": "https://archive.org/download/starlog_magazine_issue_185/page/n0_w1000.jpg",
+          "issueTag": "#185"
+        },
+        {
+          "date": "1993-01-01",
+          "id": "starlog_magazine_issue_186",
+          "url": "https://archive.org/download/starlog_magazine_issue_186/page/n0_w1000.jpg",
+          "issueTag": "#186"
+        },
+        {
+          "date": "1993-02-01",
+          "id": "starlog_magazine_issue_187",
+          "url": "https://archive.org/download/starlog_magazine_issue_187/page/n0_w1000.jpg",
+          "issueTag": "#187"
+        },
+        {
+          "date": "1993-03-01",
+          "id": "starlog_magazine_issue_188",
+          "url": "https://archive.org/download/starlog_magazine_issue_188/page/n0_w1000.jpg",
+          "issueTag": "#188"
+        },
+        {
+          "date": "1993-04-01",
+          "id": "starlog_magazine_issue_189",
+          "url": "https://archive.org/download/starlog_magazine_issue_189/page/n0_w1000.jpg",
+          "issueTag": "#189"
+        },
+        {
+          "date": "1993-05-01",
+          "id": "starlog_magazine_issue_190",
+          "url": "https://archive.org/download/starlog_magazine_issue_190/page/n0_w1000.jpg",
+          "issueTag": "#190"
+        },
+        {
+          "date": "1993-06-01",
+          "id": "starlog_magazine_issue_191",
+          "url": "https://archive.org/download/starlog_magazine_issue_191/page/n0_w1000.jpg",
+          "issueTag": "#191"
+        },
+        {
+          "date": "1993-07-01",
+          "id": "starlog_magazine_issue_192",
+          "url": "https://archive.org/download/starlog_magazine_issue_192/page/n0_w1000.jpg",
+          "issueTag": "#192"
+        },
+        {
+          "date": "1993-08-01",
+          "id": "starlog_magazine_issue_193",
+          "url": "https://archive.org/download/starlog_magazine_issue_193/page/n0_w1000.jpg",
+          "issueTag": "#193"
+        },
+        {
+          "date": "1993-09-01",
+          "id": "starlog_magazine_issue_194",
+          "url": "https://archive.org/download/starlog_magazine_issue_194/page/n0_w1000.jpg",
+          "issueTag": "#194"
+        },
+        {
+          "date": "1993-10-01",
+          "id": "starlog_magazine_issue_195",
+          "url": "https://archive.org/download/starlog_magazine_issue_195/page/n0_w1000.jpg",
+          "issueTag": "#195"
+        },
+        {
+          "date": "1993-11-01",
+          "id": "starlog_magazine_issue_196",
+          "url": "https://archive.org/download/starlog_magazine_issue_196/page/n0_w1000.jpg",
+          "issueTag": "#196"
+        },
+        {
+          "date": "1993-12-01",
+          "id": "starlog_magazine_issue_197",
+          "url": "https://archive.org/download/starlog_magazine_issue_197/page/n0_w1000.jpg",
+          "issueTag": "#197"
+        },
+        {
+          "date": "1994-01-01",
+          "id": "starlog_magazine_issue_198",
+          "url": "https://archive.org/download/starlog_magazine_issue_198/page/n0_w1000.jpg",
+          "issueTag": "#198"
+        },
+        {
+          "date": "1994-02-01",
+          "id": "starlog_magazine_issue_199",
+          "url": "https://archive.org/download/starlog_magazine_issue_199/page/n0_w1000.jpg",
+          "issueTag": "#199"
+        },
+        {
+          "date": "1994-03-01",
+          "id": "starlog_magazine_issue_200",
+          "url": "https://archive.org/download/starlog_magazine_issue_200/page/n0_w1000.jpg",
+          "issueTag": "#200"
+        },
+        {
+          "date": "1994-04-01",
+          "id": "starlog_magazine_issue_201",
+          "url": "https://archive.org/download/starlog_magazine_issue_201/page/n0_w1000.jpg",
+          "issueTag": "#201"
+        },
+        {
+          "date": "1994-05-01",
+          "id": "starlog_magazine_issue_202",
+          "url": "https://archive.org/download/starlog_magazine_issue_202/page/n0_w1000.jpg",
+          "issueTag": "#202"
+        },
+        {
+          "date": "1994-06-01",
+          "id": "starlog_magazine_issue_203",
+          "url": "https://archive.org/download/starlog_magazine_issue_203/page/n0_w1000.jpg",
+          "issueTag": "#203"
+        },
+        {
+          "date": "1994-07-01",
+          "id": "starlog_magazine_issue_204",
+          "url": "https://archive.org/download/starlog_magazine_issue_204/page/n0_w1000.jpg",
+          "issueTag": "#204"
+        },
+        {
+          "date": "1994-08-01",
+          "id": "starlog_magazine_issue_205",
+          "url": "https://archive.org/download/starlog_magazine_issue_205/page/n0_w1000.jpg",
+          "issueTag": "#205"
+        },
+        {
+          "date": "1994-09-01",
+          "id": "starlog_magazine_issue_206",
+          "url": "https://archive.org/download/starlog_magazine_issue_206/page/n0_w1000.jpg",
+          "issueTag": "#206"
+        },
+        {
+          "date": "1994-10-01",
+          "id": "starlog_magazine_issue_207",
+          "url": "https://archive.org/download/starlog_magazine_issue_207/page/n0_w1000.jpg",
+          "issueTag": "#207"
+        },
+        {
+          "date": "1994-11-01",
+          "id": "starlog_magazine_issue_208",
+          "url": "https://archive.org/download/starlog_magazine_issue_208/page/n0_w1000.jpg",
+          "issueTag": "#208"
+        },
+        {
+          "date": "1994-12-01",
+          "id": "starlog_magazine_issue_209",
+          "url": "https://archive.org/download/starlog_magazine_issue_209/page/n0_w1000.jpg",
+          "issueTag": "#209"
+        },
+        {
+          "date": "1995-01-01",
+          "id": "starlog_magazine_issue_210",
+          "url": "https://archive.org/download/starlog_magazine_issue_210/page/n0_w1000.jpg",
+          "issueTag": "#210"
+        },
+        {
+          "date": "1995-02-01",
+          "id": "starlog_magazine_issue_211",
+          "url": "https://archive.org/download/starlog_magazine_issue_211/page/n0_w1000.jpg",
+          "issueTag": "#211"
+        },
+        {
+          "date": "1995-03-01",
+          "id": "starlog_magazine_issue_212",
+          "url": "https://archive.org/download/starlog_magazine_issue_212/page/n0_w1000.jpg",
+          "issueTag": "#212"
+        },
+        {
+          "date": "1995-04-01",
+          "id": "starlog_magazine_issue_213",
+          "url": "https://archive.org/download/starlog_magazine_issue_213/page/n0_w1000.jpg",
+          "issueTag": "#213"
+        },
+        {
+          "date": "1995-05-01",
+          "id": "starlog_magazine_issue_214",
+          "url": "https://archive.org/download/starlog_magazine_issue_214/page/n0_w1000.jpg",
+          "issueTag": "#214"
+        },
+        {
+          "date": "1995-06-01",
+          "id": "starlog_magazine_issue_215",
+          "url": "https://archive.org/download/starlog_magazine_issue_215/page/n0_w1000.jpg",
+          "issueTag": "#215"
+        },
+        {
+          "date": "1995-07-01",
+          "id": "starlog_magazine_issue_216",
+          "url": "https://archive.org/download/starlog_magazine_issue_216/page/n0_w1000.jpg",
+          "issueTag": "#216"
+        },
+        {
+          "date": "1995-08-01",
+          "id": "starlog_magazine_issue_217",
+          "url": "https://archive.org/download/starlog_magazine_issue_217/page/n0_w1000.jpg",
+          "issueTag": "#217"
+        },
+        {
+          "date": "1995-09-01",
+          "id": "starlog_magazine_issue_218",
+          "url": "https://archive.org/download/starlog_magazine_issue_218/page/n0_w1000.jpg",
+          "issueTag": "#218"
+        },
+        {
+          "date": "1995-10-01",
+          "id": "starlog_magazine_issue_219",
+          "url": "https://archive.org/download/starlog_magazine_issue_219/page/n0_w1000.jpg",
+          "issueTag": "#219"
+        },
+        {
+          "date": "1995-11-01",
+          "id": "starlog_magazine_issue_220",
+          "url": "https://archive.org/download/starlog_magazine_issue_220/page/n0_w1000.jpg",
+          "issueTag": "#220"
+        },
+        {
+          "date": "1995-12-01",
+          "id": "starlog_magazine_issue_221",
+          "url": "https://archive.org/download/starlog_magazine_issue_221/page/n0_w1000.jpg",
+          "issueTag": "#221"
+        },
+        {
+          "date": "1996-01-01",
+          "id": "starlog_magazine_issue_222",
+          "url": "https://archive.org/download/starlog_magazine_issue_222/page/n0_w1000.jpg",
+          "issueTag": "#222"
+        },
+        {
+          "date": "1996-02-01",
+          "id": "starlog_magazine_issue_223",
+          "url": "https://archive.org/download/starlog_magazine_issue_223/page/n0_w1000.jpg",
+          "issueTag": "#223"
+        },
+        {
+          "date": "1996-03-01",
+          "id": "starlog_magazine_issue_224",
+          "url": "https://archive.org/download/starlog_magazine_issue_224/page/n0_w1000.jpg",
+          "issueTag": "#224"
+        },
+        {
+          "date": "1996-04-01",
+          "id": "starlog_magazine_issue_225",
+          "url": "https://archive.org/download/starlog_magazine_issue_225/page/n0_w1000.jpg",
+          "issueTag": "#225"
+        },
+        {
+          "date": "1996-05-01",
+          "id": "starlog_magazine_issue_226",
+          "url": "https://archive.org/download/starlog_magazine_issue_226/page/n0_w1000.jpg",
+          "issueTag": "#226"
+        },
+        {
+          "date": "1996-06-01",
+          "id": "starlog_magazine_issue_227",
+          "url": "https://archive.org/download/starlog_magazine_issue_227/page/n0_w1000.jpg",
+          "issueTag": "#227"
+        },
+        {
+          "date": "1996-07-01",
+          "id": "starlog_magazine_issue_228",
+          "url": "https://archive.org/download/starlog_magazine_issue_228/page/n0_w1000.jpg",
+          "issueTag": "#228"
+        },
+        {
+          "date": "1996-08-01",
+          "id": "starlog_magazine_issue_229",
+          "url": "https://archive.org/download/starlog_magazine_issue_229/page/n0_w1000.jpg",
+          "issueTag": "#229"
+        },
+        {
+          "date": "1996-09-01",
+          "id": "starlog_magazine_issue_230",
+          "url": "https://archive.org/download/starlog_magazine_issue_230/page/n0_w1000.jpg",
+          "issueTag": "#230"
+        },
+        {
+          "date": "1996-10-01",
+          "id": "starlog_magazine_issue_231",
+          "url": "https://archive.org/download/starlog_magazine_issue_231/page/n0_w1000.jpg",
+          "issueTag": "#231"
+        },
+        {
+          "date": "1996-11-01",
+          "id": "starlog_magazine_issue_232",
+          "url": "https://archive.org/download/starlog_magazine_issue_232/page/n0_w1000.jpg",
+          "issueTag": "#232"
+        },
+        {
+          "date": "1996-12-01",
+          "id": "starlog_magazine_issue_233",
+          "url": "https://archive.org/download/starlog_magazine_issue_233/page/n0_w1000.jpg",
+          "issueTag": "#233"
+        },
+        {
+          "date": "1997-01-01",
+          "id": "starlog_magazine_issue_234",
+          "url": "https://archive.org/download/starlog_magazine_issue_234/page/n0_w1000.jpg",
+          "issueTag": "#234"
+        },
+        {
+          "date": "1997-02-01",
+          "id": "starlog_magazine_issue_235",
+          "url": "https://archive.org/download/starlog_magazine_issue_235/page/n0_w1000.jpg",
+          "issueTag": "#235"
+        },
+        {
+          "date": "1997-03-01",
+          "id": "starlog_magazine_issue_236",
+          "url": "https://archive.org/download/starlog_magazine_issue_236/page/n0_w1000.jpg",
+          "issueTag": "#236"
+        },
+        {
+          "date": "1997-04-01",
+          "id": "starlog_magazine_issue_237",
+          "url": "https://archive.org/download/starlog_magazine_issue_237/page/n0_w1000.jpg",
+          "issueTag": "#237"
+        },
+        {
+          "date": "1997-05-01",
+          "id": "starlog_magazine_issue_238",
+          "url": "https://archive.org/download/starlog_magazine_issue_238/page/n0_w1000.jpg",
+          "issueTag": "#238"
+        },
+        {
+          "date": "1997-06-01",
+          "id": "starlog_magazine_issue_239",
+          "url": "https://archive.org/download/starlog_magazine_issue_239/page/n0_w1000.jpg",
+          "issueTag": "#239"
+        },
+        {
+          "date": "1997-07-01",
+          "id": "starlog_magazine_issue_240",
+          "url": "https://archive.org/download/starlog_magazine_issue_240/page/n0_w1000.jpg",
+          "issueTag": "#240"
+        },
+        {
+          "date": "1997-08-01",
+          "id": "starlog_magazine_issue_241",
+          "url": "https://archive.org/download/starlog_magazine_issue_241/page/n0_w1000.jpg",
+          "issueTag": "#241"
+        },
+        {
+          "date": "1997-09-01",
+          "id": "starlog_magazine_issue_242",
+          "url": "https://archive.org/download/starlog_magazine_issue_242/page/n0_w1000.jpg",
+          "issueTag": "#242"
+        },
+        {
+          "date": "1997-10-01",
+          "id": "starlog_magazine_issue_243",
+          "url": "https://archive.org/download/starlog_magazine_issue_243/page/n0_w1000.jpg",
+          "issueTag": "#243"
+        },
+        {
+          "date": "1997-11-01",
+          "id": "starlog_magazine_issue_244",
+          "url": "https://archive.org/download/starlog_magazine_issue_244/page/n0_w1000.jpg",
+          "issueTag": "#244"
+        },
+        {
+          "date": "1997-12-01",
+          "id": "starlog_magazine_issue_245",
+          "url": "https://archive.org/download/starlog_magazine_issue_245/page/n0_w1000.jpg",
+          "issueTag": "#245"
+        },
+        {
+          "date": "1998-01-01",
+          "id": "starlog_magazine_issue_246",
+          "url": "https://archive.org/download/starlog_magazine_issue_246/page/n0_w1000.jpg",
+          "issueTag": "#246"
+        },
+        {
+          "date": "1998-02-01",
+          "id": "starlog_magazine_issue_247",
+          "url": "https://archive.org/download/starlog_magazine_issue_247/page/n0_w1000.jpg",
+          "issueTag": "#247"
+        },
+        {
+          "date": "1998-03-01",
+          "id": "starlog_magazine_issue_248",
+          "url": "https://archive.org/download/starlog_magazine_issue_248/page/n0_w1000.jpg",
+          "issueTag": "#248"
+        },
+        {
+          "date": "1998-04-01",
+          "id": "starlog_magazine_issue_249",
+          "url": "https://archive.org/download/starlog_magazine_issue_249/page/n0_w1000.jpg",
+          "issueTag": "#249"
+        },
+        {
+          "date": "1998-05-01",
+          "id": "starlog_magazine_issue_250",
+          "url": "https://archive.org/download/starlog_magazine_issue_250/page/n0_w1000.jpg",
+          "issueTag": "#250"
+        },
+        {
+          "date": "1998-06-01",
+          "id": "starlog_magazine_issue_251",
+          "url": "https://archive.org/download/starlog_magazine_issue_251/page/n0_w1000.jpg",
+          "issueTag": "#251"
+        },
+        {
+          "date": "1998-07-01",
+          "id": "starlog_magazine_issue_252",
+          "url": "https://archive.org/download/starlog_magazine_issue_252/page/n0_w1000.jpg",
+          "issueTag": "#252"
+        },
+        {
+          "date": "1998-08-01",
+          "id": "starlog_magazine_issue_253",
+          "url": "https://archive.org/download/starlog_magazine_issue_253/page/n0_w1000.jpg",
+          "issueTag": "#253"
+        },
+        {
+          "date": "1998-09-01",
+          "id": "starlog_magazine_issue_254",
+          "url": "https://archive.org/download/starlog_magazine_issue_254/page/n0_w1000.jpg",
+          "issueTag": "#254"
+        },
+        {
+          "date": "1998-10-01",
+          "id": "starlog_magazine_issue_255",
+          "url": "https://archive.org/download/starlog_magazine_issue_255/page/n0_w1000.jpg",
+          "issueTag": "#255"
+        },
+        {
+          "date": "1998-11-01",
+          "id": "starlog_magazine_issue_256",
+          "url": "https://archive.org/download/starlog_magazine_issue_256/page/n0_w1000.jpg",
+          "issueTag": "#256"
+        },
+        {
+          "date": "1998-12-01",
+          "id": "starlog_magazine_issue_257",
+          "url": "https://archive.org/download/starlog_magazine_issue_257/page/n0_w1000.jpg",
+          "issueTag": "#257"
+        },
+        {
+          "date": "1999-01-01",
+          "id": "starlog_magazine_issue_258",
+          "url": "https://archive.org/download/starlog_magazine_issue_258/page/n0_w1000.jpg",
+          "issueTag": "#258"
+        },
+        {
+          "date": "1999-02-01",
+          "id": "starlog_magazine_issue_259",
+          "url": "https://archive.org/download/starlog_magazine_issue_259/page/n0_w1000.jpg",
+          "issueTag": "#259"
+        },
+        {
+          "date": "1999-03-01",
+          "id": "starlog_magazine_issue_260",
+          "url": "https://archive.org/download/starlog_magazine_issue_260/page/n0_w1000.jpg",
+          "issueTag": "#260"
+        },
+        {
+          "date": "1999-04-01",
+          "id": "starlog_magazine_issue_261",
+          "url": "https://archive.org/download/starlog_magazine_issue_261/page/n0_w1000.jpg",
+          "issueTag": "#261"
+        },
+        {
+          "date": "1999-05-01",
+          "id": "starlog_magazine_issue_262",
+          "url": "https://archive.org/download/starlog_magazine_issue_262/page/n0_w1000.jpg",
+          "issueTag": "#262"
+        },
+        {
+          "date": "1999-06-01",
+          "id": "starlog_magazine_issue_263",
+          "url": "https://archive.org/download/starlog_magazine_issue_263/page/n0_w1000.jpg",
+          "issueTag": "#263"
+        },
+        {
+          "date": "1999-07-01",
+          "id": "starlog_magazine_issue_264",
+          "url": "https://archive.org/download/starlog_magazine_issue_264/page/n0_w1000.jpg",
+          "issueTag": "#264"
+        },
+        {
+          "date": "1999-08-01",
+          "id": "starlog_magazine_issue_265",
+          "url": "https://archive.org/download/starlog_magazine_issue_265/page/n0_w1000.jpg",
+          "issueTag": "#265"
+        },
+        {
+          "date": "1999-09-01",
+          "id": "starlog_magazine_issue_266",
+          "url": "https://archive.org/download/starlog_magazine_issue_266/page/n0_w1000.jpg",
+          "issueTag": "#266"
+        },
+        {
+          "date": "1999-10-01",
+          "id": "starlog_magazine_issue_267",
+          "url": "https://archive.org/download/starlog_magazine_issue_267/page/n0_w1000.jpg",
+          "issueTag": "#267"
+        },
+        {
+          "date": "1999-11-01",
+          "id": "starlog_magazine_issue_268",
+          "url": "https://archive.org/download/starlog_magazine_issue_268/page/n0_w1000.jpg",
+          "issueTag": "#268"
+        },
+        {
+          "date": "1999-12-01",
+          "id": "starlog_magazine_issue_269",
+          "url": "https://archive.org/download/starlog_magazine_issue_269/page/n0_w1000.jpg",
+          "issueTag": "#269"
+        },
+        {
+          "date": "2000-01-01",
+          "id": "starlog_magazine_issue_270",
+          "url": "https://archive.org/download/starlog_magazine_issue_270/page/n0_w1000.jpg",
+          "issueTag": "#270"
+        },
+        {
+          "date": "2000-02-01",
+          "id": "starlog_magazine_issue_271",
+          "url": "https://archive.org/download/starlog_magazine_issue_271/page/n0_w1000.jpg",
+          "issueTag": "#271"
+        },
+        {
+          "date": "2000-03-01",
+          "id": "starlog_magazine_issue_272",
+          "url": "https://archive.org/download/starlog_magazine_issue_272/page/n0_w1000.jpg",
+          "issueTag": "#272"
+        },
+        {
+          "date": "2000-04-01",
+          "id": "starlog_magazine_issue_273",
+          "url": "https://archive.org/download/starlog_magazine_issue_273/page/n0_w1000.jpg",
+          "issueTag": "#273"
+        },
+        {
+          "date": "2000-05-01",
+          "id": "starlog_magazine_issue_274",
+          "url": "https://archive.org/download/starlog_magazine_issue_274/page/n0_w1000.jpg",
+          "issueTag": "#274"
+        },
+        {
+          "date": "2000-06-01",
+          "id": "starlog_magazine_issue_275",
+          "url": "https://archive.org/download/starlog_magazine_issue_275/page/n0_w1000.jpg",
+          "issueTag": "#275"
+        },
+        {
+          "date": "2000-07-01",
+          "id": "starlog_magazine_issue_276",
+          "url": "https://archive.org/download/starlog_magazine_issue_276/page/n0_w1000.jpg",
+          "issueTag": "#276"
+        },
+        {
+          "date": "2000-08-01",
+          "id": "starlog_magazine_issue_277",
+          "url": "https://archive.org/download/starlog_magazine_issue_277/page/n0_w1000.jpg",
+          "issueTag": "#277"
+        },
+        {
+          "date": "2000-09-01",
+          "id": "starlog_magazine_issue_278",
+          "url": "https://archive.org/download/starlog_magazine_issue_278/page/n0_w1000.jpg",
+          "issueTag": "#278"
+        },
+        {
+          "date": "2000-10-01",
+          "id": "starlog_magazine_issue_279",
+          "url": "https://archive.org/download/starlog_magazine_issue_279/page/n0_w1000.jpg",
+          "issueTag": "#279"
+        },
+        {
+          "date": "2000-11-01",
+          "id": "starlog_magazine_issue_280",
+          "url": "https://archive.org/download/starlog_magazine_issue_280/page/n0_w1000.jpg",
+          "issueTag": "#280"
+        },
+        {
+          "date": "2000-12-01",
+          "id": "starlog_magazine_issue_281",
+          "url": "https://archive.org/download/starlog_magazine_issue_281/page/n0_w1000.jpg",
+          "issueTag": "#281"
+        },
+        {
+          "date": "2001-01-01",
+          "id": "starlog_magazine_issue_282",
+          "url": "https://archive.org/download/starlog_magazine_issue_282/page/n0_w1000.jpg",
+          "issueTag": "#282"
+        },
+        {
+          "date": "2001-02-01",
+          "id": "starlog_magazine_issue_283",
+          "url": "https://archive.org/download/starlog_magazine_issue_283/page/n0_w1000.jpg",
+          "issueTag": "#283"
+        },
+        {
+          "date": "2001-03-01",
+          "id": "starlog_magazine_issue_284",
+          "url": "https://archive.org/download/starlog_magazine_issue_284/page/n0_w1000.jpg",
+          "issueTag": "#284"
+        },
+        {
+          "date": "2001-04-01",
+          "id": "starlog_magazine_issue_285",
+          "url": "https://archive.org/download/starlog_magazine_issue_285/page/n0_w1000.jpg",
+          "issueTag": "#285"
+        },
+        {
+          "date": "2001-05-01",
+          "id": "starlog_magazine_issue_286",
+          "url": "https://archive.org/download/starlog_magazine_issue_286/page/n0_w1000.jpg",
+          "issueTag": "#286"
+        },
+        {
+          "date": "2001-06-01",
+          "id": "starlog_magazine_issue_287",
+          "url": "https://archive.org/download/starlog_magazine_issue_287/page/n0_w1000.jpg",
+          "issueTag": "#287"
+        },
+        {
+          "date": "2001-07-01",
+          "id": "starlog_magazine_issue_288",
+          "url": "https://archive.org/download/starlog_magazine_issue_288/page/n0_w1000.jpg",
+          "issueTag": "#288"
+        },
+        {
+          "date": "2001-08-01",
+          "id": "starlog_magazine_issue_289",
+          "url": "https://archive.org/download/starlog_magazine_issue_289/page/n0_w1000.jpg",
+          "issueTag": "#289"
+        },
+        {
+          "date": "2001-09-01",
+          "id": "starlog_magazine_issue_290",
+          "url": "https://archive.org/download/starlog_magazine_issue_290/page/n0_w1000.jpg",
+          "issueTag": "#290"
+        },
+        {
+          "date": "2001-10-01",
+          "id": "starlog_magazine_issue_291",
+          "url": "https://archive.org/download/starlog_magazine_issue_291/page/n0_w1000.jpg",
+          "issueTag": "#291"
+        },
+        {
+          "date": "2001-11-01",
+          "id": "starlog_magazine_issue_292",
+          "url": "https://archive.org/download/starlog_magazine_issue_292/page/n0_w1000.jpg",
+          "issueTag": "#292"
+        },
+        {
+          "date": "2001-12-01",
+          "id": "starlog_magazine_issue_293",
+          "url": "https://archive.org/download/starlog_magazine_issue_293/page/n0_w1000.jpg",
+          "issueTag": "#293"
+        },
+        {
+          "date": "2002-01-01",
+          "id": "starlog_magazine_issue_294",
+          "url": "https://archive.org/download/starlog_magazine_issue_294/page/n0_w1000.jpg",
+          "issueTag": "#294"
+        },
+        {
+          "date": "2002-02-01",
+          "id": "starlog_magazine_issue_295",
+          "url": "https://archive.org/download/starlog_magazine_issue_295/page/n0_w1000.jpg",
+          "issueTag": "#295"
+        },
+        {
+          "date": "2002-03-01",
+          "id": "starlog_magazine_issue_296",
+          "url": "https://archive.org/download/starlog_magazine_issue_296/page/n0_w1000.jpg",
+          "issueTag": "#296"
+        },
+        {
+          "date": "2002-04-01",
+          "id": "starlog_magazine_issue_297",
+          "url": "https://archive.org/download/starlog_magazine_issue_297/page/n0_w1000.jpg",
+          "issueTag": "#297"
+        },
+        {
+          "date": "2002-05-01",
+          "id": "starlog_magazine_issue_298",
+          "url": "https://archive.org/download/starlog_magazine_issue_298/page/n0_w1000.jpg",
+          "issueTag": "#298"
+        },
+        {
+          "date": "2002-06-01",
+          "id": "starlog_magazine_issue_299",
+          "url": "https://archive.org/download/starlog_magazine_issue_299/page/n0_w1000.jpg",
+          "issueTag": "#299"
+        },
+        {
+          "date": "2002-07-01",
+          "id": "starlog_magazine_issue_300",
+          "url": "https://archive.org/download/starlog_magazine_issue_300/page/n0_w1000.jpg",
+          "issueTag": "#300"
+        },
+        {
+          "date": "2002-08-01",
+          "id": "starlog_magazine_issue_301",
+          "url": "https://archive.org/download/starlog_magazine_issue_301/page/n0_w1000.jpg",
+          "issueTag": "#301"
+        },
+        {
+          "date": "2002-09-01",
+          "id": "starlog_magazine_issue_302",
+          "url": "https://archive.org/download/starlog_magazine_issue_302/page/n0_w1000.jpg",
+          "issueTag": "#302"
+        },
+        {
+          "date": "2002-10-01",
+          "id": "starlog_magazine_issue_303",
+          "url": "https://archive.org/download/starlog_magazine_issue_303/page/n0_w1000.jpg",
+          "issueTag": "#303"
+        },
+        {
+          "date": "2002-11-01",
+          "id": "starlog_magazine_issue_304",
+          "url": "https://archive.org/download/starlog_magazine_issue_304/page/n0_w1000.jpg",
+          "issueTag": "#304"
+        },
+        {
+          "date": "2002-12-01",
+          "id": "starlog_magazine_issue_305",
+          "url": "https://archive.org/download/starlog_magazine_issue_305/page/n0_w1000.jpg",
+          "issueTag": "#305"
+        },
+        {
+          "date": "2003-01-01",
+          "id": "starlog_magazine_issue_306",
+          "url": "https://archive.org/download/starlog_magazine_issue_306/page/n0_w1000.jpg",
+          "issueTag": "#306"
+        },
+        {
+          "date": "2003-02-01",
+          "id": "starlog_magazine_issue_307",
+          "url": "https://archive.org/download/starlog_magazine_issue_307/Starlog%20307_jp2.zip/Starlog%20307_jp2%2FStarlog%20307_0000.jp2&ext=jpg",
+          "issueTag": "#307"
+        },
+        {
+          "date": "2003-03-01",
+          "id": "starlog_magazine_issue_308",
+          "url": "https://archive.org/download/starlog_magazine_issue_308/page/n0_w1000.jpg",
+          "issueTag": "#308"
+        },
+        {
+          "date": "2003-04-01",
+          "id": "starlog_magazine_issue_309",
+          "url": "https://archive.org/download/starlog_magazine_issue_309/page/n0_w1000.jpg",
+          "issueTag": "#309"
+        },
+        {
+          "date": "2003-05-01",
+          "id": "starlog_magazine_issue_310",
+          "url": "https://archive.org/download/starlog_magazine_issue_310/page/n0_w1000.jpg",
+          "issueTag": "#310"
+        },
+        {
+          "date": "2003-06-01",
+          "id": "starlog_magazine_issue_311",
+          "url": "https://archive.org/download/starlog_magazine_issue_311/page/n0_w1000.jpg",
+          "issueTag": "#311"
+        },
+        {
+          "date": "2003-07-01",
+          "id": "starlog_magazine_issue_312",
+          "url": "https://archive.org/download/starlog_magazine_issue_312/page/n0_w1000.jpg",
+          "issueTag": "#312"
+        },
+        {
+          "date": "2003-08-01",
+          "id": "starlog_magazine_issue_313",
+          "url": "https://archive.org/download/starlog_magazine_issue_313/page/n0_w1000.jpg",
+          "issueTag": "#313"
+        },
+        {
+          "date": "2003-09-01",
+          "id": "starlog_magazine_issue_314",
+          "url": "https://archive.org/download/starlog_magazine_issue_314/page/n0_w1000.jpg",
+          "issueTag": "#314"
+        },
+        {
+          "date": "2003-10-01",
+          "id": "starlog_magazine_issue_315",
+          "url": "https://archive.org/download/starlog_magazine_issue_315/page/n0_w1000.jpg",
+          "issueTag": "#315"
+        },
+        {
+          "date": "2003-11-01",
+          "id": "starlog_magazine_issue_316",
+          "url": "https://archive.org/download/starlog_magazine_issue_316/page/n0_w1000.jpg",
+          "issueTag": "#316"
+        },
+        {
+          "date": "2003-12-01",
+          "id": "starlog_magazine_issue_317",
+          "url": "https://archive.org/download/starlog_magazine_issue_317/page/n0_w1000.jpg",
+          "issueTag": "#317"
+        },
+        {
+          "date": "2004-01-01",
+          "id": "starlog_magazine_issue_318",
+          "url": "https://archive.org/download/starlog_magazine_issue_318/page/n0_w1000.jpg",
+          "issueTag": "#318"
+        },
+        {
+          "date": "2004-02-01",
+          "id": "starlog_magazine_issue_319",
+          "url": "https://archive.org/download/starlog_magazine_issue_319/page/n0_w1000.jpg",
+          "issueTag": "#319"
+        },
+        {
+          "date": "2004-03-01",
+          "id": "starlog_magazine_issue_320",
+          "url": "https://archive.org/download/starlog_magazine_issue_320/page/n0_w1000.jpg",
+          "issueTag": "#320"
+        },
+        {
+          "date": "2004-04-01",
+          "id": "starlog_magazine_issue_321",
+          "url": "https://archive.org/download/starlog_magazine_issue_321/page/n0_w1000.jpg",
+          "issueTag": "#321"
+        },
+        {
+          "date": "2004-05-01",
+          "id": "starlog_magazine_issue_322",
+          "url": "https://archive.org/download/starlog_magazine_issue_322/page/n0_w1000.jpg",
+          "issueTag": "#322"
+        },
+        {
+          "date": "2004-06-01",
+          "id": "starlog_magazine_issue_323",
+          "url": "https://archive.org/download/starlog_magazine_issue_323/page/n0_w1000.jpg",
+          "issueTag": "#323"
+        },
+        {
+          "date": "2004-07-01",
+          "id": "starlog_magazine_issue_324",
+          "url": "https://archive.org/download/starlog_magazine_issue_324/page/n0_w1000.jpg",
+          "issueTag": "#324"
+        },
+        {
+          "date": "2004-08-01",
+          "id": "starlog_magazine_issue_325",
+          "url": "https://archive.org/download/starlog_magazine_issue_325/page/n0_w1000.jpg",
+          "issueTag": "#325"
+        },
+        {
+          "date": "2004-09-01",
+          "id": "starlog_magazine_issue_326",
+          "url": "https://archive.org/download/starlog_magazine_issue_326/page/n0_w1000.jpg",
+          "issueTag": "#326"
+        },
+        {
+          "date": "2004-10-01",
+          "id": "starlog_magazine_issue_327",
+          "url": "https://archive.org/download/starlog_magazine_issue_327/page/n0_w1000.jpg",
+          "issueTag": "#327"
+        },
+        {
+          "date": "2004-11-01",
+          "id": "starlog_magazine_issue_328",
+          "url": "https://archive.org/download/starlog_magazine_issue_328/page/n0_w1000.jpg",
+          "issueTag": "#328"
+        },
+        {
+          "date": "2004-12-01",
+          "id": "starlog_magazine_issue_329",
+          "url": "https://archive.org/download/starlog_magazine_issue_329/page/n0_w1000.jpg",
+          "issueTag": "#329"
+        },
+        {
+          "date": "2005-01-01",
+          "id": "starlog_magazine_issue_330",
+          "url": "https://archive.org/download/starlog_magazine_issue_330/page/n0_w1000.jpg",
+          "issueTag": "#330"
+        },
+        {
+          "date": "2005-02-01",
+          "id": "starlog_magazine_issue_331",
+          "url": "https://archive.org/download/starlog_magazine_issue_331/page/n0_w1000.jpg",
+          "issueTag": "#331"
+        },
+        {
+          "date": "2005-03-01",
+          "id": "starlog_magazine_issue_332",
+          "url": "https://archive.org/download/starlog_magazine_issue_332/page/n0_w1000.jpg",
+          "issueTag": "#332"
+        },
+        {
+          "date": "2005-04-01",
+          "id": "starlog_magazine_issue_333",
+          "url": "https://archive.org/download/starlog_magazine_issue_333/page/n0_w1000.jpg",
+          "issueTag": "#333"
+        },
+        {
+          "date": "2005-05-01",
+          "id": "starlog_magazine_issue_334",
+          "url": "https://archive.org/download/starlog_magazine_issue_334/page/n0_w1000.jpg",
+          "issueTag": "#334"
+        },
+        {
+          "date": "2005-06-01",
+          "id": "starlog_magazine_issue_335",
+          "url": "https://archive.org/download/starlog_magazine_issue_335/page/n0_w1000.jpg",
+          "issueTag": "#335"
+        },
+        {
+          "date": "2005-07-01",
+          "id": "starlog_magazine_issue_336",
+          "url": "https://archive.org/download/starlog_magazine_issue_336/page/n0_w1000.jpg",
+          "issueTag": "#336"
+        },
+        {
+          "date": "2005-08-01",
+          "id": "starlog_magazine_issue_337",
+          "url": "https://archive.org/download/starlog_magazine_issue_337/page/n0_w1000.jpg",
+          "issueTag": "#337"
+        },
+        {
+          "date": "2005-09-01",
+          "id": "starlog_magazine_issue_338",
+          "url": "https://archive.org/download/starlog_magazine_issue_338/page/n0_w1000.jpg",
+          "issueTag": "#338"
+        },
+        {
+          "date": "2005-10-01",
+          "id": "starlog_magazine_issue_339",
+          "url": "https://archive.org/download/starlog_magazine_issue_339/page/n0_w1000.jpg",
+          "issueTag": "#339"
+        },
+        {
+          "date": "2005-11-01",
+          "id": "starlog_magazine_issue_340",
+          "url": "https://archive.org/download/starlog_magazine_issue_340/page/n0_w1000.jpg",
+          "issueTag": "#340"
+        },
+        {
+          "date": "2005-12-01",
+          "id": "starlog_magazine_issue_341",
+          "url": "https://archive.org/download/starlog_magazine_issue_341/page/n0_w1000.jpg",
+          "issueTag": "#341"
+        },
+        {
+          "date": "2006-01-01",
+          "id": "starlog_magazine_issue_342",
+          "url": "https://archive.org/download/starlog_magazine_issue_342/page/n0_w1000.jpg",
+          "issueTag": "#342"
+        },
+        {
+          "date": "2006-03-01",
+          "id": "starlog_magazine_issue_343",
+          "url": "https://archive.org/download/starlog_magazine_issue_343/page/n0_w1000.jpg",
+          "issueTag": "#343"
+        },
+        {
+          "date": "2006-04-01",
+          "id": "starlog_magazine_issue_344",
+          "url": "https://archive.org/download/starlog_magazine_issue_344/page/n0_w1000.jpg",
+          "issueTag": "#344"
+        },
+        {
+          "date": "2006-05-01",
+          "id": "starlog_magazine_issue_345",
+          "url": "https://archive.org/download/starlog_magazine_issue_345/page/n0_w1000.jpg",
+          "issueTag": "#345"
+        },
+        {
+          "date": "2006-06-01",
+          "id": "starlog_magazine_issue_346",
+          "url": "https://archive.org/download/starlog_magazine_issue_346/page/n0_w1000.jpg",
+          "issueTag": "#346"
+        },
+        {
+          "date": "2006-07-01",
+          "id": "starlog_magazine_issue_347",
+          "url": "https://archive.org/download/starlog_magazine_issue_347/page/n0_w1000.jpg",
+          "issueTag": "#347"
+        },
+        {
+          "date": "2006-08-01",
+          "id": "starlog_magazine_issue_348",
+          "url": "https://archive.org/download/starlog_magazine_issue_348/page/n0_w1000.jpg",
+          "issueTag": "#348"
+        },
+        {
+          "date": "2006-10-01",
+          "id": "starlog_magazine_issue_349",
+          "url": "https://archive.org/download/starlog_magazine_issue_349/page/n0_w1000.jpg",
+          "issueTag": "#349"
+        },
+        {
+          "date": "2006-11-01",
+          "id": "starlog_magazine_issue_350",
+          "url": "https://archive.org/download/starlog_magazine_issue_350/page/n0_w1000.jpg",
+          "issueTag": "#350"
+        },
+        {
+          "date": "2006-12-01",
+          "id": "starlog_magazine_issue_351",
+          "url": "https://archive.org/download/starlog_magazine_issue_351/page/n0_w1000.jpg",
+          "issueTag": "#351"
+        },
+        {
+          "date": "2007-01-01",
+          "id": "starlog_magazine_issue_352",
+          "url": "https://archive.org/download/starlog_magazine_issue_352/page/n0_w1000.jpg",
+          "issueTag": "#352"
+        },
+        {
+          "date": "2007-03-01",
+          "id": "starlog_magazine_issue_353",
+          "url": "https://archive.org/download/starlog_magazine_issue_353/page/n0_w1000.jpg",
+          "issueTag": "#353"
+        },
+        {
+          "date": "2007-04-01",
+          "id": "starlog_magazine_issue_354",
+          "url": "https://archive.org/download/starlog_magazine_issue_354/page/n0_w1000.jpg",
+          "issueTag": "#354"
+        },
+        {
+          "date": "2007-05-01",
+          "id": "starlog_magazine_issue_355",
+          "url": "https://archive.org/download/starlog_magazine_issue_355/page/n0_w1000.jpg",
+          "issueTag": "#355"
+        },
+        {
+          "date": "2007-06-01",
+          "id": "starlog_magazine_issue_356",
+          "url": "https://archive.org/download/starlog_magazine_issue_356/page/n0_w1000.jpg",
+          "issueTag": "#356"
+        },
+        {
+          "date": "2007-07-01",
+          "id": "starlog_magazine_issue_357",
+          "url": "https://archive.org/download/starlog_magazine_issue_357/page/n0_w1000.jpg",
+          "issueTag": "#357"
+        },
+        {
+          "date": "2007-08-01",
+          "id": "starlog_magazine_issue_358",
+          "url": "https://archive.org/download/starlog_magazine_issue_358/page/n0_w1000.jpg",
+          "issueTag": "#358"
+        },
+        {
+          "date": "2007-10-01",
+          "id": "starlog_magazine_issue_359",
+          "url": "https://archive.org/download/starlog_magazine_issue_359/page/n0_w1000.jpg",
+          "issueTag": "#359"
+        },
+        {
+          "date": "2007-11-01",
+          "id": "starlog_magazine_issue_360",
+          "url": "https://archive.org/download/starlog_magazine_issue_360/page/n0_w1000.jpg",
+          "issueTag": "#360"
+        },
+        {
+          "date": "2007-12-01",
+          "id": "starlog_magazine_issue_361",
+          "url": "https://archive.org/download/starlog_magazine_issue_361/page/n0_w1000.jpg",
+          "issueTag": "#361"
+        },
+        {
+          "date": "2008-01-01",
+          "id": "starlog_magazine_issue_362",
+          "url": "https://archive.org/download/starlog_magazine_issue_362/page/n0_w1000.jpg",
+          "issueTag": "#362"
+        },
+        {
+          "date": "2008-03-01",
+          "id": "starlog_magazine_issue_363",
+          "url": "https://archive.org/download/starlog_magazine_issue_363/page/n0_w1000.jpg",
+          "issueTag": "#363"
+        },
+        {
+          "date": "2008-04-01",
+          "id": "starlog_magazine_issue_364",
+          "url": "https://archive.org/download/starlog_magazine_issue_364/page/n0_w1000.jpg",
+          "issueTag": "#364"
+        },
+        {
+          "date": "2008-05-01",
+          "id": "starlog_magazine_issue_365",
+          "url": "https://archive.org/download/starlog_magazine_issue_365/page/n0_w1000.jpg",
+          "issueTag": "#365"
+        },
+        {
+          "date": "2008-06-01",
+          "id": "starlog_magazine_issue_366",
+          "url": "https://archive.org/download/starlog_magazine_issue_366/page/n0_w1000.jpg",
+          "issueTag": "#366"
+        },
+        {
+          "date": "2008-07-01",
+          "id": "starlog_magazine_issue_367",
+          "url": "https://archive.org/download/starlog_magazine_issue_367/page/n0_w1000.jpg",
+          "issueTag": "#367"
+        },
+        {
+          "date": "2008-08-01",
+          "id": "starlog_magazine_issue_368",
+          "url": "https://archive.org/download/starlog_magazine_issue_368/page/n0_w1000.jpg",
+          "issueTag": "#368"
+        },
+        {
+          "date": "2008-10-01",
+          "id": "starlog_magazine_issue_369",
+          "url": "https://archive.org/download/starlog_magazine_issue_369/page/n0_w1000.jpg",
+          "issueTag": "#369"
+        },
+        {
+          "date": "2008-11-01",
+          "id": "starlog_magazine_issue_370",
+          "url": "https://archive.org/download/starlog_magazine_issue_370/page/n0_w1000.jpg",
+          "issueTag": "#370"
+        },
+        {
+          "date": "2008-12-01",
+          "id": "starlog_magazine_issue_371",
+          "url": "https://archive.org/download/starlog_magazine_issue_371/page/n0_w1000.jpg",
+          "issueTag": "#371"
+        },
+        {
+          "date": "2009-01-01",
+          "id": "starlog_magazine_issue_372",
+          "url": "https://archive.org/download/starlog_magazine_issue_372/page/n0_w1000.jpg",
+          "issueTag": "#372"
+        },
+        {
+          "date": "2009-03-01",
+          "id": "starlog_magazine_issue_373",
+          "url": "https://archive.org/download/starlog_magazine_issue_373/page/n0_w1000.jpg",
+          "issueTag": "#373"
+        },
+        {
+          "date": "2009-04-01",
+          "id": "starlog_magazine_issue_374",
+          "url": "https://archive.org/download/starlog_magazine_issue_374/page/n0_w1000.jpg",
+          "issueTag": "#374"
+        }
+      ]
+    },
+    {
+      "title": "Starlog Special",
+      "publisher": "Sci-Fi",
+      "isSfMagazine": true,
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 24,
+      "issues": [
+        {
+          "date": "1977-07-01",
+          "id": "Starlog_Salutes_Star_Wars_Souvenir_Program",
+          "url": "https://archive.org/download/Starlog_Salutes_Star_Wars_Souvenir_Program/page/n0_w1000.jpg",
+          "issueTag": "Star Wars"
+        },
+        {
+          "date": "1977-11-01",
+          "id": "Starlog_Photo_Guidebook_Spaceships_1977_Edition",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Spaceships_1977_Edition/page/n0_w1000.jpg",
+          "issueTag": "Spaceships"
+        },
+        {
+          "date": "1979-06-01",
+          "id": "Starlog_Photo_Guidebook_Special_Effects_Vol._1",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Special_Effects_Vol._1/page/n0_w1000.jpg",
+          "issueTag": "FX #1"
+        },
+        {
+          "date": "1979-09-01",
+          "id": "Starlogs_Science_Fiction_Yearbook_Vol._1",
+          "url": "https://archive.org/download/Starlogs_Science_Fiction_Yearbook_Vol._1/page/n0_w1000.jpg",
+          "issueTag": "Yearbook #1"
+        },
+        {
+          "date": "1979-11-01",
+          "id": "Starlog_Photo_Guidebook_Robots",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Robots/page/n0_w1000.jpg",
+          "issueTag": "Robots"
+        },
+        {
+          "date": "1980-03-01",
+          "id": "Starlog_Photo_Guidebook_Spaceships_1980_New_Enlarged_Edition",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Spaceships_1980_New_Enlarged_Edition/page/n0_w1000.jpg",
+          "issueTag": "Spaceships II"
+        },
+        {
+          "date": "1980-06-01",
+          "id": "Starlog_Photo_Guidebook_Special_Effects_Vol._2",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Special_Effects_Vol._2/page/n0_w1000.jpg",
+          "issueTag": "FX #2"
+        },
+        {
+          "date": "1980-09-01",
+          "id": "Starlog_Photo_Guidebook_Science_Fiction_Weapons_Vol._1",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Science_Fiction_Weapons_Vol._1/page/n0_w1000.jpg",
+          "issueTag": "SF Weapons"
+        },
+        {
+          "date": "1980-11-01",
+          "id": "Starlog_Photo_Guidebook_Science_Fiction_Toys_Models_Vol._1",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Science_Fiction_Toys_Models_Vol._1/page/n0_w1000.jpg",
+          "issueTag": "Toys & Models"
+        },
+        {
+          "date": "1981-05-01",
+          "id": "Starlog_Photo_Guidebook_Special_Effects_Vol._3",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Special_Effects_Vol._3/page/n0_w1000.jpg",
+          "issueTag": "FX #3"
+        },
+        {
+          "date": "1981-08-01",
+          "id": "Starlog_Scrapbook_Vol._1",
+          "url": "https://archive.org/download/Starlog_Scrapbook_Vol._1/page/n0_w1000.jpg",
+          "issueTag": "Scrapbook #1"
+        },
+        {
+          "date": "1982-02-01",
+          "id": "Starlog_Photo_Guidebook_TV_Episode_Guides_Vol._2",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_TV_Episode_Guides_Vol._2/page/n0_w1000.jpg",
+          "issueTag": "TV Guides #2"
+        },
+        {
+          "date": "1982-06-01",
+          "id": "Starlog_Photo_Guidebook_Special_Effects_Vol._4",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Special_Effects_Vol._4/page/n0_w1000.jpg",
+          "issueTag": "FX #4"
+        },
+        {
+          "date": "1982-09-01",
+          "id": "Starlog_Scrapbook_Vol._3",
+          "url": "https://archive.org/download/Starlog_Scrapbook_Vol._3/page/n0_w1000.jpg",
+          "issueTag": "Scrapbook #3"
+        },
+        {
+          "date": "1982-11-01",
+          "id": "The_Best_of_Starlog_Vol._4",
+          "url": "https://archive.org/download/The_Best_of_Starlog_Vol._4/page/n0_w1000.jpg",
+          "issueTag": "Best #4"
+        },
+        {
+          "date": "1982-12-01",
+          "id": "Starlog_Photo_Guidebook_Fantastic_3-D",
+          "url": "https://archive.org/download/Starlog_Photo_Guidebook_Fantastic_3-D/page/n0_w1000.jpg",
+          "issueTag": "Fantastic 3-D"
+        },
+        {
+          "date": "1983-06-01",
+          "id": "Starlog_Scrapbook_Vol._5",
+          "url": "https://archive.org/download/Starlog_Scrapbook_Vol._5/page/n0_w1000.jpg",
+          "issueTag": "Scrapbook #5"
+        },
+        {
+          "date": "1984-01-01",
+          "id": "Starlog_Scrapbook_Vol._6",
+          "url": "https://archive.org/download/Starlog_Scrapbook_Vol._6/page/n0_w1000.jpg",
+          "issueTag": "Scrapbook #6"
+        },
+        {
+          "date": "1992-09-01",
+          "id": "Starlog_Presents_Star_Trek_The_Next_Generation_Technical_Journal",
+          "url": "https://archive.org/download/Starlog_Presents_Star_Trek_The_Next_Generation_Technical_Journal/page/n0_w1000.jpg",
+          "issueTag": "TNG Tech"
+        },
+        {
+          "date": "1993-04-01",
+          "id": "Starlog_Presents_The_Official_Star_Trek_The_Next_Generation_Makeup_FX_Journal",
+          "url": "https://archive.org/download/Starlog_Presents_The_Official_Star_Trek_The_Next_Generation_Makeup_FX_Journal/page/n0_w1000.jpg",
+          "issueTag": "TNG Makeup FX"
+        },
+        {
+          "date": "1993-10-01",
+          "id": "Starlog_Presents_Star_Wars_Vol._1_Technical_Journal_of_the_Planet_Tatooine",
+          "url": "https://archive.org/download/Starlog_Presents_Star_Wars_Vol._1_Technical_Journal_of_the_Planet_Tatooine/page/n0_w1000.jpg",
+          "issueTag": "Tatooine Tech"
+        },
+        {
+          "date": "1994-03-01",
+          "id": "Starlog_Presents_Star_Wars_Vol._2_Technical_Journal_of_the_Imperial_Forces",
+          "url": "https://archive.org/download/Starlog_Presents_Star_Wars_Vol._2_Technical_Journal_of_the_Imperial_Forces/page/n0_w1000.jpg",
+          "issueTag": "Imperial Tech"
+        },
+        {
+          "date": "1994-08-01",
+          "id": "Starlog_Presents_Star_Wars_Vol._3_Technical_Journal_of_the_Rebel_Forces",
+          "url": "https://archive.org/download/Starlog_Presents_Star_Wars_Vol._3_Technical_Journal_of_the_Rebel_Forces/page/n0_w1000.jpg",
+          "issueTag": "Rebel Tech"
+        },
+        {
+          "date": "1996-08-01",
+          "id": "Starlog_Presents_Island_Of_Dr_Moreau",
+          "url": "https://archive.org/download/Starlog_Presents_Island_Of_Dr_Moreau/page/n0_w1000.jpg",
+          "issueTag": "Dr. Moreau"
         }
       ]
     },

@@ -917,9 +917,11 @@ export function initComicCoverModule(config = {}) {
       const canPrev = Boolean(parsed && parsed.num > parsed.start);
       seriesPrevBtn.disabled = !canPrev;
       if (canPrev) {
-        const prevDate = parsed.series.isSfMagazine && parsed.series.issues?.[parsed.num - 2]?.date;
+        const prevEntry = parsed.series.isSfMagazine ? parsed.series.issues?.[parsed.num - 2] : null;
+        const prevDate = prevEntry?.date;
+        const prevTag = prevEntry?.issueTag ? ` ${prevEntry.issueTag}` : '';
         seriesPrevBtn.title = prevDate
-          ? `${parsed.series.title} · ${formatCoverDate(prevDate)}`
+          ? `${parsed.series.title}${prevTag} · ${formatCoverDate(prevDate)}`
           : `${parsed.series.title} #${parsed.prefix}${parsed.num - 1}`;
       } else {
         seriesPrevBtn.title = 'At start of series range';
@@ -929,9 +931,11 @@ export function initComicCoverModule(config = {}) {
       const canNext = Boolean(parsed && parsed.num < parsed.end);
       seriesNextBtn.disabled = !canNext;
       if (canNext) {
-        const nextDate = parsed.series.isSfMagazine && parsed.series.issues?.[parsed.num]?.date;
+        const nextEntry = parsed.series.isSfMagazine ? parsed.series.issues?.[parsed.num] : null;
+        const nextDate = nextEntry?.date;
+        const nextTag = nextEntry?.issueTag ? ` ${nextEntry.issueTag}` : '';
         seriesNextBtn.title = nextDate
-          ? `${parsed.series.title} · ${formatCoverDate(nextDate)}`
+          ? `${parsed.series.title}${nextTag} · ${formatCoverDate(nextDate)}`
           : `${parsed.series.title} #${parsed.prefix}${parsed.num + 1}`;
       } else {
         seriesNextBtn.title = 'At end of series range';

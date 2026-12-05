@@ -26,7 +26,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '18e';
+const VERSION_NUMBER = '18k';
 const VERSION_DATE   = '2026-12-04';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -261,7 +261,7 @@ const MOBILE_TIME_CLOCK_HOUR_INSET   = '2.5vw';                          // EDIT
 const MSD_TULSA_REFRESH_MIN          = 1;                                // EDITABLE: Auto-refresh interval for live Tulsa temp, moon & weather advisories (minutes; GoDaddy proxy caches upstream so 1-min polling is free)
 const MSD_TEMP_FONT_STYLE            = 'bold';                           // EDITABLE: Very bold temperature font ('bold' = FiraSans-Black)
 const MSD_TEMP_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Driven by live Tulsa 10° temperature color
-const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (npm run buildhighlights in Tulsa temp color on hover/click)
+const MSD_TEMP_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_TEMP_ODOMETER_STEP_MS      = 280;                              // EDITABLE: Milliseconds per digit step (e.g. 0->5 takes 5 * 280ms = 1400ms)
 const MSD_TEMP_ODOMETER_MIN_MS       = 500;                              // EDITABLE: Minimum roll duration (ms) for 1-step moves (e.g. 0->1)
 const MSD_TEMP_ODOMETER_STAGGER_MS   = 140;                              // EDITABLE: Stagger between odometer digits (ms)
@@ -455,15 +455,15 @@ const MSD_TC_CAM_YT_ID                = '8-V9uEqFLwE';                    // EDI
 const MSD_TC_CAM_TITLE                = 'TRAVERSE CITY';                  // EDITABLE: Cell title under Traverse City cam (e.g. 'TRAVERSE CITY' or 'TC')
 const MSD_TC_TEMP_ENABLED             = true;                             // EDITABLE: Enable/disable shrunken TC Temp odometer in upper-right corner of TC Cam (0 OneCall asks)
 const MSD_TC_TEMP_REFRESH_MIN         = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City live temp
-const MSD_TC_CORNER_WIDTH             = '35%';                            // EDITABLE: Width of upper-right TC temp corner box (% of TC video frame, masks local ad)
-const MSD_TC_CORNER_HEIGHT            = '36%';                            // EDITABLE: Height of upper-right TC temp corner box (% of TC video frame, masks local ad)
+const MSD_TC_CORNER_WIDTH             = '27%';                            // EDITABLE: Width of upper-right TC temp corner box (% of TC video frame — covers white ad + corner curve)
+const MSD_TC_CORNER_HEIGHT            = '32%';                            // EDITABLE: Height of upper-right TC temp corner box (% of TC video frame — covers white ad bottom cleanly)
 const MSD_TC_CORNER_TOP               = '0%';                             // EDITABLE: Top inset of TC temp corner box ('0%' = flush to upper edge)
 const MSD_TC_CORNER_RIGHT             = '0%';                             // EDITABLE: Right inset of TC temp corner box ('0%' = flush to right edge)
 const MSD_TC_CORNER_BG                = '#060810';                        // EDITABLE: Opaque dark card fill so the local stream ad behind it is 100% masked
-const MSD_TC_CORNER_RADIUS            = '18cqmin';                        // EDITABLE: Bottom-left inner corner radius (scales proportionally across 1x1/2x2/3x3/4x4; or use vw)
+const MSD_TC_CORNER_RADIUS            = 'calc(var(--msd-module-radius) * 0.75)'; // EDITABLE: Matches the frame's own corner rounding (no viewport-wide cqmin!)
 const MSD_TC_CORNER_STROKE_WIDTH      = '0.12vw';                         // EDITABLE: Subtle inner divider stroke on left & bottom edges ('0vw' = borderless)
 const MSD_TC_CORNER_STROKE_COLOR      = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Inner divider stroke color
-const MSD_TC_CORNER_FONT_SIZE         = 'min(56cqh, 34cqw)';              // EDITABLE: Odometer font size inside corner box (scales cleanly across 1x1..4x4 & 3-char subzero temps)
+const MSD_TC_CORNER_FONT_SIZE         = 'min(78cqh, 46cqw)';              // EDITABLE: Odometer font size inside corner box (keeps digits crisp with tight 4-side margins)
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_SKYCAM_ZOOM_SCALE           = '1.14';                           // EDITABLE: Slight overscan so 16:9 stream fills 16:10 cell with zero black bars
 const MSD_SKYCAM_REFRESH_MIN          = 4.2;                              // EDITABLE: Auto-reload stream before WetMet's ~5-min player auto-pause cutoff (minutes)
@@ -1924,6 +1924,7 @@ function initMsdDashboard() {
       }
 
       const comicEl         = document.getElementById('msdCellComic');
+      const comicCtrlEl     = document.getElementById('msdCellComicCtrl');
       const paperbackEl     = document.getElementById('msdCellPaperback');
       const paperbackCtrlEl = document.getElementById('msdCellPaperbackCtrl');
       const isPaperback2x4  = Boolean(paperbackEl && paperbackEl.classList.contains('is-expanded-2x4'));
@@ -1954,6 +1955,15 @@ function initMsdDashboard() {
           return rowA - rowB;
         });
       const expandedCamSet = new Set(expandedCams);
+      const count2x2Cams = expandedCams.filter((c) => getCamSpan(c) === 2).length;
+      const hasLargeCam = expandedCams.some((c) => getCamSpan(c) >= 3);
+      const willPairCoversBelowCams =
+        COLS === 4 &&
+        isVisible(comicEl) &&
+        isVisible(paperbackEl) &&
+        isPaperback2x4 &&
+        count2x2Cams % 2 === 0 &&
+        (hasLargeCam || count2x2Cams >= 2);
       const count1x1Other = cells
         .filter(
           (el) =>
@@ -1961,6 +1971,7 @@ function initMsdDashboard() {
             isVisible(el) &&
             el !== comicEl &&
             !(el === paperbackEl && isPaperback2x4) &&
+            !(willPairCoversBelowCams && (el === comicCtrlEl || el === paperbackCtrlEl)) &&
             !expandedCamSet.has(el)
         )
         .reduce((sum, el) => sum + (el === paperbackEl ? 2 : 1), 0);
@@ -2032,6 +2043,10 @@ function initMsdDashboard() {
       //    P3: Scan downward from Row 3+, preferring centered (Cols 2..3) on a row, then left
       //        (Cols 1..2) or right (Cols 3..4) on that SAME row before dropping lower — so it
       //        slides straight up into any open 2x4 half beside a 3rd 2x2 camera with zero gaps!
+      //    P3-Pair: When Comic is pushed below Row 2 onto an open 4-col span AND Paperback is
+      //        also 2x4, place [Comic 2x4 (Cols 1..2) | Paperback 2x4 (Cols 3..4)] side-by-side
+      //        with [COMICS (Col 2) | PAPERBACKS (Col 3)] tucked directly underneath!
+      let pairedCoversSideBySide = false;
       if (isVisible(comicEl)) {
         let comicPos = null;
         const row2Cols = [2, 3, 1];
@@ -2053,8 +2068,40 @@ function initMsdDashboard() {
           }
         }
         if (!comicPos) comicPos = findFirstFit(2, COMIC_ROWS, 2);
-        placeCell(comicEl, comicPos.r, comicPos.c, 2, COMIC_ROWS);
-        placed.add(comicEl);
+
+        if (
+          COLS === 4 &&
+          comicPos.r > 2 &&
+          isVisible(paperbackEl) &&
+          isPaperback2x4 &&
+          isFree(comicPos.r, 1, 2, COMIC_ROWS) &&
+          isFree(comicPos.r, 3, 2, COMIC_ROWS)
+        ) {
+          pairedCoversSideBySide = true;
+          placeCell(comicEl, comicPos.r, 1, 2, COMIC_ROWS);
+          placed.add(comicEl);
+          placeCell(paperbackEl, comicPos.r, 3, 2, COMIC_ROWS);
+          placed.add(paperbackEl);
+
+          const underR = comicPos.r + COMIC_ROWS;
+          if (isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
+            const cCol = isFree(underR, 2, 1, 1) ? 2 : (isFree(underR, 1, 1, 1) ? 1 : 0);
+            if (cCol) {
+              placeCell(comicCtrlEl, underR, cCol, 1, 1);
+              placed.add(comicCtrlEl);
+            }
+          }
+          if (isVisible(paperbackCtrlEl) && !placed.has(paperbackCtrlEl)) {
+            const pCol = isFree(underR, 3, 1, 1) ? 3 : (isFree(underR, 4, 1, 1) ? 4 : 0);
+            if (pCol) {
+              placeCell(paperbackCtrlEl, underR, pCol, 1, 1);
+              placed.add(paperbackCtrlEl);
+            }
+          }
+        } else {
+          placeCell(comicEl, comicPos.r, comicPos.c, 2, COMIC_ROWS);
+          placed.add(comicEl);
+        }
       }
 
       // If one Tulsa SkyCam is expanded and its 1x1 partner isn't placed yet, keep partner adjacent
@@ -2093,8 +2140,7 @@ function initMsdDashboard() {
       //     place #msdCellComicCtrl directly to the RIGHT or LEFT of Comic Cover BEFORE
       //     loose 1x1 cells fill the top — preferring the side column that is open above it
       //     (so it clusters cleanly under the single-cell column, e.g. Col 4 beside a 3x3 cam).
-      const comicCtrlEl = document.getElementById('msdCellComicCtrl');
-      if (isVisible(comicEl) && isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
+      if (!pairedCoversSideBySide && isVisible(comicEl) && isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
         const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
         const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
         if (comicR > 2) {
@@ -2133,7 +2179,7 @@ function initMsdDashboard() {
       //     When Paperback is clicked into 2x4 mode (.is-expanded-2x4), snap flush into any open
       //     2-col half beside a 2x2 block ([1, 3, 2] -> zero gaps) or center on Cols 2..3 ([2, 1, 3]),
       //     and lock #msdCellPaperbackCtrl immediately to its left or right!
-      if (isVisible(paperbackEl) && isPaperback2x4) {
+      if (!pairedCoversSideBySide && isVisible(paperbackEl) && isPaperback2x4 && !placed.has(paperbackEl)) {
         let pbPos = null;
         for (let r = 2; r < 60 && !pbPos; r++) {
           let rowHasBlock = false;
@@ -2315,7 +2361,7 @@ function initMsdDashboard() {
       // 5. Comic Controller Affinity Pass (Desktop only — mobile may place above/below):
       //    Fallback safety net if Comic Cover is on Row 2 and #msdCellComicCtrl ended up
       //    separated from it — swap cleanly (1x1 <-> 1x1) with a loose 1x1 cell flanking it.
-      if (isVisible(comicEl) && isVisible(comicCtrlEl)) {
+      if (!pairedCoversSideBySide && isVisible(comicEl) && isVisible(comicCtrlEl)) {
         const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
         const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
         const isBesideComic = (r, c) =>
@@ -2367,7 +2413,7 @@ function initMsdDashboard() {
 
       // 5b-pb. Paperback Controller Side-Caption Safety Net (Desktop):
       //        Ensure #msdCellPaperbackCtrl stays beside #msdCellPaperback without displacing #msdCellComicCtrl.
-      if (isVisible(paperbackEl) && isVisible(paperbackCtrlEl)) {
+      if (!pairedCoversSideBySide && isVisible(paperbackEl) && isVisible(paperbackCtrlEl)) {
         const pbW = isPaperback2x4 ? 2 : 1;
         const pbH = isPaperback2x4 ? COMIC_ROWS : 2;
         const pbR = parseInt(String(paperbackEl.style.gridRow).split('/')[0], 10) || 2;
@@ -2397,6 +2443,69 @@ function initMsdDashboard() {
             pbCtrlItem.c = oldTgtC;
             target.r = oldCtrlR;
             target.c = oldCtrlC;
+          }
+        }
+
+        // 5b-pb2. 1x3 Vertical Opportunity Upgrade for 1x2 Paperback + Controller (Desktop):
+        //         While side-by-side (left/right) controller placement is preferred at equal height,
+        //         whenever an open 1x3 vertical pocket ([Paperback 1x2] over [PAPERBACKS 1x1], backed
+        //         above so zero 1x1 hole is trapped) exists strictly higher up (rr + 2 < curBottom —
+        //         e.g. in a side column beside a 3x3 cam + 2x4 Comic after 5b flips COMICS), tuck the
+        //         1x2 Paperback + PAPERBACKS controller into that 1x3 vertical opportunity!
+        if (!isPaperback2x4 && placed.has(paperbackEl) && placed.has(paperbackCtrlEl)) {
+          const curPbR   = parseInt(String(paperbackEl.style.gridRow).split('/')[0], 10) || 2;
+          const curPbC   = parseInt(String(paperbackEl.style.gridColumn).split('/')[0], 10) || 1;
+          const curCtrlR = parseInt(String(paperbackCtrlEl.style.gridRow).split('/')[0], 10) || 2;
+          const curCtrlC = parseInt(String(paperbackCtrlEl.style.gridColumn).split('/')[0], 10) || 1;
+          const curBottom = Math.max(curPbR + 1, curCtrlR);
+
+          occ.delete(`${curPbR},${curPbC}`);
+          occ.delete(`${curPbR + 1},${curPbC}`);
+          occ.delete(`${curCtrlR},${curCtrlC}`);
+
+          let best1x3 = null;
+          for (let rr = 2; rr + 2 < curBottom && !best1x3; rr++) {
+            for (const col of [4, 1, 2, 3]) {
+              if (isFree(rr, col, 1, 3) && (rr <= 2 || occ.has(`${rr - 1},${col}`))) {
+                best1x3 = { r: rr, c: col };
+                break;
+              }
+            }
+          }
+
+          if (best1x3) {
+            placeCell(paperbackEl, best1x3.r, best1x3.c, 1, 2);
+            paperbackEl.dataset.baseRow = String(best1x3.r);
+            paperbackEl.dataset.baseCol = String(best1x3.c);
+            placeCell(paperbackCtrlEl, best1x3.r + 2, best1x3.c, 1, 1);
+            if (pbCtrlItem) {
+              pbCtrlItem.r = best1x3.r + 2;
+              pbCtrlItem.c = best1x3.c;
+            }
+
+            // Re-pack any loose 1x1 cells that were stranded down at/below Paperback's vacated row
+            const trailingLoose = loose1x1Placements
+              .filter(
+                (item) =>
+                  item.el !== comicCtrlEl &&
+                  item.el !== paperbackCtrlEl &&
+                  item.r >= curPbR
+              )
+              .sort((a, b) => (a.r - b.r) || (a.c - b.c));
+            for (const item of trailingLoose) {
+              occ.delete(`${item.r},${item.c}`);
+              const fp = findFirstFit(1, 1, 2);
+              if (fp.r < item.r || (fp.r === item.r && fp.c < item.c)) {
+                placeCell(item.el, fp.r, fp.c, 1, 1);
+                item.r = fp.r;
+                item.c = fp.c;
+              } else {
+                placeCell(item.el, item.r, item.c, 1, 1);
+              }
+            }
+          } else {
+            occupy(curPbR, curPbC, 1, 2);
+            occupy(curCtrlR, curCtrlC, 1, 1);
           }
         }
       }

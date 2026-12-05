@@ -2717,8 +2717,8 @@
   position: absolute;
   top: var(--msd-tc-corner-top, 0%);
   right: var(--msd-tc-corner-right, 0%);
-  width: var(--msd-tc-corner-width, 35%);
-  height: var(--msd-tc-corner-height, 36%);
+  width: var(--msd-tc-corner-width, 27%);
+  height: var(--msd-tc-corner-height, 32%);
   z-index: 2;
   transform: translateZ(0);
   container-type: size;
@@ -2727,7 +2727,7 @@
   justify-content: center;
   box-sizing: border-box;
   background: var(--msd-tc-corner-bg, #060810);
-  border-bottom-left-radius: var(--msd-tc-corner-radius, 18cqmin);
+  border-bottom-left-radius: var(--msd-tc-corner-radius, calc(var(--msd-module-radius, 1.2vw) * 0.75));
   border-left: var(--msd-tc-corner-stroke-width, 0.12vw) solid var(--msd-tc-corner-stroke-color, rgba(255, 255, 255, 0.22));
   border-bottom: var(--msd-tc-corner-stroke-width, 0.12vw) solid var(--msd-tc-corner-stroke-color, rgba(255, 255, 255, 0.22));
   pointer-events: none;
@@ -2740,7 +2740,8 @@
 }
 
 .msd-tc-corner-display {
-  font-size: var(--msd-tc-corner-font-size, min(56cqh, 34cqw));
+  padding: 0;
+  font-size: var(--msd-tc-corner-font-size, min(78cqh, 46cqw));
   --msd-temp-deg-size: 0.692em;
   --msd-temp-deg-offset-y: -0.119em;
   --msd-temp-deg-kerning: -0.076em;
