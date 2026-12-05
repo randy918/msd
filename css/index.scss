@@ -958,6 +958,54 @@
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
 }
 
+.msd-comic-fill-glow {
+  display: none;
+}
+
+/* Mobile (< 1024px, 2-col grid): 1x2 compact tall mode matches 1x2 Paperback cell */
+@media (max-width: 1023px) {
+  .msd-cell-comic.is-comic-1x2 {
+    grid-column: span 1;
+    grid-row: span 2;
+    height: 100%;
+    min-height: 0;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .msd-cell-comic.is-comic-1x2 .msd-comic-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+  }
+
+  .msd-cell-comic.is-comic-1x2 .msd-module-comic {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .msd-cell-comic.is-comic-1x2 .msd-comic-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+}
+
+.msd-cell-comic.is-comic-1x2 .msd-cell-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.45;
+  text-box-trim: normal;
+}
+
 @media (min-width: 1024px) {
   .msd-cell-comic {
     grid-column: 2 / span 2;
@@ -967,6 +1015,45 @@
     align-self: stretch;
     display: flex;
     flex-direction: column;
+  }
+
+  .msd-cell-comic.is-comic-1x2 {
+    grid-column: span 1;
+    grid-row: span 2;
+  }
+
+  .msd-cell-comic.is-comic-3x6 {
+    grid-column: span 3;
+    grid-row: span 6;
+  }
+
+  .msd-cell-comic.is-comic-4x6 {
+    grid-column: span 4;
+    grid-row: span 6;
+  }
+
+  /* 4x6 full-width cinema frame is ~1:1 aspect — fit full uncropped cover top-to-bottom over sliver BlowGlow */
+  .msd-cell-comic.is-comic-4x6 .msd-comic-fill-glow {
+    display: block;
+    --msd-pb-fill-blur: 3.2vw;
+  }
+
+  .msd-cell-comic.is-comic-4x6 .msd-comic-img,
+  .msd-cell-comic.is-comic-4x6 .msd-comic-cross-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inset: auto;
+    z-index: 2;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    transform: translate(-50%, -50%);
+    object-fit: contain;
+  }
+
+  .msd-cell-comic.is-comic-4x6 .msd-comic-cross-img {
+    z-index: 3;
   }
 
   .msd-cell-comic .msd-comic-stage {
@@ -1069,9 +1156,15 @@
   aspect-ratio: auto;
   height: auto;
   padding: 0;
+  overflow: hidden;
   background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
   background-clip: padding-box;
   border-color: var(--msd-comic-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  cursor: zoom-in;
+}
+
+.msd-module-comic.is-max-size {
+  cursor: zoom-out;
 }
 
 .msd-comic-img {

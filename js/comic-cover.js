@@ -287,7 +287,7 @@ function breakComicTitleWisely(titleLine, maxCharsPerLine = 23) {
   return clean;
 }
 
-function formatSmartComicLabel(rawTitleText) {
+function formatSmartComicLabel(rawTitleText, maxCharsPerLine = 23) {
   const normalized = String(rawTitleText || '').replace(/\s*·\s*/g, '\n').trim();
   if (!normalized) return '';
   const parts = normalized.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -301,7 +301,9 @@ function formatSmartComicLabel(rawTitleText) {
     titleParts = parts.slice(0, -1);
   }
   const combinedTitle = titleParts.join(' ');
-  const wrappedTitle = breakComicTitleWisely(combinedTitle, 23);
+  const wrappedTitle = maxCharsPerLine <= 15
+    ? combinedTitle
+    : breakComicTitleWisely(combinedTitle, maxCharsPerLine);
   return dateLine ? `${wrappedTitle}\n${dateLine}` : wrappedTitle;
 }
 
@@ -373,11 +375,14 @@ export function initComicCoverModule(config = {}) {
     titleAnimDurationMs = 950,
     defaultDcImg = DEFAULT_DC_COVER_IMG,
     defaultMarvelImg = DEFAULT_MARVEL_COVER_IMG,
+    onLayoutChange = null,
     cellEl = document.getElementById('msdCellComic'),
     moduleEl = document.getElementById('msdModuleComic'),
     imgEl = document.getElementById('msdComicImg'),
     glowWrapEl = document.getElementById('msdComicGlow'),
     glowImgEl = document.getElementById('msdComicGlowImg'),
+    fillGlowWrapEl = document.getElementById('msdComicFillGlow'),
+    fillGlowImgEl = document.getElementById('msdComicFillGlowImg'),
     titleEl = document.getElementById('msdComicTitle'),
     heroToggleBtn = document.getElementById('msdComicHeroToggle'),
     heroToggleRow = document.getElementById('msdComicHeroToggleRow'),
@@ -527,9 +532,83 @@ export function initComicCoverModule(config = {}) {
    * Desktop comic cover is locked to an exact standard cell multiple (2 wide x 4 tall)
    * via --desktop-comic-row-span so neighbor rows never stretch unevenly.
    */
+  let lastRawTitleText = '';
+
+  const getCurrentComicSize = () => {
+    if (!cellEl) return '2x4';
+    if (cellEl.classList.contains('is-comic-1x2')) return '1x2';
+    if (cellEl.classList.contains('is-comic-3x6')) return '3x6';
+    if (cellEl.classList.contains('is-comic-4x6')) return '4x6';
+    return '2x4';
+  };
+
+  const getMaxCharsForComicSize = () => {
+    const isDesktop = window.innerWidth >= 1024;
+    const sz = getCurrentComicSize();
+    if (sz === '1x2') return 12;
+    if (!isDesktop) return 23;
+    if (sz === '3x6') return 36;
+    if (sz === '4x6') return 48;
+    return 23;
+  };
+
+  const applyComicTitleFit = (el, formattedText) => {
+    if (!el) return;
+    if (getCurrentComicSize() === '1x2' && typeof window.msdFitCellTitle === 'function') {
+      window.msdFitCellTitle(el, { maxLines: 2, rawText: formattedText });
+    } else {
+      el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3');
+      el.textContent = formattedText;
+    }
+  };
+
+  const syncComicSizeTooltips = () => {
+    const isDesktop = window.innerWidth >= 1024;
+    const sz = getCurrentComicSize();
+    const isMax = isDesktop ? sz === '4x6' : sz !== '1x2';
+    moduleEl.classList.toggle('is-max-size', isMax);
+    moduleEl.title = isDesktop
+      ? `Click cover to cycle size (${sz} → ${sz === '1x2' ? '2x4' : sz === '2x4' ? '3x6' : sz === '3x6' ? '4x6' : '1x2'})`
+      : `Click cover to toggle size (${sz === '1x2' ? '1x2 → 2x4' : '2x4 → 1x2'})`;
+    if (titleEl) {
+      titleEl.style.cursor = 'pointer';
+      titleEl.title = 'Click title for next comic cover';
+    }
+  };
+
+  const setComicSize = (nextSize) => {
+    if (!cellEl) return;
+    cellEl.classList.toggle('is-comic-1x2', nextSize === '1x2');
+    cellEl.classList.toggle('is-comic-3x6', nextSize === '3x6');
+    cellEl.classList.toggle('is-comic-4x6', nextSize === '4x6');
+    moduleEl.style.height = '';
+    syncComicSizeTooltips();
+    if (typeof onLayoutChange === 'function') onLayoutChange();
+    requestAnimationFrame(() => {
+      if (lastRawTitleText && titleEl) {
+        const formatted = formatSmartComicLabel(lastRawTitleText, getMaxCharsForComicSize());
+        applyComicTitleFit(titleEl, formatted);
+      }
+    });
+  };
+
+  const cycleComicSize = () => {
+    if (!isHeroVisible) return;
+    const isDesktop = window.innerWidth >= 1024;
+    const cur = getCurrentComicSize();
+    if (isDesktop) {
+      const order = ['1x2', '2x4', '3x6', '4x6'];
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      setComicSize(next);
+    } else {
+      setComicSize(cur === '1x2' ? '2x4' : '1x2');
+    }
+  };
+
   function syncComicGridRowSpan() {
     if (!cellEl) return;
     cellEl.style.removeProperty('--msd-comic-row-span');
+    syncComicSizeTooltips();
   }
 
   function triggerColorShift(el) {
@@ -543,6 +622,10 @@ export function initComicCoverModule(config = {}) {
   }
 
   function transitionExternalGlow(newUrl, durationMs) {
+    if (fillGlowImgEl && fillGlowWrapEl) {
+      fillGlowImgEl.src = newUrl;
+      requestAnimationFrame(() => fillGlowWrapEl.classList.add('is-loaded'));
+    }
     if (!glowWrapEl || !glowImgEl) return;
 
     if (!glowImgEl.src || !hasShownInitial) {
@@ -593,7 +676,8 @@ export function initComicCoverModule(config = {}) {
 
   function transitionComicTitle(nextTitleText) {
     if (!titleEl || !nextTitleText) return;
-    const formatted = formatSmartComicLabel(nextTitleText);
+    lastRawTitleText = nextTitleText;
+    const formatted = formatSmartComicLabel(nextTitleText, getMaxCharsForComicSize());
 
     // Clean up any in-flight comic title transition before starting a new one
     if (activeTitleTransition) {
@@ -604,7 +688,7 @@ export function initComicCoverModule(config = {}) {
     }
 
     if (!titleAnimEnabled || !hasShownInitial || !titleEl.parentElement) {
-      titleEl.textContent = formatted;
+      applyComicTitleFit(titleEl, formatted);
       return;
     }
 
@@ -651,7 +735,7 @@ export function initComicCoverModule(config = {}) {
       inAnim.finished.catch(() => {})
     ]).then(() => {
       if (activeTitleTransition !== record) return;
-      titleEl.textContent = formatted;
+      applyComicTitleFit(titleEl, formatted);
       outAnim.cancel();
       inAnim.cancel();
       incomingEl.remove();
@@ -715,7 +799,8 @@ export function initComicCoverModule(config = {}) {
 
     moduleEl.classList.add('is-crossfading');
     let heightAnim = null;
-    if (Math.abs(targetBoxHeight - currentBoxHeight) >= 1) {
+    const isFixedGridBox = window.innerWidth >= 1024 || cellEl.classList.contains('is-comic-1x2');
+    if (!isFixedGridBox && Math.abs(targetBoxHeight - currentBoxHeight) >= 1) {
       heightAnim = moduleEl.animate(
         [{ height: `${currentBoxHeight}px` }, { height: `${targetBoxHeight}px` }],
         { duration: colorShiftDurationMs, easing: 'ease-in-out', fill: 'forwards' }
@@ -1831,6 +1916,7 @@ export function initComicCoverModule(config = {}) {
           syncComicGridRowSpan();
         });
       }
+      if (typeof onLayoutChange === 'function') onLayoutChange();
       if (!hasShownInitial && curatedSeries.length > 0) {
         loadCover({ random: false, offset: currentSeedOffset });
       }
@@ -1841,10 +1927,12 @@ export function initComicCoverModule(config = {}) {
       cellEl.classList.remove('is-visible');
       if (immediate) {
         cellEl.classList.add('is-hidden');
+        if (typeof onLayoutChange === 'function') onLayoutChange();
       } else {
         hideTimerId = setTimeout(() => {
           cellEl.classList.add('is-hidden');
           hideTimerId = null;
+          if (typeof onLayoutChange === 'function') onLayoutChange();
         }, 680);
       }
     }
@@ -2157,11 +2245,22 @@ export function initComicCoverModule(config = {}) {
     if (file) uploadRemasteredCover(file);
   });
 
-  // Click cover to cycle immediately to a random Silver Age cover & reset the 30s timer
-  moduleEl.addEventListener('click', () => {
+  // Click cover image to cycle size: Desktop 1x2 -> 2x4 -> 3x6 -> 4x6 -> 1x2; Mobile 1x2 <-> 2x4
+  moduleEl.addEventListener('click', (e) => {
     if (!isHeroVisible) return;
-    stepForward();
+    e.stopPropagation();
+    cycleComicSize();
   });
+
+  // Click title underneath to step immediately to the next comic cover (matches Paperback & World Cam)
+  if (titleEl) {
+    titleEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isHeroVisible) stepForward();
+    });
+  }
+
+  syncComicSizeTooltips();
 
   // Re-sync dense grid row span whenever the image loads or window resizes
   imgEl.addEventListener('load', syncComicGridRowSpan);
