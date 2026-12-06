@@ -271,7 +271,7 @@ export function initSunMoonFillersModule({
   starDensity = 42,
   starMinAlpha = 0.16,
   starMaxAlpha = 0.92,
-  starSpeedRatio = 0.55,
+  starSpeedRatio = 1.10,
   sunMaskInnerFrac = 0.54,
   sunMaskOuterFrac = 0.78,
   moonMaskRadiusFrac = 0.48,
