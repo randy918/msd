@@ -29,7 +29,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '20b';
+const VERSION_NUMBER = '20e';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -158,6 +158,15 @@ const MSD_TOP_SHADE_ON_BATTERIES         = true;                             // 
 const MSD_TOP_SHADE_ON_CAMERAS           = false;                            // EDITABLE: Apply upper-inside shade to SkyCams + TC Cam + World Cam
 const MSD_TOP_SHADE_ON_WEATHER_POPUPS    = true;                             // EDITABLE: Apply upper-inside shade to Wind, Doppler, Snow & Weather Alert Banners
 const MSD_TOP_SHADE_ON_SUN_MOON_FILLERS  = false;                            // EDITABLE: Exempt Sun/Moon spares since they animate live rising/setting solar video & lunar photo
+
+// 3a-2. Final 30-Minute Imminent / Expiring Vivid Red Warning Stroke (JCV)
+const MSD_IMMINENT_RED_ENABLED           = true;                             // EDITABLE: Master enable/disable vivid red border on final/incoming 30-min countdowns
+const MSD_IMMINENT_RED_WINDOW_MIN        = 30;                               // EDITABLE: Countdown window in minutes (30 = final 30m of "UNTIL 6PM" or 30m before rise/set/onset)
+const MSD_IMMINENT_RED_COLOR             = 'var(--msd-ctrl-loved-color, #ff3b3b)'; // EDITABLE: Signature vivid red used across apps ('#ff3b3b')
+const MSD_IMMINENT_RED_ON_BANNERS        = true;                             // EDITABLE: Vivid red for final 30m before a banner expires ("UNTIL 6PM") or starts
+const MSD_IMMINENT_RED_ON_SUN_MOON       = true;                             // EDITABLE: Vivid red for final 30m before Sunrise / Sunset / Moonrise / Moonset
+const MSD_IMMINENT_RED_ON_RAIN           = true;                             // EDITABLE: Vivid red when an upcoming Row-2 Tulsa Rain hour starts within 30m
+const MSD_IMMINENT_RED_ON_FREEZING_RAIN  = true;                             // EDITABLE: Vivid red when TC Freezing Rain starts or expires within 30m
 
 // 4th Module Empty Slot (Leaves blank space where the 4th module will eventually show up) (JCV)
 const MSD_EMPTY_SLOT_BG              = 'transparent';                    // EDITABLE: Set to 'rgba(255,255,255,0.015)' to preview faint ghost slot, or 'transparent' for pure blank space
@@ -502,6 +511,9 @@ const MSD_NATURE_CAM_JSON_URL         = './data/world-cams.json';         // EDI
 const MSD_NATURE_CAM_CYCLE_MIN        = 3;                                // EDITABLE: Auto-hop to a fresh random city every N minutes (0 = manual only)
 const MSD_NATURE_CAM_NO_DUP_WINDOW    = 20;                               // EDITABLE: Avoid repeating the last N cities when shuffling
 const MSD_WORLD_DAY_ONLY_BUFFER_MIN   = 60;                               // EDITABLE: For "dayOnly": true channels, ALWAYS include 60 min before sunrise & 60 min after sunset
+const MSD_WORLD_TEMP_ENABLED          = true;                             // EDITABLE: Append live local temperature (" · 56°") to end of World Video cell title
+const MSD_WORLD_TEMP_CACHE_MIN        = 15;                               // EDITABLE: Cache duration (minutes) per city for live World Video temperature (Open-Meteo, 0 OW quota)
+const MSD_WORLD_TEMP_SEP              = ' · ';                            // EDITABLE: Separator before degrees at end of World Video title (' · ' matches clock dot, or ' • ')
 const MSD_WORLD_DOWN_COOLDOWN_MIN     = 30;                               // EDITABLE: Minutes to temporarily skip ("for the nonce") any YouTube World Cam reporting 'Video unavailable'
 const MSD_WORLD_DOWN_CHECK_TIMEOUT_MS = 6500;                             // EDITABLE: Watchdog (ms) if a YouTube embed stays stuck unplayable without starting playback
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
@@ -516,10 +528,10 @@ const MSD_CAM_BLUR_SLEEP_SEC          = 900;                              // EDI
 const MSD_CAM_IDLE_SLEEP_MIN          = 30;                               // EDITABLE: Long-term idle auto-sleep for all 3 live video feeds after N minutes of no interaction (0 = never)
 const MSD_CAM_2X2_RESET_MIN           = 2;                                // EDITABLE: After N minutes in 2x2 mode, next click returns to 1x1 instead of advancing to 3x3
 const MSD_NATURE_CAMS_FALLBACK        = [                                 // EDITABLE: Fallback if world-cams.json fails to load
-  { id: 'ZxCeWQ3Lcig', title: 'TIMES SQUARE' },
-  { id: 'dfVK7ld38Ys', title: 'SHIBUYA'      },
-  { id: 'nviU2HYj-Jc', title: 'RIALTO'       },
-  { id: 'zMCea32gpmg', title: 'ABBEY ROAD'   }
+  { id: 'ZxCeWQ3Lcig', title: 'TIMES SQUARE', tz: 'America/New_York', lat: 40.758, lon: -73.985 },
+  { id: 'dfVK7ld38Ys', title: 'SHIBUYA',      tz: 'Asia/Tokyo',       lat: 35.659, lon: 139.701 },
+  { id: 'nviU2HYj-Jc', title: 'RIALTO',       tz: 'Europe/Rome',      lat: 45.438, lon: 12.336  },
+  { id: 'zMCea32gpmg', title: 'ABBEY ROAD',   tz: 'Europe/London',    lat: 51.532, lon: -0.177  }
 ];
 
 // 13. Spontaneous Weather Alert Banner Popup Cells (Appended at Bottom of Grid) (JCV)
@@ -697,15 +709,26 @@ const MOBILE_RAIN_SP_BETWEEN          = '2.30vw';                         // EDI
 
 // 14. Temporary 1x1 Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset for 4xN Grid) (JCV)
 const MSD_GAP_FILLERS_ENABLED         = true;                             // EDITABLE: Auto-fill remaining 1x1 gaps to form a solid 4xN (d) / 2xN (m) rectangle
-const MSD_SUNMOON_LOOP_SEC            = 208;                              // EDITABLE: Base seconds for 1 full off-camera -> across cell -> off-camera pass (208s = 15% of 20b pixel speed)
-const MSD_SUNMOON_SPEED               = 1.0;                              // EDITABLE: Speed multiplier (1.0 = default, 2.0 = 2x faster, 0.5 = half speed)
-const MSD_SUNMOON_LOOP_PAUSE_SEC      = 1.5;                              // EDITABLE: Brief off-camera pause (seconds) before starting the next rise/set pass
+const MSD_SUNMOON_LOOP_SEC            = 208;                              // EDITABLE: Reference pass time at MSD_SUNMOON_SPEED = 1.0
+const MSD_SUNMOON_SPEED               = 0.67;                             // EDITABLE: Speed multiplier (0.67 = +33% over 0.5; 1.0 = 20c speed; 2.0 = 2x faster)
+const MSD_SUNMOON_LOOP_PAUSE_SEC      = 3.0;                              // EDITABLE: Exact off-camera pause (seconds) once completely gone before next rise/set starts
+const MSD_SUNMOON_SUN_VISIBLE_R       = 0.67;                             // EDITABLE: Visible solar corona fraction of NOAA SUVI frame (trims outer black space so zero dead gap)
 const MSD_SUNMOON_SUN_USE_MOVIE       = true;                             // EDITABLE: true = live sizzling NOAA Sun movie; false = static latest solar frame
-const MSD_SUNMOON_STAGGER_PASSES      = true;                             // EDITABLE: Stagger loop phase across the 4 spares (false = all start at same point)
+const MSD_SUNMOON_STAGGER_PASSES      = true;                             // EDITABLE: Stagger starting positions across the 4 spares (false = all start at edge)
 const MSD_SUNMOON_SUN_OPACITY         = 0.88;                             // EDITABLE: Rising/setting live Sun Sizzle video opacity behind time digits (0-1)
 const MSD_SUNMOON_MOON_OPACITY        = 0.82;                             // EDITABLE: Rising/setting current Moon Phase photo opacity behind time digits (0-1)
 const MSD_SUNMOON_MOON_DISC_MATCH     = 0.72;                             // EDITABLE: Scales 2moonXX.png (96% disc fill) to match NOAA SUVI solar disc size (1.0 = raw square)
 const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDITABLE: Moon Phase tint ('#ffffff' = crisp photographic silver-white craters)
+
+// 14b. Contrary-Drifting Starfield & Sun Corona / Sharp Lunar Occultation Masks (JCV)
+const MSD_SUNMOON_STARS_ENABLED       = true;                             // EDITABLE: Enable/disable slow contrary-moving stars in all 4 Sun/Moon spares
+const MSD_SUNMOON_STAR_DENSITY        = 42;                               // EDITABLE: Star count per 1x1 cell (e.g. 20 = sparse, 42 = balanced, 80 = rich starfield)
+const MSD_SUNMOON_STAR_MIN_ALPHA      = 0.16;                             // EDITABLE: Faintest star brightness/opacity (0-1)
+const MSD_SUNMOON_STAR_MAX_ALPHA      = 0.92;                             // EDITABLE: Brightest star brightness/opacity (0-1)
+const MSD_SUNMOON_STAR_SPEED_RATIO    = 0.55;                             // EDITABLE: Contrary star drift speed relative to Sun/Moon speed (0.55 = gentle opposite drift)
+const MSD_SUNMOON_SUN_MASK_INNER      = 0.54;                             // EDITABLE: Inner Sun/corona radius fraction (0-1) where stars are 100% blocked
+const MSD_SUNMOON_SUN_MASK_OUTER      = 0.78;                             // EDITABLE: Outer solar corona soft-focus fade boundary (stars melt smoothly as they enter corona)
+const MSD_SUNMOON_MOON_MASK_RADIUS    = 0.48;                             // EDITABLE: Sharp circular Moon occultation radius fraction of moonSize (0.48 = exact 96% lunar sphere, dark side included)
 const MSD_SUNMOON_HM_FONT_STYLE       = 'bold';                           // EDITABLE: Hour:minute ('7:20') font style ('bold' = FiraSans-Black, matches Time cell)
 const MSD_SUNMOON_AMPM_FONT_STYLE     = 'wide';                           // EDITABLE: 'a' / 'p' suffix font style
 const MSD_SUNMOON_COLOR               = '#ffffff';                        // EDITABLE: Main time digits color
@@ -718,12 +741,20 @@ const DESKTOP_SUNMOON_AMPM_SIZE       = '1.55vw';                         // EDI
 const DESKTOP_SUNMOON_HM_KERNING      = '-0.07vw';                        // EDITABLE (d): Hour:minute kerning on desktop
 const DESKTOP_SUNMOON_AMPM_SP_LEFT    = '0.16vw';                         // EDITABLE (d): +/- margin-left between digits and 'a'/'p' on desktop
 const DESKTOP_SUNMOON_ORB_HEIGHT      = '222%';                           // EDITABLE (d): Rising/setting Sun & Moon orb diameter (% of cell height; 222% = 150% of 148%) on desktop
+const DESKTOP_SUNMOON_SUN_OFFSET_X    = '0.75vw';                         // EDITABLE (d): +/- horizontal vw shift for Sunrise/Sunset Sun movies (+0.75vw = move right .75vw)
+const DESKTOP_SUNMOON_MOON_OFFSET_X   = '0vw';                            // EDITABLE (d): +/- horizontal vw shift for Moonrise/Moonset Moon pic on desktop
+const DESKTOP_SUNMOON_STAR_MIN_SIZE   = '0.07vw';                         // EDITABLE (d): Smallest star diameter on desktop
+const DESKTOP_SUNMOON_STAR_MAX_SIZE   = '0.18vw';                         // EDITABLE (d): Largest star diameter on desktop
 
 const MOBILE_SUNMOON_HM_SIZE          = '7.40vw';                         // EDITABLE (m): Hour:minute font size on mobile
 const MOBILE_SUNMOON_AMPM_SIZE        = '3.10vw';                         // EDITABLE (m): 'a' / 'p' suffix font size on mobile
 const MOBILE_SUNMOON_HM_KERNING       = '-0.14vw';                        // EDITABLE (m): Hour:minute kerning on mobile
 const MOBILE_SUNMOON_AMPM_SP_LEFT     = '0.32vw';                         // EDITABLE (m): +/- margin-left between digits and 'a'/'p' on mobile
 const MOBILE_SUNMOON_ORB_HEIGHT       = '222%';                           // EDITABLE (m): Rising/setting Sun & Moon orb diameter (% of cell height; 222% = 150% of 148%) on mobile
+const MOBILE_SUNMOON_SUN_OFFSET_X     = '0.75vw';                         // EDITABLE (m): +/- horizontal vw shift for Sunrise/Sunset Sun movies on mobile
+const MOBILE_SUNMOON_MOON_OFFSET_X    = '0vw';                            // EDITABLE (m): +/- horizontal vw shift for Moonrise/Moonset Moon pic on mobile
+const MOBILE_SUNMOON_STAR_MIN_SIZE    = '0.14vw';                         // EDITABLE (m): Smallest star diameter on mobile
+const MOBILE_SUNMOON_STAR_MAX_SIZE    = '0.36vw';                         // EDITABLE (m): Largest star diameter on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -817,7 +848,9 @@ function applyMsdJcvVariables() {
     htmlCl.toggle('msd-no-top-shade-cameras',     !MSD_TOP_SHADE_ON_CAMERAS);
     htmlCl.toggle('msd-no-top-shade-wx-popups',   !MSD_TOP_SHADE_ON_WEATHER_POPUPS);
     htmlCl.toggle('msd-no-top-shade-fillers',     !MSD_TOP_SHADE_ON_SUN_MOON_FILLERS);
+    htmlCl.toggle('msd-no-imminent-red',          !MSD_IMMINENT_RED_ENABLED);
   }
+  root.setProperty('--msd-imminent-red-color',          MSD_IMMINENT_RED_COLOR);
 
   // Cell Referential Titles (Underneath Each Cell)
   root.setProperty('--msd-cell-title-font-style',   MSD_CELL_TITLE_FONT_STYLE);
@@ -2061,18 +2094,38 @@ function initMsdDashboard() {
   sunMoonFillersController = initSunMoonFillersModule({
     enabled: MSD_GAP_FILLERS_ENABLED,
     weatherAppUrl: MSD_WEATHER_APP_URL,
-    loopSec: MSD_SUNMOON_LOOP_SEC / Math.max(0.05, Number(MSD_SUNMOON_SPEED) || 1),
+    loopSec: MSD_SUNMOON_LOOP_SEC,
+    speedMult: MSD_SUNMOON_SPEED,
     loopPauseSec: MSD_SUNMOON_LOOP_PAUSE_SEC,
+    sunVisibleRadiusFrac: MSD_SUNMOON_SUN_VISIBLE_R,
     sunUseMovie: MSD_SUNMOON_SUN_USE_MOVIE,
     staggerPasses: MSD_SUNMOON_STAGGER_PASSES,
     desktopOrbHeight: DESKTOP_SUNMOON_ORB_HEIGHT,
     mobileOrbHeight: MOBILE_SUNMOON_ORB_HEIGHT,
+    desktopSunOffsetX: DESKTOP_SUNMOON_SUN_OFFSET_X,
+    mobileSunOffsetX: MOBILE_SUNMOON_SUN_OFFSET_X,
+    desktopMoonOffsetX: DESKTOP_SUNMOON_MOON_OFFSET_X,
+    mobileMoonOffsetX: MOBILE_SUNMOON_MOON_OFFSET_X,
     sunInnerScale: DESKTOP_SUN_INNER_SCALE,
     sunOpacity: MSD_SUNMOON_SUN_OPACITY,
     moonOpacity: MSD_SUNMOON_MOON_OPACITY,
     moonDiscMatch: MSD_SUNMOON_MOON_DISC_MATCH,
     moonColor: MSD_SUNMOON_MOON_COLOR,
     moonImageOffset: MSD_DATE_MOON_IMAGE_OFFSET,
+    starsEnabled: MSD_SUNMOON_STARS_ENABLED,
+    starDensity: MSD_SUNMOON_STAR_DENSITY,
+    starMinAlpha: MSD_SUNMOON_STAR_MIN_ALPHA,
+    starMaxAlpha: MSD_SUNMOON_STAR_MAX_ALPHA,
+    starSpeedRatio: MSD_SUNMOON_STAR_SPEED_RATIO,
+    sunMaskInnerFrac: MSD_SUNMOON_SUN_MASK_INNER,
+    sunMaskOuterFrac: MSD_SUNMOON_SUN_MASK_OUTER,
+    moonMaskRadiusFrac: MSD_SUNMOON_MOON_MASK_RADIUS,
+    desktopStarMinSize: DESKTOP_SUNMOON_STAR_MIN_SIZE,
+    desktopStarMaxSize: DESKTOP_SUNMOON_STAR_MAX_SIZE,
+    mobileStarMinSize: MOBILE_SUNMOON_STAR_MIN_SIZE,
+    mobileStarMaxSize: MOBILE_SUNMOON_STAR_MAX_SIZE,
+    imminentRedEnabled: MSD_IMMINENT_RED_ENABLED && MSD_IMMINENT_RED_ON_SUN_MOON,
+    imminentWindowMin: MSD_IMMINENT_RED_WINDOW_MIN,
     moduleBgTint: MSD_MODULE_BG
   });
 
@@ -2080,7 +2133,10 @@ function initMsdDashboard() {
   weatherBannersController = initWeatherBannersModule({
     enabled: MSD_WEATHER_BANNERS_ENABLED,
     testMode: MSD_WEATHER_BANNERS_TEST_MODE,
-    weatherAppUrl: MSD_WEATHER_APP_URL
+    weatherAppUrl: MSD_WEATHER_APP_URL,
+    imminentRedEnabled: MSD_IMMINENT_RED_ENABLED && MSD_IMMINENT_RED_ON_BANNERS,
+    imminentWindowMin: MSD_IMMINENT_RED_WINDOW_MIN,
+    onLayoutChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
 
   const tulsaWeatherController = initTulsaTempHighlight({
@@ -3870,6 +3926,8 @@ function initMsdDashboard() {
     testMode: MSD_TC_FREEZING_RAIN_TEST_MODE,
     lookaheadHours: MSD_TC_FREEZING_RAIN_HOURS,
     refreshIntervalMs: MSD_TC_FREEZING_RAIN_REFRESH_MIN * 60 * 1000,
+    imminentRedEnabled: MSD_IMMINENT_RED_ENABLED && MSD_IMMINENT_RED_ON_FREEZING_RAIN,
+    imminentWindowMin: MSD_IMMINENT_RED_WINDOW_MIN,
     onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
   window.testMsdTcFreezingRain = (mode = 'now') => tcFrzRainCtrl?.setTestMode(mode);
@@ -3909,6 +3967,8 @@ function initMsdDashboard() {
     weatherAppUrl: MSD_WEATHER_APP_URL,
     fadeDurationMs,
     refreshIntervalMs: MSD_TULSA_REFRESH_MIN * 60 * 1000,
+    imminentRedEnabled: MSD_IMMINENT_RED_ENABLED && MSD_IMMINENT_RED_ON_RAIN,
+    imminentWindowMin: MSD_IMMINENT_RED_WINDOW_MIN,
     onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
   if (latestTulsaRawData) {
@@ -4930,6 +4990,74 @@ function initMsdDashboard() {
       persistCurrentCamMagPan();
     };
 
+    // ── Live Local City Temperature Cache for All 55 World Video Channels (Open-Meteo, 0 OW Quota) ──
+    const WORLD_TEMP_STORAGE_KEY = 'msd_world_cam_temps_v1';
+    const worldCamTempCache = new Map(); // camId -> { temp: number, ts: number }
+    const worldTempInFlight = new Set();
+
+    try {
+      const savedTemps = JSON.parse(localStorage.getItem(WORLD_TEMP_STORAGE_KEY) || '{}');
+      const maxAgeMs = Math.max(1, Number(MSD_WORLD_TEMP_CACHE_MIN) || 15) * 60000;
+      const nowMs = Date.now();
+      if (savedTemps && typeof savedTemps === 'object') {
+        Object.entries(savedTemps).forEach(([cid, entry]) => {
+          if (entry && typeof entry.temp === 'number' && Number.isFinite(entry.temp) && nowMs - (entry.ts || 0) < maxAgeMs) {
+            worldCamTempCache.set(cid, { temp: Math.round(entry.temp), ts: entry.ts });
+          }
+        });
+      }
+    } catch (_) {}
+
+    const persistWorldTempCache = () => {
+      try {
+        const plain = {};
+        worldCamTempCache.forEach((val, key) => {
+          plain[key] = val;
+        });
+        localStorage.setItem(WORLD_TEMP_STORAGE_KEY, JSON.stringify(plain));
+      } catch (_) {}
+    };
+
+    const getCachedWorldCamTemp = (cam) => {
+      if (!MSD_WORLD_TEMP_ENABLED || !cam?.id) return null;
+      const hit = worldCamTempCache.get(cam.id);
+      if (!hit || typeof hit.temp !== 'number') return null;
+      const maxAgeMs = Math.max(1, Number(MSD_WORLD_TEMP_CACHE_MIN) || 15) * 60000;
+      if (Date.now() - hit.ts > maxAgeMs) return null;
+      return hit.temp;
+    };
+
+    const ensureWorldCamTemp = async (cam) => {
+      if (!MSD_WORLD_TEMP_ENABLED || !cam?.id) return;
+      if (getCachedWorldCamTemp(cam) !== null) return;
+      const lat = Number(cam.lat);
+      const lon = Number(cam.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+      if (worldTempInFlight.has(cam.id)) return;
+
+      worldTempInFlight.add(cam.id);
+      try {
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+          `&current=temperature_2m&temperature_unit=fahrenheit&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const rawTemp = json?.current?.temperature_2m;
+        if (typeof rawTemp !== 'number' || !Number.isFinite(rawTemp)) return;
+        const rounded = Math.round(rawTemp);
+        worldCamTempCache.set(cam.id, { temp: rounded, ts: Date.now() });
+        persistWorldTempCache();
+        if (currentCam?.id === cam.id) {
+          renderCurrentCamTitle();
+        }
+      } catch (_) {
+        // Silent fallback: title renders cleanly without degrees if offline
+      } finally {
+        worldTempInFlight.delete(cam.id);
+      }
+    };
+
     const renderCurrentCamTitle = () => {
       if (!titleEl || !currentCam) return;
       const fullClock  = formatCamLocalTime(currentCam.tz, false);
@@ -4938,10 +5066,13 @@ function initMsdDashboard() {
       const baseFull   = currentCam.fullTitle || currentCam.title;
       const baseFullClock = fullClock ? `${baseFull} · ${fullClock}` : baseFull;
 
+      const camTemp = getCachedWorldCamTemp(currentCam);
+      const tempSuffix = typeof camTemp === 'number' ? `${MSD_WORLD_TEMP_SEP}${camTemp}°` : '';
+
       if (natureZoomStep > 0) {
         const pct = Math.round(getNatureUserZoom(natureZoomStep) * 100);
-        const shortLabel = `${baseShort} · ${pct}%`;
-        const fullLabel  = `${baseFullClock} · ${pct}%`;
+        const shortLabel = `${baseShort} · ${pct}%${tempSuffix}`;
+        const fullLabel  = `${baseFullClock} · ${pct}%${tempSuffix}`;
         titleEl.classList.add('is-resettable');
         titleEl.style.cursor = 'pointer';
         titleEl.title = 'Click to reset World Video zoom to 100%';
@@ -4953,13 +5084,16 @@ function initMsdDashboard() {
         return;
       }
 
+      const shortWithTemp = `${baseShort}${tempSuffix}`;
+      const fullWithTemp  = `${baseFullClock}${tempSuffix}`;
+
       titleEl.classList.remove('is-resettable');
       titleEl.style.cursor = 'pointer';
-      titleEl.title = `${baseFullClock} — Click title for another random world street cam`;
+      titleEl.title = `${fullWithTemp} — Click title for another random world street cam`;
       fitCellTitleEscalation(titleEl, {
         maxLines: 1,
-        rawText: baseShort,
-        fullText: baseFullClock
+        rawText: shortWithTemp,
+        fullText: fullWithTemp
       });
     };
 
@@ -5034,6 +5168,7 @@ function initMsdDashboard() {
         historyIdx = camHistory.length - 1;
       }
       renderCurrentCamTitle();
+      ensureWorldCamTemp(cam);
       syncWorldCtrlUI();
       if (camsSleeping || !isWorldVisible) return;
       moduleEl?.classList.remove('is-cam-sleeping');
@@ -5561,6 +5696,7 @@ function initMsdDashboard() {
           goNextRandomCam();
           return;
         }
+        ensureWorldCamTemp(currentCam);
         renderCurrentCamTitle();
       }
     }, 30000);

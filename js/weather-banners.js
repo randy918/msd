@@ -405,6 +405,8 @@ export function evaluateLiveWeatherBanners(onecallData) {
       color: style.color,
       icon: style.icon,
       isTempDrop: style.isTempDrop,
+      start: typeof raw.start === 'number' && raw.start > 0 ? raw.start : null,
+      end: typeof raw.end === 'number' && raw.end > 0 ? raw.end : null,
       description: raw.description || '',
       sender: raw.sender_name || ''
     });
@@ -561,9 +563,7 @@ function buildTestWeatherBanners() {
   const twoDaysOut3pm = Math.floor(
     new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2, 15, 0, 0).getTime() / 1000
   );
-  const today8pm = Math.floor(
-    new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0).getTime() / 1000
-  );
+  const eighteenMinsOut = Math.floor(Date.now() / 1000) + 18 * 60;
   const samples = [
     {
       event: 'WIND ADVISORY',
@@ -576,7 +576,7 @@ function buildTestWeatherBanners() {
     },
     {
       event: 'TORNADO WATCH',
-      end: today8pm,
+      end: eighteenMinsOut,
       description:
         'THE NATIONAL WEATHER SERVICE HAS ISSUED TORNADO WATCH FOR TULSA, OSAGE, ROGERS, AND WAGONER COUNTIES UNTIL 800 PM CST.\n\n' +
         '* WHAT... Scattered severe thunderstorms capable of producing a few tornadoes, large hail up to ping pong ball size, and damaging wind gusts up to 70 mph.\n' +
@@ -598,6 +598,8 @@ function buildTestWeatherBanners() {
       color: style.color,
       icon: style.icon,
       isTempDrop: style.isTempDrop,
+      start: typeof s.start === 'number' && s.start > 0 ? s.start : null,
+      end: typeof s.end === 'number' && s.end > 0 ? s.end : null,
       isTest: true
     };
   });
@@ -608,6 +610,9 @@ export function initWeatherBannersModule(config = {}) {
     enabled = true,
     testMode = false,
     weatherAppUrl = 'https://randymillerportfolio.com/weather/',
+    imminentRedEnabled = true,
+    imminentWindowMin = 30,
+    onLayoutChange = null,
     gridEl = document.getElementById('msdGrid')
   } = config;
 
@@ -616,6 +621,36 @@ export function initWeatherBannersModule(config = {}) {
   }
 
   let lastSignature = '';
+
+  function syncBannerImminentStrokes() {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const windowSec = Math.max(1, Number(imminentWindowMin) || 30) * 60;
+    let removedExpired = false;
+
+    gridEl.querySelectorAll('.msd-cell-weather-banner').forEach((cellEl) => {
+      const cardEl = cellEl.querySelector('.msd-module-weather-banner');
+      if (!cardEl) return;
+      const startSec = Number(cardEl.dataset.startSec || 0);
+      const endSec   = Number(cardEl.dataset.endSec || 0);
+      const isTest   = cardEl.dataset.isTest === '1';
+
+      if (!isTest && endSec > 0 && nowSec >= endSec) {
+        cellEl.remove();
+        removedExpired = true;
+        return;
+      }
+
+      const inFinalEndWindow = endSec > nowSec && (endSec - nowSec) <= windowSec;
+      const inIncomingStartWindow = startSec > nowSec && (startSec - nowSec) <= windowSec;
+      const shouldRed = Boolean(imminentRedEnabled && (inFinalEndWindow || inIncomingStartWindow));
+      cardEl.classList.toggle('is-imminent-red', shouldRed);
+    });
+
+    if (removedExpired) {
+      lastSignature = '';
+      if (typeof onLayoutChange === 'function') onLayoutChange();
+    }
+  }
 
   function renderBanners(banners) {
     const list = Array.isArray(banners) ? banners : [];
@@ -665,6 +700,15 @@ export function initWeatherBannersModule(config = {}) {
       card.setAttribute('aria-label', banner.event);
       card.title = `${banner.event} — Click for details`;
       card.style.setProperty('--msd-banner-bg', banner.color);
+      if (typeof banner.start === 'number' && banner.start > 0) {
+        card.dataset.startSec = String(banner.start);
+      }
+      if (typeof banner.end === 'number' && banner.end > 0) {
+        card.dataset.endSec = String(banner.end);
+      }
+      if (banner.isTest) {
+        card.dataset.isTest = '1';
+      }
       card.addEventListener('click', (e) => {
         e.stopPropagation();
         openWeatherAlertModal(banner);
@@ -747,18 +791,21 @@ export function initWeatherBannersModule(config = {}) {
         cell.classList.add('is-visible');
       });
     });
+    syncBannerImminentStrokes();
   }
 
   function updateFromOneCall(onecallData) {
     const live = evaluateLiveWeatherBanners(onecallData);
     const combined = testMode ? [...live, ...buildTestWeatherBanners()] : live;
     renderBanners(combined);
+    syncBannerImminentStrokes();
   }
 
   // If test mode is on, render the 2 example banner cells immediately on startup
   if (testMode) {
     renderBanners(buildTestWeatherBanners());
   }
+  setInterval(syncBannerImminentStrokes, 15 * 1000);
 
   return {
     updateFromOneCall

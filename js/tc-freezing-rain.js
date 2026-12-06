@@ -71,6 +71,8 @@ function parseNwsFreezingRainAlert(nwsJson) {
     if (!isIceOrFreezingRain) continue;
 
     const onsetMs = props.onset ? Date.parse(props.onset) : NaN;
+    const endsRaw = props.ends || props.expires || '';
+    const endsMs  = endsRaw ? Date.parse(endsRaw) : NaN;
     const isNow = Number.isNaN(onsetMs) || onsetMs <= Date.now();
     let timing = isNow ? 'NOW' : 'UPCOMING';
 
@@ -96,6 +98,8 @@ function parseNwsFreezingRainAlert(nwsJson) {
     return {
       active: true,
       isNow,
+      onsetSec: !Number.isNaN(onsetMs) ? Math.floor(onsetMs / 1000) : null,
+      endSec: !Number.isNaN(endsMs) ? Math.floor(endsMs / 1000) : null,
       timing,
       detail: event ? event.toUpperCase() : 'NWS ICE ALERT'
     };
@@ -134,9 +138,11 @@ function parseOpenMeteoFreezingRain(meteoJson, lookaheadHours) {
       const tempPrefix = typeof tempVal === 'number' && !Number.isNaN(tempVal)
         ? `${Math.round(tempVal)}° · `
         : '';
+      const parsedOnsetMs = Date.parse(times[i]);
       return {
         active: true,
         isNow: false,
+        onsetSec: !Number.isNaN(parsedOnsetMs) ? Math.floor(parsedOnsetMs / 1000) : null,
         timing: formatFutureOnset(times[i]),
         detail: `${tempPrefix}${describeWmoCode(code)}`
       };
@@ -170,6 +176,8 @@ export function initTcFreezingRainModule({
   testMode = false,
   lookaheadHours = 48,
   refreshIntervalMs = 5 * 60 * 1000,
+  imminentRedEnabled = true,
+  imminentWindowMin = 30,
   onVisibilityChange = null
 } = {}) {
   const cellEl   = document.getElementById('msdCellTcFreezingRain');
@@ -185,9 +193,26 @@ export function initTcFreezingRainModule({
   }
 
   let isVisible = false;
+  let latestState = null;
   let manualTestOverride = testMode ? 'now' : null; // 'now' | 'future' | null
 
+  const syncFrzImminentStroke = () => {
+    if (!moduleEl) return;
+    if (!latestState?.active || !imminentRedEnabled) {
+      moduleEl.classList.remove('is-imminent-red');
+      return;
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    const windowSec = Math.max(1, Number(imminentWindowMin) || 30) * 60;
+    const onsetSec = Number(latestState.onsetSec || 0);
+    const endSec   = Number(latestState.endSec || 0);
+    const inStart  = onsetSec > nowSec && (onsetSec - nowSec) <= windowSec;
+    const inEnd    = endSec > nowSec && (endSec - nowSec) <= windowSec;
+    moduleEl.classList.toggle('is-imminent-red', inStart || inEnd);
+  };
+
   const applyState = (state) => {
+    latestState = state || null;
     const show = Boolean(state && state.active);
 
     if (show) {
@@ -196,6 +221,7 @@ export function initTcFreezingRainModule({
       moduleEl.classList.toggle('is-frz-now', Boolean(state.isNow));
       moduleEl.classList.toggle('is-frz-future', !state.isNow);
     }
+    syncFrzImminentStroke();
 
     if (isVisible !== show) {
       isVisible = show;
@@ -286,6 +312,7 @@ export function initTcFreezingRainModule({
   if (refreshIntervalMs > 0) {
     setInterval(fetchFreezingRain, refreshIntervalMs);
   }
+  setInterval(syncFrzImminentStroke, 15 * 1000);
 
   moduleEl.addEventListener('click', () => {
     if (!manualTestOverride) fetchFreezingRain();

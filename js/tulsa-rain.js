@@ -256,16 +256,20 @@ export function initTulsaRainModule({
   weatherAppUrl = 'https://randymillerportfolio.com/weather/',
   fadeDurationMs = 650,
   refreshIntervalMs = 60 * 1000,
+  imminentRedEnabled = true,
+  imminentWindowMin = 30,
   onVisibilityChange = null
 } = {}) {
   const domSlots = RAIN_CELL_CONFIGS.map((cfg) => ({
-    cellEl:      document.getElementById(cfg.cellId),
-    moduleEl:    document.getElementById(cfg.moduleId),
-    whenEl:      document.getElementById(cfg.whenId),
-    amtEl:       document.getElementById(cfg.amtId),
-    titleEl:     document.getElementById(cfg.titleId),
-    hideTimerId: null,
-    isShown:     false
+    cellEl:        document.getElementById(cfg.cellId),
+    moduleEl:      document.getElementById(cfg.moduleId),
+    whenEl:        document.getElementById(cfg.whenId),
+    amtEl:         document.getElementById(cfg.amtId),
+    titleEl:       document.getElementById(cfg.titleId),
+    hideTimerId:   null,
+    isShown:       false,
+    slotDt:        0,
+    slotIsCurrent: false
   })).filter((entry) => entry.cellEl && entry.moduleEl);
 
   if (domSlots.length === 0) {
@@ -330,6 +334,9 @@ export function initTulsaRainModule({
       const { cellEl, moduleEl, whenEl, amtEl, titleEl } = ui;
 
       if (!slot) {
+        ui.slotDt = 0;
+        ui.slotIsCurrent = false;
+        moduleEl.classList.remove('is-imminent-red');
         if (!cellEl.classList.contains('is-hidden')) {
           cellEl.classList.remove('is-visible');
           cellEl.setAttribute('aria-hidden', 'true');
@@ -356,6 +363,8 @@ export function initTulsaRainModule({
       if (whenEl) whenEl.textContent = slot.whenText;
       if (amtEl) amtEl.textContent = slot.rainDisplay;
 
+      ui.slotDt = Number(slot.dt || 0);
+      ui.slotIsCurrent = Boolean(slot.isCurrentHour);
       moduleEl.classList.remove('is-rain-light', 'is-rain-moderate', 'is-rain-heavy');
       moduleEl.classList.add(`is-rain-${slot.intensity || 'light'}`);
       moduleEl.classList.toggle('is-rain-now', Boolean(slot.isCurrentHour));
@@ -379,10 +388,25 @@ export function initTulsaRainModule({
       }
     });
 
+    syncRainImminentStrokes();
+
     if (layoutChangedNow && typeof onVisibilityChange === 'function') {
       onVisibilityChange(activeList.length > 0);
     }
   };
+
+  function syncRainImminentStrokes() {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const windowSec = Math.max(1, Number(imminentWindowMin) || 30) * 60;
+    domSlots.forEach((ui) => {
+      if (!ui.moduleEl) return;
+      const diffSec = ui.slotDt > 0 ? ui.slotDt - nowSec : Infinity;
+      // Incoming imminent rain: upcoming hour's rain starts within the next 30 minutes
+      const isIncomingSoon = !ui.slotIsCurrent && diffSec > 0 && diffSec <= windowSec;
+      ui.moduleEl.classList.toggle('is-imminent-red', Boolean(imminentRedEnabled && isIncomingSoon));
+    });
+  }
+  setInterval(syncRainImminentStrokes, 15 * 1000);
 
   const normalizeSpecToSlot = (spec, idx = 0) => {
     const cleanIn = typeof spec?.inches === 'number' && spec.inches > 0 ? spec.inches : 0.08;

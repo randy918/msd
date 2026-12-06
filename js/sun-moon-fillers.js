@@ -23,9 +23,54 @@ export const SUN_MOON_FILLER_IDS = [
   'msdCellFillerMoonset'
 ];
 
-function parsePctToFrac(val, fallbackPct = 148) {
+function parsePctToFrac(val, fallbackPct = 222) {
   const n = parseFloat(String(val || '').trim());
   return Number.isFinite(n) && n > 0 ? n / 100 : fallbackPct / 100;
+}
+
+function parseVwToPx(val) {
+  if (typeof window === 'undefined') return 0;
+  const s = String(val ?? '0').trim();
+  const n = parseFloat(s);
+  if (!Number.isFinite(n)) return 0;
+  if (s.endsWith('px')) return n;
+  return (n / 100) * (window.innerWidth || 1280);
+}
+
+// Deterministic Mulberry32 PRNG so each of the 4 spares gets its own natural starfield
+function createSeededRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return () => {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildStarfield(count, seed) {
+  const rng = createSeededRng(seed);
+  const stars = [];
+  const tints = [
+    '255, 255, 255',
+    '238, 245, 255',
+    '255, 249, 238',
+    '226, 238, 255'
+  ];
+  for (let i = 0; i < count; i++) {
+    // Power curve favors delicate background stars accented by bright 1st-magnitude jewel stars
+    const lumCurve = Math.pow(rng(), 1.55);
+    const sizeCurve = Math.pow(rng(), 1.35);
+    stars.push({
+      xFrac: 0.025 + rng() * 0.95,
+      yFrac: rng(),
+      lumT:  lumCurve,
+      sizeT: sizeCurve,
+      rgb:   tints[Math.floor(rng() * tints.length)]
+    });
+  }
+  return stars;
 }
 
 function getFallbackMoonPhaseSrc(imageOffset = 0) {
@@ -205,17 +250,37 @@ export function initSunMoonFillersModule({
   enabled = true,
   weatherAppUrl = 'https://randymillerportfolio.com/weather/',
   loopSec = 208,
-  loopPauseSec = 1.5,
+  speedMult = 0.5,
+  loopPauseSec = 3.0,
+  sunVisibleRadiusFrac = 0.67,
   sunUseMovie = true,
   staggerPasses = true,
   desktopOrbHeight = '222%',
   mobileOrbHeight = '222%',
+  desktopSunOffsetX = '0.75vw',
+  mobileSunOffsetX = '0.75vw',
+  desktopMoonOffsetX = '0vw',
+  mobileMoonOffsetX = '0vw',
   sunInnerScale = '108%',
   sunOpacity = 0.88,
   moonOpacity = 0.82,
   moonDiscMatch = 0.72,
   moonColor = '#ffffff',
   moonImageOffset = 0,
+  starsEnabled = true,
+  starDensity = 42,
+  starMinAlpha = 0.16,
+  starMaxAlpha = 0.92,
+  starSpeedRatio = 0.55,
+  sunMaskInnerFrac = 0.54,
+  sunMaskOuterFrac = 0.78,
+  moonMaskRadiusFrac = 0.48,
+  desktopStarMinSize = '0.07vw',
+  desktopStarMaxSize = '0.18vw',
+  mobileStarMinSize = '0.14vw',
+  mobileStarMaxSize = '0.36vw',
+  imminentRedEnabled = true,
+  imminentWindowMin = 30,
   moduleBgTint = 'rgba(255, 255, 255, 0.04)'
 } = {}) {
   const specs = [
@@ -223,7 +288,7 @@ export function initSunMoonFillersModule({
       key:        'sunrise',
       kind:       'sun',
       direction:  'rise', // bottom off-camera -> top off-camera
-      phaseShift: 0.14,
+      phaseShift: 0.16,
       cellId:     'msdCellFillerSunrise',
       moduleId:   'msdModuleFillerSunrise',
       canvasId:   'msdFillerSunriseCanvas',
@@ -237,7 +302,7 @@ export function initSunMoonFillersModule({
       key:        'sunset',
       kind:       'sun',
       direction:  'set',  // top off-camera -> bottom off-camera
-      phaseShift: 0.38,
+      phaseShift: 0.36,
       cellId:     'msdCellFillerSunset',
       moduleId:   'msdModuleFillerSunset',
       canvasId:   'msdFillerSunsetCanvas',
@@ -251,7 +316,7 @@ export function initSunMoonFillersModule({
       key:        'moonrise',
       kind:       'moon',
       direction:  'rise', // bottom off-camera -> top off-camera
-      phaseShift: 0.62,
+      phaseShift: 0.60,
       cellId:     'msdCellFillerMoonrise',
       moduleId:   'msdModuleFillerMoonrise',
       canvasId:   'msdFillerMoonriseCanvas',
@@ -265,7 +330,7 @@ export function initSunMoonFillersModule({
       key:        'moonset',
       kind:       'moon',
       direction:  'set',  // top off-camera -> bottom off-camera
-      phaseShift: 0.82,
+      phaseShift: 0.80,
       cellId:     'msdCellFillerMoonset',
       moduleId:   'msdModuleFillerMoonset',
       canvasId:   'msdFillerMoonsetCanvas',
@@ -289,6 +354,39 @@ export function initSunMoonFillersModule({
   let cachedMoonSrc    = '';
   let cachedMoonImg    = null;
   let cachedTintedKey  = '';
+  let cachedMoonVisR   = 0.48; // Measured visible vertical half-span fraction of 2moonXX.png (0..0.5)
+
+  const measureMoonVisibleHalfSpan = (img) => {
+    try {
+      const scanSize = 96;
+      const sc = document.createElement('canvas');
+      sc.width = scanSize;
+      sc.height = scanSize;
+      const sctx = sc.getContext('2d');
+      if (!sctx) return 0.48;
+      sctx.clearRect(0, 0, scanSize, scanSize);
+      sctx.drawImage(img, 0, 0, scanSize, scanSize);
+      const data = sctx.getImageData(0, 0, scanSize, scanSize).data;
+      let minY = scanSize;
+      let maxY = -1;
+      for (let y = 0; y < scanSize; y++) {
+        for (let x = 0; x < scanSize; x++) {
+          const a = data[(y * scanSize + x) * 4 + 3];
+          if (a >= 18) {
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxY >= minY) {
+        const halfExtent = Math.max(0.5 - minY / scanSize, (maxY + 1) / scanSize - 0.5);
+        return Math.max(0.15, Math.min(0.5, halfExtent));
+      }
+    } catch (_) {
+      // Ignore if canvas read fails
+    }
+    return 0.48;
+  };
 
   const ensureMoonImage = () => {
     if (typeof document === 'undefined') return null;
@@ -299,6 +397,7 @@ export function initSunMoonFillersModule({
       cachedTintedKey = '';
       const img = new Image();
       img.onload = () => {
+        cachedMoonVisR = measureMoonVisibleHalfSpan(img);
         cachedMoonImg = img;
       };
       img.src = desiredSrc;
@@ -330,7 +429,7 @@ export function initSunMoonFillersModule({
     return moonTintCanvas;
   };
 
-  const uiEntries = specs.map((s) => {
+  const uiEntries = specs.map((s, idx) => {
     const cellEl   = typeof document !== 'undefined' ? document.getElementById(s.cellId) : null;
     const modEl    = typeof document !== 'undefined' ? document.getElementById(s.moduleId) : null;
     const canvasEl = typeof document !== 'undefined' ? document.getElementById(s.canvasId) : null;
@@ -341,7 +440,7 @@ export function initSunMoonFillersModule({
         window.location.href = weatherAppUrl;
       });
     }
-    return { ...s, cellEl, modEl, canvasEl, ctx };
+    return { ...s, seed: (idx + 1) * 9973 + 137, stars: [], starsCount: -1, cellEl, modEl, canvasEl, ctx };
   });
 
   const isEntryVisible = (entry) =>
@@ -364,12 +463,18 @@ export function initSunMoonFillersModule({
     if (visibleEntries.length === 0) return; // Zero CPU/GPU when no gap-filler popups are active!
 
     const isDesktop = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
-    const orbHeightFrac = parsePctToFrac(isDesktop ? desktopOrbHeight : mobileOrbHeight, 148);
+    const orbHeightFrac = parsePctToFrac(isDesktop ? desktopOrbHeight : mobileOrbHeight, 222);
     const innerScaleFrac = parsePctToFrac(sunInnerScale, 108);
-    const safeLoopSec = Math.max(2, Number(loopSec) || 24);
-    const safePauseSec = Math.max(0, Number(loopPauseSec) || 0);
-    const totalCycleMs = (safeLoopSec + safePauseSec) * 1000;
-    const travelPortion = (safeLoopSec * 1000) / totalCycleMs;
+    const sunOffsetXPx = parseVwToPx(isDesktop ? desktopSunOffsetX : mobileSunOffsetX);
+    const moonOffsetXPx = parseVwToPx(isDesktop ? desktopMoonOffsetX : mobileMoonOffsetX);
+
+    // Uniform physical drift velocity in cell-heights/sec (20c reference = (1 + orbHeightFrac) / loopSec * speedMult),
+    // while off-camera pause stays FIXED at loopPauseSec (~3s) so zero multi-minute black gap ever occurs!
+    const safeRefLoopSec = Math.max(2, Number(loopSec) || 208);
+    const safeSpeedMult  = Math.max(0.05, Number(speedMult) || 0.5);
+    const cellHeightsPerSec = ((1 + orbHeightFrac) / safeRefLoopSec) * safeSpeedMult;
+    const safePauseMs = Math.max(0, Number(loopPauseSec) || 3.0) * 1000;
+    const safeSunVisFrac = Math.max(0.35, Math.min(1.0, Number(sunVisibleRadiusFrac) || 0.67));
 
     const rootStyles = typeof getComputedStyle === 'function' && document.documentElement
       ? getComputedStyle(document.documentElement)
@@ -449,43 +554,128 @@ export function initSunMoonFillersModule({
         ctx.fillRect(0, 0, cssW, cssH);
       }
 
-      // 2. Compute cyclic progress [0..1] across cell (with optional phase stagger)
-      const shiftMs = staggerPasses ? phaseShift * totalCycleMs : 0;
-      const cycleFrac = (((nowMs - animOriginMs + shiftMs) % totalCycleMs) + totalCycleMs) % totalCycleMs / totalCycleMs;
+      // 2. Compute exact visible travel distance & fixed off-camera pause (zero dead black gap!)
+      const orbDia  = cssH * orbHeightFrac;
+      const imgSize = orbDia * innerScaleFrac;
+      const safeMatch = Math.max(0.2, Number(moonDiscMatch) || 0.72);
+      const moonSize  = orbDia * safeMatch;
 
-      if (cycleFrac <= travelPortion) {
-        const p = cycleFrac / travelPortion; // 0 = start off-camera -> 1 = completely exited off-camera
-        const orbDia = cssH * orbHeightFrac;
-        const cx = cssW * 0.5;
+      const safeSunInnerFrac = Math.max(0.1, Math.min(0.95, Number(sunMaskInnerFrac) || 0.54));
+      const safeSunOuterFrac = Math.max(safeSunInnerFrac + 0.04, Math.min(1.1, Number(sunMaskOuterFrac) || 0.78));
+      const safeMoonMaskFrac = Math.max(0.15, Math.min(0.55, Number(moonMaskRadiusFrac) || 0.48));
 
+      const sunInnerMaskR  = (imgSize * 0.5) * safeSunInnerFrac;
+      const sunOuterMaskR  = (imgSize * 0.5) * safeSunOuterFrac;
+      const moonMaskRadius = moonSize * safeMoonMaskFrac;
+
+      // Include sunOuterMaskR / moonMaskRadius in travel span so even the occultation boundary
+      // is 100% off-camera at entry/exit (zero star blink at loop turnaround!)
+      const visRadiusPx = kind === 'sun'
+        ? Math.max((imgSize * 0.5) * safeSunVisFrac, sunOuterMaskR)
+        : Math.max(moonSize * cachedMoonVisR, moonMaskRadius);
+
+      const totalTravelCellHeights = (cssH + 2 * visRadiusPx) / Math.max(1, cssH);
+      const travelMs = (totalTravelCellHeights / cellHeightsPerSec) * 1000;
+      const entryCycleMs = travelMs + safePauseMs;
+      const shiftMs = staggerPasses ? phaseShift * travelMs : 0;
+      const elapsedInCycle = (((nowMs - animOriginMs + shiftMs) % entryCycleMs) + entryCycleMs) % entryCycleMs;
+
+      const isOrbInPass = elapsedInCycle <= travelMs;
+      let orbCx = cssW * 0.5 + (kind === 'sun' ? sunOffsetXPx : moonOffsetXPx);
+      let orbCy = -99999;
+      let edgeFeather = 0;
+
+      if (isOrbInPass) {
+        const p = elapsedInCycle / Math.max(1, travelMs); // 0 = visible limb enters -> 1 = visible limb gone
+        edgeFeather = p < 0.025 ? p / 0.025 : (p > 0.975 ? (1 - p) / 0.025 : 1);
+        const startY = direction === 'rise' ? cssH + visRadiusPx : -visRadiusPx;
+        const endY   = direction === 'rise' ? -visRadiusPx : cssH + visRadiusPx;
+        orbCy        = startY + (endY - startY) * p;
+      }
+
+      // 3. Contrary-Drifting Starfield (strictly occulted wherever the Sun or Moon is!)
+      const targetStarCount = starsEnabled ? Math.max(0, Math.min(300, Math.round(Number(starDensity) || 0))) : 0;
+      if (targetStarCount > 0) {
+        if (entry.starsCount !== targetStarCount) {
+          entry.stars = buildStarfield(targetStarCount, entry.seed);
+          entry.starsCount = targetStarCount;
+        }
+
+        const minStarDia = Math.max(0.8, parseVwToPx(isDesktop ? desktopStarMinSize : mobileStarMinSize));
+        const maxStarDia = Math.max(minStarDia, parseVwToPx(isDesktop ? desktopStarMaxSize : mobileStarMaxSize));
+        const minA = Math.max(0, Math.min(1, Number(starMinAlpha) || 0.16));
+        const maxA = Math.max(minA, Math.min(1, Number(starMaxAlpha) || 0.92));
+        const safeStarRatio = Math.max(0, Number(starSpeedRatio) ?? 0.55);
+
+        // Contrary direction: when Sun/Moon rises UP (-y), stars drift DOWN (+y); when setting DOWN (+y), stars drift UP (-y)
+        const starDirSign = direction === 'rise' ? 1 : -1;
+        const starPxPerMs = (cellHeightsPerSec * cssH * safeStarRatio) / 1000;
+        const padPx = maxStarDia + 2;
+        const wrapH = cssH + padPx * 2;
+        const continuousShiftPx = (nowMs - animOriginMs) * starPxPerMs * starDirSign;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+
+        // Moon requires a razor-sharp circular occultation mask (hides stars behind BOTH lit & dark lunar halves!)
+        if (kind === 'moon' && isOrbInPass && moonDrawable) {
+          ctx.beginPath();
+          ctx.rect(0, 0, cssW, cssH);
+          ctx.arc(orbCx, orbCy, moonMaskRadius, 0, Math.PI * 2, true);
+          ctx.clip('evenodd');
+        }
+
+        const hasSunMask = kind === 'sun' && isOrbInPass && Boolean(sunDrawable);
+
+        for (let si = 0; si < entry.stars.length; si++) {
+          const st = entry.stars[si];
+          const sx = st.xFrac * cssW;
+          const sy = (((st.yFrac * wrapH + continuousShiftPx) % wrapH) + wrapH) % wrapH - padPx;
+          const starR = (minStarDia + (maxStarDia - minStarDia) * st.sizeT) * 0.5;
+          if (sy + starR < 0 || sy - starR > cssH) continue;
+
+          let starAlpha = minA + (maxA - minA) * st.lumT;
+
+          // Sun requires a soft-focus radial mask so stars melt away smoothly as they enter the solar corona
+          if (hasSunMask) {
+            const dist = Math.hypot(sx - orbCx, sy - orbCy);
+            if (dist <= sunInnerMaskR) continue; // 100% blocked inside Sun & inner corona
+            if (dist < sunOuterMaskR) {
+              const t = (dist - sunInnerMaskR) / Math.max(1, sunOuterMaskR - sunInnerMaskR);
+              const smoothVis = t * t * (3 - 2 * t); // Hermite smoothstep
+              // Blend mask smoothly with edgeFeather at extreme entry/exit
+              const maskFactor = 1 - (1 - smoothVis) * edgeFeather;
+              starAlpha *= maskFactor;
+              if (starAlpha < 0.008) continue;
+            }
+          }
+
+          ctx.fillStyle = `rgba(${st.rgb}, ${starAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, starR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // 4. Composite rising/setting Sun Sizzle movie or Moon Phase photo in front of the occulted starfield
+      if (isOrbInPass) {
         if (kind === 'sun' && sunDrawable) {
-          const clipRadius   = orbDia * 0.5;
-          const travelRadius = clipRadius + 2;
-          const startY = direction === 'rise' ? cssH + travelRadius : -travelRadius;
-          const endY   = direction === 'rise' ? -travelRadius : cssH + travelRadius;
-          const cy     = startY + (endY - startY) * p;
-          const imgSize = orbDia * innerScaleFrac;
-
+          const clipRadius = orbDia * 0.5;
           ctx.save();
           ctx.beginPath();
-          ctx.arc(cx, cy, clipRadius, 0, Math.PI * 2);
+          ctx.arc(orbCx, orbCy, clipRadius, 0, Math.PI * 2);
           ctx.clip();
           ctx.globalCompositeOperation = 'lighten';
-          ctx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 0.88));
-          ctx.drawImage(sunDrawable, cx - imgSize * 0.5, cy - imgSize * 0.5, imgSize, imgSize);
+          ctx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 0.88)) * edgeFeather;
+          ctx.drawImage(sunDrawable, orbCx - imgSize * 0.5, orbCy - imgSize * 0.5, imgSize, imgSize);
           ctx.restore();
         } else if (kind === 'moon' && moonDrawable) {
-          const safeMatch    = Math.max(0.2, Number(moonDiscMatch) || 0.72);
-          const moonSize     = orbDia * safeMatch;
-          const travelRadius = moonSize * 0.5 + 2;
-          const startY = direction === 'rise' ? cssH + travelRadius : -travelRadius;
-          const endY   = direction === 'rise' ? -travelRadius : cssH + travelRadius;
-          const cy     = startY + (endY - startY) * p;
-
           ctx.save();
           ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = Math.max(0, Math.min(1, Number(moonOpacity) || 0.82));
-          ctx.drawImage(moonDrawable, cx - moonSize * 0.5, cy - moonSize * 0.5, moonSize, moonSize);
+          ctx.globalAlpha = Math.max(0, Math.min(1, Number(moonOpacity) || 0.82)) * edgeFeather;
+          ctx.drawImage(moonDrawable, orbCx - moonSize * 0.5, orbCy - moonSize * 0.5, moonSize, moonSize);
           ctx.restore();
         }
       }
@@ -518,14 +708,23 @@ export function initSunMoonFillersModule({
 
   const renderAll = () => {
     if (!enabled) return;
-    const nextEvents = findNextSunMoonEvents(latestDaily);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const windowSec = Math.max(1, Number(imminentWindowMin) || 30) * 60;
+    const nextEvents = findNextSunMoonEvents(latestDaily, nowSec);
     specs.forEach((s) => {
+      const modEl   = document.getElementById(s.moduleId);
       const hmEl    = document.getElementById(s.hmId);
       const ampmEl  = document.getElementById(s.ampmId);
       const titleEl = document.getElementById(s.titleId);
-      const { hm, ampm } = formatTulsaHmAmpm(nextEvents[s.key]);
+      const eventSec = nextEvents[s.key];
+      const { hm, ampm } = formatTulsaHmAmpm(eventSec);
       if (hmEl) hmEl.textContent = hm;
       if (ampmEl) ampmEl.textContent = ampm;
+      if (modEl) {
+        const diffSec = typeof eventSec === 'number' && eventSec > 0 ? eventSec - nowSec : Infinity;
+        const isImminent = Boolean(imminentRedEnabled && diffSec > 0 && diffSec <= windowSec);
+        modEl.classList.toggle('is-imminent-red', isImminent);
+      }
       if (titleEl) {
         if (typeof window.msdFitCellTitle === 'function') {
           window.msdFitCellTitle(titleEl, {
@@ -572,7 +771,7 @@ export function initSunMoonFillersModule({
   if (enabled) {
     renderAll();
     fetchSharedOneCallIfNeeded();
-    setInterval(renderAll, 60 * 1000);
+    setInterval(renderAll, 15 * 1000);
   }
 
   return {

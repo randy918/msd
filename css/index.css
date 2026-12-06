@@ -489,6 +489,18 @@
   }
 }
 
+/* 3) Final 30-Minute Imminent / Expiring Vivid Red Warning Stroke (authoritative over focus & hover) */
+:root:not(.msd-no-imminent-red) .msd-module:not(.is-empty-slot).is-imminent-red,
+:root:not(.msd-no-imminent-red) .msd-module:not(.is-empty-slot).is-imminent-red.is-current-cell,
+:root:not(.msd-no-imminent-red) .msd-module:not(.is-empty-slot).is-imminent-red.is-assoc-hover,
+:root:not(.msd-no-imminent-red) .msd-module:not(.is-empty-slot).is-imminent-red:hover {
+  z-index: 3;
+  border-color: var(--msd-imminent-red-color, var(--msd-ctrl-loved-color, #ff3b3b));
+  box-shadow:
+    0 0 0 max(0vw, calc(var(--msd-module-stroke-width-active) - var(--msd-module-stroke-width))) var(--msd-imminent-red-color, var(--msd-ctrl-loved-color, #ff3b3b)),
+    var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
+}
+
 /* Universal Upper-Inside 3D Shadow Tinge (overlaps top interior content like 61° & Rain; Temp & Rain keep native shading) */
 .msd-module:not(.is-empty-slot):not(.no-top-shade):not(.msd-module-temp):not(.msd-module-tulsa-rain)::before {
   content: "";
