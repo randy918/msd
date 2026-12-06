@@ -29,7 +29,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '20f';
+const VERSION_NUMBER = '20g';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -722,10 +722,10 @@ const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDI
 
 // 14b. Contrary-Drifting Starfield & Sun Corona / Sharp Lunar Occultation Masks (JCV)
 const MSD_SUNMOON_STARS_ENABLED       = true;                             // EDITABLE: Enable/disable slow contrary-moving stars in all 4 Sun/Moon spares
-const MSD_SUNMOON_STAR_DENSITY        = 42;                               // EDITABLE: Star count per 1x1 cell (e.g. 20 = sparse, 42 = balanced, 80 = rich starfield)
+const MSD_SUNMOON_STAR_DENSITY        = 63;                               // EDITABLE: Star count per 1x1 cell (63 = +50% over 42)
 const MSD_SUNMOON_STAR_MIN_ALPHA      = 0.16;                             // EDITABLE: Faintest star brightness/opacity (0-1)
 const MSD_SUNMOON_STAR_MAX_ALPHA      = 0.92;                             // EDITABLE: Brightest star brightness/opacity (0-1)
-const MSD_SUNMOON_STAR_SPEED_RATIO    = 1.10;                             // EDITABLE: Contrary star drift speed relative to Sun/Moon speed (1.10 = 2x of 0.55)
+const MSD_SUNMOON_STAR_SPEED_RATIO    = 1.65;                             // EDITABLE: Contrary star drift speed relative to Sun/Moon speed (1.65 = +50% over 1.10)
 const MSD_SUNMOON_SUN_MASK_INNER      = 0.54;                             // EDITABLE: Inner Sun/corona radius fraction (0-1) where stars are 100% blocked
 const MSD_SUNMOON_SUN_MASK_OUTER      = 0.78;                             // EDITABLE: Outer solar corona soft-focus fade boundary (stars melt smoothly as they enter corona)
 const MSD_SUNMOON_MOON_MASK_RADIUS    = 0.48;                             // EDITABLE: Sharp circular Moon occultation radius fraction of moonSize (0.48 = exact 96% lunar sphere, dark side included)
