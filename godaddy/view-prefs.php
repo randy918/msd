@@ -1,7 +1,7 @@
 <?php
 // =============================================================================
-// 🔍 VIEW-PREFS.PHP - Persistent Magnification (mag) & Panning Store for MSD
-// Version: 1.0
+// 🔍 VIEW-PREFS.PHP - Persistent Layout, Magnification (mag) & Panning Store
+// Version: 1.1
 //
 // Deployment:
 //   Upload to https://randymillerportfolio.com/api/view-prefs.php
@@ -9,17 +9,18 @@
 //
 // Endpoints:
 //   GET  /api/view-prefs.php
-//        -> Returns full JSON { sun: { step, panX, panY }, world: { "<id>": { step, panX, panY } } }
+//        -> Returns full JSON { sun, world, layout, updatedAt }
 //   GET  /api/view-prefs.php?write=1&scope=sun&step=2&panX=10.5&panY=-4.2
 //   GET  /api/view-prefs.php?write=1&scope=world&key=zMCea32gpmg&step=3&panX=8.0&panY=-2.5
+//   GET  /api/view-prefs.php?write=1&scope=layout&data=<urlencoded JSON>
 //        -> Firewall-safe save (no CORS preflight, atomic LOCK_EX write)
-//   POST /api/view-prefs.php (JSON body: { scope, key?, step, panX, panY })
+//   POST /api/view-prefs.php (JSON body: { scope, ... })
 //        -> Alternate POST save
 // =============================================================================
 
 declare(strict_types=1);
 
-const VIEW_PREFS_VERSION = '1.0';
+const VIEW_PREFS_VERSION = '1.1';
 const MAX_MAG_STEP       = 12;
 const MAX_PAN_PCT        = 200.0;
 
@@ -47,11 +48,101 @@ function respondJson(int $status, array $payload): void {
     exit;
 }
 
+function defaultLayoutState(): array {
+    return [
+        'comicSize'    => '2x4',
+        'comicVisible' => true,
+        'comicAuto'    => true,
+        'comicMode'    => 'all',
+        'comicLast'    => null,
+        'pbSize'       => '1x2',
+        'pbVisible'    => true,
+        'pbAuto'       => true,
+        'pbMode'       => 'all',
+        'pbLastKey'    => '',
+        'worldVisible' => true,
+        'worldAuto'    => true,
+        'worldCamId'   => '',
+        'cams'         => [
+            'msdCellSkycamA' => 1,
+            'msdCellSkycamB' => 1,
+            'msdCellTcCam'   => 1,
+            'msdCellNature'  => 2
+        ],
+        'updatedAt'    => 0
+    ];
+}
+
+function sanitizeLayoutPatch(array $existing, array $patch, int $nowMs): array {
+    $out = array_merge(defaultLayoutState(), $existing);
+
+    $validComicSizes = ['1x2', '2x4', '3x6', '4x6'];
+    if (isset($patch['comicSize']) && in_array((string)$patch['comicSize'], $validComicSizes, true)) {
+        $out['comicSize'] = (string)$patch['comicSize'];
+    }
+
+    $validPbSizes = ['1x2', '2x4'];
+    if (isset($patch['pbSize']) && in_array((string)$patch['pbSize'], $validPbSizes, true)) {
+        $out['pbSize'] = (string)$patch['pbSize'];
+    }
+
+    foreach (['comicVisible', 'comicAuto', 'pbVisible', 'pbAuto', 'worldVisible', 'worldAuto'] as $boolKey) {
+        if (array_key_exists($boolKey, $patch)) {
+            $out[$boolKey] = (bool)$patch[$boolKey];
+        }
+    }
+
+    $validModes = ['all', 'liked', 'loved'];
+    foreach (['comicMode', 'pbMode'] as $modeKey) {
+        if (isset($patch[$modeKey]) && in_array((string)$patch[$modeKey], $validModes, true)) {
+            $out[$modeKey] = (string)$patch[$modeKey];
+        }
+    }
+
+    if (array_key_exists('comicLast', $patch)) {
+        if (is_array($patch['comicLast'])) {
+            $ck = substr(trim((string)($patch['comicLast']['key'] ?? '')), 0, 180);
+            $cl = substr((string)($patch['comicLast']['label'] ?? ''), 0, 240);
+            $ci = substr(trim((string)($patch['comicLast']['imageUrl'] ?? '')), 0, 600);
+            if ($ck !== '' && $ci !== '' && preg_match('#^(https?://|\./|/)#i', $ci)) {
+                $out['comicLast'] = ['key' => $ck, 'label' => $cl, 'imageUrl' => $ci];
+            }
+        } elseif ($patch['comicLast'] === null) {
+            $out['comicLast'] = null;
+        }
+    }
+
+    if (array_key_exists('pbLastKey', $patch)) {
+        $out['pbLastKey'] = substr(trim((string)$patch['pbLastKey']), 0, 500);
+    }
+
+    if (array_key_exists('worldCamId', $patch)) {
+        $cleanCam = preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)$patch['worldCamId']));
+        $out['worldCamId'] = substr((string)$cleanCam, 0, 64);
+    }
+
+    if (isset($patch['cams']) && is_array($patch['cams'])) {
+        $allowedCams = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature'];
+        if (!isset($out['cams']) || !is_array($out['cams'])) {
+            $out['cams'] = defaultLayoutState()['cams'];
+        }
+        foreach ($allowedCams as $cid) {
+            if (isset($patch['cams'][$cid]) && is_numeric($patch['cams'][$cid])) {
+                $out['cams'][$cid] = max(1, min(4, (int)$patch['cams'][$cid]));
+            }
+        }
+    }
+
+    $out['updatedAt'] = $nowMs;
+    return $out;
+}
+
 function loadPrefs(string $prefsFile): array {
     $base = [
         'version'   => VIEW_PREFS_VERSION,
         'sun'       => ['step' => 0, 'panX' => 0.0, 'panY' => 0.0],
         'world'     => [],
+        'layout'    => defaultLayoutState(),
         'updatedAt' => 0
     ];
     if (!is_file($prefsFile)) {
@@ -68,9 +159,16 @@ function loadPrefs(string $prefsFile): array {
     if (isset($decoded['world']) && is_array($decoded['world'])) {
         $base['world'] = $decoded['world'];
     }
+    if (isset($decoded['layout']) && is_array($decoded['layout'])) {
+        $prevUpdated = isset($decoded['layout']['updatedAt']) && is_numeric($decoded['layout']['updatedAt'])
+            ? (int)$decoded['layout']['updatedAt']
+            : 0;
+        $base['layout'] = sanitizeLayoutPatch($base['layout'], $decoded['layout'], $prevUpdated);
+    }
     if (isset($decoded['updatedAt']) && is_numeric($decoded['updatedAt'])) {
         $base['updatedAt'] = (int)$decoded['updatedAt'];
     }
+    $base['version'] = VIEW_PREFS_VERSION;
     return $base;
 }
 
@@ -86,7 +184,6 @@ $isWrite = ($_SERVER['REQUEST_METHOD'] === 'POST') || (isset($_GET['write']) && 
 
 if (!$isWrite) {
     $prefs = loadPrefs($prefsFile);
-    // Ensure empty world serializes as {} instead of []
     if (empty($prefs['world'])) {
         $prefs['world'] = new stdClass();
     }
@@ -103,29 +200,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $scope = isset($src['scope']) ? strtolower(trim((string)$src['scope'])) : '';
-if ($scope !== 'sun' && $scope !== 'world') {
-    respondJson(400, ['ok' => false, 'error' => 'Invalid scope (expected sun or world)']);
+if (!in_array($scope, ['sun', 'world', 'layout', 'layout_reset'], true)) {
+    respondJson(400, ['ok' => false, 'error' => 'Invalid scope (expected sun, world, layout, or layout_reset)']);
 }
-
-$step = isset($src['step']) && is_numeric($src['step'])
-    ? max(0, min(MAX_MAG_STEP, (int)round((float)$src['step'])))
-    : 0;
-$panX = $step > 0 ? clampFloat($src['panX'] ?? 0, -MAX_PAN_PCT, MAX_PAN_PCT) : 0.0;
-$panY = $step > 0 ? clampFloat($src['panY'] ?? 0, -MAX_PAN_PCT, MAX_PAN_PCT) : 0.0;
 
 $prefs = loadPrefs($prefsFile);
 $nowMs = (int)round(microtime(true) * 1000);
 
 if ($scope === 'sun') {
+    $step = isset($src['step']) && is_numeric($src['step'])
+        ? max(0, min(MAX_MAG_STEP, (int)round((float)$src['step'])))
+        : 0;
+    $panX = $step > 0 ? clampFloat($src['panX'] ?? 0, -MAX_PAN_PCT, MAX_PAN_PCT) : 0.0;
+    $panY = $step > 0 ? clampFloat($src['panY'] ?? 0, -MAX_PAN_PCT, MAX_PAN_PCT) : 0.0;
+
     $prefs['sun'] = [
         'step'      => $step,
         'panX'      => $panX,
         'panY'      => $panY,
         'updatedAt' => $nowMs
     ];
-} else {
+} elseif ($scope === 'world') {
+    $step = isset($src['step']) && is_numeric($src['step'])
+        ? max(0, min(MAX_MAG_STEP, (int)round((float)$src['step'])))
+        : 0;
+    $panX = $step > 0 ? clampFloat($src['panX'] ?? 0, -MAX_PAN_PCT, MAX_PAN_PCT) : 0.0;
+    $panY = $step > 0 ? clampFloat($src['panY'] ?? 0, -MAX_PAN_PCT, MAX_PAN_PCT) : 0.0;
+
     $rawKey = isset($src['key']) ? trim((string)$src['key']) : '';
-    // Allow YouTube IDs & WetMet UIDs (alphanumeric, -, _)
     $key = preg_replace('/[^A-Za-z0-9_-]/', '', $rawKey);
     if ($key === '' || strlen($key) > 64) {
         respondJson(400, ['ok' => false, 'error' => 'Invalid world channel key']);
@@ -140,6 +242,27 @@ if ($scope === 'sun') {
             'updatedAt' => $nowMs
         ];
     }
+} elseif ($scope === 'layout') {
+    $patch = null;
+    if (isset($src['layout']) && is_array($src['layout'])) {
+        $patch = $src['layout'];
+    } elseif (isset($src['data']) && is_string($src['data'])) {
+        $decoded = json_decode($src['data'], true);
+        if (is_array($decoded)) {
+            $patch = $decoded;
+        }
+    }
+    if (!is_array($patch)) {
+        respondJson(400, ['ok' => false, 'error' => 'Missing valid layout JSON payload']);
+    }
+    $prefs['layout'] = sanitizeLayoutPatch($prefs['layout'] ?? defaultLayoutState(), $patch, $nowMs);
+} elseif ($scope === 'layout_reset') {
+    $defaults = defaultLayoutState();
+    $prefs['layout'] = sanitizeLayoutPatch($prefs['layout'] ?? $defaults, [
+        'comicSize' => $defaults['comicSize'],
+        'pbSize'    => $defaults['pbSize'],
+        'cams'      => $defaults['cams']
+    ], $nowMs);
 }
 
 $prefs['updatedAt'] = $nowMs;

@@ -13,6 +13,7 @@
 // =============================================================================
 
 import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
+import { getLayoutPrefs, saveLayoutPrefs, onLayoutPrefsSync } from './view-prefs.js';
 
 const DEFAULT_JSON_URL  = './data/delrey-paperbacks.json';
 const DEFAULT_PROXY_URL = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
@@ -52,6 +53,7 @@ export function initPaperbackCoverModule({
   noDupWindow = 30,
   whitelistWeight = 4,
   colorShiftDurationMs = 1500,
+  persistLayout = true,
   onVisibilityChange = null
 } = {}) {
   const cellEl        = document.getElementById('msdCellPaperback');
@@ -139,6 +141,22 @@ export function initPaperbackCoverModule({
 
     const savedBb = JSON.parse(localStorage.getItem(STORAGE_BLACKBALL) || '[]');
     if (Array.isArray(savedBb)) savedBb.forEach((k) => blackballSet.add(String(k)));
+
+    if (persistLayout) {
+      const initLayout = getLayoutPrefs();
+      if (initLayout.updatedAt > 0) {
+        isHeroVisible = Boolean(initLayout.pbVisible);
+        isAutoAdvanceOn = Boolean(initLayout.pbAuto);
+        if (['all', 'liked', 'loved'].includes(initLayout.pbMode)) {
+          filterMode = initLayout.pbMode;
+        }
+      }
+      if (initLayout.pbSize === '2x4') {
+        cellEl.classList.add('is-expanded-2x4');
+      } else {
+        cellEl.classList.remove('is-expanded-2x4');
+      }
+    }
   } catch (_) {}
 
   const saveSet = (storageKey, setObj) => {
@@ -816,6 +834,19 @@ export function initPaperbackCoverModule({
     }, autoAdvanceMs);
   };
 
+  let lastSavedPbKey = '';
+  let nextPbSaveCloud = false;
+
+  const persistCurrentPbBook = (book) => {
+    if (!persistLayout || !book) return;
+    const key = getBookKey(book);
+    if (!key || key === lastSavedPbKey) return;
+    lastSavedPbKey = key;
+    const sendCloud = nextPbSaveCloud;
+    nextPbSaveCloud = false;
+    saveLayoutPrefs({ pbLastKey: key }, { cloud: sendCloud });
+  };
+
   const pushBookAndDisplay = async (book) => {
     const shown = await displayBook(book);
     if (shown) {
@@ -826,6 +857,7 @@ export function initPaperbackCoverModule({
       history.push(book);
       if (history.length > 60) history = history.slice(-60);
       historyIdx = history.length - 1;
+      persistCurrentPbBook(book);
       syncControllerButtons();
     }
     return shown;
@@ -850,8 +882,10 @@ export function initPaperbackCoverModule({
 
   const showPrevBook = async () => {
     if (isTransitioning || historyIdx <= 0) return;
+    nextPbSaveCloud = true;
     historyIdx -= 1;
     await displayBook(history[historyIdx]);
+    persistCurrentPbBook(history[historyIdx]);
     syncControllerButtons();
     scheduleAuto();
   };
@@ -859,6 +893,7 @@ export function initPaperbackCoverModule({
   const stepSameAuthorBook = async (delta) => {
     const cur = getCurrentBook();
     if (!cur || isTransitioning) return;
+    nextPbSaveCloud = true;
     const { list } = getSameGroupBooks(cur);
     if (list.length <= 1) return;
     const curIdx = list.findIndex((b) => getBookKey(b) === getBookKey(cur));
@@ -922,9 +957,12 @@ export function initPaperbackCoverModule({
     await showNextBook({ forceRandom: true });
   };
 
-  const setHeroVisible = (visible, { immediate = false } = {}) => {
+  const setHeroVisible = (visible, { immediate = false, persist = true } = {}) => {
     isHeroVisible = Boolean(visible);
     try { localStorage.setItem(STORAGE_VISIBLE, isHeroVisible ? '1' : '0'); } catch (_) {}
+    if (persist && persistLayout) {
+      saveLayoutPrefs({ pbVisible: isHeroVisible });
+    }
     if (hideTimerId) {
       clearTimeout(hideTimerId);
       hideTimerId = null;
@@ -963,18 +1001,25 @@ export function initPaperbackCoverModule({
     syncControllerButtons();
   };
 
-  const setAutoAdvance = (on) => {
+  const setAutoAdvance = (on, { persist = true } = {}) => {
     isAutoAdvanceOn = Boolean(on);
     try { localStorage.setItem(STORAGE_AUTO, isAutoAdvanceOn ? '1' : '0'); } catch (_) {}
+    if (persist && persistLayout) {
+      saveLayoutPrefs({ pbAuto: isAutoAdvanceOn });
+    }
     syncControllerButtons();
     scheduleAuto();
   };
 
-  const setFilterMode = (mode) => {
+  const setFilterMode = (mode, { persist = true } = {}) => {
     const next = mode === 'liked' || mode === 'loved' ? mode : 'all';
     if (next === filterMode) return;
     filterMode = next;
     try { localStorage.setItem(STORAGE_MODE, filterMode); } catch (_) {}
+    if (persist && persistLayout) {
+      nextPbSaveCloud = true;
+      saveLayoutPrefs({ pbMode: filterMode });
+    }
     syncControllerButtons();
     if (isHeroVisible) {
       showNextBook({ forceRandom: true });
@@ -986,18 +1031,26 @@ export function initPaperbackCoverModule({
     setFilterMode(order[(order.indexOf(filterMode) + 1) % order.length]);
   };
 
-  // Toggle Paperback Cover Size: 1x2 <-> 2x4 on Cover Click!
-  const toggleExpand2x4 = () => {
-    if (!isHeroVisible) return;
-    const nowExpanded = cellEl.classList.toggle('is-expanded-2x4');
+  const setPbSize = (sizeMode, { persist = true } = {}) => {
+    const expand = sizeMode === '2x4';
+    cellEl.classList.toggle('is-expanded-2x4', expand);
     syncTooltips();
+    if (persist && persistLayout) {
+      saveLayoutPrefs({ pbSize: expand ? '2x4' : '1x2' });
+    }
     notifyLayout();
-    // Re-evaluate 3-stage title fitting at the new cell width (1 col vs 2 cols)
     requestAnimationFrame(() => {
       const cur = getCurrentBook();
       if (cur) updateTitle(cur);
     });
-    return nowExpanded;
+    return expand;
+  };
+
+  // Toggle Paperback Cover Size: 1x2 <-> 2x4 on Cover Click!
+  const toggleExpand2x4 = () => {
+    if (!isHeroVisible) return false;
+    const nowExpanded = !cellEl.classList.contains('is-expanded-2x4');
+    return setPbSize(nowExpanded ? '2x4' : '1x2', { persist: true });
   };
 
   moduleEl.addEventListener('click', (e) => {
@@ -1009,7 +1062,10 @@ export function initPaperbackCoverModule({
     titleEl.style.cursor = 'pointer';
     titleEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (isHeroVisible) showNextBook({ forceRandom: false });
+      if (isHeroVisible) {
+        nextPbSaveCloud = true;
+        showNextBook({ forceRandom: false });
+      }
     });
   }
 
@@ -1074,6 +1130,7 @@ export function initPaperbackCoverModule({
   if (nextBtnEl) {
     nextBtnEl.addEventListener('click', (e) => {
       e.stopPropagation();
+      nextPbSaveCloud = true;
       showNextBook({ forceRandom: false });
     });
   }
@@ -1211,7 +1268,7 @@ export function initPaperbackCoverModule({
   }
 
   // Initial state, catalog load & GoDaddy cloud whitelist sync
-  setHeroVisible(isHeroVisible, { immediate: true });
+  setHeroVisible(isHeroVisible, { immediate: true, persist: false });
   syncControllerButtons();
 
   (async () => {
@@ -1227,7 +1284,61 @@ export function initPaperbackCoverModule({
     await syncServerPbLists();
     syncControllerButtons();
     if (isHeroVisible && books.length > 0) {
-      await showNextBook({ forceRandom: true });
+      let resumed = false;
+      if (persistLayout) {
+        const savedPbKey = getLayoutPrefs().pbLastKey;
+        if (savedPbKey && !blackballSet.has(savedPbKey)) {
+          const match = books.find(
+            (b) =>
+              getBookKey(b) === savedPbKey &&
+              (filterMode === 'all' ||
+                (filterMode === 'liked' && (likedSet.has(savedPbKey) || lovedSet.has(savedPbKey))) ||
+                (filterMode === 'loved' && lovedSet.has(savedPbKey)))
+          );
+          if (match) {
+            lastSavedPbKey = savedPbKey;
+            const shown = await pushBookAndDisplay(match);
+            if (shown) {
+              resumed = true;
+              scheduleAuto();
+            }
+          }
+        }
+      }
+      if (!resumed) {
+        await showNextBook({ forceRandom: true });
+      }
+    }
+
+    if (persistLayout) {
+      onLayoutPrefsSync(async (cloudLayout) => {
+        if (!cloudLayout) return;
+        const curPbSize = cellEl.classList.contains('is-expanded-2x4') ? '2x4' : '1x2';
+        if (['1x2', '2x4'].includes(cloudLayout.pbSize) && cloudLayout.pbSize !== curPbSize) {
+          setPbSize(cloudLayout.pbSize, { persist: false });
+        }
+        if (typeof cloudLayout.pbVisible === 'boolean' && cloudLayout.pbVisible !== isHeroVisible) {
+          setHeroVisible(cloudLayout.pbVisible, { persist: false });
+        }
+        if (typeof cloudLayout.pbAuto === 'boolean' && cloudLayout.pbAuto !== isAutoAdvanceOn) {
+          setAutoAdvance(cloudLayout.pbAuto, { persist: false });
+        }
+        if (['all', 'liked', 'loved'].includes(cloudLayout.pbMode) && cloudLayout.pbMode !== filterMode) {
+          filterMode = cloudLayout.pbMode;
+          try { localStorage.setItem(STORAGE_MODE, filterMode); } catch (_) {}
+          syncControllerButtons();
+          scheduleAuto();
+        }
+        const curKey = getBookKey(getCurrentBook());
+        if (isHeroVisible && !isTransitioning && cloudLayout.pbLastKey && cloudLayout.pbLastKey !== curKey && !blackballSet.has(cloudLayout.pbLastKey)) {
+          const match = books.find((b) => getBookKey(b) === cloudLayout.pbLastKey);
+          if (match) {
+            lastSavedPbKey = cloudLayout.pbLastKey;
+            await pushBookAndDisplay(match);
+            scheduleAuto();
+          }
+        }
+      });
     }
   })();
 

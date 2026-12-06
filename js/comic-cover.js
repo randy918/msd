@@ -6,6 +6,7 @@
 // =============================================================================
 
 import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
+import { getLayoutPrefs, saveLayoutPrefs, onLayoutPrefsSync } from './view-prefs.js';
 
 const DEFAULT_PROXY_URL      = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
 const DEFAULT_JSON_URL       = './data/comic-covers.json';
@@ -90,6 +91,7 @@ const MAGAZINE_SERIES_TITLES_LOWER = new Set([
   'eerie',
   'epic illustrated',
   'famous monsters of filmland',
+  'foom',
   'help!',
   'howard the duck',
   'imagine',
@@ -101,6 +103,7 @@ const MAGAZINE_SERIES_TITLES_LOWER = new Set([
   'planet of the apes',
   'savage tales',
   'tales of the zombie',
+  'the amazing world of dc comics',
   'the deadly hands of kung fu',
   'the haunt of horror',
   'the hulk!',
@@ -429,6 +432,7 @@ export function initComicCoverModule(config = {}) {
     titleAnimDurationMs = 950,
     defaultDcImg = DEFAULT_DC_COVER_IMG,
     defaultMarvelImg = DEFAULT_MARVEL_COVER_IMG,
+    persistLayout = true,
     onLayoutChange = null,
     cellEl = document.getElementById('msdCellComic'),
     moduleEl = document.getElementById('msdModuleComic'),
@@ -535,6 +539,17 @@ export function initComicCoverModule(config = {}) {
       filterMode = 'liked';
     }
 
+    if (persistLayout) {
+      const initLayout = getLayoutPrefs();
+      if (initLayout.updatedAt > 0) {
+        isHeroVisible = Boolean(initLayout.comicVisible);
+        isAutoAdvanceOn = Boolean(initLayout.comicAuto);
+        if (['all', 'liked', 'loved'].includes(initLayout.comicMode)) {
+          filterMode = initLayout.comicMode;
+        }
+      }
+    }
+
     const savedWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_WHITELIST) || '[]');
     if (Array.isArray(savedWhitelist)) {
       savedWhitelist.forEach((item) => {
@@ -636,13 +651,16 @@ export function initComicCoverModule(config = {}) {
     }
   };
 
-  const setComicSize = (nextSize) => {
+  const setComicSize = (nextSize, { persist = true } = {}) => {
     if (!cellEl) return;
     cellEl.classList.toggle('is-comic-1x2', nextSize === '1x2');
     cellEl.classList.toggle('is-comic-3x6', nextSize === '3x6');
     cellEl.classList.toggle('is-comic-4x6', nextSize === '4x6');
     moduleEl.style.height = '';
     syncComicSizeTooltips();
+    if (persist && persistLayout) {
+      saveLayoutPrefs({ comicSize: nextSize });
+    }
     if (typeof onLayoutChange === 'function') onLayoutChange();
     requestAnimationFrame(() => {
       if (lastRawTitleText && titleEl) {
@@ -651,6 +669,13 @@ export function initComicCoverModule(config = {}) {
       }
     });
   };
+
+  if (persistLayout) {
+    const initLayout = getLayoutPrefs();
+    if (['1x2', '2x4', '3x6', '4x6'].includes(initLayout.comicSize) && initLayout.comicSize !== '2x4') {
+      setComicSize(initLayout.comicSize, { persist: false });
+    }
+  }
 
   const cycleComicSize = () => {
     if (!isHeroVisible) return;
@@ -1052,8 +1077,20 @@ export function initComicCoverModule(config = {}) {
     return { series, prefix, num, start, end };
   }
 
+  let lastSavedComicKey = '';
+  let nextComicSaveCloud = false;
+
   function syncNavButtons() {
     const current = historyIndex >= 0 ? displayHistory[historyIndex] : null;
+    if (persistLayout && current && current.key && current.imageUrl && current.key !== lastSavedComicKey) {
+      lastSavedComicKey = current.key;
+      const sendCloud = nextComicSaveCloud;
+      nextComicSaveCloud = false;
+      saveLayoutPrefs(
+        { comicLast: { key: current.key, label: current.label || '', imageUrl: current.imageUrl } },
+        { cloud: sendCloud }
+      );
+    }
     if (prevBtn) {
       prevBtn.disabled = historyIndex <= 0;
     }
@@ -1536,12 +1573,14 @@ export function initComicCoverModule(config = {}) {
 
   function stepBackward() {
     if (!isHeroVisible || historyIndex <= 0 || isLoadingCover) return;
+    nextComicSaveCloud = true;
     showHistoryEntry(historyIndex - 1);
     scheduleAutoAdvance();
   }
 
   function stepForward() {
     if (!isHeroVisible || isLoadingCover) return;
+    nextComicSaveCloud = true;
     if (historyIndex < displayHistory.length - 1) {
       showHistoryEntry(historyIndex + 1);
     } else {
@@ -1553,6 +1592,7 @@ export function initComicCoverModule(config = {}) {
 
   async function stepSeriesIssue(delta) {
     if (!isHeroVisible || isLoadingCover || historyIndex < 0) return;
+    nextComicSaveCloud = true;
     const current = displayHistory[historyIndex];
     const parsed = current ? parseSeriesAndIssue(current.key) : null;
     if (!parsed) return;
@@ -1998,16 +2038,19 @@ export function initComicCoverModule(config = {}) {
     }
   }
 
-  function setAutoAdvance(on) {
+  function setAutoAdvance(on, { persist = true } = {}) {
     isAutoAdvanceOn = Boolean(on);
     syncToggleUI();
     try {
       localStorage.setItem(STORAGE_KEY_AUTO, isAutoAdvanceOn ? '1' : '0');
     } catch (_) {}
+    if (persist && persistLayout) {
+      saveLayoutPrefs({ comicAuto: isAutoAdvanceOn });
+    }
     scheduleAutoAdvance();
   }
 
-  function setFilterMode(mode) {
+  function setFilterMode(mode, { persist = true } = {}) {
     const next = mode === 'liked' || mode === 'loved' ? mode : 'all';
     if (next === filterMode) return;
     filterMode = next;
@@ -2015,6 +2058,10 @@ export function initComicCoverModule(config = {}) {
     try {
       localStorage.setItem(STORAGE_KEY_MODE, filterMode);
     } catch (_) {}
+    if (persist && persistLayout) {
+      nextComicSaveCloud = true;
+      saveLayoutPrefs({ comicMode: filterMode });
+    }
     if (isHeroVisible) {
       loadCover({ random: true });
       scheduleAutoAdvance();
@@ -2027,12 +2074,15 @@ export function initComicCoverModule(config = {}) {
     setFilterMode(next);
   }
 
-  function setHeroVisible(visible, { immediate = false } = {}) {
+  function setHeroVisible(visible, { immediate = false, persist = true } = {}) {
     isHeroVisible = Boolean(visible);
     syncToggleUI();
     try {
       localStorage.setItem(STORAGE_KEY_VISIBLE, isHeroVisible ? '1' : '0');
     } catch (_) {}
+    if (persist && persistLayout) {
+      saveLayoutPrefs({ comicVisible: isHeroVisible });
+    }
 
     if (hideTimerId) {
       clearTimeout(hideTimerId);
@@ -2125,7 +2175,7 @@ export function initComicCoverModule(config = {}) {
   }
 
   async function bootstrap() {
-    setHeroVisible(isHeroVisible, { immediate: true });
+    setHeroVisible(isHeroVisible, { immediate: true, persist: false });
     syncNavButtons();
     await syncServerLists();
 
@@ -2167,8 +2217,75 @@ export function initComicCoverModule(config = {}) {
     }
 
     if (isHeroVisible) {
-      await loadCover({ random: false, offset: currentSeedOffset });
+      let resumedSaved = false;
+      if (persistLayout) {
+        const savedLast = getLayoutPrefs().comicLast;
+        const okForMode =
+          savedLast &&
+          savedLast.key &&
+          savedLast.imageUrl &&
+          !blackballSet.has(savedLast.key) &&
+          (filterMode === 'all' ||
+            (filterMode === 'liked' && (whitelistMap.has(savedLast.key) || superWhitelistMap.has(savedLast.key))) ||
+            (filterMode === 'loved' && superWhitelistMap.has(savedLast.key)));
+        if (okForMode) {
+          isLoadingCover = true;
+          try {
+            const shown = await displayCoverWithColorShift(savedLast.imageUrl, savedLast.label || '');
+            if (shown) {
+              lastSavedComicKey = savedLast.key;
+              displayHistory = [{ key: savedLast.key, label: savedLast.label || '', imageUrl: savedLast.imageUrl }];
+              historyIndex = 0;
+              resumedSaved = true;
+            }
+          } finally {
+            isLoadingCover = false;
+            syncNavButtons();
+          }
+        }
+      }
+      if (!resumedSaved) {
+        await loadCover({ random: false, offset: currentSeedOffset });
+      }
       scheduleAutoAdvance();
+    }
+
+    if (persistLayout) {
+      onLayoutPrefsSync(async (cloudLayout) => {
+        if (!cloudLayout) return;
+        if (['1x2', '2x4', '3x6', '4x6'].includes(cloudLayout.comicSize) && cloudLayout.comicSize !== getCurrentComicSize()) {
+          setComicSize(cloudLayout.comicSize, { persist: false });
+        }
+        if (typeof cloudLayout.comicVisible === 'boolean' && cloudLayout.comicVisible !== isHeroVisible) {
+          setHeroVisible(cloudLayout.comicVisible, { persist: false });
+        }
+        if (typeof cloudLayout.comicAuto === 'boolean' && cloudLayout.comicAuto !== isAutoAdvanceOn) {
+          setAutoAdvance(cloudLayout.comicAuto, { persist: false });
+        }
+        if (['all', 'liked', 'loved'].includes(cloudLayout.comicMode) && cloudLayout.comicMode !== filterMode) {
+          filterMode = cloudLayout.comicMode;
+          syncToggleUI();
+          try { localStorage.setItem(STORAGE_KEY_MODE, filterMode); } catch (_) {}
+          scheduleAutoAdvance();
+        }
+        const cl = cloudLayout.comicLast;
+        const curKey = historyIndex >= 0 && displayHistory[historyIndex] ? displayHistory[historyIndex].key : '';
+        if (isHeroVisible && !isLoadingCover && cl?.key && cl?.imageUrl && cl.key !== curKey && !blackballSet.has(cl.key)) {
+          isLoadingCover = true;
+          try {
+            const shown = await displayCoverWithColorShift(cl.imageUrl, cl.label || '');
+            if (shown) {
+              lastSavedComicKey = cl.key;
+              displayHistory.push({ key: cl.key, label: cl.label || '', imageUrl: cl.imageUrl });
+              if (displayHistory.length > 60) displayHistory = displayHistory.slice(-60);
+              historyIndex = displayHistory.length - 1;
+            }
+          } finally {
+            isLoadingCover = false;
+            syncNavButtons();
+          }
+        }
+      });
     }
   }
 

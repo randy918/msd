@@ -799,17 +799,20 @@ if (!$volumeId) {
         'limit'      => 25,
     ], $cacheDir, $allowFallback, $excludeKeys);
 
+    $normVol = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ', (string)preg_replace('/^the\s+/i', '', strtolower(trim($s)))));
+    $wantNorm = $normVol($title);
     $best = null;
     foreach (($volResp['results'] ?? []) as $v) {
         $vName = strtolower(trim((string)($v['name'] ?? '')));
+        $vNorm = $normVol($vName);
         $vYear = (int)($v['start_year'] ?? 0);
         $vCount = (int)($v['count_of_issues'] ?? 0);
 
-        if ($startYear > 0 && abs($vYear - $startYear) <= 1 && $vName === strtolower($title)) {
+        if ($startYear > 0 && abs($vYear - $startYear) <= 1 && ($vName === strtolower($title) || $vNorm === $wantNorm)) {
             $best = $v;
             break;
         }
-        if ($best === null || ($vName === strtolower($title) && $vCount > (int)($best['count_of_issues'] ?? 0))) {
+        if ($best === null || (($vName === strtolower($title) || $vNorm === $wantNorm) && $vCount > (int)($best['count_of_issues'] ?? 0))) {
             $best = $v;
         }
     }

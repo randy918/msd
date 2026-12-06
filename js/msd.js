@@ -23,13 +23,17 @@ import {
   loadCloudViewPrefs,
   getWorldViewPref,
   saveWorldViewPref,
-  onViewPrefsSync
+  onViewPrefsSync,
+  getLayoutPrefs,
+  saveLayoutPrefs,
+  onLayoutPrefsSync,
+  resetSavedCellSizes
 } from './view-prefs.js';
 
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '20j';
+const VERSION_NUMBER = '20r';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -103,6 +107,7 @@ const SHADOW_3_OPACITY               = '0.6';                            // EDIT
 const SHADOW_3_SCALE                 = '1.1';                            // EDITABLE: Startup shadow 3 scale
 
 // 2. Grid Columns & Page Spacing (sp) — 4 across on Desktop (d), 2 across on Mobile (m) (100% vw) (JCV)
+const MSD_SAVE_LAYOUT_STATE          = true;                             // EDITABLE: Resume cell sizes, active covers/channels & controller switches across reloads & GoDaddy machines (Shift+Click VERSION resets cell sizes)
 const DESKTOP_GRID_COLS              = '4';                              // EDITABLE (d): 4 modules across on desktop
 const MOBILE_GRID_COLS               = '2';                              // EDITABLE (m): 2 modules wide on mobile
 
@@ -3795,11 +3800,15 @@ function initMsdDashboard() {
     }
   } catch (_) {}
 
-  // Clicking the Version cell performs a cache-busting hard reload (Cmd+Shift+R equivalent)
+  // Clicking the Version cell performs a cache-busting hard reload (keeps saved layout);
+  // Shift+Click resets saved cell sizes back to factory defaults before reloading!
   const versionModuleEl = document.getElementById('msdModuleVersion');
   if (versionModuleEl) {
-    versionModuleEl.title = 'Hard reload (bypass cache)';
-    versionModuleEl.addEventListener('click', async () => {
+    versionModuleEl.title = 'Click: Hard reload (keeps layout) · Shift+Click: Reset cell sizes to defaults';
+    versionModuleEl.addEventListener('click', async (e) => {
+      if (e.shiftKey && MSD_SAVE_LAYOUT_STATE) {
+        await resetSavedCellSizes();
+      }
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
@@ -3832,6 +3841,7 @@ function initMsdDashboard() {
     titleAnimDurationMs: MSD_COMIC_TITLE_ANIM_MS,
     defaultDcImg: MSD_COMIC_DEFAULT_DC_IMG,
     defaultMarvelImg: MSD_COMIC_DEFAULT_MARVEL_IMG,
+    persistLayout: MSD_SAVE_LAYOUT_STATE,
     onLayoutChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
 
@@ -3845,6 +3855,7 @@ function initMsdDashboard() {
     noDupWindow: MSD_COMIC_NO_DUP_HISTORY_SIZE,
     whitelistWeight: MSD_COMIC_WHITELIST_ISSUE_WEIGHT,
     colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS,
+    persistLayout: MSD_SAVE_LAYOUT_STATE,
     onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
 
@@ -4392,19 +4403,56 @@ function initMsdDashboard() {
   //   Mobile  (<  1024px): 1x1 -> 2x2 -> 1x1 (2x2 max on mobile; no 3x3 or 4x4)
   const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature'];
   const camExpandedEnteredAt = new Map();
-  const setCameraExpandMode = (cellId, mode) => {
+  const getCameraExpandMode = (cellId) => {
+    const el = document.getElementById(cellId);
+    if (!el) return 1;
+    if (el.classList.contains('is-expanded-4x4')) return 4;
+    if (el.classList.contains('is-expanded-3x3')) return 3;
+    if (el.classList.contains('is-expanded-2x2')) return 2;
+    return 1;
+  };
+  const setCameraExpandMode = (cellId, mode, { persist = true, repack = true } = {}) => {
     const target = document.getElementById(cellId);
     if (!target) return;
     target.classList.toggle('is-expanded-2x2', mode === 2);
     target.classList.toggle('is-expanded-3x3', mode === 3);
     target.classList.toggle('is-expanded-4x4', mode === 4);
     if (mode === 2 || mode === 3) {
-      camExpandedEnteredAt.set(cellId, Date.now());
+      camExpandedEnteredAt.set(cellId, persist ? Date.now() : 0);
     } else {
       camExpandedEnteredAt.delete(cellId);
     }
-    requestAnimationFrame(packMsdDesktopGrid);
+    if (persist && MSD_SAVE_LAYOUT_STATE) {
+      saveLayoutPrefs({ cams: { [cellId]: mode } });
+    }
+    if (repack) {
+      requestAnimationFrame(packMsdDesktopGrid);
+    }
   };
+  if (MSD_SAVE_LAYOUT_STATE) {
+    const savedCams = getLayoutPrefs().cams || {};
+    EXPANDABLE_CAM_IDS.forEach((cellId) => {
+      const savedMode = Number(savedCams[cellId]);
+      if (Number.isFinite(savedMode) && savedMode >= 1 && savedMode <= 4) {
+        setCameraExpandMode(cellId, Math.round(savedMode), { persist: false, repack: false });
+      }
+    });
+    onLayoutPrefsSync((cloudLayout) => {
+      const nextCams = cloudLayout?.cams;
+      if (!nextCams) return;
+      let changed = false;
+      EXPANDABLE_CAM_IDS.forEach((cellId) => {
+        const m = Number(nextCams[cellId]);
+        if (Number.isFinite(m) && m >= 1 && m <= 4 && Math.round(m) !== getCameraExpandMode(cellId)) {
+          setCameraExpandMode(cellId, Math.round(m), { persist: false, repack: false });
+          changed = true;
+        }
+      });
+      if (changed) {
+        requestAnimationFrame(packMsdDesktopGrid);
+      }
+    });
+  }
   EXPANDABLE_CAM_IDS.forEach((cellId) => {
     const cellEl = document.getElementById(cellId);
     const shieldEl = cellEl?.querySelector('.msd-cam-click-shield');
@@ -4659,6 +4707,28 @@ function initMsdDashboard() {
       autoLabelEl.textContent = `${m} MINUTE`;
     }
 
+    const RECENT_KEY    = 'msd_world_cam_recent_v1';
+    const VISIBLE_KEY   = 'msd_world_cam_visible_v1';
+    const AUTO_KEY      = 'msd_world_cam_auto_v1';
+    const TEMP_DOWN_KEY = 'msd_world_cam_temp_down_v1';
+
+    let isWorldVisible = true;
+    let isAutoHopOn    = MSD_NATURE_CAM_CYCLE_MIN > 0;
+    try {
+      if (localStorage.getItem(VISIBLE_KEY) === '0') isWorldVisible = false;
+      if (localStorage.getItem(AUTO_KEY) === '0') isAutoHopOn = false;
+      if (MSD_SAVE_LAYOUT_STATE) {
+        const initLayout = getLayoutPrefs();
+        if (initLayout.updatedAt > 0) {
+          isWorldVisible = Boolean(initLayout.worldVisible);
+          isAutoHopOn = Boolean(initLayout.worldAuto);
+        }
+      }
+    } catch (_) {}
+    if (!isWorldVisible && cellEl) {
+      cellEl.style.display = 'none';
+    }
+
     let pool = [...MSD_NATURE_CAMS_FALLBACK];
     try {
       const res = await fetch(`${MSD_NATURE_CAM_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
@@ -4669,11 +4739,6 @@ function initMsdDashboard() {
         }
       }
     } catch (_) {}
-
-    const RECENT_KEY    = 'msd_world_cam_recent_v1';
-    const VISIBLE_KEY   = 'msd_world_cam_visible_v1';
-    const AUTO_KEY      = 'msd_world_cam_auto_v1';
-    const TEMP_DOWN_KEY = 'msd_world_cam_temp_down_v1';
 
     // Temporary ("for the nonce") cooldown map for YouTube streams showing 'Video unavailable'
     const tempDownUntilMap = new Map();
@@ -4723,18 +4788,12 @@ function initMsdDashboard() {
       if (Array.isArray(saved)) recentIds = saved.map(String);
     } catch (_) {}
 
-    let isWorldVisible = true;
-    let isAutoHopOn    = MSD_NATURE_CAM_CYCLE_MIN > 0;
     let isSoundOn      = false; // Always starts muted per browser autoplay policy
     let camHistory     = [];
     let historyIdx     = -1;
     let currentCam     = null;
     let autoTimerId    = null;
-
-    try {
-      if (localStorage.getItem(VISIBLE_KEY) === '0') isWorldVisible = false;
-      if (localStorage.getItem(AUTO_KEY) === '0') isAutoHopOn = false;
-    } catch (_) {}
+    let nextWorldSaveCloud = false;
 
     const sendYtCommand = (func, args = []) => {
       if (!frameEl?.contentWindow) return;
@@ -5158,6 +5217,11 @@ function initMsdDashboard() {
       receivedYtTelemetry = false;
       hasConfirmedPlayable = false;
       currentCam = cam;
+      if (MSD_SAVE_LAYOUT_STATE && cam?.id) {
+        const sendCloud = nextWorldSaveCloud;
+        nextWorldSaveCloud = false;
+        saveLayoutPrefs({ worldCamId: cam.id }, { cloud: sendCloud });
+      }
       hasUserAdjustedCurrentCam = false;
       if (moduleEl) moduleEl.classList.remove('is-dragging');
       restoreCamMagPan(cam.id);
@@ -5257,9 +5321,12 @@ function initMsdDashboard() {
       }
     };
 
-    const setWorldVisible = (visible) => {
+    const setWorldVisible = (visible, { persist = true } = {}) => {
       isWorldVisible = Boolean(visible);
       try { localStorage.setItem(VISIBLE_KEY, isWorldVisible ? '1' : '0'); } catch (_) {}
+      if (persist && MSD_SAVE_LAYOUT_STATE) {
+        saveLayoutPrefs({ worldVisible: isWorldVisible });
+      }
       if (cellEl) {
         cellEl.style.display = isWorldVisible ? '' : 'none';
       }
@@ -5273,9 +5340,12 @@ function initMsdDashboard() {
       requestAnimationFrame(packMsdDesktopGrid);
     };
 
-    const setAutoHop = (on) => {
+    const setAutoHop = (on, { persist = true } = {}) => {
       isAutoHopOn = Boolean(on);
       try { localStorage.setItem(AUTO_KEY, isAutoHopOn ? '1' : '0'); } catch (_) {}
+      if (persist && MSD_SAVE_LAYOUT_STATE) {
+        saveLayoutPrefs({ worldAuto: isAutoHopOn });
+      }
       syncWorldCtrlUI();
       scheduleAutoHop();
     };
@@ -5556,6 +5626,7 @@ function initMsdDashboard() {
     if (prevBtn) {
       prevBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        nextWorldSaveCloud = true;
         wakeAllCameras();
         goPrevCam();
       });
@@ -5563,6 +5634,7 @@ function initMsdDashboard() {
     if (nextBtn) {
       nextBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        nextWorldSaveCloud = true;
         wakeAllCameras();
         goNextRandomCam();
       });
@@ -5686,6 +5758,7 @@ function initMsdDashboard() {
         if (natureZoomStep > 0) {
           resetNatureZoom();
         } else {
+          nextWorldSaveCloud = true;
           goNextRandomCam();
         }
       });
@@ -5703,7 +5776,39 @@ function initMsdDashboard() {
       }
     }, 30000);
 
-    currentCam = pickRandomCam();
+    let resumedCam = null;
+    if (MSD_SAVE_LAYOUT_STATE) {
+      const savedId = getLayoutPrefs().worldCamId;
+      if (savedId) {
+        const candidate = pool.find((c) => String(c.id) === String(savedId));
+        if (candidate && isWorldCamChoosableNow(candidate)) {
+          resumedCam = candidate;
+        }
+      }
+      onLayoutPrefsSync((cloudLayout) => {
+        if (!cloudLayout) return;
+        if (typeof cloudLayout.worldVisible === 'boolean' && cloudLayout.worldVisible !== isWorldVisible) {
+          setWorldVisible(cloudLayout.worldVisible, { persist: false });
+        }
+        if (typeof cloudLayout.worldAuto === 'boolean' && cloudLayout.worldAuto !== isAutoHopOn) {
+          setAutoHop(cloudLayout.worldAuto, { persist: false });
+        }
+        if (
+          isWorldVisible &&
+          !camsSleeping &&
+          !isNaturePointerDown &&
+          cloudLayout.worldCamId &&
+          cloudLayout.worldCamId !== currentCam?.id
+        ) {
+          const nextCam = pool.find((c) => String(c.id) === String(cloudLayout.worldCamId));
+          if (nextCam && isWorldCamChoosableNow(nextCam)) {
+            loadCam(nextCam, { pushHistory: true });
+          }
+        }
+      });
+    }
+
+    currentCam = resumedCam || pickRandomCam();
     camHistory = [currentCam];
     historyIdx = 0;
 

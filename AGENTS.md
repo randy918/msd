@@ -74,6 +74,11 @@ Whenever a World Video channel (`public/data/world-cams.json`) has its nighttime
 ## 12. World Video Temporary `"Video unavailable"` Detection & Cooldown
 - World Video automatically detects temporarily unavailable / ended YouTube live streams (`onError`, `videoData.isPlayable === false` / `"This live stream recording is not available"`, `oEmbed` `401`/`403`/`404`, and unstarted playback watchdog) before fading in, skips immediately to a live channel, and places the down stream on a temporary cooldown (`MSD_WORLD_DOWN_COOLDOWN_MIN = 30` min in `sessionStorage`) so temporary outages heal automatically once the stream returns.
 
+## 13. Comic Cover Catalog — Permanent "No Archie" Rule & Magazine `0.5x` Weight
+- **Never include Archie Comics**: Never add *Archie* or any Archie-family/imprint titles (*Archie*, *Pep*, *Jughead*, *Betty and Veronica*, *Reggie*, *Josie*, *Sabrina*, Mighty Crusaders/Red Circle Archie titles, etc.) to `public/data/comic-covers.json`.
+- **Magazine Per-Issue Weight (`MSD_COMIC_MAGAZINE_ISSUE_WEIGHT = 0.5`)**: Individual magazine issues (`"isMagazine": true` / `"isSfMagazine": true` — Warren, SF/Film magazines, Marvel B&W/color magazines, pro-zines like *FOOM* & *The Amazing World of DC Comics*, and indie magazines) carry `0.5` base tickets vs. `1x` non-DC comics and `2x` DC comics, while all `!` whitelisted covers keep their full `4x` superseding status intact.
+
+
 
 
 

@@ -1,24 +1,17 @@
 {
   "meta": {
-    "version": "1.0",
-    "lastUpdated": "2026-12-04 08:29 PM CST",
+    "version": "1.4",
+    "lastUpdated": "2026-12-06 01:16 PM CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
   "series": [
     {
-      "title": "1984",
-      "publisher": "Warren",
-      "startYear": 1978,
+      "title": "1st Issue Special",
+      "publisher": "DC",
+      "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 10
-    },
-    {
-      "title": "1994",
-      "publisher": "Warren",
-      "startYear": 1980,
-      "startIssue": 11,
-      "endIssue": 29
+      "endIssue": 13
     },
     {
       "title": "80 Page Giant",
@@ -26,6 +19,29 @@
       "startYear": 1964,
       "startIssue": 1,
       "endIssue": 15
+    },
+    {
+      "title": "1984",
+      "publisher": "Warren",
+      "startYear": 1978,
+      "startIssue": 1,
+      "endIssue": 10,
+      "isMagazine": true
+    },
+    {
+      "title": "1994",
+      "publisher": "Warren",
+      "startYear": 1980,
+      "startIssue": 11,
+      "endIssue": 29,
+      "isMagazine": true
+    },
+    {
+      "title": "2001: A Space Odyssey",
+      "publisher": "Marvel",
+      "startYear": 1976,
+      "startIssue": 1,
+      "endIssue": 10
     },
     {
       "title": "Action Comics",
@@ -49,11 +65,60 @@
       "endIssue": 9
     },
     {
+      "title": "Amazing Adult Fantasy",
+      "publisher": "Marvel",
+      "startYear": 1961,
+      "startIssue": 7,
+      "endIssue": 14
+    },
+    {
+      "title": "Amazing Adventures",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 39
+    },
+    {
       "title": "Amazing Spider-Man",
       "publisher": "Marvel",
       "startYear": 1963,
       "startIssue": 1,
       "endIssue": 122
+    },
+    {
+      "title": "Angel and the Ape",
+      "publisher": "DC",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 7
+    },
+    {
+      "title": "Anthro",
+      "publisher": "DC",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 6
+    },
+    {
+      "title": "Aquaman",
+      "publisher": "DC",
+      "startYear": 1962,
+      "startIssue": 1,
+      "endIssue": 63
+    },
+    {
+      "title": "Arrgh!",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "Astonishing Tales",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 36
     },
     {
       "title": "Avengers",
@@ -70,18 +135,34 @@
       "endIssue": 260
     },
     {
+      "title": "Beware the Creeper",
+      "publisher": "DC",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 6
+    },
+    {
       "title": "Bizarre Adventures",
       "publisher": "Marvel",
       "startYear": 1981,
       "startIssue": 25,
-      "endIssue": 34
+      "endIssue": 34,
+      "isMagazine": true
     },
     {
       "title": "Blazing Combat",
       "publisher": "Warren",
       "startYear": 1965,
       "startIssue": 1,
-      "endIssue": 4
+      "endIssue": 4,
+      "isMagazine": true
+    },
+    {
+      "title": "Boris Karloff Tales of Mystery",
+      "publisher": "Gold Key",
+      "startYear": 1963,
+      "startIssue": 3,
+      "endIssue": 97
     },
     {
       "title": "Brave and the Bold",
@@ -91,32 +172,127 @@
       "endIssue": 110
     },
     {
+      "title": "Brother Power the Geek",
+      "publisher": "DC",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 2
+    },
+    {
+      "title": "Captain America",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 100,
+      "endIssue": 212
+    },
+    {
+      "title": "Captain Marvel",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 62
+    },
+    {
+      "title": "Captain Savage and his Leatherneck Raiders",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 19
+    },
+    {
+      "title": "Challengers of the Unknown",
+      "publisher": "DC",
+      "startYear": 1958,
+      "startIssue": 1,
+      "endIssue": 87
+    },
+    {
+      "title": "Chamber of Chills",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 25
+    },
+    {
+      "title": "Chamber of Darkness",
+      "publisher": "Marvel",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 8
+    },
+    {
       "title": "Cheval Noir",
       "publisher": "Dark Horse",
       "startYear": 1989,
       "startIssue": 1,
-      "endIssue": 50
+      "endIssue": 50,
+      "isMagazine": true
+    },
+    {
+      "title": "Chili",
+      "publisher": "Marvel",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 26
+    },
+    {
+      "title": "Combat Kelly and the Deadly Dozen",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 9
     },
     {
       "title": "Comix International",
       "publisher": "Warren",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 5
+      "endIssue": 5,
+      "isMagazine": true
+    },
+    {
+      "title": "Conan the Barbarian",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 100
     },
     {
       "title": "Crazy Magazine",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 50
+      "endIssue": 50,
+      "isMagazine": true
+    },
+    {
+      "title": "Creatures on the Loose",
+      "publisher": "Marvel",
+      "startYear": 1971,
+      "startIssue": 10,
+      "endIssue": 37
     },
     {
       "title": "Creepy",
       "publisher": "Warren",
       "startYear": 1964,
       "startIssue": 1,
-      "endIssue": 145
+      "endIssue": 145,
+      "isMagazine": true
+    },
+    {
+      "title": "Crypt of Shadows",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 21
+    },
+    {
+      "title": "Dagar the Invincible",
+      "publisher": "Gold Key",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 19
     },
     {
       "title": "Daredevil",
@@ -124,6 +300,20 @@
       "startYear": 1964,
       "startIssue": 1,
       "endIssue": 100
+    },
+    {
+      "title": "Dark Shadows",
+      "publisher": "Gold Key",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 35
+    },
+    {
+      "title": "Date with Debbi",
+      "publisher": "DC",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 18
     },
     {
       "title": "DC 100-Page Super Spectacular",
@@ -140,6 +330,13 @@
       "endIssue": 29
     },
     {
+      "title": "Dead of Night",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
       "title": "Detective Comics",
       "publisher": "DC",
       "startYear": 1937,
@@ -147,46 +344,87 @@
       "endIssue": 450
     },
     {
+      "title": "Devil Dinosaur",
+      "publisher": "Marvel",
+      "startYear": 1978,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
       "title": "Doc Savage",
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 8
+      "endIssue": 8,
+      "isMagazine": true
+    },
+    {
+      "title": "Doctor Solar, Man of the Atom",
+      "publisher": "Gold Key",
+      "startYear": 1962,
+      "startIssue": 1,
+      "endIssue": 31
+    },
+    {
+      "title": "Doctor Strange",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 169,
+      "endIssue": 183
+    },
+    {
+      "title": "Doom Patrol",
+      "publisher": "DC",
+      "startYear": 1964,
+      "startIssue": 86,
+      "endIssue": 124
     },
     {
       "title": "Dracula Lives!",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 13
+      "endIssue": 13,
+      "isMagazine": true
     },
     {
       "title": "Echo of Futurepast",
       "publisher": "Continuity",
       "startYear": 1984,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
     },
     {
       "title": "Eerie",
       "publisher": "Warren",
       "startYear": 1966,
       "startIssue": 1,
-      "endIssue": 139
+      "endIssue": 139,
+      "isMagazine": true
     },
     {
       "title": "Epic Illustrated",
       "publisher": "Marvel",
       "startYear": 1980,
       "startIssue": 1,
-      "endIssue": 34
+      "endIssue": 34,
+      "isMagazine": true
+    },
+    {
+      "title": "Falling in Love",
+      "publisher": "DC",
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 143
     },
     {
       "title": "Famous Monsters of Filmland",
       "publisher": "Warren",
       "startYear": 1958,
       "startIssue": 1,
-      "endIssue": 150
+      "endIssue": 150,
+      "isMagazine": true
     },
     {
       "title": "Fantastic Four",
@@ -203,11 +441,61 @@
       "endIssue": 11
     },
     {
+      "title": "Fear",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 31
+    },
+    {
+      "title": "FOOM",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 22,
+      "isMagazine": true
+    },
+    {
+      "title": "Forbidden Tales of Dark Mansion",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 5,
+      "endIssue": 15
+    },
+    {
+      "title": "G.I. Combat",
+      "publisher": "DC",
+      "startYear": 1957,
+      "startIssue": 87,
+      "endIssue": 200
+    },
+    {
+      "title": "Ghost Rider",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 35
+    },
+    {
       "title": "Ghosts",
       "publisher": "DC",
       "startYear": 1971,
       "startIssue": 1,
       "endIssue": 52
+    },
+    {
+      "title": "Girls' Love Stories",
+      "publisher": "DC",
+      "startYear": 1949,
+      "startIssue": 32,
+      "endIssue": 180
+    },
+    {
+      "title": "Girls' Romances",
+      "publisher": "DC",
+      "startYear": 1950,
+      "startIssue": 31,
+      "endIssue": 160
     },
     {
       "title": "Green Lantern",
@@ -217,11 +505,40 @@
       "endIssue": 89
     },
     {
+      "title": "Grimm's Ghost Stories",
+      "publisher": "Gold Key",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 55
+    },
+    {
+      "title": "Hawkman",
+      "publisher": "DC",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 27
+    },
+    {
+      "title": "Heart Throbs",
+      "publisher": "DC",
+      "startYear": 1957,
+      "startIssue": 47,
+      "endIssue": 146
+    },
+    {
       "title": "Help!",
       "publisher": "Warren",
       "startYear": 1960,
       "startIssue": 1,
-      "endIssue": 26
+      "endIssue": 26,
+      "isMagazine": true
+    },
+    {
+      "title": "Hero for Hire",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 16
     },
     {
       "title": "House of Mystery",
@@ -242,14 +559,16 @@
       "publisher": "Marvel",
       "startYear": 1979,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
     },
     {
       "title": "Imagine",
       "publisher": "Star Reach",
       "startYear": 1977,
       "startIssue": 1,
-      "endIssue": 6
+      "endIssue": 6,
+      "isMagazine": true
     },
     {
       "title": "Incredible Hulk",
@@ -259,11 +578,39 @@
       "endIssue": 180
     },
     {
+      "title": "Inhumans",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
+      "title": "Iron Man",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 100
+    },
+    {
+      "title": "Jonah Hex",
+      "publisher": "DC",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 35
+    },
+    {
       "title": "Journey Into Mystery",
       "publisher": "Marvel",
       "startYear": 1952,
-      "startIssue": 83,
+      "startIssue": 50,
       "endIssue": 125
+    },
+    {
+      "title": "Jungle Action",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 24
     },
     {
       "title": "Justice League of America",
@@ -273,11 +620,40 @@
       "endIssue": 100
     },
     {
+      "title": "Ka-Zar",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 20
+    },
+    {
+      "title": "Kamandi, The Last Boy on Earth",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 59
+    },
+    {
+      "title": "Kid Colt Outlaw",
+      "publisher": "Marvel",
+      "startYear": 1949,
+      "startIssue": 95,
+      "endIssue": 175
+    },
+    {
       "title": "Kull and the Barbarians",
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 3
+      "endIssue": 3,
+      "isMagazine": true
+    },
+    {
+      "title": "Kull the Conqueror",
+      "publisher": "Marvel",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 15
     },
     {
       "title": "Limited Collectors' Edition",
@@ -286,6 +662,34 @@
       "issuePrefix": "C-",
       "startIssue": 20,
       "endIssue": 59
+    },
+    {
+      "title": "Love Romances",
+      "publisher": "Marvel",
+      "startYear": 1949,
+      "startIssue": 45,
+      "endIssue": 106
+    },
+    {
+      "title": "Machine Man",
+      "publisher": "Marvel",
+      "startYear": 1978,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
+      "title": "Magnus, Robot Fighter",
+      "publisher": "Gold Key",
+      "startYear": 1963,
+      "startIssue": 1,
+      "endIssue": 46
+    },
+    {
+      "title": "Man-Thing",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 22
     },
     {
       "title": "Marvel Collectors' Item Classics",
@@ -302,18 +706,41 @@
       "endIssue": 21
     },
     {
+      "title": "Marvel Feature",
+      "publisher": "Marvel",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
+      "title": "Marvel Premiere",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 40
+    },
+    {
       "title": "Marvel Preview",
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 24
+      "endIssue": 24,
+      "isMagazine": true
+    },
+    {
+      "title": "Marvel Spotlight",
+      "publisher": "Marvel",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 33
     },
     {
       "title": "Marvel Super Special",
       "publisher": "Marvel",
       "startYear": 1977,
       "startIssue": 1,
-      "endIssue": 25
+      "endIssue": 25,
+      "isMagazine": true
     },
     {
       "title": "Marvel Super-Heroes",
@@ -330,6 +757,13 @@
       "endIssue": 75
     },
     {
+      "title": "Marvel Team-Up",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 65
+    },
+    {
       "title": "Marvel Treasury Edition",
       "publisher": "Marvel",
       "startYear": 1974,
@@ -344,11 +778,53 @@
       "endIssue": 35
     },
     {
+      "title": "Marvel Two-in-One",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 43
+    },
+    {
       "title": "Marvel's Greatest Comics",
       "publisher": "Marvel",
       "startYear": 1969,
       "startIssue": 23,
       "endIssue": 66
+    },
+    {
+      "title": "Master of Kung Fu",
+      "publisher": "Marvel",
+      "startYear": 1974,
+      "startIssue": 17,
+      "endIssue": 70
+    },
+    {
+      "title": "Metal Men",
+      "publisher": "DC",
+      "startYear": 1963,
+      "startIssue": 1,
+      "endIssue": 56
+    },
+    {
+      "title": "Metamorpho",
+      "publisher": "DC",
+      "startYear": 1965,
+      "startIssue": 1,
+      "endIssue": 17
+    },
+    {
+      "title": "Mighty Samson",
+      "publisher": "Gold Key",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 31
+    },
+    {
+      "title": "Millie the Model",
+      "publisher": "Marvel",
+      "startYear": 1945,
+      "startIssue": 58,
+      "endIssue": 207
     },
     {
       "title": "Mister Miracle",
@@ -358,25 +834,147 @@
       "endIssue": 18
     },
     {
+      "title": "Modeling with Millie",
+      "publisher": "Marvel",
+      "startYear": 1963,
+      "startIssue": 21,
+      "endIssue": 54
+    },
+    {
       "title": "Monsters of the Movies",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
+    },
+    {
+      "title": "Monsters on the Prowl",
+      "publisher": "Marvel",
+      "startYear": 1971,
+      "startIssue": 9,
+      "endIssue": 30
     },
     {
       "title": "Monsters Unleashed!",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 11
+      "endIssue": 11,
+      "isMagazine": true
+    },
+    {
+      "title": "My Greatest Adventure",
+      "publisher": "DC",
+      "startYear": 1955,
+      "startIssue": 60,
+      "endIssue": 85
+    },
+    {
+      "title": "My Love",
+      "publisher": "Marvel",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 39
+    },
+    {
+      "title": "Mystery in Space",
+      "publisher": "DC",
+      "startYear": 1951,
+      "startIssue": 53,
+      "endIssue": 110
+    },
+    {
+      "title": "Nick Fury, Agent of S.H.I.E.L.D.",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 18
+    },
+    {
+      "title": "Night Nurse",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
+      "title": "Not Brand Echh",
+      "publisher": "Marvel",
+      "startYear": 1967,
+      "startIssue": 1,
+      "endIssue": 13
+    },
+    {
+      "title": "OMAC",
+      "publisher": "DC",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 8
+    },
+    {
+      "title": "Omega the Unknown",
+      "publisher": "Marvel",
+      "startYear": 1976,
+      "startIssue": 1,
+      "endIssue": 10
+    },
+    {
+      "title": "Our Army at War",
+      "publisher": "DC",
+      "startYear": 1952,
+      "startIssue": 91,
+      "endIssue": 265
+    },
+    {
+      "title": "Our Love Story",
+      "publisher": "Marvel",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 38
+    },
+    {
+      "title": "Patsy and Hedy",
+      "publisher": "Marvel",
+      "startYear": 1952,
+      "startIssue": 33,
+      "endIssue": 110
+    },
+    {
+      "title": "Patsy Walker",
+      "publisher": "Marvel",
+      "startYear": 1945,
+      "startIssue": 56,
+      "endIssue": 124
     },
     {
       "title": "Planet of the Apes",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 29
+      "endIssue": 29,
+      "isMagazine": true
+    },
+    {
+      "title": "Plop!",
+      "publisher": "DC",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 24
+    },
+    {
+      "title": "Prez",
+      "publisher": "DC",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
+      "title": "Red Wolf",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 9
     },
     {
       "title": "Rima, the Jungle Girl",
@@ -386,11 +984,75 @@
       "endIssue": 7
     },
     {
+      "title": "Ringo Kid",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 30
+    },
+    {
+      "title": "Rip Hunter... Time Master",
+      "publisher": "DC",
+      "startYear": 1961,
+      "startIssue": 1,
+      "endIssue": 29
+    },
+    {
+      "title": "Ripley's Believe It or Not!",
+      "publisher": "Gold Key",
+      "startYear": 1965,
+      "startIssue": 4,
+      "endIssue": 94
+    },
+    {
       "title": "Savage Tales",
       "publisher": "Marvel",
       "startYear": 1971,
       "startIssue": 1,
-      "endIssue": 11
+      "endIssue": 11,
+      "isMagazine": true
+    },
+    {
+      "title": "Sea Devils",
+      "publisher": "DC",
+      "startYear": 1961,
+      "startIssue": 1,
+      "endIssue": 35
+    },
+    {
+      "title": "Secret Hearts",
+      "publisher": "DC",
+      "startYear": 1949,
+      "startIssue": 25,
+      "endIssue": 153
+    },
+    {
+      "title": "Secrets of Sinister House",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 5,
+      "endIssue": 18
+    },
+    {
+      "title": "Sgt. Fury and his Howling Commandos",
+      "publisher": "Marvel",
+      "startYear": 1963,
+      "startIssue": 1,
+      "endIssue": 120
+    },
+    {
+      "title": "Shanna the She-Devil",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "Shazam!",
+      "publisher": "DC",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 35
     },
     {
       "title": "Showcase",
@@ -400,11 +1062,67 @@
       "endIssue": 80
     },
     {
+      "title": "Skull the Slayer",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 8
+    },
+    {
+      "title": "Space Family Robinson",
+      "publisher": "Gold Key",
+      "startYear": 1962,
+      "startIssue": 1,
+      "endIssue": 55
+    },
+    {
+      "title": "Spoof",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "Star Spangled War Stories",
+      "publisher": "DC",
+      "startYear": 1952,
+      "startIssue": 90,
+      "endIssue": 204
+    },
+    {
+      "title": "Star Trek",
+      "publisher": "Gold Key",
+      "startYear": 1967,
+      "startIssue": 1,
+      "endIssue": 61
+    },
+    {
       "title": "Star*Reach",
       "publisher": "Star Reach",
       "startYear": 1974,
       "startIssue": 1,
       "endIssue": 18
+    },
+    {
+      "title": "Strange Adventures",
+      "publisher": "DC",
+      "startYear": 1950,
+      "startIssue": 90,
+      "endIssue": 244
+    },
+    {
+      "title": "Strange Tales",
+      "publisher": "Marvel",
+      "startYear": 1951,
+      "startIssue": 68,
+      "endIssue": 188
+    },
+    {
+      "title": "Sub-Mariner",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 72
     },
     {
       "title": "Superboy",
@@ -435,10 +1153,31 @@
       "endIssue": 163
     },
     {
+      "title": "Supernatural Thrillers",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 15
+    },
+    {
+      "title": "Swamp Thing",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 24
+    },
+    {
+      "title": "Swing with Scooter",
+      "publisher": "DC",
+      "startYear": 1966,
+      "startIssue": 1,
+      "endIssue": 36
+    },
+    {
       "title": "Tales of Suspense",
       "publisher": "Marvel",
       "startYear": 1959,
-      "startIssue": 39,
+      "startIssue": 1,
       "endIssue": 99
     },
     {
@@ -453,14 +1192,87 @@
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 10
+      "endIssue": 10,
+      "isMagazine": true
+    },
+    {
+      "title": "Tales to Astonish",
+      "publisher": "Marvel",
+      "startYear": 1959,
+      "startIssue": 1,
+      "endIssue": 101
+    },
+    {
+      "title": "Tarzan",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 207,
+      "endIssue": 258
+    },
+    {
+      "title": "Teen Titans",
+      "publisher": "DC",
+      "startYear": 1966,
+      "startIssue": 1,
+      "endIssue": 53
+    },
+    {
+      "title": "The Amazing World of DC Comics",
+      "publisher": "DC",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 17,
+      "isMagazine": true
+    },
+    {
+      "title": "The Atom",
+      "publisher": "DC",
+      "startYear": 1962,
+      "startIssue": 1,
+      "endIssue": 38
+    },
+    {
+      "title": "The Cat",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
+      "title": "The Champions",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 17
     },
     {
       "title": "The Deadly Hands of Kung Fu",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 33
+      "endIssue": 33,
+      "isMagazine": true
+    },
+    {
+      "title": "The Defenders",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 60
+    },
+    {
+      "title": "The Demon",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 16
+    },
+    {
+      "title": "The Eternals",
+      "publisher": "Marvel",
+      "startYear": 1976,
+      "startIssue": 1,
+      "endIssue": 19
     },
     {
       "title": "The Flash",
@@ -477,18 +1289,48 @@
       "endIssue": 11
     },
     {
+      "title": "The Frankenstein Monster",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 18
+    },
+    {
       "title": "The Haunt of Horror",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 5
+      "endIssue": 5,
+      "isMagazine": true
+    },
+    {
+      "title": "The Hawk and the Dove",
+      "publisher": "DC",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 6
     },
     {
       "title": "The Hulk!",
       "publisher": "Marvel",
       "startYear": 1978,
       "startIssue": 10,
-      "endIssue": 27
+      "endIssue": 27,
+      "isMagazine": true
+    },
+    {
+      "title": "The Inferior Five",
+      "publisher": "DC",
+      "startYear": 1967,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
+      "title": "The Invaders",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 30
     },
     {
       "title": "The New Gods",
@@ -498,32 +1340,85 @@
       "endIssue": 11
     },
     {
+      "title": "The Occult Files of Dr. Spektor",
+      "publisher": "Gold Key",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 24
+    },
+    {
+      "title": "The Outlaw Kid",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 30
+    },
+    {
+      "title": "The Phantom Stranger",
+      "publisher": "DC",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 41
+    },
+    {
       "title": "The Rampaging Hulk",
       "publisher": "Marvel",
       "startYear": 1977,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
+    },
+    {
+      "title": "The Rawhide Kid",
+      "publisher": "Marvel",
+      "startYear": 1960,
+      "startIssue": 17,
+      "endIssue": 125
     },
     {
       "title": "The Rook",
       "publisher": "Warren",
       "startYear": 1979,
       "startIssue": 1,
-      "endIssue": 14
+      "endIssue": 14,
+      "isMagazine": true
     },
     {
       "title": "The Savage Sword of Conan",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 100
+      "endIssue": 100,
+      "isMagazine": true
+    },
+    {
+      "title": "The Shadow",
+      "publisher": "DC",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
+      "title": "The Silver Surfer",
+      "publisher": "Marvel",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 18
+    },
+    {
+      "title": "The Spectre",
+      "publisher": "DC",
+      "startYear": 1967,
+      "startIssue": 1,
+      "endIssue": 10
     },
     {
       "title": "The Spirit",
       "publisher": "Warren",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 41
+      "endIssue": 41,
+      "isMagazine": true
     },
     {
       "title": "The Superman Family",
@@ -533,11 +1428,32 @@
       "endIssue": 222
     },
     {
+      "title": "The Tomb of Dracula",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 70
+    },
+    {
+      "title": "The Twilight Zone",
+      "publisher": "Gold Key",
+      "startYear": 1962,
+      "startIssue": 4,
+      "endIssue": 85
+    },
+    {
       "title": "The Unexpected",
       "publisher": "DC",
       "startYear": 1968,
       "startIssue": 105,
       "endIssue": 176
+    },
+    {
+      "title": "The Witching Hour",
+      "publisher": "DC",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 85
     },
     {
       "title": "Thor",
@@ -547,6 +1463,27 @@
       "endIssue": 200
     },
     {
+      "title": "Tower of Shadows",
+      "publisher": "Marvel",
+      "startYear": 1969,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
+      "title": "Tragg and the Sky Gods",
+      "publisher": "Gold Key",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 9
+    },
+    {
+      "title": "Turok, Son of Stone",
+      "publisher": "Gold Key",
+      "startYear": 1956,
+      "startIssue": 30,
+      "endIssue": 125
+    },
+    {
       "title": "Twisted Tales",
       "publisher": "Pacific",
       "startYear": 1982,
@@ -554,32 +1491,134 @@
       "endIssue": 10
     },
     {
+      "title": "Two-Gun Kid",
+      "publisher": "Marvel",
+      "startYear": 1948,
+      "startIssue": 60,
+      "endIssue": 125
+    },
+    {
+      "title": "UFO Flying Saucers",
+      "publisher": "Gold Key",
+      "startYear": 1968,
+      "startIssue": 1,
+      "endIssue": 13
+    },
+    {
+      "title": "Uncanny Tales",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
       "title": "Unknown Worlds of Science Fiction",
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 6
+      "endIssue": 6,
+      "isMagazine": true
     },
     {
       "title": "Vampire Tales",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 11
+      "endIssue": 11,
+      "isMagazine": true
     },
     {
       "title": "Vampirella",
       "publisher": "Warren",
       "startYear": 1969,
       "startIssue": 1,
-      "endIssue": 112
+      "endIssue": 112,
+      "isMagazine": true
+    },
+    {
+      "title": "Vault of Evil",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 23
+    },
+    {
+      "title": "Warlock",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 15
+    },
+    {
+      "title": "Weird Mystery Tales",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 24
+    },
+    {
+      "title": "Weird War Tales",
+      "publisher": "DC",
+      "startYear": 1971,
+      "startIssue": 1,
+      "endIssue": 85
+    },
+    {
+      "title": "Weird Western Tales",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 12,
+      "endIssue": 59
+    },
+    {
+      "title": "Weird Wonder Tales",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 22
+    },
+    {
+      "title": "Werewolf by Night",
+      "publisher": "Marvel",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 43
+    },
+    {
+      "title": "Western Gunfighters",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 33
+    },
+    {
+      "title": "What If?",
+      "publisher": "Marvel",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 28
+    },
+    {
+      "title": "Where Creatures Roam",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 8
+    },
+    {
+      "title": "Where Monsters Dwell",
+      "publisher": "Marvel",
+      "startYear": 1970,
+      "startIssue": 1,
+      "endIssue": 38
     },
     {
       "title": "witzend",
       "publisher": "Wallace Wood",
       "startYear": 1966,
       "startIssue": 1,
-      "endIssue": 13
+      "endIssue": 13,
+      "isMagazine": true
     },
     {
       "title": "Wonder Woman",
@@ -596,11 +1635,32 @@
       "endIssue": 220
     },
     {
+      "title": "Worlds Unknown",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 8
+    },
+    {
       "title": "X-Men",
       "publisher": "Marvel",
       "startYear": 1963,
       "startIssue": 1,
       "endIssue": 66
+    },
+    {
+      "title": "Young Love",
+      "publisher": "DC",
+      "startYear": 1963,
+      "startIssue": 39,
+      "endIssue": 126
+    },
+    {
+      "title": "Young Romance",
+      "publisher": "DC",
+      "startYear": 1963,
+      "startIssue": 125,
+      "endIssue": 208
     }
   ]
 }
