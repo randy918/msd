@@ -75,20 +75,71 @@ function getTodayKey() {
   return `${y}-${m}-${d}`;
 }
 
+const MAGAZINE_SERIES_TITLES_LOWER = new Set([
+  '1984',
+  '1994',
+  'bizarre adventures',
+  'blazing combat',
+  'cheval noir',
+  'comix international',
+  'crazy magazine',
+  'creepy',
+  'doc savage',
+  'dracula lives!',
+  'echo of futurepast',
+  'eerie',
+  'epic illustrated',
+  'famous monsters of filmland',
+  'help!',
+  'howard the duck',
+  'imagine',
+  'kull and the barbarians',
+  'marvel preview',
+  'marvel super special',
+  'monsters of the movies',
+  'monsters unleashed!',
+  'planet of the apes',
+  'savage tales',
+  'tales of the zombie',
+  'the deadly hands of kung fu',
+  'the haunt of horror',
+  'the hulk!',
+  'the rampaging hulk',
+  'the rook',
+  'the savage sword of conan',
+  'the spirit',
+  'unknown worlds of science fiction',
+  'vampire tales',
+  'vampirella',
+  'witzend'
+]);
+
+function isMagazineSeries(s) {
+  if (!s) return false;
+  if (s.isMagazine || s.isSfMagazine) return true;
+  const pubUpper = String(s.publisher || '').trim().toUpperCase();
+  if (pubUpper === 'SCI-FI' || pubUpper === 'WARREN') return true;
+  const titleLower = String(s.title || '').trim().toLowerCase();
+  // Note: Doc Savage (1975) & Howard the Duck (1979) in comic-covers.json are the Curtis/Marvel magazines
+  if (titleLower === 'doc savage') return Number(s.startYear) === 1975 || Boolean(s.isMagazine);
+  if (titleLower === 'howard the duck') return Number(s.startYear) === 1979 || Boolean(s.isMagazine);
+  return MAGAZINE_SERIES_TITLES_LOWER.has(titleLower);
+}
+
 /**
  * Build a weighted per-issue bucket table where:
- *   - Regular non-DC issue  = 1x
- *   - Regular DC issue      = dcIssueWeight (2x)
- *   - 1955-1980 SF Magazine = sfMagIssueWeight (2x)
- *   - Any whitelisted cover = superseding whitelistIssueWeight (4x, replacing 1x/2x)
+ *   - Regular non-DC comic  = 1x
+ *   - Regular DC comic      = dcIssueWeight (2x)
+ *   - Any Magazine issue    = magazineIssueWeight (0.5x — Warren, SF/Film mags, Marvel B&W/color mags, indie mags)
+ *   - Any whitelisted cover = superseding whitelistIssueWeight (4x, replacing 0.5x/1x/2x cleanly)
  */
-function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 1) {
+function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, magazineIssueWeight = 0.5) {
   if (!Array.isArray(seriesList) || seriesList.length === 0) {
     return { buckets: [], bonusEntries: [], totalWeight: 0 };
   }
-  const dcWeight = Math.max(0.1, Number(dcIssueWeight) || 1);
-  const sfWeight = Math.max(0.1, Number(sfMagIssueWeight) || 1);
-  const wlWeight = Math.max(1, Number(whitelistIssueWeight) || 4);
+  const dcWeight  = Number.isFinite(Number(dcIssueWeight)) ? Math.max(0, Number(dcIssueWeight)) : 2;
+  const magWeight = Number.isFinite(Number(magazineIssueWeight)) ? Math.max(0, Number(magazineIssueWeight)) : 0.5;
+  const wlWeight  = Math.max(1, Number(whitelistIssueWeight) || 4);
   let totalWeight = 0;
 
   const seriesByLowerTitle = new Map();
@@ -97,9 +148,9 @@ function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = n
     const end   = Math.max(start, Number(s.endIssue) || start);
     const count = end - start + 1;
     const pubUpper = String(s.publisher || '').trim().toUpperCase();
-    const isSf  = Boolean(s.isSfMagazine) || pubUpper === 'SCI-FI';
-    const isDc  = pubUpper === 'DC';
-    const perIssueWeight = isSf ? sfWeight : (isDc ? dcWeight : 1);
+    const isMag = isMagazineSeries(s);
+    const isDc  = !isMag && pubUpper === 'DC';
+    const perIssueWeight = isMag ? magWeight : (isDc ? dcWeight : 1);
     const bucketWeight = count * perIssueWeight;
     const bucket = {
       series: s,
@@ -154,7 +205,7 @@ function drawFromWeightedPool(pool, ticketFloat) {
   const target = ((ticketFloat % pool.totalWeight) + pool.totalWeight) % pool.totalWeight;
 
   for (const b of pool.buckets) {
-    if (target < b.offset + b.bucketWeight) {
+    if (b.bucketWeight > 0 && target < b.offset + b.bucketWeight) {
       const localWeight = target - b.offset;
       const issueIdx = Math.min(b.count - 1, Math.floor(localWeight / b.perIssueWeight));
       const num = b.start + issueIdx;
@@ -183,8 +234,8 @@ function drawFromWeightedPool(pool, ticketFloat) {
 /**
  * Pick a deterministic (series, issueNumber) from the weighted per-issue pool for a given seed.
  */
-function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, sfMagIssueWeight = 1) {
-  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight, sfMagIssueWeight);
+function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, magazineIssueWeight = 0.5) {
+  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight, magazineIssueWeight);
   if (pool.totalWeight <= 0) return null;
   const hash = hashString(`${getTodayKey()}::${seedOffset}`);
   const fraction = hash / 4294967296; // [0, 1)
@@ -366,7 +417,8 @@ export function initComicCoverModule(config = {}) {
     jsonUrl = DEFAULT_JSON_URL,
     sfMagEnabled = true,
     sfMagJsonUrl = DEFAULT_SF_MAG_JSON_URL,
-    sfMagIssueWeight = 1,
+    sfMagIssueWeight = 0.5,
+    magazineIssueWeight = sfMagIssueWeight,
     omniMaxYear = 1995,
     autoAdvanceMs = 45000,
     noDupHistorySize = 30,
@@ -1251,7 +1303,7 @@ export function initComicCoverModule(config = {}) {
   }
 
   function pickRandomIssue() {
-    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, sfMagIssueWeight);
+    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, magazineIssueWeight);
     if (pool.totalWeight <= 0) return null;
     const recentSet = new Set(recentKeys.slice(-noDupHistorySize));
 
@@ -1410,7 +1462,7 @@ export function initComicCoverModule(config = {}) {
           if (random || attempt > 0) {
             pick = pickRandomIssue();
           } else {
-            const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, sfMagIssueWeight);
+            const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, magazineIssueWeight);
             if (seeded) {
               const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
               if (!blackballSet.has(k) && !recentKeys.includes(k)) {

@@ -4182,6 +4182,7 @@
   font-family: var(--msd-sunmoon-hm-font-style, "bold"), sans-serif;
   font-size: var(--msd-sunmoon-hm-size, 3.65vw);
   letter-spacing: var(--msd-sunmoon-hm-kerning, -0.07vw);
+  margin-right: calc(var(--msd-sunmoon-hm-kerning, -0.07vw) * -1);
   color: var(--msd-sunmoon-color, #ffffff);
   line-height: 1;
   text-shadow: var(--msd-sunmoon-text-shadow, 0 0.14vw 0.65vw rgba(0, 0, 0, 0.72));
@@ -4199,6 +4200,14 @@
   text-shadow: var(--msd-sunmoon-text-shadow, 0 0.14vw 0.65vw rgba(0, 0, 0, 0.72));
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
+}
+
+.msd-sunmoon-ampm-ghost {
+  opacity: 0;
+  margin-left: 0;
+  margin-right: var(--msd-sunmoon-ampm-sp-left, 0.16vw);
+  pointer-events: none;
+  user-select: none;
 }
 
 @supports not (text-box-trim: trim-both) {

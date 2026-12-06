@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0",
-    "lastUpdated": "2026-12-04 08:29 PM CST",
+    "lastUpdated": "2026-12-06 12:38 PM CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -11,14 +11,16 @@
       "publisher": "Warren",
       "startYear": 1978,
       "startIssue": 1,
-      "endIssue": 10
+      "endIssue": 10,
+      "isMagazine": true
     },
     {
       "title": "1994",
       "publisher": "Warren",
       "startYear": 1980,
       "startIssue": 11,
-      "endIssue": 29
+      "endIssue": 29,
+      "isMagazine": true
     },
     {
       "title": "80 Page Giant",
@@ -74,14 +76,16 @@
       "publisher": "Marvel",
       "startYear": 1981,
       "startIssue": 25,
-      "endIssue": 34
+      "endIssue": 34,
+      "isMagazine": true
     },
     {
       "title": "Blazing Combat",
       "publisher": "Warren",
       "startYear": 1965,
       "startIssue": 1,
-      "endIssue": 4
+      "endIssue": 4,
+      "isMagazine": true
     },
     {
       "title": "Brave and the Bold",
@@ -95,28 +99,32 @@
       "publisher": "Dark Horse",
       "startYear": 1989,
       "startIssue": 1,
-      "endIssue": 50
+      "endIssue": 50,
+      "isMagazine": true
     },
     {
       "title": "Comix International",
       "publisher": "Warren",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 5
+      "endIssue": 5,
+      "isMagazine": true
     },
     {
       "title": "Crazy Magazine",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 50
+      "endIssue": 50,
+      "isMagazine": true
     },
     {
       "title": "Creepy",
       "publisher": "Warren",
       "startYear": 1964,
       "startIssue": 1,
-      "endIssue": 145
+      "endIssue": 145,
+      "isMagazine": true
     },
     {
       "title": "Daredevil",
@@ -151,42 +159,48 @@
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 8
+      "endIssue": 8,
+      "isMagazine": true
     },
     {
       "title": "Dracula Lives!",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 13
+      "endIssue": 13,
+      "isMagazine": true
     },
     {
       "title": "Echo of Futurepast",
       "publisher": "Continuity",
       "startYear": 1984,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
     },
     {
       "title": "Eerie",
       "publisher": "Warren",
       "startYear": 1966,
       "startIssue": 1,
-      "endIssue": 139
+      "endIssue": 139,
+      "isMagazine": true
     },
     {
       "title": "Epic Illustrated",
       "publisher": "Marvel",
       "startYear": 1980,
       "startIssue": 1,
-      "endIssue": 34
+      "endIssue": 34,
+      "isMagazine": true
     },
     {
       "title": "Famous Monsters of Filmland",
       "publisher": "Warren",
       "startYear": 1958,
       "startIssue": 1,
-      "endIssue": 150
+      "endIssue": 150,
+      "isMagazine": true
     },
     {
       "title": "Fantastic Four",
@@ -221,7 +235,8 @@
       "publisher": "Warren",
       "startYear": 1960,
       "startIssue": 1,
-      "endIssue": 26
+      "endIssue": 26,
+      "isMagazine": true
     },
     {
       "title": "House of Mystery",
@@ -242,14 +257,16 @@
       "publisher": "Marvel",
       "startYear": 1979,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
     },
     {
       "title": "Imagine",
       "publisher": "Star Reach",
       "startYear": 1977,
       "startIssue": 1,
-      "endIssue": 6
+      "endIssue": 6,
+      "isMagazine": true
     },
     {
       "title": "Incredible Hulk",
@@ -277,7 +294,8 @@
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 3
+      "endIssue": 3,
+      "isMagazine": true
     },
     {
       "title": "Limited Collectors' Edition",
@@ -306,14 +324,16 @@
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 24
+      "endIssue": 24,
+      "isMagazine": true
     },
     {
       "title": "Marvel Super Special",
       "publisher": "Marvel",
       "startYear": 1977,
       "startIssue": 1,
-      "endIssue": 25
+      "endIssue": 25,
+      "isMagazine": true
     },
     {
       "title": "Marvel Super-Heroes",
@@ -362,21 +382,24 @@
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
     },
     {
       "title": "Monsters Unleashed!",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 11
+      "endIssue": 11,
+      "isMagazine": true
     },
     {
       "title": "Planet of the Apes",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 29
+      "endIssue": 29,
+      "isMagazine": true
     },
     {
       "title": "Rima, the Jungle Girl",
@@ -390,7 +413,8 @@
       "publisher": "Marvel",
       "startYear": 1971,
       "startIssue": 1,
-      "endIssue": 11
+      "endIssue": 11,
+      "isMagazine": true
     },
     {
       "title": "Showcase",
@@ -453,14 +477,16 @@
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 10
+      "endIssue": 10,
+      "isMagazine": true
     },
     {
       "title": "The Deadly Hands of Kung Fu",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 33
+      "endIssue": 33,
+      "isMagazine": true
     },
     {
       "title": "The Flash",
@@ -481,14 +507,16 @@
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 5
+      "endIssue": 5,
+      "isMagazine": true
     },
     {
       "title": "The Hulk!",
       "publisher": "Marvel",
       "startYear": 1978,
       "startIssue": 10,
-      "endIssue": 27
+      "endIssue": 27,
+      "isMagazine": true
     },
     {
       "title": "The New Gods",
@@ -502,28 +530,32 @@
       "publisher": "Marvel",
       "startYear": 1977,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "isMagazine": true
     },
     {
       "title": "The Rook",
       "publisher": "Warren",
       "startYear": 1979,
       "startIssue": 1,
-      "endIssue": 14
+      "endIssue": 14,
+      "isMagazine": true
     },
     {
       "title": "The Savage Sword of Conan",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 100
+      "endIssue": 100,
+      "isMagazine": true
     },
     {
       "title": "The Spirit",
       "publisher": "Warren",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 41
+      "endIssue": 41,
+      "isMagazine": true
     },
     {
       "title": "The Superman Family",
@@ -558,28 +590,32 @@
       "publisher": "Marvel",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 6
+      "endIssue": 6,
+      "isMagazine": true
     },
     {
       "title": "Vampire Tales",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
-      "endIssue": 11
+      "endIssue": 11,
+      "isMagazine": true
     },
     {
       "title": "Vampirella",
       "publisher": "Warren",
       "startYear": 1969,
       "startIssue": 1,
-      "endIssue": 112
+      "endIssue": 112,
+      "isMagazine": true
     },
     {
       "title": "witzend",
       "publisher": "Wallace Wood",
       "startYear": 1966,
       "startIssue": 1,
-      "endIssue": 13
+      "endIssue": 13,
+      "isMagazine": true
     },
     {
       "title": "Wonder Woman",

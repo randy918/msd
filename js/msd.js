@@ -29,7 +29,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '20g';
+const VERSION_NUMBER = '20j';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -382,7 +382,8 @@ const MSD_COMIC_PROXY_URL            = 'https://randymillerportfolio.com/api/com
 const MSD_COMIC_JSON_URL             = './data/comic-covers.json';       // EDITABLE: Curated alphabetical Silver Age ranges JSON
 const MSD_COMIC_SF_MAG_ENABLED       = true;                             // EDITABLE: Include 1955-1980 Science Fiction magazines (Analog, Astounding, Amazing, Galaxy, If, F&SF, Fantastic, Omni, etc.)
 const MSD_COMIC_SF_MAG_JSON_URL      = './data/sf-magazines.json';       // EDITABLE: Verified 1955-1980 SF magazine cover manifest (Omni: full 1978-1995 run)
-const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = 1;                                // EDITABLE: Per-issue weight multiplier for SF magazine covers (1 = exact 1x parity with Marvel & Warren; only DC = 2x & ! = 4x)
+const MSD_COMIC_MAGAZINE_ISSUE_WEIGHT = 0.5;                             // EDITABLE: Per-issue ticket weight for ALL magazines (Creepy, Eerie, Cinefantastique, Starlog, Heavy Metal, Savage Sword, etc.; 0.5 = half ticket vs 1x Marvel comic; ! whitelists keep full 4x)
+const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = MSD_COMIC_MAGAZINE_ISSUE_WEIGHT;  // EDITABLE: Alias kept synced with MSD_COMIC_MAGAZINE_ISSUE_WEIGHT
 const MSD_COMIC_OMNI_MAX_YEAR        = 1995;                             // EDITABLE: End-year cutoff for Omni magazine covers (1995 = full print duration; lower e.g. 1985 to trim later years)
 const MSD_PAPERBACK_ENABLED          = true;                             // EDITABLE: Enable/disable 1x2 / 2x4 1975-1980 Del Rey Paperback cell & controller
 const MSD_PAPERBACK_HERO_DEFAULT_ON  = true;                             // EDITABLE: Default On/Off state for Del Rey Paperback cover cell
@@ -3819,6 +3820,7 @@ function initMsdDashboard() {
     jsonUrl: MSD_COMIC_JSON_URL,
     sfMagEnabled: MSD_COMIC_SF_MAG_ENABLED,
     sfMagJsonUrl: MSD_COMIC_SF_MAG_JSON_URL,
+    magazineIssueWeight: MSD_COMIC_MAGAZINE_ISSUE_WEIGHT,
     sfMagIssueWeight: MSD_COMIC_SF_MAG_ISSUE_WEIGHT,
     omniMaxYear: MSD_COMIC_OMNI_MAX_YEAR,
     autoAdvanceMs: MSD_COMIC_AUTO_ADVANCE_SEC * 1000,

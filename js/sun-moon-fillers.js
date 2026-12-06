@@ -99,16 +99,16 @@ function formatTulsaHmAmpm(epochSec) {
     }).formatToParts(d);
     const hour = parts.find((p) => p.type === 'hour')?.value || '12';
     const minute = parts.find((p) => p.type === 'minute')?.value || '00';
-    const dayPeriod = (parts.find((p) => p.type === 'dayPeriod')?.value || 'a').toLowerCase();
+    const dayPeriod = (parts.find((p) => p.type === 'dayPeriod')?.value || 'am').toLowerCase();
     return {
       hm: `${hour}:${minute}`,
-      ampm: dayPeriod.startsWith('p') ? 'p' : 'a'
+      ampm: dayPeriod.startsWith('p') ? 'pm' : 'am'
     };
   } catch {
     const d = new Date(epochSec * 1000);
     let h = d.getHours();
     const m = String(d.getMinutes()).padStart(2, '0');
-    const ampm = h >= 12 ? 'p' : 'a';
+    const ampm = h >= 12 ? 'pm' : 'am';
     h = h % 12 || 12;
     return { hm: `${h}:${m}`, ampm };
   }
@@ -291,9 +291,10 @@ export function initSunMoonFillersModule({
       phaseShift: 0.16,
       cellId:     'msdCellFillerSunrise',
       moduleId:   'msdModuleFillerSunrise',
-      canvasId:   'msdFillerSunriseCanvas',
-      hmId:       'msdFillerSunriseHm',
-      ampmId:     'msdFillerSunriseAmpm',
+      canvasId:    'msdFillerSunriseCanvas',
+      ghostAmpmId: 'msdFillerSunriseGhostAmpm',
+      hmId:        'msdFillerSunriseHm',
+      ampmId:      'msdFillerSunriseAmpm',
       titleId:    'msdFillerSunriseTitle',
       fullTitle:  'NEXT SUNRISE',
       shortTitle: 'SUNRISE'
@@ -305,9 +306,10 @@ export function initSunMoonFillersModule({
       phaseShift: 0.36,
       cellId:     'msdCellFillerSunset',
       moduleId:   'msdModuleFillerSunset',
-      canvasId:   'msdFillerSunsetCanvas',
-      hmId:       'msdFillerSunsetHm',
-      ampmId:     'msdFillerSunsetAmpm',
+      canvasId:    'msdFillerSunsetCanvas',
+      ghostAmpmId: 'msdFillerSunsetGhostAmpm',
+      hmId:        'msdFillerSunsetHm',
+      ampmId:      'msdFillerSunsetAmpm',
       titleId:    'msdFillerSunsetTitle',
       fullTitle:  'NEXT SUNSET',
       shortTitle: 'SUNSET'
@@ -319,9 +321,10 @@ export function initSunMoonFillersModule({
       phaseShift: 0.60,
       cellId:     'msdCellFillerMoonrise',
       moduleId:   'msdModuleFillerMoonrise',
-      canvasId:   'msdFillerMoonriseCanvas',
-      hmId:       'msdFillerMoonriseHm',
-      ampmId:     'msdFillerMoonriseAmpm',
+      canvasId:    'msdFillerMoonriseCanvas',
+      ghostAmpmId: 'msdFillerMoonriseGhostAmpm',
+      hmId:        'msdFillerMoonriseHm',
+      ampmId:      'msdFillerMoonriseAmpm',
       titleId:    'msdFillerMoonriseTitle',
       fullTitle:  'NEXT MOONRISE',
       shortTitle: 'MOONRISE'
@@ -333,9 +336,10 @@ export function initSunMoonFillersModule({
       phaseShift: 0.80,
       cellId:     'msdCellFillerMoonset',
       moduleId:   'msdModuleFillerMoonset',
-      canvasId:   'msdFillerMoonsetCanvas',
-      hmId:       'msdFillerMoonsetHm',
-      ampmId:     'msdFillerMoonsetAmpm',
+      canvasId:    'msdFillerMoonsetCanvas',
+      ghostAmpmId: 'msdFillerMoonsetGhostAmpm',
+      hmId:        'msdFillerMoonsetHm',
+      ampmId:      'msdFillerMoonsetAmpm',
       titleId:    'msdFillerMoonsetTitle',
       fullTitle:  'NEXT MOONSET',
       shortTitle: 'MOONSET'
@@ -712,12 +716,14 @@ export function initSunMoonFillersModule({
     const windowSec = Math.max(1, Number(imminentWindowMin) || 30) * 60;
     const nextEvents = findNextSunMoonEvents(latestDaily, nowSec);
     specs.forEach((s) => {
-      const modEl   = document.getElementById(s.moduleId);
-      const hmEl    = document.getElementById(s.hmId);
-      const ampmEl  = document.getElementById(s.ampmId);
-      const titleEl = document.getElementById(s.titleId);
+      const modEl       = document.getElementById(s.moduleId);
+      const ghostAmpmEl = document.getElementById(s.ghostAmpmId);
+      const hmEl        = document.getElementById(s.hmId);
+      const ampmEl      = document.getElementById(s.ampmId);
+      const titleEl     = document.getElementById(s.titleId);
       const eventSec = nextEvents[s.key];
       const { hm, ampm } = formatTulsaHmAmpm(eventSec);
+      if (ghostAmpmEl) ghostAmpmEl.textContent = ampm;
       if (hmEl) hmEl.textContent = hm;
       if (ampmEl) ampmEl.textContent = ampm;
       if (modEl) {
