@@ -416,6 +416,7 @@ export function initComicCoverModule(config = {}) {
   const STORAGE_KEY_RECENT          = 'msd_comic_recent_30';
   const STORAGE_KEY_RECENT_GREAT    = 'msd_comic_recent_great_20';
   const STORAGE_KEY_RECENT_LOVED    = 'msd_comic_recent_loved_20';
+  const STORAGE_KEY_CLOUD_MIGRATED  = 'msd_comic_cloud_migrated_v1';
 
   const modeLabelEl = document.getElementById('msdComicModeLabel');
   const cacheLightEl = document.getElementById('msdComicCacheLight');
@@ -1061,9 +1062,20 @@ export function initComicCoverModule(config = {}) {
     moduleEl.classList.toggle('is-remastered', isRemastered);
   }
 
+  let syncListsInFlight = false;
+  let comicMutationQueue = Promise.resolve();
+
+  const enqueueComicMutation = (fn) => {
+    const next = comicMutationQueue.then(fn, fn);
+    comicMutationQueue = next.catch(() => {});
+    return next;
+  };
+
   async function syncServerLists() {
-    if (!proxyUrl) return;
+    if (!proxyUrl || syncListsInFlight) return;
+    syncListsInFlight = true;
     try {
+      await comicMutationQueue;
       const t = Date.now();
       const [bbRes, wlRes, superRes, customRes] = await Promise.all([
         fetch(`${proxyUrl}?blackball=list&_t=${t}`, { cache: 'no-store' }),
@@ -1080,75 +1092,151 @@ export function initComicCoverModule(config = {}) {
           });
         }
       }
-      if (bbRes.ok) {
-        const data = await bbRes.json();
-        if (data && data.ok && Array.isArray(data.blackball)) {
-          data.blackball.forEach((k) => blackballSet.add(String(k)));
-          saveBlackballLocal();
-        }
-      }
-      if (wlRes.ok) {
-        const data = await wlRes.json();
-        if (data && data.ok && Array.isArray(data.whitelist)) {
-          data.whitelist.forEach((item) => {
-            if (item && item.key && item.imageUrl) {
-              whitelistMap.set(String(item.key), item);
+      if (bbRes.ok && wlRes.ok && superRes.ok) {
+        const [bbData, wlData, superData] = await Promise.all([
+          bbRes.json(),
+          wlRes.json(),
+          superRes.json()
+        ]);
+        if (
+          bbData?.ok &&
+          Array.isArray(bbData.blackball) &&
+          wlData?.ok &&
+          Array.isArray(wlData.whitelist) &&
+          superData?.ok &&
+          Array.isArray(superData.superWhitelist)
+        ) {
+          const isComicKey = (k) => Boolean(k) && !String(k).startsWith('pb::');
+
+          const serverBb = new Set();
+          bbData.blackball.forEach((k) => {
+            if (isComicKey(k)) serverBb.add(String(k));
+          });
+
+          const serverWl = new Map();
+          wlData.whitelist.forEach((item) => {
+            if (item && isComicKey(item.key) && item.imageUrl) {
+              serverWl.set(String(item.key), item);
             }
           });
-          saveWhitelistLocal();
-        }
-      }
-      if (superRes.ok) {
-        const data = await superRes.json();
-        if (data && data.ok && Array.isArray(data.superWhitelist)) {
-          data.superWhitelist.forEach((item) => {
-            if (item && item.key && item.imageUrl) {
+
+          const serverSuper = new Map();
+          superData.superWhitelist.forEach((item) => {
+            if (item && isComicKey(item.key) && item.imageUrl) {
               const k = String(item.key);
-              superWhitelistMap.set(k, item);
-              // Inclusivity: Super/Loved membership always implies Liked membership
-              whitelistMap.set(k, item);
+              serverSuper.set(k, item);
+              serverWl.set(k, item); // Inclusivity: Loved always implies Liked
             }
           });
-          saveSuperWhitelistLocal();
+
+          // One-time union migration per browser so any offline local picks merge upward first
+          let alreadyMigrated = false;
+          try {
+            alreadyMigrated = localStorage.getItem(STORAGE_KEY_CLOUD_MIGRATED) === '1';
+          } catch (_) {}
+
+          if (!alreadyMigrated) {
+            const pushResults = [];
+            blackballSet.forEach((k) => {
+              if (isComicKey(k) && !serverBb.has(k)) {
+                serverBb.add(k);
+                pushResults.push(pushServerBlackball(k));
+              }
+            });
+            superWhitelistMap.forEach((entry, k) => {
+              if (isComicKey(k) && !serverBb.has(k) && !serverSuper.has(k) && entry?.imageUrl) {
+                serverSuper.set(k, entry);
+                serverWl.set(k, entry);
+                pushResults.push(pushServerSuperWhitelist('add', entry));
+              }
+            });
+            whitelistMap.forEach((entry, k) => {
+              if (isComicKey(k) && !serverBb.has(k) && !serverWl.has(k) && entry?.imageUrl) {
+                serverWl.set(k, entry);
+                pushResults.push(pushServerWhitelist('add', entry));
+              }
+            });
+            const outcomes = pushResults.length > 0 ? await Promise.all(pushResults) : [];
+            if (outcomes.every(Boolean)) {
+              try {
+                localStorage.setItem(STORAGE_KEY_CLOUD_MIGRATED, '1');
+              } catch (_) {}
+            }
+          }
+
+          // Authoritative sync: replace local maps/set with GoDaddy's master state so both
+          // additions AND removals stay 100% identical across all machines!
+          blackballSet.clear();
+          serverBb.forEach((k) => blackballSet.add(k));
+
+          whitelistMap.clear();
+          serverWl.forEach((v, k) => {
+            if (!blackballSet.has(k)) whitelistMap.set(k, v);
+          });
+
+          superWhitelistMap.clear();
+          serverSuper.forEach((v, k) => {
+            if (!blackballSet.has(k)) superWhitelistMap.set(k, v);
+          });
+
+          saveBlackballLocal();
           saveWhitelistLocal();
+          saveSuperWhitelistLocal();
         }
       }
       syncNavButtons();
-    } catch (_) {}
+    } catch (_) {} finally {
+      syncListsInFlight = false;
+    }
   }
 
-  async function pushServerBlackball(key) {
-    if (!proxyUrl || !key) return;
-    try {
-      const qs = new URLSearchParams({ blackball: 'add', key });
-      await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
-    } catch (_) {}
+  function pushServerBlackball(key, action = 'add') {
+    if (!proxyUrl || !key) return Promise.resolve(false);
+    return enqueueComicMutation(async () => {
+      try {
+        const qs = new URLSearchParams({ blackball: action, key });
+        const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    });
   }
 
-  async function pushServerWhitelist(action, entry) {
-    if (!proxyUrl || !entry?.key) return;
-    try {
-      const qs = new URLSearchParams({
-        whitelist: action,
-        key: entry.key,
-        label: entry.label || '',
-        imageUrl: entry.imageUrl || ''
-      });
-      await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
-    } catch (_) {}
+  function pushServerWhitelist(action, entry) {
+    if (!proxyUrl || !entry?.key) return Promise.resolve(false);
+    return enqueueComicMutation(async () => {
+      try {
+        const qs = new URLSearchParams({
+          whitelist: action,
+          key: entry.key,
+          label: entry.label || '',
+          imageUrl: entry.imageUrl || ''
+        });
+        const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    });
   }
 
-  async function pushServerSuperWhitelist(action, entry) {
-    if (!proxyUrl || !entry?.key) return;
-    try {
-      const qs = new URLSearchParams({
-        superWhitelist: action,
-        key: entry.key,
-        label: entry.label || '',
-        imageUrl: entry.imageUrl || ''
-      });
-      await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
-    } catch (_) {}
+  function pushServerSuperWhitelist(action, entry) {
+    if (!proxyUrl || !entry?.key) return Promise.resolve(false);
+    return enqueueComicMutation(async () => {
+      try {
+        const qs = new URLSearchParams({
+          superWhitelist: action,
+          key: entry.key,
+          label: entry.label || '',
+          imageUrl: entry.imageUrl || ''
+        });
+        const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    });
   }
 
   function getActiveWhitelistKeySet() {
@@ -1745,41 +1833,57 @@ export function initComicCoverModule(config = {}) {
     window.msdComicBlackball = {
       list: () => Array.from(blackballSet),
       remove: (key) => {
-        blackballSet.delete(String(key));
+        const k = String(key);
+        blackballSet.delete(k);
         saveBlackballLocal();
+        pushServerBlackball(k, 'remove');
       },
       clear: () => {
+        const all = Array.from(blackballSet);
         blackballSet.clear();
         saveBlackballLocal();
+        all.forEach((k) => pushServerBlackball(k, 'remove'));
       }
     };
     window.msdComicWhitelist = {
       list: () => Array.from(whitelistMap.values()),
       remove: (key) => {
-        whitelistMap.delete(String(key));
-        superWhitelistMap.delete(String(key));
+        const k = String(key);
+        whitelistMap.delete(k);
+        superWhitelistMap.delete(k);
         saveWhitelistLocal();
         saveSuperWhitelistLocal();
+        pushServerSuperWhitelist('remove', { key: k });
+        pushServerWhitelist('remove', { key: k });
         syncNavButtons();
       },
       clear: () => {
+        const all = Array.from(whitelistMap.keys());
         whitelistMap.clear();
         superWhitelistMap.clear();
         saveWhitelistLocal();
         saveSuperWhitelistLocal();
+        all.forEach((k) => {
+          pushServerSuperWhitelist('remove', { key: k });
+          pushServerWhitelist('remove', { key: k });
+        });
         syncNavButtons();
       }
     };
     window.msdComicSuperWhitelist = {
       list: () => Array.from(superWhitelistMap.values()),
       remove: (key) => {
-        superWhitelistMap.delete(String(key));
+        const k = String(key);
+        superWhitelistMap.delete(k);
         saveSuperWhitelistLocal();
+        pushServerSuperWhitelist('remove', { key: k });
         syncNavButtons();
       },
       clear: () => {
+        const all = Array.from(superWhitelistMap.keys());
         superWhitelistMap.clear();
         saveSuperWhitelistLocal();
+        all.forEach((k) => pushServerSuperWhitelist('remove', { key: k }));
         syncNavButtons();
       }
     };
@@ -2240,6 +2344,15 @@ export function initComicCoverModule(config = {}) {
   }
 
   syncComicSizeTooltips();
+
+  // Re-sync cloud lists whenever returning to an already-open tab from another device
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncServerLists();
+      }
+    });
+  }
 
   // Re-sync dense grid row span whenever the image loads or window resizes
   imgEl.addEventListener('load', syncComicGridRowSpan);

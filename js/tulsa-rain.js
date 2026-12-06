@@ -1,20 +1,52 @@
 // =============================================================================
-// 🌧️ TULSA-RAIN.JS - Spontaneous Imminent Rain Popup Cell (Next 8 Hours)
+// 🌧️ TULSA-RAIN.JS - Spontaneous 0–4 Horizontal Row-2 Rain Popup Panel (Next 8 Hours)
 // Mirrors Weather 4.0's rain-forecast-banner 8-hour rain squares + side-scroller
 // light / moderate / heavy rain backgrounds (0 extra OneCall API asks).
 //   - Scans Tulsa OneCall hourly[0..7] (from start of current clock hour)
+//   - Collects 0–4 qualifying rain hours in chronological order (5+ capped at 4)
 //   - Leftmost current-hour slot displays "Now"; future hours display "8:00pm"
 //   - Amount formatted without leading zero: ".08"", ".31"", "1.25""
 //   - Auto-pops up ONLY when rain >= minInches is active/forecast within 8 hrs;
-//     hides completely when dry over the next 8 hours.
+//     hides all 4 cells completely when dry over the next 8 hours.
 // =============================================================================
 
 const TULSA_LAT = 36.10336;
 const TULSA_LON = -95.92734;
 const ONECALL_PROXY_URL = 'https://randymillerportfolio.com/api/onecall-proxy.php';
 const TULSA_TZ = 'America/Chicago';
-const CACHE_KEY = 'msd_tulsa_rain_cache_v1';
+const CACHE_KEY = 'msd_tulsa_rain_cache_v2';
 const MAX_CACHE_AGE_MS = 30 * 60 * 1000; // 30 minutes
+
+const RAIN_CELL_CONFIGS = [
+  {
+    cellId:   'msdCellTulsaRain',
+    moduleId: 'msdModuleTulsaRain',
+    whenId:   'msdTulsaRainWhen',
+    amtId:    'msdTulsaRainAmount',
+    titleId:  'msdTulsaRainTitle'
+  },
+  {
+    cellId:   'msdCellTulsaRain2',
+    moduleId: 'msdModuleTulsaRain2',
+    whenId:   'msdTulsaRainWhen2',
+    amtId:    'msdTulsaRainAmount2',
+    titleId:  'msdTulsaRainTitle2'
+  },
+  {
+    cellId:   'msdCellTulsaRain3',
+    moduleId: 'msdModuleTulsaRain3',
+    whenId:   'msdTulsaRainWhen3',
+    amtId:    'msdTulsaRainAmount3',
+    titleId:  'msdTulsaRainTitle3'
+  },
+  {
+    cellId:   'msdCellTulsaRain4',
+    moduleId: 'msdModuleTulsaRain4',
+    whenId:   'msdTulsaRainWhen4',
+    amtId:    'msdTulsaRainAmount4',
+    titleId:  'msdTulsaRainTitle4'
+  }
+];
 
 function formatTulsaHourLabel(dtSec, isCurrentHour) {
   if (isCurrentHour) return 'Now';
@@ -104,23 +136,23 @@ function writeCachedRainState(state) {
   }
 }
 
-export function findMostImminentRainSlot(
+export function findUpcomingRainSlots(
   oneCallData,
   {
     lookaheadHours = 8,
+    maxCells = 4,
     minInches = 0.05,
     moderateMinInches = 0.10,
     heavyMinInches = 0.30
   } = {}
 ) {
-  if (!oneCallData || typeof oneCallData !== 'object') return null;
+  if (!oneCallData || typeof oneCallData !== 'object') return [];
+  const cap = Math.max(0, Math.min(4, Number(maxCells) || 4));
+  if (cap === 0) return [];
 
   const nowMs = Date.now();
   const currentHourStartSec = Math.floor(nowMs / 3600000) * 3600;
   const hourly = Array.isArray(oneCallData.hourly) ? oneCallData.hourly : [];
-  const windowHours = hourly
-    .filter((h) => (h?.dt || 0) >= currentHourStartSec)
-    .slice(0, Math.max(1, lookaheadHours));
 
   const curr = oneCallData.current || null;
   const currRainMm =
@@ -133,7 +165,25 @@ export function findMostImminentRainSlot(
   const currWxId = Number(currWx?.id || 0);
   const isCurrActivePrecipCode = currWxId >= 200 && currWxId < 600;
 
-  for (let i = 0; i < windowHours.length; i++) {
+  let windowHours = hourly.filter((h) => (h?.dt || 0) >= currentHourStartSec);
+  const hasCurrentHourEntry = windowHours.some(
+    (h) => Math.abs(Number(h?.dt || 0) - currentHourStartSec) < 3600
+  );
+  if (!hasCurrentHourEntry && currRainMm / 25.4 >= minInches) {
+    windowHours = [
+      {
+        dt: currentHourStartSec,
+        pop: 1,
+        rain: { '1h': currRainMm },
+        weather: currWx ? [currWx] : []
+      },
+      ...windowHours
+    ];
+  }
+  windowHours = windowHours.slice(0, Math.max(1, lookaheadHours));
+
+  const slots = [];
+  for (let i = 0; i < windowHours.length && slots.length < cap; i++) {
     const h = windowHours[i];
     const dt = Number(h?.dt || 0);
     const isCurrentHour = Math.abs(dt - currentHourStartSec) < 3600;
@@ -166,7 +216,7 @@ export function findMostImminentRainSlot(
         moderateMinInches,
         heavyMinInches
       );
-      return {
+      slots.push({
         active: true,
         dt,
         index: i,
@@ -176,20 +226,27 @@ export function findMostImminentRainSlot(
         rainDisplay,
         percent,
         intensity
-      };
+      });
     }
   }
 
-  return null;
+  return slots;
+}
+
+export function findMostImminentRainSlot(oneCallData, opts = {}) {
+  const slots = findUpcomingRainSlots(oneCallData, { ...opts, maxCells: 1 });
+  return slots[0] || null;
 }
 
 export function initTulsaRainModule({
   enabled = true,
+  maxCells = 4,
   testMode = false,
   testWhen = '8:00pm',
   testInches = 0.08,
   testPercent = 85,
   testIntensity = '', // '' = auto from testInches | 'light' | 'moderate' | 'heavy'
+  testSlots = null,   // optional array of { when, inches, percent, intensity }
   lookaheadHours = 8,
   minInches = 0.05,
   moderateMinInches = 0.10,
@@ -201,26 +258,33 @@ export function initTulsaRainModule({
   refreshIntervalMs = 60 * 1000,
   onVisibilityChange = null
 } = {}) {
-  const cellEl   = document.getElementById('msdCellTulsaRain');
-  const moduleEl = document.getElementById('msdModuleTulsaRain');
-  const whenEl   = document.getElementById('msdTulsaRainWhen');
-  const amtEl    = document.getElementById('msdTulsaRainAmount');
-  const titleEl  = document.getElementById('msdTulsaRainTitle');
+  const domSlots = RAIN_CELL_CONFIGS.map((cfg) => ({
+    cellEl:      document.getElementById(cfg.cellId),
+    moduleEl:    document.getElementById(cfg.moduleId),
+    whenEl:      document.getElementById(cfg.whenId),
+    amtEl:       document.getElementById(cfg.amtId),
+    titleEl:     document.getElementById(cfg.titleId),
+    hideTimerId: null,
+    isShown:     false
+  })).filter((entry) => entry.cellEl && entry.moduleEl);
 
-  if (!cellEl || !moduleEl) {
-    return { updateFromOneCall() {} };
+  if (domSlots.length === 0) {
+    return { updateFromOneCall() {}, setTestSlots() {}, refresh() {} };
   }
 
-  let hideTimerId = null;
-  let lastVisible = false;
+  const effectiveCap = Math.max(0, Math.min(domSlots.length, Number(maxCells) || 4));
+  let manualTestOverride = null; // null = normal | array = forced test slots
+  let latestOneCallData = null;
 
   if (weatherAppUrl) {
-    moduleEl.addEventListener('click', () => {
-      window.location.href = weatherAppUrl;
+    domSlots.forEach(({ moduleEl }) => {
+      moduleEl.addEventListener('click', () => {
+        window.location.href = weatherAppUrl;
+      });
     });
   }
 
-  const applyTitle = (slot) => {
+  const applyTitle = (titleEl, slot) => {
     if (!titleEl || !slot) return;
     const tierLabel =
       slot.intensity === 'heavy'
@@ -254,110 +318,162 @@ export function initTulsaRainModule({
     }
   };
 
-  const renderSlot = (slot) => {
-    if (!enabled || !slot || !slot.active) {
-      if (!cellEl.classList.contains('is-hidden')) {
-        cellEl.classList.remove('is-visible');
-        cellEl.setAttribute('aria-hidden', 'true');
-        if (hideTimerId) clearTimeout(hideTimerId);
-        hideTimerId = setTimeout(() => {
-          cellEl.classList.add('is-hidden');
-          hideTimerId = null;
-          if (lastVisible) {
-            lastVisible = false;
-            if (typeof onVisibilityChange === 'function') onVisibilityChange(false);
-          }
-        }, fadeDurationMs);
+  const renderSlots = (rawSlots) => {
+    const activeList = enabled && Array.isArray(rawSlots)
+      ? rawSlots.filter((s) => s && s.active).slice(0, effectiveCap)
+      : [];
+
+    let layoutChangedNow = false;
+
+    domSlots.forEach((ui, idx) => {
+      const slot = activeList[idx] || null;
+      const { cellEl, moduleEl, whenEl, amtEl, titleEl } = ui;
+
+      if (!slot) {
+        if (!cellEl.classList.contains('is-hidden')) {
+          cellEl.classList.remove('is-visible');
+          cellEl.setAttribute('aria-hidden', 'true');
+          if (ui.hideTimerId) clearTimeout(ui.hideTimerId);
+          ui.hideTimerId = setTimeout(() => {
+            cellEl.classList.add('is-hidden');
+            cellEl.style.removeProperty('grid-column');
+            cellEl.style.removeProperty('grid-row');
+            ui.hideTimerId = null;
+            if (ui.isShown) {
+              ui.isShown = false;
+              if (typeof onVisibilityChange === 'function') onVisibilityChange(false);
+            }
+          }, fadeDurationMs);
+        }
+        return;
       }
-      return;
-    }
 
-    if (hideTimerId) {
-      clearTimeout(hideTimerId);
-      hideTimerId = null;
-    }
+      if (ui.hideTimerId) {
+        clearTimeout(ui.hideTimerId);
+        ui.hideTimerId = null;
+      }
 
-    if (whenEl) whenEl.textContent = slot.whenText;
-    if (amtEl) amtEl.textContent = slot.rainDisplay;
+      if (whenEl) whenEl.textContent = slot.whenText;
+      if (amtEl) amtEl.textContent = slot.rainDisplay;
 
-    moduleEl.classList.remove('is-rain-light', 'is-rain-moderate', 'is-rain-heavy');
-    moduleEl.classList.add(`is-rain-${slot.intensity || 'light'}`);
-    moduleEl.classList.toggle('is-rain-now', Boolean(slot.isCurrentHour));
-    moduleEl.title = `${slot.rainDisplay} of ${slot.intensity || 'light'} rain ${slot.isCurrentHour ? 'now' : `at ${slot.whenText}`} — Open Weather App`;
+      moduleEl.classList.remove('is-rain-light', 'is-rain-moderate', 'is-rain-heavy');
+      moduleEl.classList.add(`is-rain-${slot.intensity || 'light'}`);
+      moduleEl.classList.toggle('is-rain-now', Boolean(slot.isCurrentHour));
+      moduleEl.title = `${slot.rainDisplay} of ${slot.intensity || 'light'} rain ${slot.isCurrentHour ? 'now' : `at ${slot.whenText}`} — Open Weather App`;
 
-    const wasHidden = cellEl.classList.contains('is-hidden');
-    if (wasHidden) {
-      cellEl.classList.remove('is-hidden');
-      cellEl.setAttribute('aria-hidden', 'false');
-      void cellEl.offsetWidth; // Force reflow for gradual opacity fade-in (Rule #5)
-      cellEl.classList.add('is-visible');
-    } else {
-      cellEl.classList.add('is-visible');
-    }
+      const wasHidden = cellEl.classList.contains('is-hidden');
+      if (wasHidden) {
+        cellEl.classList.remove('is-hidden');
+        cellEl.setAttribute('aria-hidden', 'false');
+        void cellEl.offsetWidth; // Force reflow for gradual opacity fade-in (Rule #5)
+        cellEl.classList.add('is-visible');
+      } else {
+        cellEl.classList.add('is-visible');
+      }
 
-    applyTitle(slot);
+      applyTitle(titleEl, slot);
 
-    if (!lastVisible || wasHidden) {
-      lastVisible = true;
-      if (typeof onVisibilityChange === 'function') onVisibilityChange(true);
+      if (!ui.isShown || wasHidden) {
+        ui.isShown = true;
+        layoutChangedNow = true;
+      }
+    });
+
+    if (layoutChangedNow && typeof onVisibilityChange === 'function') {
+      onVisibilityChange(activeList.length > 0);
     }
   };
 
-  const buildTestSlot = () => {
-    const cleanIn = typeof testInches === 'number' && testInches > 0 ? testInches : 0.08;
+  const normalizeSpecToSlot = (spec, idx = 0) => {
+    const cleanIn = typeof spec?.inches === 'number' && spec.inches > 0 ? spec.inches : 0.08;
     const autoTier = classifyRainIntensity(cleanIn, null, moderateMinInches, heavyMinInches);
+    const rawTier = String(spec?.intensity || '').toLowerCase();
     const chosenTier =
-      testIntensity === 'light' || testIntensity === 'moderate' || testIntensity === 'heavy'
-        ? testIntensity
+      rawTier === 'light' || rawTier === 'moderate' || rawTier === 'heavy'
+        ? rawTier
         : autoTier;
-    const cleanWhen = String(testWhen || '8:00pm').trim();
+    const cleanWhen = String(spec?.when || '8:00pm').trim();
     return {
       active: true,
-      dt: Math.floor(Date.now() / 1000),
-      index: 0,
+      dt: Math.floor(Date.now() / 1000) + idx * 3600,
+      index: idx,
       isCurrentHour: cleanWhen.toLowerCase() === 'now',
       whenText: cleanWhen,
       rainInches: cleanIn,
       rainDisplay: formatRainInchesDisplay(cleanIn),
-      percent: typeof testPercent === 'number' ? Math.round(testPercent) : 85,
+      percent: typeof spec?.percent === 'number' ? Math.round(spec.percent) : 85,
       intensity: chosenTier
     };
   };
 
+  const buildConfiguredTestSlots = () => {
+    if (Array.isArray(testSlots) && testSlots.length > 0) {
+      return testSlots.slice(0, effectiveCap).map((s, idx) => normalizeSpecToSlot(s, idx));
+    }
+    return [
+      normalizeSpecToSlot(
+        { when: testWhen, inches: testInches, percent: testPercent, intensity: testIntensity },
+        0
+      )
+    ];
+  };
+
   if (!enabled) {
-    cellEl.classList.remove('is-visible');
-    cellEl.classList.add('is-hidden');
-    cellEl.setAttribute('aria-hidden', 'true');
-    return { updateFromOneCall() {} };
+    domSlots.forEach(({ cellEl }) => {
+      cellEl.classList.remove('is-visible');
+      cellEl.classList.add('is-hidden');
+      cellEl.setAttribute('aria-hidden', 'true');
+    });
+    return { updateFromOneCall() {}, setTestSlots() {}, refresh() {} };
   }
 
   if (testMode) {
-    renderSlot(buildTestSlot());
+    renderSlots(buildConfiguredTestSlots());
   } else {
     // Warm-paint from recent cache if still within current hour window
     const cached = readCachedRainState();
-    if (cached && cached.active && cached.slot) {
+    const rawCachedSlots = Array.isArray(cached?.slots)
+      ? cached.slots
+      : cached?.slot
+        ? [cached.slot]
+        : [];
+    if (cached && cached.active && rawCachedSlots.length > 0) {
       const currentHourStartSec = Math.floor(Date.now() / 3600000) * 3600;
-      if ((cached.slot.dt || 0) >= currentHourStartSec) {
-        const isNow = Math.abs((cached.slot.dt || 0) - currentHourStartSec) < 3600;
-        renderSlot({
-          ...cached.slot,
-          isCurrentHour: isNow,
-          whenText: formatTulsaHourLabel(cached.slot.dt, isNow)
+      const freshSlots = rawCachedSlots
+        .filter((s) => s && (s.dt || 0) >= currentHourStartSec)
+        .slice(0, effectiveCap)
+        .map((s) => {
+          const isNow = Math.abs((s.dt || 0) - currentHourStartSec) < 3600;
+          return {
+            ...s,
+            isCurrentHour: isNow,
+            whenText: formatTulsaHourLabel(s.dt, isNow)
+          };
         });
+      if (freshSlots.length > 0) {
+        renderSlots(freshSlots);
       }
     }
   }
 
   const evaluateOneCall = (oneCallData, source = 'onecall') => {
     if (!enabled) return;
+    if (oneCallData && Array.isArray(oneCallData.hourly)) {
+      latestOneCallData = oneCallData;
+    }
+    if (manualTestOverride !== null) {
+      renderSlots(manualTestOverride);
+      return;
+    }
     if (testMode) {
-      renderSlot(buildTestSlot());
+      renderSlots(buildConfiguredTestSlots());
       return;
     }
     if (!oneCallData || !Array.isArray(oneCallData.hourly)) return;
-    const slot = findMostImminentRainSlot(oneCallData, {
+
+    const slots = findUpcomingRainSlots(oneCallData, {
       lookaheadHours,
+      maxCells: effectiveCap,
       minInches,
       moderateMinInches,
       heavyMinInches
@@ -367,25 +483,26 @@ export function initTulsaRainModule({
         checkedAt: new Date().toISOString(),
         source,
         hourlyCount: oneCallData.hourly.length,
-        slot
+        count: slots.length,
+        slots,
+        slot: slots[0] || null
       };
     }
-    if (slot) {
-      console.log(
-        `🌧️ MSD Tulsa Rain Popup Check (${source}): ${slot.whenText} | ${slot.rainDisplay} (${slot.intensity}, ${slot.percent}%) -> SHOW`
-      );
-      writeCachedRainState({ active: true, slot });
-      renderSlot(slot);
+    if (slots.length > 0) {
+      const summary = slots.map((s) => `${s.whenText} ${s.rainDisplay} (${s.intensity})`).join(' | ');
+      console.log(`🌧️ MSD Tulsa Rain Panel (${source}): [${slots.length}] ${summary} -> SHOW ROW 2`);
+      writeCachedRainState({ active: true, slots });
+      renderSlots(slots);
     } else {
-      console.log(`🌧️ MSD Tulsa Rain Popup Check (${source}): dry next ${lookaheadHours}h -> HIDDEN`);
-      writeCachedRainState({ active: false, slot: null });
-      renderSlot(null);
+      console.log(`🌧️ MSD Tulsa Rain Panel (${source}): dry next ${lookaheadHours}h -> HIDDEN`);
+      writeCachedRainState({ active: false, slots: [] });
+      renderSlots([]);
     }
   };
 
   let inFlight = false;
   const fetchDirectCheck = async () => {
-    if (!enabled || testMode || inFlight) return;
+    if (!enabled || testMode || manualTestOverride !== null || inFlight) return;
     inFlight = true;
     try {
       const res = await fetch(
@@ -419,6 +536,21 @@ export function initTulsaRainModule({
     refresh: fetchDirectCheck,
     updateFromOneCall(oneCallData) {
       evaluateOneCall(oneCallData, 'push');
+    },
+    setTestSlots(specsOrNull) {
+      if (specsOrNull === null || specsOrNull === false) {
+        manualTestOverride = null;
+        if (latestOneCallData) {
+          evaluateOneCall(latestOneCallData, 'restore-live');
+        } else {
+          renderSlots([]);
+          fetchDirectCheck();
+        }
+        return;
+      }
+      const arr = Array.isArray(specsOrNull) ? specsOrNull : [specsOrNull];
+      manualTestOverride = arr.slice(0, effectiveCap).map((s, idx) => normalizeSpecToSlot(s, idx));
+      renderSlots(manualTestOverride);
     }
   };
 }

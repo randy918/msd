@@ -17,17 +17,30 @@ import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
 const DEFAULT_JSON_URL  = './data/delrey-paperbacks.json';
 const DEFAULT_PROXY_URL = 'https://randymillerportfolio.com/api/comic-cover-proxy.php';
 
-const STORAGE_VISIBLE   = 'msd_paperback_visible_v1';
-const STORAGE_AUTO      = 'msd_paperback_auto_v1';
-const STORAGE_MODE      = 'msd_paperback_mode_v1';
-const STORAGE_RECENT    = 'msd_paperback_recent_v1';
-const STORAGE_LIKED     = 'msd_paperback_liked_v1';
-const STORAGE_LOVED     = 'msd_paperback_loved_v1';
-const STORAGE_BLACKBALL = 'msd_paperback_blackball_v1';
+const STORAGE_VISIBLE        = 'msd_paperback_visible_v1';
+const STORAGE_AUTO           = 'msd_paperback_auto_v1';
+const STORAGE_MODE           = 'msd_paperback_mode_v1';
+const STORAGE_RECENT         = 'msd_paperback_recent_v1';
+const STORAGE_LIKED          = 'msd_paperback_liked_v1';
+const STORAGE_LOVED          = 'msd_paperback_loved_v1';
+const STORAGE_BLACKBALL      = 'msd_paperback_blackball_v1';
+const STORAGE_CLOUD_MIGRATED = 'msd_paperback_cloud_migrated_v1';
+
+const PB_NAMESPACE_PREFIX    = 'pb::';
 
 function getBookKey(book) {
   if (!book) return '';
   return String(book.url || `${book.title || ''}::${book.year || ''}`).trim();
+}
+
+function toPbServerKey(rawKey, mode) {
+  const clean = String(rawKey || '').replace(/^pb::/, '').trim();
+  if (!clean) return '';
+  return mode === 'dedicated' ? clean : `${PB_NAMESPACE_PREFIX}${clean}`;
+}
+
+function fromPbServerKey(serverKey) {
+  return String(serverKey || '').replace(/^pb::/, '').trim();
 }
 
 export function initPaperbackCoverModule({
@@ -132,6 +145,247 @@ export function initPaperbackCoverModule({
     try {
       localStorage.setItem(storageKey, JSON.stringify(Array.from(setObj)));
     } catch (_) {}
+  };
+
+  // ── Parallel GoDaddy Cloud Whitelist / SuperWhitelist / Blackball Sync ──
+  // Uses dedicated ?pbWhitelist= / ?pbSuperWhitelist= / ?pbBlackball= when v1.7+
+  // comic-cover-proxy.php is live on GoDaddy, and automatically falls back to
+  // 'pb::'-namespaced entries on the already-live ?whitelist= endpoints so all
+  // machines share ONE singular Paperback list immediately without needing PHP upload!
+  let pbCloudMode = null; // 'dedicated' | 'namespaced'
+  let syncInFlight = false;
+  let pbMutationQueue = Promise.resolve();
+
+  const enqueuePbMutation = (fn) => {
+    const next = pbMutationQueue.then(fn, fn);
+    pbMutationQueue = next.catch(() => {});
+    return next;
+  };
+
+  const findBookMetaForKey = (key) => {
+    const clean = fromPbServerKey(key);
+    const match =
+      books.find((b) => getBookKey(b) === clean) ||
+      history.find((b) => getBookKey(b) === clean) ||
+      null;
+    const label = match
+      ? (match.year ? `${match.title} (${match.year})` : match.title)
+      : clean.split('/').pop() || 'Paperback';
+    const imageUrl = match?.url || (clean.startsWith('http') ? clean : '');
+    return { key: clean, label, imageUrl };
+  };
+
+  const resolvePbCloudMode = async () => {
+    if (pbCloudMode) return pbCloudMode;
+    if (!proxyUrl) {
+      pbCloudMode = 'namespaced';
+      return pbCloudMode;
+    }
+    try {
+      const probe = await fetch(`${proxyUrl}?pbWhitelist=list&_t=${Date.now()}`, { cache: 'no-store' });
+      if (probe.ok) {
+        const json = await probe.json();
+        if (json && json.ok && Array.isArray(json.pbWhitelist)) {
+          pbCloudMode = 'dedicated';
+          return pbCloudMode;
+        }
+      }
+    } catch (_) {}
+    pbCloudMode = 'namespaced';
+    return pbCloudMode;
+  };
+
+  const pushServerPbWhitelist = (action, rawKey) => {
+    if (!proxyUrl || !rawKey) return Promise.resolve(false);
+    return enqueuePbMutation(async () => {
+      try {
+        const mode = await resolvePbCloudMode();
+        const meta = findBookMetaForKey(rawKey);
+        const sKey = toPbServerKey(meta.key, mode);
+        if (!sKey) return false;
+        const paramName = mode === 'dedicated' ? 'pbWhitelist' : 'whitelist';
+        const qs = new URLSearchParams({
+          [paramName]: action,
+          key: sKey,
+          label: meta.label || '',
+          imageUrl: meta.imageUrl || meta.key
+        });
+        const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    });
+  };
+
+  const pushServerPbSuperWhitelist = (action, rawKey) => {
+    if (!proxyUrl || !rawKey) return Promise.resolve(false);
+    return enqueuePbMutation(async () => {
+      try {
+        const mode = await resolvePbCloudMode();
+        const meta = findBookMetaForKey(rawKey);
+        const sKey = toPbServerKey(meta.key, mode);
+        if (!sKey) return false;
+        const paramName = mode === 'dedicated' ? 'pbSuperWhitelist' : 'superWhitelist';
+        const qs = new URLSearchParams({
+          [paramName]: action,
+          key: sKey,
+          label: meta.label || '',
+          imageUrl: meta.imageUrl || meta.key
+        });
+        const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    });
+  };
+
+  const pushServerPbBlackball = (action, rawKey) => {
+    if (!proxyUrl || !rawKey) return Promise.resolve(false);
+    return enqueuePbMutation(async () => {
+      try {
+        const mode = await resolvePbCloudMode();
+        const sKey = toPbServerKey(rawKey, mode);
+        if (!sKey) return false;
+        const paramName = mode === 'dedicated' ? 'pbBlackball' : 'blackball';
+        const qs = new URLSearchParams({ [paramName]: action, key: sKey });
+        const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    });
+  };
+
+  const syncServerPbLists = async () => {
+    if (!proxyUrl || syncInFlight) return;
+    syncInFlight = true;
+    try {
+      await pbMutationQueue;
+      const mode = await resolvePbCloudMode();
+      const t = Date.now();
+      const wlParam = mode === 'dedicated' ? 'pbWhitelist' : 'whitelist';
+      const swParam = mode === 'dedicated' ? 'pbSuperWhitelist' : 'superWhitelist';
+      const bbParam = mode === 'dedicated' ? 'pbBlackball' : 'blackball';
+
+      const [bbRes, wlRes, swRes] = await Promise.all([
+        fetch(`${proxyUrl}?${bbParam}=list&_t=${t}`, { cache: 'no-store' }),
+        fetch(`${proxyUrl}?${wlParam}=list&_t=${t}`, { cache: 'no-store' }),
+        fetch(`${proxyUrl}?${swParam}=list&_t=${t}`, { cache: 'no-store' })
+      ]);
+      if (!bbRes.ok || !wlRes.ok || !swRes.ok) return;
+
+      const [bbData, wlData, swData] = await Promise.all([
+        bbRes.json(),
+        wlRes.json(),
+        swRes.json()
+      ]);
+      if (!bbData?.ok || !wlData?.ok || !swData?.ok) return;
+
+      const rawBbList = Array.isArray(mode === 'dedicated' ? bbData.pbBlackball : bbData.blackball)
+        ? (mode === 'dedicated' ? bbData.pbBlackball : bbData.blackball)
+        : [];
+      const rawWlList = Array.isArray(mode === 'dedicated' ? wlData.pbWhitelist : wlData.whitelist)
+        ? (mode === 'dedicated' ? wlData.pbWhitelist : wlData.whitelist)
+        : [];
+      const rawSwList = Array.isArray(mode === 'dedicated' ? swData.pbSuperWhitelist : swData.superWhitelist)
+        ? (mode === 'dedicated' ? swData.pbSuperWhitelist : swData.superWhitelist)
+        : [];
+
+      const isPbItemKey = (k) =>
+        mode === 'dedicated' ? Boolean(k) : String(k || '').startsWith(PB_NAMESPACE_PREFIX);
+
+      const serverBb = new Set();
+      rawBbList.forEach((k) => {
+        if (isPbItemKey(k)) {
+          const clean = fromPbServerKey(k);
+          if (clean) serverBb.add(clean);
+        }
+      });
+
+      const serverLiked = new Set();
+      rawWlList.forEach((item) => {
+        const k = typeof item === 'string' ? item : item?.key;
+        if (isPbItemKey(k)) {
+          const clean = fromPbServerKey(k);
+          if (clean) serverLiked.add(clean);
+        }
+      });
+
+      const serverLoved = new Set();
+      rawSwList.forEach((item) => {
+        const k = typeof item === 'string' ? item : item?.key;
+        if (isPbItemKey(k)) {
+          const clean = fromPbServerKey(k);
+          if (clean) {
+            serverLoved.add(clean);
+            serverLiked.add(clean); // Inclusivity: Loved always implies Liked
+          }
+        }
+      });
+
+      // One-time union migration per browser so existing localStorage Paperback picks
+      // on Mac, iPad, and iPhone all merge upward into GoDaddy with zero lost picks!
+      let alreadyMigrated = false;
+      try {
+        alreadyMigrated = localStorage.getItem(STORAGE_CLOUD_MIGRATED) === '1';
+      } catch (_) {}
+
+      if (!alreadyMigrated) {
+        const pushResults = [];
+        blackballSet.forEach((k) => {
+          if (k && !serverBb.has(k)) {
+            serverBb.add(k);
+            pushResults.push(pushServerPbBlackball('add', k));
+          }
+        });
+        lovedSet.forEach((k) => {
+          if (k && !serverBb.has(k) && !serverLoved.has(k)) {
+            serverLoved.add(k);
+            serverLiked.add(k);
+            pushResults.push(pushServerPbSuperWhitelist('add', k));
+          }
+        });
+        likedSet.forEach((k) => {
+          if (k && !serverBb.has(k) && !serverLiked.has(k)) {
+            serverLiked.add(k);
+            pushResults.push(pushServerPbWhitelist('add', k));
+          }
+        });
+        const outcomes = pushResults.length > 0 ? await Promise.all(pushResults) : [];
+        const allOk = outcomes.every(Boolean);
+        if (allOk) {
+          try {
+            localStorage.setItem(STORAGE_CLOUD_MIGRATED, '1');
+          } catch (_) {}
+        }
+      }
+
+      // Authoritative sync: replace local sets with GoDaddy's master state so both
+      // additions AND removals stay 100% identical across all machines!
+      blackballSet.clear();
+      serverBb.forEach((k) => blackballSet.add(k));
+
+      likedSet.clear();
+      serverLiked.forEach((k) => {
+        if (!blackballSet.has(k)) likedSet.add(k);
+      });
+
+      lovedSet.clear();
+      serverLoved.forEach((k) => {
+        if (!blackballSet.has(k)) lovedSet.add(k);
+      });
+
+      saveSet(STORAGE_BLACKBALL, blackballSet);
+      saveSet(STORAGE_LIKED, likedSet);
+      saveSet(STORAGE_LOVED, lovedSet);
+      syncControllerButtons();
+    } catch (_) {
+      // Offline hiccup — keep localStorage cache intact
+    } finally {
+      syncInFlight = false;
+    }
   };
 
   // Sync JCV auto-advance label (e.g. '1 MINUTE', '2 MINUTES', '45 SECS')
@@ -630,11 +884,18 @@ export function initPaperbackCoverModule({
     if (lovedSet.has(key)) {
       lovedSet.delete(key);
       likedSet.delete(key);
+      // Removing from whitelist on GoDaddy automatically clears Super/Loved too
+      pushServerPbWhitelist('remove', key);
+      console.log(`⚪ Cleared paperback from Liked & Loved lists: ${cur.title}`);
     } else if (likedSet.has(key)) {
       lovedSet.add(key);
       likedSet.add(key);
+      pushServerPbSuperWhitelist('add', key);
+      console.log(`🔴 Loved paperback (red ! — Super + Liked): ${cur.title}`);
     } else {
       likedSet.add(key);
+      pushServerPbWhitelist('add', key);
+      console.log(`🔵 Liked paperback (blue !): ${cur.title}`);
     }
     saveSet(STORAGE_LIKED, likedSet);
     saveSet(STORAGE_LOVED, lovedSet);
@@ -652,6 +913,9 @@ export function initPaperbackCoverModule({
     saveSet(STORAGE_BLACKBALL, blackballSet);
     saveSet(STORAGE_LIKED, likedSet);
     saveSet(STORAGE_LOVED, lovedSet);
+    pushServerPbBlackball('add', key);
+    pushServerPbWhitelist('remove', key);
+    console.log(`🎱 Blackballed paperback cover: ${cur.title} (${key})`);
     pulseBtn(blackballBtnEl);
     history = history.filter((b) => getBookKey(b) !== key);
     historyIdx = history.length - 1;
@@ -876,26 +1140,77 @@ export function initPaperbackCoverModule({
   if (typeof window !== 'undefined') {
     window.msdPaperbackBlackball = {
       list: () => Array.from(blackballSet),
+      remove: (key) => {
+        const clean = fromPbServerKey(key);
+        blackballSet.delete(clean);
+        saveSet(STORAGE_BLACKBALL, blackballSet);
+        pushServerPbBlackball('remove', clean);
+        syncControllerButtons();
+      },
       clear: () => {
+        const all = Array.from(blackballSet);
         blackballSet.clear();
         saveSet(STORAGE_BLACKBALL, blackballSet);
+        all.forEach((k) => pushServerPbBlackball('remove', k));
         syncControllerButtons();
       }
     };
     window.msdPaperbackWhitelist = {
+      list: () => Array.from(likedSet),
       liked: () => Array.from(likedSet),
       loved: () => Array.from(lovedSet),
+      remove: (key) => {
+        const clean = fromPbServerKey(key);
+        likedSet.delete(clean);
+        lovedSet.delete(clean);
+        saveSet(STORAGE_LIKED, likedSet);
+        saveSet(STORAGE_LOVED, lovedSet);
+        pushServerPbSuperWhitelist('remove', clean);
+        pushServerPbWhitelist('remove', clean);
+        syncControllerButtons();
+      },
       clear: () => {
+        const all = Array.from(likedSet);
         likedSet.clear();
         lovedSet.clear();
         saveSet(STORAGE_LIKED, likedSet);
         saveSet(STORAGE_LOVED, lovedSet);
+        all.forEach((k) => {
+          pushServerPbSuperWhitelist('remove', k);
+          pushServerPbWhitelist('remove', k);
+        });
+        syncControllerButtons();
+      }
+    };
+    window.msdPaperbackSuperWhitelist = {
+      list: () => Array.from(lovedSet),
+      remove: (key) => {
+        const clean = fromPbServerKey(key);
+        lovedSet.delete(clean);
+        saveSet(STORAGE_LOVED, lovedSet);
+        pushServerPbSuperWhitelist('remove', clean);
+        syncControllerButtons();
+      },
+      clear: () => {
+        const all = Array.from(lovedSet);
+        lovedSet.clear();
+        saveSet(STORAGE_LOVED, lovedSet);
+        all.forEach((k) => pushServerPbSuperWhitelist('remove', k));
         syncControllerButtons();
       }
     };
   }
 
-  // Initial state & catalog load
+  // Re-sync cloud lists whenever returning to an already-open tab from another device
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncServerPbLists();
+      }
+    });
+  }
+
+  // Initial state, catalog load & GoDaddy cloud whitelist sync
   setHeroVisible(isHeroVisible, { immediate: true });
   syncControllerButtons();
 
@@ -909,6 +1224,7 @@ export function initPaperbackCoverModule({
         }
       }
     } catch (_) {}
+    await syncServerPbLists();
     syncControllerButtons();
     if (isHeroVisible && books.length > 0) {
       await showNextBook({ forceRandom: true });

@@ -1085,8 +1085,6 @@
   /* 4x6 full-width cinema frame is ~1:1 aspect — fit full uncropped cover top-to-bottom over sliver BlowGlow */
   .msd-cell-comic.is-comic-4x6 .msd-comic-fill-glow {
     display: block;
-    --msd-pb-fill-scale-x: 1.48;
-    --msd-pb-fill-scale-y: 1.05;
     --msd-pb-fill-blur: 3.2vw;
   }
 
@@ -2970,13 +2968,9 @@
   display: none;
 }
 
-.msd-cell-paperback {
-  --msd-pb-fill-blur: var(--mobile-pb-fill-blur-1x2, 2.8vw);
-}
-
 /* Mobile (< 1024px, 2-col grid): 2x4 spans full 2-wide with 4-row showcase proportion */
 .msd-cell-paperback.is-expanded-2x4 {
-  --msd-pb-fill-blur: var(--mobile-pb-fill-blur-2x4, 4.5vw);
+  --msd-pb-fill-blur: 5.4vw;
   grid-column: span 2;
   grid-row: auto;
   height: auto;
@@ -3030,14 +3024,13 @@
 
 .msd-pb-fill-glow-img {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  inset: auto;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  width: auto;
-  max-width: none;
-  transform: translate(-50%, -50%) scale(var(--msd-pb-fill-scale-x, 1.12), var(--msd-pb-fill-scale-y, 1.05));
-  filter: blur(var(--msd-pb-fill-blur, 2.8vw)) saturate(var(--msd-comic-glow-saturation, 1.4)) brightness(var(--msd-comic-glow-brightness, 1.2));
+  object-fit: cover;
+  object-position: center center;
+  transform: scale(1.26);
+  filter: blur(var(--msd-pb-fill-blur, 3.4vw)) saturate(var(--msd-comic-glow-saturation, 1.4)) brightness(var(--msd-comic-glow-brightness, 1.2));
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -3092,11 +3085,11 @@
 
 @media (min-width: 1024px) {
   .msd-cell-paperback {
-    --msd-pb-fill-blur: var(--desktop-pb-fill-blur-1x2, 1.25vw);
+    --msd-pb-fill-blur: 1.45vw;
   }
 
   .msd-cell-paperback.is-expanded-2x4 {
-    --msd-pb-fill-blur: var(--desktop-pb-fill-blur-2x4, 2.2vw);
+    --msd-pb-fill-blur: 2.6vw;
     grid-column: span 2;
     grid-row: span 4;
     height: 100%;

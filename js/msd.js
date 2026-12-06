@@ -29,7 +29,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19j';
+const VERSION_NUMBER = '19n';
 const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -382,14 +382,6 @@ const MOBILE_COMIC_GLOW_BLUR         = '4.5vw';                          // EDIT
 const MOBILE_COMIC_GLOW_OPACITY      = '0.85';                           // EDITABLE (m): External BlowGlow opacity on mobile
 const MOBILE_COMIC_TITLE_LINE_HEIGHT = '1.6';                            // EDITABLE (m): Line-height for 2-line comic cell title on mobile
 
-// 10b. Paperback Interior Sliver BlowGlow (Centered on Photo, Zero Outer Glow) (JCV)
-const MSD_PB_FILL_SCALE_X            = '1.12';                           // EDITABLE: Horizontal BlowGlow scale centered on paperback photo (matches Comic 1.12)
-const MSD_PB_FILL_SCALE_Y            = '1.05';                           // EDITABLE: Vertical BlowGlow scale (1.05 keeps top/mid/bottom colors aligned with photo!)
-const DESKTOP_PB_FILL_BLUR_1X2       = '1.25vw';                         // EDITABLE (d): Sliver BlowGlow blur radius in 1x2 paperback cell on desktop
-const DESKTOP_PB_FILL_BLUR_2X4       = '2.20vw';                         // EDITABLE (d): Sliver BlowGlow blur radius in 2x4 paperback cell on desktop
-const MOBILE_PB_FILL_BLUR_1X2        = '2.80vw';                         // EDITABLE (m): Sliver BlowGlow blur radius in 1x2 paperback cell on mobile
-const MOBILE_PB_FILL_BLUR_2X4        = '4.50vw';                         // EDITABLE (m): Sliver BlowGlow blur radius in 2x4 paperback cell on mobile
-
 // 11. Module #7: Comic Controller Cell (Toggles & Switches for Comic Hero Frame) (JCV)
 const MSD_CTRL_LABEL_FONT_STYLE      = 'wide';                           // EDITABLE: Toggle row label font style
 const MSD_CTRL_LABEL_COLOR           = 'rgba(255, 255, 255, 0.78)';      // EDITABLE: Toggle row label color
@@ -643,8 +635,9 @@ const MSD_DOPPLER_CLOSE_THRESHOLD     = 300;                              // EDI
 const MSD_DOPPLER_FAR_THRESHOLD       = 150;                              // EDITABLE: Weather 4.0 far-circle (z=5) storm-core pixel threshold (--radar-threshold-left)
 const MSD_DOPPLER_REFRESH_MIN         = 5;                                // EDITABLE: Auto-refresh interval (minutes) for live radar activity check
 
-// 13e. Module #9g: Tulsa Imminent Rain Popup Cell (Next 8 Hours — Weather 4.0 Side-Scroller BGs) (JCV)
-const MSD_TULSA_RAIN_ENABLED          = true;                             // EDITABLE: Master enable/disable Tulsa Imminent Rain popup cell
+// 13e. Module #9g: 0–4 Horizontal Row-2 Tulsa Rain Popup Panel (Next 8 Hours — Weather 4.0 Side-Scroller BGs) (JCV)
+const MSD_TULSA_RAIN_ENABLED          = true;                             // EDITABLE: Master enable/disable Tulsa Row-2 Rain popup panel (0–4 cells)
+const MSD_TULSA_RAIN_MAX_CELLS        = 4;                                // EDITABLE: Max horizontal 1x1 rain cells on Row 2 (0–4 in chronological order; 5+ capped at 4)
 const MSD_TULSA_RAIN_LOOKAHEAD_HRS    = 8;                                // EDITABLE: Forecast window (8 = current hour "Now" + next 7 hrs, matching Weather App banner)
 const MSD_TULSA_RAIN_MIN_INCHES       = 0.05;                             // EDITABLE: Minimum hourly rain (inches) to trigger popup (0.05 = exact Weather App Un threshold)
 const MSD_TULSA_RAIN_MOD_MIN_INCHES   = 0.10;                             // EDITABLE: Hourly inches threshold for Moderate Rain side-scroller background (.10"-.29")
@@ -955,12 +948,6 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-comic-glow-blur',         MOBILE_COMIC_GLOW_BLUR);
   root.setProperty('--mobile-comic-glow-opacity',      MOBILE_COMIC_GLOW_OPACITY);
   root.setProperty('--mobile-comic-title-line-height', MOBILE_COMIC_TITLE_LINE_HEIGHT);
-  root.setProperty('--msd-pb-fill-scale-x',            MSD_PB_FILL_SCALE_X);
-  root.setProperty('--msd-pb-fill-scale-y',            MSD_PB_FILL_SCALE_Y);
-  root.setProperty('--desktop-pb-fill-blur-1x2',       DESKTOP_PB_FILL_BLUR_1X2);
-  root.setProperty('--desktop-pb-fill-blur-2x4',       DESKTOP_PB_FILL_BLUR_2X4);
-  root.setProperty('--mobile-pb-fill-blur-1x2',        MOBILE_PB_FILL_BLUR_1X2);
-  root.setProperty('--mobile-pb-fill-blur-2x4',        MOBILE_PB_FILL_BLUR_2X4);
 
   // Module 7: Comic Controller Cell
   root.setProperty('--msd-ctrl-label-font-style',      MSD_CTRL_LABEL_FONT_STYLE);
@@ -1501,7 +1488,16 @@ function applyFixedWeatherBackground() {
 
 const MSD_ASSOCIATED_CELL_GROUPS = {
   datetime:     ['msdCellDate', 'msdCellTime'],
-  tulsaWeather: ['msdCellTemp', 'msdCellWind', 'msdCellDoppler', 'msdCellTulsaRain', 'msdCellTulsaSnow'],
+  tulsaWeather: [
+    'msdCellTemp',
+    'msdCellWind',
+    'msdCellDoppler',
+    'msdCellTulsaRain',
+    'msdCellTulsaRain2',
+    'msdCellTulsaRain3',
+    'msdCellTulsaRain4',
+    'msdCellTulsaSnow'
+  ],
   comic:        ['msdCellComic', 'msdCellComicCtrl'],
   paperback:    ['msdCellPaperback', 'msdCellPaperbackCtrl'],
   world:        ['msdCellNature', 'msdCellNatureCtrl'],
@@ -2278,7 +2274,12 @@ function initMsdDashboard() {
       const windEl       = document.getElementById('msdCellWind');
       const tulsaSnowEl  = document.getElementById('msdCellTulsaSnow');
       const dopplerEl    = document.getElementById('msdCellDoppler');
-      const tulsaRainEl  = document.getElementById('msdCellTulsaRain');
+      const tulsaRainEls = [
+        document.getElementById('msdCellTulsaRain'),
+        document.getElementById('msdCellTulsaRain2'),
+        document.getElementById('msdCellTulsaRain3'),
+        document.getElementById('msdCellTulsaRain4')
+      ].filter((el) => el && isVisible(el) && !placed.has(el));
       const tcCamEl      = document.getElementById('msdCellTcCam');
       const tcSnowEl     = document.getElementById('msdCellTcWeather');
       const tcFrzEl      = document.getElementById('msdCellTcFreezingRain');
@@ -2292,7 +2293,25 @@ function initMsdDashboard() {
         return 1;
       };
 
-      // Pre-evaluate active Tulsa Weather cells (Doppler FIRST so it claims r2:c4 directly under Tulsa Temp r1:c4!)
+      const placeDateAndTimePair = () => {
+        const dVis = isVisible(dateEl) && !placed.has(dateEl);
+        const tVis = isVisible(timeEl) && !placed.has(timeEl);
+        if (dVis && tVis) {
+          placeAdaptivePair(dateEl, 1, 1, timeEl, 1, 1, false);
+          placed.add(dateEl);
+          placed.add(timeEl);
+        } else if (dVis) {
+          const dp = findFirstFit(1, 1, 1);
+          placeCell(dateEl, dp.r, dp.c, 1, 1);
+          placed.add(dateEl);
+        } else if (tVis) {
+          const tp = findFirstFit(1, 1, 1);
+          placeCell(timeEl, tp.r, tp.c, 1, 1);
+          placed.add(timeEl);
+        }
+      };
+
+      // Pre-evaluate active Tulsa Weather cells (0–4 Row-2 horizontal rain panel + Doppler/Snow/Banners)
       const tulsaBannerCells = cells.filter(
         (el) =>
           !placed.has(el) &&
@@ -2306,39 +2325,114 @@ function initMsdDashboard() {
         ...(isVisible(windEl) && !placed.has(windEl) ? [windEl] : []),
         ...windBannerCells
       ];
-      const extraTulsaWx = [dopplerEl, tulsaRainEl, tulsaSnowEl, ...otherTulsaBanners].filter(
+      const extraTulsaWx = [dopplerEl, tulsaSnowEl, ...otherTulsaBanners].filter(
         (el) => el && isVisible(el) && !placed.has(el)
       );
       const tulsaWxCoords = [];
 
-      // 1b. When MSD_TULSA_WX_LOCK_TOP_RIGHT is enabled and Doppler / Tulsa popups are active on a calm-wind day,
-      //     lock Row 1 [VERSION | DATE | TIME | TULSA TEMP (r1:c4)] + DOPPLER directly underneath at r2:c4
-      //     BEFORE expanded cameras & Comic Cover claim Row 2 Col 4!
+      // 1b. Lock Row 1 + 0–4 Horizontal Row-2 Rain Mini-Panel (or calm-day Doppler at r2:c4)
+      //     BEFORE expanded cameras & Comic Cover claim Row 2!
       if (
         MSD_TULSA_WX_LOCK_TOP_RIGHT &&
         COLS === 4 &&
-        visibleWindGroup.length === 0 &&
-        extraTulsaWx.length > 0 &&
-        isVisible(tempEl)
+        (tulsaRainEls.length > 0 || (visibleWindGroup.length === 0 && extraTulsaWx.length > 0))
       ) {
-        if (isVisible(dateEl) && isVisible(timeEl)) {
-          placeAdaptivePair(dateEl, 1, 1, timeEl, 1, 1, false);
-          placed.add(dateEl);
-          placed.add(timeEl);
+        if (visibleWindGroup.length > 0) {
+          for (const wCell of visibleWindGroup) {
+            const wp = findFirstFit(1, 1, 1);
+            placeCell(wCell, wp.r, wp.c, 1, 1);
+            placed.add(wCell);
+            tulsaWxCoords.push(wp);
+          }
+          if (isVisible(tempEl) && !placed.has(tempEl)) {
+            let tempPos = null;
+            for (const { r: wr, c: wc } of tulsaWxCoords) {
+              const adj = [
+                { r: wr,     c: wc + 1 },
+                { r: wr + 1, c: wc     },
+                { r: wr,     c: wc - 1 }
+              ].find((p) => isFree(p.r, p.c, 1, 1) && (p.r === 1 || occ.has(`${p.r - 1},${p.c}`)));
+              if (adj) {
+                tempPos = adj;
+                break;
+              }
+            }
+            if (!tempPos) tempPos = findFirstFit(1, 1, 1);
+            placeCell(tempEl, tempPos.r, tempPos.c, 1, 1);
+            placed.add(tempEl);
+            tulsaWxCoords.push(tempPos);
+          }
+          placeDateAndTimePair();
+        } else if (isVisible(tempEl)) {
+          placeDateAndTimePair();
+          const tPos = isFree(1, 4, 1, 1) ? { r: 1, c: 4 } : findFirstFit(1, 1, 1);
+          placeCell(tempEl, tPos.r, tPos.c, 1, 1);
+          placed.add(tempEl);
+          tulsaWxCoords.push(tPos);
         }
-        const tPos = isFree(1, 4, 1, 1) ? { r: 1, c: 4 } : findFirstFit(1, 1, 1);
-        placeCell(tempEl, tPos.r, tPos.c, 1, 1);
-        placed.add(tempEl);
-        tulsaWxCoords.push(tPos);
 
-        const primaryPopup = extraTulsaWx.shift();
-        if (primaryPopup && isFree(tPos.r + 1, tPos.c, 1, 1)) {
-          const dPos = { r: tPos.r + 1, c: tPos.c };
-          placeCell(primaryPopup, dPos.r, dPos.c, 1, 1);
-          placed.add(primaryPopup);
-          tulsaWxCoords.push(dPos);
-        } else if (primaryPopup) {
-          extraTulsaWx.unshift(primaryPopup);
+        if (tulsaRainEls.length > 0) {
+          const rainCount = Math.min(COLS, tulsaRainEls.length);
+          let chosenRainSpan = null;
+
+          for (let rTry = 2; rTry <= 4 && !chosenRainSpan; rTry++) {
+            const spanCandidates = [];
+            for (let cStart = 1; cStart <= COLS - rainCount + 1; cStart++) {
+              if (!isFree(rTry, cStart, rainCount, 1)) continue;
+              let touchesWxAbove = 0;
+              for (let dc = 0; dc < rainCount; dc++) {
+                const col = cStart + dc;
+                if (tulsaWxCoords.some((p) => p.r === rTry - 1 && p.c === col)) {
+                  touchesWxAbove = 1;
+                  break;
+                }
+              }
+              // Check if placing [cStart .. cStart+rainCount-1] on Row 2 still leaves a 2-wide slot for Comic Cover
+              let leaves2Wide = 0;
+              for (let cc = 1; cc <= COLS - 1; cc++) {
+                const c1Busy = (cc >= cStart && cc < cStart + rainCount) || occ.has(`${rTry},${cc}`);
+                const c2Busy = (cc + 1 >= cStart && cc + 1 < cStart + rainCount) || occ.has(`${rTry},${cc + 1}`);
+                if (!c1Busy && !c2Busy) {
+                  leaves2Wide = 1;
+                  break;
+                }
+              }
+              spanCandidates.push({ r: rTry, cStart, touchesWxAbove, leaves2Wide });
+            }
+            if (spanCandidates.length > 0) {
+              spanCandidates.sort(
+                (a, b) =>
+                  (b.touchesWxAbove - a.touchesWxAbove) ||
+                  (b.leaves2Wide - a.leaves2Wide) ||
+                  (b.cStart - a.cStart)
+              );
+              chosenRainSpan = spanCandidates[0];
+            }
+          }
+
+          if (chosenRainSpan) {
+            for (let i = 0; i < rainCount; i++) {
+              const rCell = tulsaRainEls[i];
+              const rc = chosenRainSpan.cStart + i;
+              placeCell(rCell, chosenRainSpan.r, rc, 1, 1);
+              placed.add(rCell);
+              tulsaWxCoords.push({ r: chosenRainSpan.r, c: rc });
+            }
+          } else {
+            // Fallback if Row 2..4 didn't have a single contiguous span: place remaining rain cells into extraTulsaWx
+            extraTulsaWx.unshift(...tulsaRainEls);
+          }
+        } else if (tulsaWxCoords.length > 0) {
+          const primaryAnchor = tulsaWxCoords[tulsaWxCoords.length - 1];
+          const primaryPopup = extraTulsaWx.shift();
+          if (primaryPopup && isFree(primaryAnchor.r + 1, primaryAnchor.c, 1, 1)) {
+            const dPos = { r: primaryAnchor.r + 1, c: primaryAnchor.c };
+            placeCell(primaryPopup, dPos.r, dPos.c, 1, 1);
+            placed.add(primaryPopup);
+            tulsaWxCoords.push(dPos);
+          } else if (primaryPopup) {
+            extraTulsaWx.unshift(primaryPopup);
+          }
         }
       }
 
@@ -2358,6 +2452,7 @@ function initMsdDashboard() {
       const hasLargeCam = expandedCams.some((c) => getCamSpan(c) >= 3);
       const single2x2WithTopRightTulsa =
         tulsaWxCoords.some((p) => p.r === 2 && p.c === 4) &&
+        isFree(2, 1, 2, 1) &&
         expandedCams.length === 1 &&
         getCamSpan(expandedCams[0]) === 2 &&
         isVisible(comicEl) &&
@@ -2572,7 +2667,7 @@ function initMsdDashboard() {
       if (!pairedCoversSideBySide && !isComic1x2 && isVisible(comicEl) && isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
         const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
         const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
-        if (comicR > 2 || comicW >= 3) {
+        if (comicR > 2 || comicW >= 3 || (comicR === 2 && comicC !== 2)) {
           let sidePos = null;
           if (comicW < COLS) {
             for (let r = comicR; r < comicR + comicH && !sidePos; r++) {
@@ -2588,7 +2683,7 @@ function initMsdDashboard() {
                 } else if (leftOpenAbove && !rightOpenAbove) {
                   sidePos = { r, c: leftC };
                 } else {
-                  sidePos = { r, c: rightC };
+                  sidePos = { r, c: extraTulsaWx.length > 0 ? leftC : rightC };
                 }
               } else if (canR) {
                 sidePos = { r, c: rightC };
@@ -2746,35 +2841,19 @@ function initMsdDashboard() {
 
       // 3e. Connected Tulsa Weather Single-Cell Polyomino Cluster & Date+Time Pair:
       //     - Categorically associates all Tulsa weather cells (#msdCellTemp, #msdCellWind,
-      //       #msdCellDoppler, #msdCellTulsaSnow, and Tulsa .msd-cell-weather-banner popups),
+      //       #msdCellDoppler, #msdCellTulsaRain..4, #msdCellTulsaSnow, and Tulsa .msd-cell-weather-banner popups),
       //       excluding Date & Time.
       //     - Grows odd 1x1 connected patterns (vertical ribbons, L-corners, doglegs) off
-      //       Row 1 strictly into top-backed slots so zero trapped gaps ever form!
-      const placeDateAndTimePair = () => {
-        const dVis = isVisible(dateEl) && !placed.has(dateEl);
-        const tVis = isVisible(timeEl) && !placed.has(timeEl);
-        if (dVis && tVis) {
-          placeAdaptivePair(dateEl, 1, 1, timeEl, 1, 1, false);
-          placed.add(dateEl);
-          placed.add(timeEl);
-        } else if (dVis) {
-          const dp = findFirstFit(1, 1, 1);
-          placeCell(dateEl, dp.r, dp.c, 1, 1);
-          placed.add(dateEl);
-        } else if (tVis) {
-          const tp = findFirstFit(1, 1, 1);
-          placeCell(timeEl, tp.r, tp.c, 1, 1);
-          placed.add(timeEl);
-        }
-      };
-
+      //       Row 1 / Row 2 Rain Panel strictly into top-backed slots so zero trapped gaps ever form!
       if (!MSD_TULSA_WX_LOCK_TOP_RIGHT) {
-        // Snap-back escape hatch: only place Row 1 naturally, let Doppler/banners flow loosely
+        // Snap-back escape hatch: only place Row 1 naturally, let Rain/Doppler/banners flow loosely
         if (visibleWindGroup.length > 0) {
           for (const wCell of visibleWindGroup) {
-            const wp = findFirstFit(1, 1, 1);
-            placeCell(wCell, wp.r, wp.c, 1, 1);
-            placed.add(wCell);
+            if (!placed.has(wCell)) {
+              const wp = findFirstFit(1, 1, 1);
+              placeCell(wCell, wp.r, wp.c, 1, 1);
+              placed.add(wCell);
+            }
           }
         }
         placeDateAndTimePair();
@@ -2788,10 +2867,12 @@ function initMsdDashboard() {
         // Rule #9: Wind + Wind banners sit immediately after VERSION (Row 1, Col 2+),
         // joined directly by Tulsa Temp so the entire Tulsa Weather cluster connects!
         for (const wCell of visibleWindGroup) {
-          const wp = findFirstFit(1, 1, 1);
-          placeCell(wCell, wp.r, wp.c, 1, 1);
-          placed.add(wCell);
-          tulsaWxCoords.push(wp);
+          if (!placed.has(wCell)) {
+            const wp = findFirstFit(1, 1, 1);
+            placeCell(wCell, wp.r, wp.c, 1, 1);
+            placed.add(wCell);
+            tulsaWxCoords.push(wp);
+          }
         }
         if (isVisible(tempEl) && !placed.has(tempEl)) {
           let tempPos = null;
@@ -3753,6 +3834,7 @@ function initMsdDashboard() {
     : 650;
   tulsaRainController = initTulsaRainModule({
     enabled: MSD_TULSA_RAIN_ENABLED,
+    maxCells: MSD_TULSA_RAIN_MAX_CELLS,
     testMode: MSD_TULSA_RAIN_TEST_MODE,
     testWhen: MSD_TULSA_RAIN_TEST_WHEN,
     testInches: MSD_TULSA_RAIN_TEST_INCHES,
@@ -3773,30 +3855,38 @@ function initMsdDashboard() {
     tulsaRainController.updateFromOneCall(latestTulsaRawData);
   }
   if (typeof window !== 'undefined') {
-    window.testTulsaRainPopup = (when = '8:00pm', inches = 0.08, percent = 85, intensity = '') => {
-      if (!when || inches === null || inches <= 0) {
-        tulsaRainController?.updateFromOneCall({ hourly: [] });
-        console.log('🌧️ MSD Tulsa Rain Popup Test: dismissed');
+    // DevTools helper:
+    //   testTulsaRainPopup(3)  -> preview 3 horizontal Row-2 squares (8:00pm .08", 9:00pm .31", 10:00pm .09")
+    //   testTulsaRainPopup(4)  -> preview full 4-wide Row-2 rain panel
+    //   testTulsaRainPopup(0) / testTulsaRainPopup(null) -> restore live forecast
+    //   testTulsaRainPopup('Now', 0.18, 90) -> preview single custom square
+    const samplePreset = [
+      { when: '8:00pm',  inches: 0.08, percent: 85 },
+      { when: '9:00pm',  inches: 0.31, percent: 95 },
+      { when: '10:00pm', inches: 0.09, percent: 80 },
+      { when: '11:00pm', inches: 0.16, percent: 75 }
+    ];
+    window.testTulsaRainPopup = (arg1 = 3, inches = 0.08, percent = 85, intensity = '') => {
+      if (arg1 === null || arg1 === false || arg1 === 0) {
+        tulsaRainController?.setTestSlots(null);
+        console.log('🌧️ MSD Tulsa Rain Panel Test: restored live forecast');
         return;
       }
-      const isNow = String(when).toLowerCase() === 'now';
-      const nowHour = Math.floor(Date.now() / 3600000) * 3600;
-      const fakeDt = isNow ? nowHour : nowHour + 3600;
-      tulsaRainController?.updateFromOneCall({
-        hourly: [
-          {
-            dt: fakeDt,
-            pop: Math.max(0.01, Math.min(1, Number(percent) / 100)),
-            rain: { '1h': Number(inches) * 25.4 },
-            weather: [{ id: intensity === 'heavy' ? 502 : intensity === 'moderate' ? 501 : 500, description: intensity ? `${intensity} rain` : '' }]
-          }
-        ]
-      });
-      if (!isNow) {
-        const wEl = document.getElementById('msdTulsaRainWhen');
-        if (wEl) wEl.textContent = String(when);
+      if (typeof arg1 === 'number' && arg1 >= 1) {
+        const count = Math.min(4, Math.round(arg1));
+        const chosen = samplePreset.slice(0, count);
+        tulsaRainController?.setTestSlots(chosen);
+        console.log(`🌧️ MSD Tulsa Rain Panel Test: showing ${count} Row-2 cell(s)`, chosen);
+        return;
       }
-      console.log(`🌧️ MSD Tulsa Rain Popup Test: when=${when}, inches=${inches}", pop=${percent}%`);
+      if (Array.isArray(arg1)) {
+        tulsaRainController?.setTestSlots(arg1);
+        console.log(`🌧️ MSD Tulsa Rain Panel Test: showing ${Math.min(4, arg1.length)} custom Row-2 cell(s)`, arg1);
+        return;
+      }
+      const single = [{ when: String(arg1), inches: Number(inches) || 0.08, percent: Number(percent) || 85, intensity }];
+      tulsaRainController?.setTestSlots(single);
+      console.log('🌧️ MSD Tulsa Rain Panel Test: showing 1 custom Row-2 cell', single[0]);
     };
   }
 

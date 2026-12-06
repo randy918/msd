@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-const PROXY_VERSION      = '1.6';
+const PROXY_VERSION      = '1.7';
 const COMICVINE_API_KEY  = '1c6a9aa256310b85860d0c46f8897e4811983908';
 const COMICVINE_BASE_URL = 'https://comicvine.gamespot.com/api';
 const USER_AGENT         = 'MSD-ComicCoverOfTheDay/1.0 (+https://randymillerportfolio.com)';
@@ -46,11 +46,118 @@ $volumesFile        = $cacheDir . '/volumes.json';
 $blackballFile      = $cacheDir . '/blackball.json';
 $whitelistFile      = $cacheDir . '/whitelist.json';
 $superWhitelistFile = $cacheDir . '/super-whitelist.json';
+$pbCacheDir          = __DIR__ . '/cache/paperbacks';
+$pbBlackballFile     = $pbCacheDir . '/pb-blackball.json';
+$pbWhitelistFile     = $pbCacheDir . '/pb-whitelist.json';
+$pbSuperWhitelistFile = $pbCacheDir . '/pb-super-whitelist.json';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
 }
 if (!is_dir($customDir)) {
     @mkdir($customDir, 0755, true);
+}
+if (!is_dir($pbCacheDir)) {
+    @mkdir($pbCacheDir, 0755, true);
+}
+
+// One-time seamless promotion of any 'pb::' namespaced paperback entries into /cache/paperbacks/
+function migrateNamespacedPaperbacksIfNeeded(
+    string $whitelistFile,
+    string $superWhitelistFile,
+    string $blackballFile,
+    string $pbWhitelistFile,
+    string $pbSuperWhitelistFile,
+    string $pbBlackballFile
+): void {
+    $markerFile = dirname($pbWhitelistFile) . '/.pb_migrated_v1';
+    if (is_file($markerFile)) {
+        return;
+    }
+
+    $stripPrefix = static fn(string $k): string => preg_replace('/^pb::/', '', $k) ?? $k;
+
+    // 1. Whitelist
+    if (is_file($whitelistFile)) {
+        $wl = json_decode((string)file_get_contents($whitelistFile), true) ?: [];
+        if (is_array($wl)) {
+            $pbItems = [];
+            $comicItems = [];
+            foreach ($wl as $item) {
+                $k = (string)($item['key'] ?? '');
+                if (strpos($k, 'pb::') === 0) {
+                    $item['key'] = $stripPrefix($k);
+                    $pbItems[] = $item;
+                } else {
+                    $comicItems[] = $item;
+                }
+            }
+            if (!empty($pbItems)) {
+                $existingPb = is_file($pbWhitelistFile) ? (json_decode((string)file_get_contents($pbWhitelistFile), true) ?: []) : [];
+                if (!is_array($existingPb)) $existingPb = [];
+                $byKey = [];
+                foreach (array_merge($existingPb, $pbItems) as $entry) {
+                    if (!empty($entry['key'])) $byKey[(string)$entry['key']] = $entry;
+                }
+                @file_put_contents($pbWhitelistFile, json_encode(array_values($byKey), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                @file_put_contents($whitelistFile, json_encode(array_values($comicItems), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+        }
+    }
+
+    // 2. Super-Whitelist
+    if (is_file($superWhitelistFile)) {
+        $sw = json_decode((string)file_get_contents($superWhitelistFile), true) ?: [];
+        if (is_array($sw)) {
+            $pbItems = [];
+            $comicItems = [];
+            foreach ($sw as $item) {
+                $k = (string)($item['key'] ?? '');
+                if (strpos($k, 'pb::') === 0) {
+                    $item['key'] = $stripPrefix($k);
+                    $pbItems[] = $item;
+                } else {
+                    $comicItems[] = $item;
+                }
+            }
+            if (!empty($pbItems)) {
+                $existingPb = is_file($pbSuperWhitelistFile) ? (json_decode((string)file_get_contents($pbSuperWhitelistFile), true) ?: []) : [];
+                if (!is_array($existingPb)) $existingPb = [];
+                $byKey = [];
+                foreach (array_merge($existingPb, $pbItems) as $entry) {
+                    if (!empty($entry['key'])) $byKey[(string)$entry['key']] = $entry;
+                }
+                @file_put_contents($pbSuperWhitelistFile, json_encode(array_values($byKey), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                @file_put_contents($superWhitelistFile, json_encode(array_values($comicItems), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+        }
+    }
+
+    // 3. Blackball
+    if (is_file($blackballFile)) {
+        $bb = json_decode((string)file_get_contents($blackballFile), true) ?: [];
+        if (is_array($bb)) {
+            $pbKeys = [];
+            $comicKeys = [];
+            foreach ($bb as $k) {
+                $ks = (string)$k;
+                if (strpos($ks, 'pb::') === 0) {
+                    $pbKeys[] = $stripPrefix($ks);
+                } else {
+                    $comicKeys[] = $ks;
+                }
+            }
+            if (!empty($pbKeys)) {
+                $existingPb = is_file($pbBlackballFile) ? (json_decode((string)file_get_contents($pbBlackballFile), true) ?: []) : [];
+                if (!is_array($existingPb)) $existingPb = [];
+                $merged = array_values(array_unique(array_merge($existingPb, $pbKeys)));
+                sort($merged, SORT_NATURAL | SORT_FLAG_CASE);
+                @file_put_contents($pbBlackballFile, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+                @file_put_contents($blackballFile, json_encode(array_values($comicKeys), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+        }
+    }
+
+    @file_put_contents($markerFile, date('c'));
 }
 
 function makeCustomSlug(string $title, string $issue): string {
@@ -391,19 +498,19 @@ if (isset($_GET['whitelist'])) {
         if ($key !== '' && $imageUrl !== '') {
             $list = array_values(array_filter($list, static fn($item) => ($item['key'] ?? '') !== $key));
             $list[] = ['key' => $key, 'label' => $label, 'imageUrl' => $imageUrl];
-            @file_put_contents($whitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            @file_put_contents($whitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
         }
     } elseif ($action === 'remove') {
         $key = trim((string)($_GET['key'] ?? ''));
         $list = array_values(array_filter($list, static fn($item) => ($item['key'] ?? '') !== $key));
-        @file_put_contents($whitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        @file_put_contents($whitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
 
         // Inclusivity: removing from Liked also removes from Super/Loved whitelist
         if ($key !== '' && is_file($superWhitelistFile)) {
             $superList = json_decode((string)file_get_contents($superWhitelistFile), true) ?: [];
             if (is_array($superList)) {
                 $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
-                @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+                @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
             }
         }
     }
@@ -430,19 +537,19 @@ if (isset($_GET['superWhitelist'])) {
             $entry = ['key' => $key, 'label' => $label, 'imageUrl' => $imageUrl];
             $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
             $superList[] = $entry;
-            @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
 
             // Inclusivity: also guarantee membership in Liked whitelist
             $likedList = is_file($whitelistFile) ? (json_decode((string)file_get_contents($whitelistFile), true) ?: []) : [];
             if (!is_array($likedList)) $likedList = [];
             $likedList = array_values(array_filter($likedList, static fn($item) => ($item['key'] ?? '') !== $key));
             $likedList[] = $entry;
-            @file_put_contents($whitelistFile, json_encode($likedList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            @file_put_contents($whitelistFile, json_encode($likedList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
         }
     } elseif ($action === 'remove') {
         $key = trim((string)($_GET['key'] ?? ''));
         $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
-        @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        @file_put_contents($superWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
     }
 
     jsonOut([
@@ -463,18 +570,126 @@ if (isset($_GET['blackball'])) {
         if ($key !== '' && !in_array($key, $list, true)) {
             $list[] = $key;
             sort($list, SORT_NATURAL | SORT_FLAG_CASE);
-            @file_put_contents($blackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            @file_put_contents($blackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
         }
     } elseif ($action === 'remove') {
         $key = trim((string)($_GET['key'] ?? ''));
         $list = array_values(array_filter($list, static fn($item) => $item !== $key));
-        @file_put_contents($blackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        @file_put_contents($blackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
     }
 
     jsonOut([
         'ok'        => true,
         'count'     => count($list),
         'blackball' => $list,
+    ]);
+}
+
+// =============================================================================
+// 📚 PARALLEL PAPERBACK CLOUD ENDPOINTS (pbWhitelist / pbSuperWhitelist / pbBlackball)
+// =============================================================================
+if (isset($_GET['pbWhitelist']) || isset($_GET['pbSuperWhitelist']) || isset($_GET['pbBlackball'])) {
+    migrateNamespacedPaperbacksIfNeeded(
+        $whitelistFile,
+        $superWhitelistFile,
+        $blackballFile,
+        $pbWhitelistFile,
+        $pbSuperWhitelistFile,
+        $pbBlackballFile
+    );
+}
+
+if (isset($_GET['pbWhitelist'])) {
+    $action = strtolower(trim((string)$_GET['pbWhitelist']));
+    $list = is_file($pbWhitelistFile) ? (json_decode((string)file_get_contents($pbWhitelistFile), true) ?: []) : [];
+    if (!is_array($list)) $list = [];
+
+    if ($action === 'add') {
+        $key      = preg_replace('/^pb::/', '', trim((string)($_GET['key'] ?? ''))) ?? '';
+        $label    = trim((string)($_GET['label'] ?? ''));
+        $imageUrl = trim((string)($_GET['imageUrl'] ?? ''));
+        if ($key !== '' && $imageUrl !== '') {
+            $list = array_values(array_filter($list, static fn($item) => ($item['key'] ?? '') !== $key));
+            $list[] = ['key' => $key, 'label' => $label, 'imageUrl' => $imageUrl];
+            @file_put_contents($pbWhitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        }
+    } elseif ($action === 'remove') {
+        $key = preg_replace('/^pb::/', '', trim((string)($_GET['key'] ?? ''))) ?? '';
+        $list = array_values(array_filter($list, static fn($item) => ($item['key'] ?? '') !== $key));
+        @file_put_contents($pbWhitelistFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+
+        if ($key !== '' && is_file($pbSuperWhitelistFile)) {
+            $superList = json_decode((string)file_get_contents($pbSuperWhitelistFile), true) ?: [];
+            if (is_array($superList)) {
+                $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
+                @file_put_contents($pbSuperWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+        }
+    }
+
+    jsonOut([
+        'ok'          => true,
+        'count'       => count($list),
+        'pbWhitelist' => $list,
+    ]);
+}
+
+if (isset($_GET['pbSuperWhitelist'])) {
+    $action = strtolower(trim((string)$_GET['pbSuperWhitelist']));
+    $superList = is_file($pbSuperWhitelistFile) ? (json_decode((string)file_get_contents($pbSuperWhitelistFile), true) ?: []) : [];
+    if (!is_array($superList)) $superList = [];
+
+    if ($action === 'add') {
+        $key      = preg_replace('/^pb::/', '', trim((string)($_GET['key'] ?? ''))) ?? '';
+        $label    = trim((string)($_GET['label'] ?? ''));
+        $imageUrl = trim((string)($_GET['imageUrl'] ?? ''));
+        if ($key !== '' && $imageUrl !== '') {
+            $entry = ['key' => $key, 'label' => $label, 'imageUrl' => $imageUrl];
+            $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
+            $superList[] = $entry;
+            @file_put_contents($pbSuperWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+
+            $likedList = is_file($pbWhitelistFile) ? (json_decode((string)file_get_contents($pbWhitelistFile), true) ?: []) : [];
+            if (!is_array($likedList)) $likedList = [];
+            $likedList = array_values(array_filter($likedList, static fn($item) => ($item['key'] ?? '') !== $key));
+            $likedList[] = $entry;
+            @file_put_contents($pbWhitelistFile, json_encode($likedList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        }
+    } elseif ($action === 'remove') {
+        $key = preg_replace('/^pb::/', '', trim((string)($_GET['key'] ?? ''))) ?? '';
+        $superList = array_values(array_filter($superList, static fn($item) => ($item['key'] ?? '') !== $key));
+        @file_put_contents($pbSuperWhitelistFile, json_encode($superList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    }
+
+    jsonOut([
+        'ok'               => true,
+        'count'            => count($superList),
+        'pbSuperWhitelist' => $superList,
+    ]);
+}
+
+if (isset($_GET['pbBlackball'])) {
+    $action = strtolower(trim((string)$_GET['pbBlackball']));
+    $list = is_file($pbBlackballFile) ? (json_decode((string)file_get_contents($pbBlackballFile), true) ?: []) : [];
+    if (!is_array($list)) $list = [];
+
+    if ($action === 'add') {
+        $key = preg_replace('/^pb::/', '', trim((string)($_GET['key'] ?? ''))) ?? '';
+        if ($key !== '' && !in_array($key, $list, true)) {
+            $list[] = $key;
+            sort($list, SORT_NATURAL | SORT_FLAG_CASE);
+            @file_put_contents($pbBlackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        }
+    } elseif ($action === 'remove') {
+        $key = preg_replace('/^pb::/', '', trim((string)($_GET['key'] ?? ''))) ?? '';
+        $list = array_values(array_filter($list, static fn($item) => $item !== $key));
+        @file_put_contents($pbBlackballFile, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    }
+
+    jsonOut([
+        'ok'          => true,
+        'count'       => count($list),
+        'pbBlackball' => $list,
     ]);
 }
 
