@@ -29,7 +29,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '20a';
+const VERSION_NUMBER = '20b';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -697,9 +697,11 @@ const MOBILE_RAIN_SP_BETWEEN          = '2.30vw';                         // EDI
 
 // 14. Temporary 1x1 Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset for 4xN Grid) (JCV)
 const MSD_GAP_FILLERS_ENABLED         = true;                             // EDITABLE: Auto-fill remaining 1x1 gaps to form a solid 4xN (d) / 2xN (m) rectangle
-const MSD_SUNMOON_LOOP_SEC            = 24;                               // EDITABLE: Seconds for 1 slow rise/set pass from off-camera -> across cell -> completely gone
-const MSD_SUNMOON_LOOP_PAUSE_SEC      = 0.8;                              // EDITABLE: Brief off-camera pause (seconds) before starting the next rise/set pass
-const MSD_SUNMOON_STAGGER_PASSES      = true;                             // EDITABLE: Stagger loop phase when 2+ Sun/Moon spares appear together (false = synchronized)
+const MSD_SUNMOON_LOOP_SEC            = 208;                              // EDITABLE: Base seconds for 1 full off-camera -> across cell -> off-camera pass (208s = 15% of 20b pixel speed)
+const MSD_SUNMOON_SPEED               = 1.0;                              // EDITABLE: Speed multiplier (1.0 = default, 2.0 = 2x faster, 0.5 = half speed)
+const MSD_SUNMOON_LOOP_PAUSE_SEC      = 1.5;                              // EDITABLE: Brief off-camera pause (seconds) before starting the next rise/set pass
+const MSD_SUNMOON_SUN_USE_MOVIE       = true;                             // EDITABLE: true = live sizzling NOAA Sun movie; false = static latest solar frame
+const MSD_SUNMOON_STAGGER_PASSES      = true;                             // EDITABLE: Stagger loop phase across the 4 spares (false = all start at same point)
 const MSD_SUNMOON_SUN_OPACITY         = 0.88;                             // EDITABLE: Rising/setting live Sun Sizzle video opacity behind time digits (0-1)
 const MSD_SUNMOON_MOON_OPACITY        = 0.82;                             // EDITABLE: Rising/setting current Moon Phase photo opacity behind time digits (0-1)
 const MSD_SUNMOON_MOON_DISC_MATCH     = 0.72;                             // EDITABLE: Scales 2moonXX.png (96% disc fill) to match NOAA SUVI solar disc size (1.0 = raw square)
@@ -715,13 +717,13 @@ const DESKTOP_SUNMOON_HM_SIZE         = '3.65vw';                         // EDI
 const DESKTOP_SUNMOON_AMPM_SIZE       = '1.55vw';                         // EDITABLE (d): 'a' / 'p' suffix font size on desktop
 const DESKTOP_SUNMOON_HM_KERNING      = '-0.07vw';                        // EDITABLE (d): Hour:minute kerning on desktop
 const DESKTOP_SUNMOON_AMPM_SP_LEFT    = '0.16vw';                         // EDITABLE (d): +/- margin-left between digits and 'a'/'p' on desktop
-const DESKTOP_SUNMOON_ORB_HEIGHT      = '148%';                           // EDITABLE (d): Rising/setting Sun & Moon orb diameter (% of cell height) on desktop
+const DESKTOP_SUNMOON_ORB_HEIGHT      = '222%';                           // EDITABLE (d): Rising/setting Sun & Moon orb diameter (% of cell height; 222% = 150% of 148%) on desktop
 
 const MOBILE_SUNMOON_HM_SIZE          = '7.40vw';                         // EDITABLE (m): Hour:minute font size on mobile
 const MOBILE_SUNMOON_AMPM_SIZE        = '3.10vw';                         // EDITABLE (m): 'a' / 'p' suffix font size on mobile
 const MOBILE_SUNMOON_HM_KERNING       = '-0.14vw';                        // EDITABLE (m): Hour:minute kerning on mobile
 const MOBILE_SUNMOON_AMPM_SP_LEFT     = '0.32vw';                         // EDITABLE (m): +/- margin-left between digits and 'a'/'p' on mobile
-const MOBILE_SUNMOON_ORB_HEIGHT       = '148%';                           // EDITABLE (m): Rising/setting Sun & Moon orb diameter (% of cell height) on mobile
+const MOBILE_SUNMOON_ORB_HEIGHT       = '222%';                           // EDITABLE (m): Rising/setting Sun & Moon orb diameter (% of cell height; 222% = 150% of 148%) on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -2059,8 +2061,9 @@ function initMsdDashboard() {
   sunMoonFillersController = initSunMoonFillersModule({
     enabled: MSD_GAP_FILLERS_ENABLED,
     weatherAppUrl: MSD_WEATHER_APP_URL,
-    loopSec: MSD_SUNMOON_LOOP_SEC,
+    loopSec: MSD_SUNMOON_LOOP_SEC / Math.max(0.05, Number(MSD_SUNMOON_SPEED) || 1),
     loopPauseSec: MSD_SUNMOON_LOOP_PAUSE_SEC,
+    sunUseMovie: MSD_SUNMOON_SUN_USE_MOVIE,
     staggerPasses: MSD_SUNMOON_STAGGER_PASSES,
     desktopOrbHeight: DESKTOP_SUNMOON_ORB_HEIGHT,
     mobileOrbHeight: MOBILE_SUNMOON_ORB_HEIGHT,

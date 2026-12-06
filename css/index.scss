@@ -157,7 +157,7 @@
   --msd-sunmoon-ampm-size: var(--mobile-sunmoon-ampm-size, 3.1vw);
   --msd-sunmoon-hm-kerning: var(--mobile-sunmoon-hm-kerning, -0.14vw);
   --msd-sunmoon-ampm-sp-left: var(--mobile-sunmoon-ampm-sp-left, 0.32vw);
-  --msd-sunmoon-orb-height: var(--mobile-sunmoon-orb-height, 148%);
+  --msd-sunmoon-orb-height: var(--mobile-sunmoon-orb-height, 222%);
 }
 
 @media (min-width: 1024px) {
@@ -316,7 +316,7 @@
     --msd-sunmoon-ampm-size: var(--desktop-sunmoon-ampm-size, 1.55vw);
     --msd-sunmoon-hm-kerning: var(--desktop-sunmoon-hm-kerning, -0.07vw);
     --msd-sunmoon-ampm-sp-left: var(--desktop-sunmoon-ampm-sp-left, 0.16vw);
-    --msd-sunmoon-orb-height: var(--desktop-sunmoon-orb-height, 148%);
+    --msd-sunmoon-orb-height: var(--desktop-sunmoon-orb-height, 222%);
   }
 }
 

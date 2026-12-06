@@ -204,11 +204,12 @@ export function findNextSunMoonEvents(dailyList, nowSec = Math.floor(Date.now() 
 export function initSunMoonFillersModule({
   enabled = true,
   weatherAppUrl = 'https://randymillerportfolio.com/weather/',
-  loopSec = 24,
-  loopPauseSec = 0.8,
+  loopSec = 208,
+  loopPauseSec = 1.5,
+  sunUseMovie = true,
   staggerPasses = true,
-  desktopOrbHeight = '148%',
-  mobileOrbHeight = '148%',
+  desktopOrbHeight = '222%',
+  mobileOrbHeight = '222%',
   sunInnerScale = '108%',
   sunOpacity = 0.88,
   moonOpacity = 0.82,
@@ -222,7 +223,7 @@ export function initSunMoonFillersModule({
       key:        'sunrise',
       kind:       'sun',
       direction:  'rise', // bottom off-camera -> top off-camera
-      phaseShift: 0.0,
+      phaseShift: 0.14,
       cellId:     'msdCellFillerSunrise',
       moduleId:   'msdModuleFillerSunrise',
       canvasId:   'msdFillerSunriseCanvas',
@@ -236,7 +237,7 @@ export function initSunMoonFillersModule({
       key:        'sunset',
       kind:       'sun',
       direction:  'set',  // top off-camera -> bottom off-camera
-      phaseShift: 0.34,
+      phaseShift: 0.38,
       cellId:     'msdCellFillerSunset',
       moduleId:   'msdModuleFillerSunset',
       canvasId:   'msdFillerSunsetCanvas',
@@ -250,7 +251,7 @@ export function initSunMoonFillersModule({
       key:        'moonrise',
       kind:       'moon',
       direction:  'rise', // bottom off-camera -> top off-camera
-      phaseShift: 0.17,
+      phaseShift: 0.62,
       cellId:     'msdCellFillerMoonrise',
       moduleId:   'msdModuleFillerMoonrise',
       canvasId:   'msdFillerMoonriseCanvas',
@@ -264,7 +265,7 @@ export function initSunMoonFillersModule({
       key:        'moonset',
       kind:       'moon',
       direction:  'set',  // top off-camera -> bottom off-camera
-      phaseShift: 0.52,
+      phaseShift: 0.82,
       cellId:     'msdCellFillerMoonset',
       moduleId:   'msdModuleFillerMoonset',
       canvasId:   'msdFillerMoonsetCanvas',
@@ -278,6 +279,7 @@ export function initSunMoonFillersModule({
 
   let latestDaily = readCachedDaily();
   let sunSizzleProvider = null;
+  let cachedStillSunImg = null;
 
   // Shared offscreen buffers for Sun crossfade & optional Moon color tint
   const sunBlendCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
@@ -385,7 +387,10 @@ export function initSunMoonFillersModule({
     if (needSun && sunSizzleProvider?.getFrameState) {
       const { currentImg, prevImg, fadeT } = sunSizzleProvider.getFrameState();
       if (currentImg) {
-        if (fadeT < 1 && prevImg && sunBlendCtx) {
+        if (!sunUseMovie) {
+          if (!cachedStillSunImg) cachedStillSunImg = currentImg;
+          sunDrawable = cachedStillSunImg;
+        } else if (fadeT < 1 && prevImg && sunBlendCtx) {
           const bw = currentImg.naturalWidth || 600;
           const bh = currentImg.naturalHeight || 600;
           if (sunBlendCanvas.width !== bw || sunBlendCanvas.height !== bh) {
