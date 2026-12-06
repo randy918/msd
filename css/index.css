@@ -957,7 +957,7 @@
   justify-content: center;
   font-family: var(--msd-wind-font-style, "bold"), sans-serif;
   font-size: var(--msd-wind-font-size, 10.4vw);
-  color: var(--msd-wind-color, var(--msd-highlight-color, #0f62fe));
+  color: var(--msd-wind-color, var(--msd-highlight-color-minus10, #0f62fe));
   line-height: 1;
   white-space: nowrap;
   transition: color 0.45s ease;

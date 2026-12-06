@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '20r';
+const VERSION_NUMBER = '20x';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -330,7 +330,7 @@ const MSD_WIND_TEST_GUST             = 45;                               // EDIT
 const MSD_WIND_TEST_DEG              = 215;                              // EDITABLE: Simulated 360° wind stem direction (0=N, 90=E, 180=S, 270=W)
 
 const MSD_WIND_FONT_STYLE            = 'bold';                           // EDITABLE: Matches Temperature cell very bold font
-const MSD_WIND_COLOR                 = 'var(--msd-highlight-color, #0f62fe)'; // EDITABLE: Matches Temperature cell live Tulsa color
+const MSD_WIND_COLOR                 = 'var(--msd-highlight-color-minus10, #0f62fe)'; // EDITABLE: Wind mph numeral (live Tulsa temp - 10° color to differentiate from main Temp)
 const MSD_WIND_STEM_COLOR            = 'var(--msd-highlight-color-plus10, #0f62fe)'; // EDITABLE: 360° off-camera wind stem (live Tulsa temp + 10° color)
 const MSD_WIND_STEM_OPACITY          = '1';                              // EDITABLE: Wind stem opacity (o) (1 = 100o)
 const MSD_WIND_STEM_FADE_STOP        = '20%';                            // EDITABLE: Distance from center (0o) to full opacity along wind stem
@@ -2451,13 +2451,10 @@ function initMsdDashboard() {
       );
       const tulsaWxCoords = [];
 
-      // 1b. Lock Row 1 + 0–4 Horizontal Row-2 Rain Mini-Panel (or calm-day Doppler at r2:c4)
-      //     BEFORE expanded cameras & Comic Cover claim Row 2!
-      if (
-        MSD_TULSA_WX_LOCK_TOP_RIGHT &&
-        COLS === 4 &&
-        (tulsaRainEls.length > 0 || (visibleWindGroup.length === 0 && extraTulsaWx.length > 0))
-      ) {
+      // 1b. Permanently lock Row 1 mainstays (VERSION 1,1 | DATE 1,2 | TIME 1,3 | TULSA TEMP 1,4,
+      //     or Wind + Tulsa Temp + Date/Time on windy days) + any 0–4 Row-2 Rain Mini-Panel / calm Doppler
+      //     BEFORE expanded cameras, covers, partners, or controllers ever run!
+      if (MSD_TULSA_WX_LOCK_TOP_RIGHT && COLS === 4) {
         if (visibleWindGroup.length > 0) {
           for (const wCell of visibleWindGroup) {
             const wp = findFirstFit(1, 1, 1);
@@ -2543,7 +2540,7 @@ function initMsdDashboard() {
             // Fallback if Row 2..4 didn't have a single contiguous span: place remaining rain cells into extraTulsaWx
             extraTulsaWx.unshift(...tulsaRainEls);
           }
-        } else if (tulsaWxCoords.length > 0) {
+        } else if (tulsaWxCoords.length > 0 && visibleWindGroup.length === 0 && extraTulsaWx.length > 0) {
           const primaryAnchor = tulsaWxCoords[tulsaWxCoords.length - 1];
           const primaryPopup = extraTulsaWx.shift();
           if (primaryPopup && isFree(primaryAnchor.r + 1, primaryAnchor.c, 1, 1)) {
@@ -2613,12 +2610,19 @@ function initMsdDashboard() {
       // gap can form above it. On a 4-col desktop grid, 2x2 cameras always snap to left half
       // (Cols 1-2) or right half (Cols 3-4) before ever using the middle (Cols 2-3).
       const findUpwardAnchoredFit = (el, span) => {
-        const baseRow = parseInt(el.dataset.baseRow || '5', 10) || 5;
-        const baseCol = parseInt(el.dataset.baseCol || '1', 10) || 1;
-        const rawIdealRow = Math.max(1, baseRow - (span - 1));
+        const defaultBaseByCam = {
+          msdCellTcCam:   { r: 6, c: 1 },
+          msdCellSkycamA: { r: 6, c: 3 },
+          msdCellSkycamB: { r: 6, c: 4 },
+          msdCellNature:  { r: 7, c: 1 }
+        };
+        const defBase = defaultBaseByCam[el?.id] || { r: 6, c: 1 };
+        const baseRow = parseInt(el.dataset.baseRow || String(defBase.r), 10) || defBase.r;
+        const baseCol = parseInt(el.dataset.baseCol || String(defBase.c), 10) || defBase.c;
+        const rawIdealRow = Math.max(2, baseRow - (span - 1));
         const idealRow = single2x2WithTopRightTulsa
           ? Math.max(3, Math.min(rawIdealRow, maxCompactStartRow))
-          : Math.min(rawIdealRow, maxCompactStartRow);
+          : Math.max(2, Math.min(rawIdealRow, maxCompactStartRow));
         const idealCol = Math.max(1, Math.min(COLS - span + 1, baseCol));
 
         let colOrder = [];
@@ -2634,7 +2638,7 @@ function initMsdDashboard() {
         const rowOrder = [idealRow];
         for (let delta = 1; delta < 40; delta++) {
           if (idealRow + delta < 60) rowOrder.push(idealRow + delta);
-          if (idealRow - delta >= 1) rowOrder.push(idealRow - delta);
+          if (idealRow - delta >= 2) rowOrder.push(idealRow - delta);
         }
 
         for (const r of rowOrder) {
@@ -2642,7 +2646,7 @@ function initMsdDashboard() {
             if (isFree(r, c, span, span)) return { r, c };
           }
         }
-        return findFirstFit(span, span, 1);
+        return findFirstFit(span, span, 2);
       };
 
       // 2. Place any expanded (2x2 or 3x3) live cameras first so they grow upward predictably.
@@ -2765,7 +2769,7 @@ function initMsdDashboard() {
           { r: r1 - 1,      c: c1      },
           { r: r1 - 1,      c: c1 + 1  }
         ];
-        const adj = adjCandidates.find((p) => isFree(p.r, p.c, 1, 1));
+        const adj = adjCandidates.find((p) => p.r >= 2 && isFree(p.r, p.c, 1, 1));
         if (adj) {
           placeCell(partnerEl, adj.r, adj.c, 1, 1);
           placed.add(partnerEl);
@@ -2819,7 +2823,7 @@ function initMsdDashboard() {
             for (let c = comicC; c < comicC + comicW && !sidePos; c++) {
               if (isFree(belowR, c, 1, 1)) sidePos = { r: belowR, c };
             }
-            if (!sidePos && comicR > 1) {
+            if (!sidePos && comicR > 2) {
               for (let c = comicC; c < comicC + comicW && !sidePos; c++) {
                 if (isFree(comicR - 1, c, 1, 1)) sidePos = { r: comicR - 1, c };
               }
@@ -2889,7 +2893,7 @@ function initMsdDashboard() {
             for (let c = pbPos.c; c < pbPos.c + 2 && !pbSidePos; c++) {
               if (isFree(belowR, c, 1, 1)) pbSidePos = { r: belowR, c };
             }
-            if (!pbSidePos && pbPos.r > 1) {
+            if (!pbSidePos && pbPos.r > 2) {
               for (let c = pbPos.c; c < pbPos.c + 2 && !pbSidePos; c++) {
                 if (isFree(pbPos.r - 1, c, 1, 1)) pbSidePos = { r: pbPos.r - 1, c };
               }
@@ -2943,8 +2947,8 @@ function initMsdDashboard() {
         if (!worldCtrlPos && lrCandidates.length > 0) {
           worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
         }
-        // 4) Y-Up (directly above #msdCellNature)
-        if (!worldCtrlPos && natR > 1) {
+        // 4) Y-Up (directly above #msdCellNature — strictly Row >= 2 so Row 1 mainstays are never displaced)
+        if (!worldCtrlPos && natR > 2) {
           const aboveR = natR - 1;
           for (let sc = natC; sc < natC + natSpan; sc++) {
             if (isFree(aboveR, sc, 1, 1)) {

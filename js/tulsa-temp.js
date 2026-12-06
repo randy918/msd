@@ -40,6 +40,7 @@ export function tempToColor(temp) {
 function applyHighlightColorToRoot(payload, color, hoverTempOffset = 20) {
   if (!color) return;
   const hasTemp = typeof payload?.temp === 'number' && !Number.isNaN(payload.temp);
+  const minus10Color = (hasTemp ? tempToColor(payload.temp - 10) : null) || color;
   const plus10Color = (hasTemp ? tempToColor(payload.temp + 10) : null) || color;
   let plus20Color = color;
   if (hasTemp) {
@@ -53,6 +54,8 @@ function applyHighlightColorToRoot(payload, color, hoverTempOffset = 20) {
   const root = document.documentElement.style;
   root.setProperty('--msd-tulsa-temp-color', color);
   root.setProperty('--msd-highlight-color', color);
+  root.setProperty('--msd-tulsa-temp-color-minus10', minus10Color);
+  root.setProperty('--msd-highlight-color-minus10', minus10Color);
   root.setProperty('--msd-tulsa-temp-color-plus10', plus10Color);
   root.setProperty('--msd-highlight-color-plus10', plus10Color);
   root.setProperty('--msd-tulsa-temp-color-plus20', plus20Color);
@@ -61,6 +64,7 @@ function applyHighlightColorToRoot(payload, color, hoverTempOffset = 20) {
     window.__MSD_TULSA_TEMP__ = {
       temp: hasTemp ? Math.round(payload.temp) : null,
       color,
+      colorMinus10: minus10Color,
       colorPlus10: plus10Color,
       colorPlus20: plus20Color,
       moonPhase: payload?.moonPhase ?? null,
