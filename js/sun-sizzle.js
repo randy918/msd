@@ -93,12 +93,12 @@ export function initSunSizzleModule(config = {}) {
   } = config;
 
   if (!enabled || !moduleEl || !frameEl || !canvasEl) {
-    return { refreshNow: () => {} };
+    return { refreshNow: () => {}, getFrameState: () => ({ currentImg: null, prevImg: null, fadeT: 1 }) };
   }
 
   const ctx = canvasEl.getContext('2d', { alpha: false });
   if (!ctx) {
-    return { refreshNow: () => {} };
+    return { refreshNow: () => {}, getFrameState: () => ({ currentImg: null, prevImg: null, fadeT: 1 }) };
   }
 
   // Reusable offscreen buffer for zero-dip frame crossfades prior to `lighten` composite
@@ -733,6 +733,21 @@ export function initSunSizzleModule(config = {}) {
   });
 
   return {
-    refreshNow: refreshLiveSizzleFrames
+    refreshNow: refreshLiveSizzleFrames,
+    getFrameState() {
+      const nowMs = performance.now();
+      let fadeT = 1;
+      if (prevDrawImg && crossfadeDurMs > 0) {
+        const elapsed = nowMs - crossfadeStartMs;
+        if (elapsed < crossfadeDurMs) {
+          fadeT = Math.max(0, Math.min(1, elapsed / crossfadeDurMs));
+        }
+      }
+      return {
+        currentImg: isImgReady(currentDrawImg) ? currentDrawImg : null,
+        prevImg: fadeT < 1 && isImgReady(prevDrawImg) ? prevDrawImg : null,
+        fadeT
+      };
+    }
   };
 }

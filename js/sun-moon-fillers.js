@@ -2,12 +2,12 @@
 // 🌅🌙 SUN-MOON-FILLERS.JS - Temporary 1x1 Gap-Filler Popup Cells for 4xN Grid
 // Fills occasional 1x1 grid gaps (to complete a clean 4xN desktop / 2xN mobile
 // rectangle) in strict priority order:
-//   1. Next Sunrise  (#msdCellFillerSunrise)
-//   2. Next Sunset   (#msdCellFillerSunset)
-//   3. Next Moonrise (#msdCellFillerMoonrise)
-//   4. Next Moonset  (#msdCellFillerMoonset)
-// Zero extra OpenWeather API asks — powered by Tulsa OneCall daily[0..4] with
-// localStorage persistence + pure-JS Tulsa astronomical fallback.
+//   1. Next Sunrise  (#msdCellFillerSunrise)  — live Sun Sizzle rising from below
+//   2. Next Sunset   (#msdCellFillerSunset)   — live Sun Sizzle setting from above
+//   3. Next Moonrise (#msdCellFillerMoonrise) — current Moon Phase pic rising
+//   4. Next Moonset  (#msdCellFillerMoonset)  — current Moon Phase pic setting
+// Zero extra API or image downloads — reuses the in-memory NOAA GOES-19 Sun Sizzle
+// frames from sun-sizzle.js and the active Moon Phase PNG from #msdDateMoonMask.
 // =============================================================================
 
 const TULSA_LAT = 36.10336;
@@ -22,6 +22,23 @@ export const SUN_MOON_FILLER_IDS = [
   'msdCellFillerMoonrise',
   'msdCellFillerMoonset'
 ];
+
+function parsePctToFrac(val, fallbackPct = 148) {
+  const n = parseFloat(String(val || '').trim());
+  return Number.isFinite(n) && n > 0 ? n / 100 : fallbackPct / 100;
+}
+
+function getFallbackMoonPhaseSrc(imageOffset = 0) {
+  const synodicMonthDays = 29.53058867;
+  const knownNewMoonMs   = Date.UTC(2000, 0, 6, 18, 14, 0);
+  const elapsedDays      = (Date.now() - knownNewMoonMs) / 86400000;
+  const phase            = (((elapsedDays % synodicMonthDays) + synodicMonthDays) % synodicMonthDays) / synodicMonthDays;
+  const rawIndex         = Math.round(phase * 30);
+  let imgIndex           = ((rawIndex + imageOffset) % 30) + 1;
+  if (imgIndex < 1)  imgIndex += 30;
+  if (imgIndex > 30) imgIndex -= 30;
+  return `img/moon/2moon${String(imgIndex).padStart(2, '0')}.png`;
+}
 
 function formatTulsaHmAmpm(epochSec) {
   if (typeof epochSec !== 'number' || !Number.isFinite(epochSec) || epochSec <= 0) {
@@ -161,8 +178,8 @@ export function findNextSunMoonEvents(dailyList, nowSec = Math.floor(Date.now() 
     return null;
   };
 
-  let nextSunrise  = pickEarliestFuture('sunrise');
-  let nextSunset   = pickEarliestFuture('sunset');
+  let nextSunrise    = pickEarliestFuture('sunrise');
+  let nextSunset     = pickEarliestFuture('sunset');
   const nextMoonrise = pickEarliestFuture('moonrise');
   const nextMoonset  = pickEarliestFuture('moonset');
 
@@ -186,62 +203,313 @@ export function findNextSunMoonEvents(dailyList, nowSec = Math.floor(Date.now() 
 
 export function initSunMoonFillersModule({
   enabled = true,
-  weatherAppUrl = 'https://randymillerportfolio.com/weather/'
+  weatherAppUrl = 'https://randymillerportfolio.com/weather/',
+  loopSec = 24,
+  loopPauseSec = 0.8,
+  staggerPasses = true,
+  desktopOrbHeight = '148%',
+  mobileOrbHeight = '148%',
+  sunInnerScale = '108%',
+  sunOpacity = 0.88,
+  moonOpacity = 0.82,
+  moonDiscMatch = 0.72,
+  moonColor = '#ffffff',
+  moonImageOffset = 0,
+  moduleBgTint = 'rgba(255, 255, 255, 0.04)'
 } = {}) {
   const specs = [
     {
-      key: 'sunrise',
-      cellId: 'msdCellFillerSunrise',
-      moduleId: 'msdModuleFillerSunrise',
-      hmId: 'msdFillerSunriseHm',
-      ampmId: 'msdFillerSunriseAmpm',
-      titleId: 'msdFillerSunriseTitle',
-      fullTitle: 'NEXT SUNRISE',
+      key:        'sunrise',
+      kind:       'sun',
+      direction:  'rise', // bottom off-camera -> top off-camera
+      phaseShift: 0.0,
+      cellId:     'msdCellFillerSunrise',
+      moduleId:   'msdModuleFillerSunrise',
+      canvasId:   'msdFillerSunriseCanvas',
+      hmId:       'msdFillerSunriseHm',
+      ampmId:     'msdFillerSunriseAmpm',
+      titleId:    'msdFillerSunriseTitle',
+      fullTitle:  'NEXT SUNRISE',
       shortTitle: 'SUNRISE'
     },
     {
-      key: 'sunset',
-      cellId: 'msdCellFillerSunset',
-      moduleId: 'msdModuleFillerSunset',
-      hmId: 'msdFillerSunsetHm',
-      ampmId: 'msdFillerSunsetAmpm',
-      titleId: 'msdFillerSunsetTitle',
-      fullTitle: 'NEXT SUNSET',
+      key:        'sunset',
+      kind:       'sun',
+      direction:  'set',  // top off-camera -> bottom off-camera
+      phaseShift: 0.34,
+      cellId:     'msdCellFillerSunset',
+      moduleId:   'msdModuleFillerSunset',
+      canvasId:   'msdFillerSunsetCanvas',
+      hmId:       'msdFillerSunsetHm',
+      ampmId:     'msdFillerSunsetAmpm',
+      titleId:    'msdFillerSunsetTitle',
+      fullTitle:  'NEXT SUNSET',
       shortTitle: 'SUNSET'
     },
     {
-      key: 'moonrise',
-      cellId: 'msdCellFillerMoonrise',
-      moduleId: 'msdModuleFillerMoonrise',
-      hmId: 'msdFillerMoonriseHm',
-      ampmId: 'msdFillerMoonriseAmpm',
-      titleId: 'msdFillerMoonriseTitle',
-      fullTitle: 'NEXT MOONRISE',
+      key:        'moonrise',
+      kind:       'moon',
+      direction:  'rise', // bottom off-camera -> top off-camera
+      phaseShift: 0.17,
+      cellId:     'msdCellFillerMoonrise',
+      moduleId:   'msdModuleFillerMoonrise',
+      canvasId:   'msdFillerMoonriseCanvas',
+      hmId:       'msdFillerMoonriseHm',
+      ampmId:     'msdFillerMoonriseAmpm',
+      titleId:    'msdFillerMoonriseTitle',
+      fullTitle:  'NEXT MOONRISE',
       shortTitle: 'MOONRISE'
     },
     {
-      key: 'moonset',
-      cellId: 'msdCellFillerMoonset',
-      moduleId: 'msdModuleFillerMoonset',
-      hmId: 'msdFillerMoonsetHm',
-      ampmId: 'msdFillerMoonsetAmpm',
-      titleId: 'msdFillerMoonsetTitle',
-      fullTitle: 'NEXT MOONSET',
+      key:        'moonset',
+      kind:       'moon',
+      direction:  'set',  // top off-camera -> bottom off-camera
+      phaseShift: 0.52,
+      cellId:     'msdCellFillerMoonset',
+      moduleId:   'msdModuleFillerMoonset',
+      canvasId:   'msdFillerMoonsetCanvas',
+      hmId:       'msdFillerMoonsetHm',
+      ampmId:     'msdFillerMoonsetAmpm',
+      titleId:    'msdFillerMoonsetTitle',
+      fullTitle:  'NEXT MOONSET',
       shortTitle: 'MOONSET'
     }
   ];
 
   let latestDaily = readCachedDaily();
+  let sunSizzleProvider = null;
 
-  specs.forEach((s) => {
-    const modEl = document.getElementById(s.moduleId);
+  // Shared offscreen buffers for Sun crossfade & optional Moon color tint
+  const sunBlendCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  const sunBlendCtx    = sunBlendCanvas ? sunBlendCanvas.getContext('2d', { alpha: false }) : null;
+  const moonTintCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  const moonTintCtx    = moonTintCanvas ? moonTintCanvas.getContext('2d') : null;
+  let cachedMoonSrc    = '';
+  let cachedMoonImg    = null;
+  let cachedTintedKey  = '';
+
+  const ensureMoonImage = () => {
+    if (typeof document === 'undefined') return null;
+    const dateMaskEl = document.getElementById('msdDateMoonMask');
+    const desiredSrc = dateMaskEl?.dataset?.moonSrc || getFallbackMoonPhaseSrc(moonImageOffset);
+    if (desiredSrc && desiredSrc !== cachedMoonSrc) {
+      cachedMoonSrc = desiredSrc;
+      cachedTintedKey = '';
+      const img = new Image();
+      img.onload = () => {
+        cachedMoonImg = img;
+      };
+      img.src = desiredSrc;
+    }
+    return cachedMoonImg && cachedMoonImg.complete && cachedMoonImg.naturalWidth > 0
+      ? cachedMoonImg
+      : null;
+  };
+
+  const getTintedMoonDrawable = (moonImg) => {
+    const cleanColor = String(moonColor || '#ffffff').trim().toLowerCase();
+    if (!cleanColor || cleanColor === '#ffffff' || cleanColor === '#fff' || cleanColor === 'white' || !moonTintCtx) {
+      return moonImg;
+    }
+    const key = `${cachedMoonSrc}::${cleanColor}`;
+    if (cachedTintedKey !== key) {
+      const w = moonImg.naturalWidth || 600;
+      const h = moonImg.naturalHeight || 600;
+      moonTintCanvas.width  = w;
+      moonTintCanvas.height = h;
+      moonTintCtx.clearRect(0, 0, w, h);
+      moonTintCtx.globalCompositeOperation = 'source-over';
+      moonTintCtx.drawImage(moonImg, 0, 0, w, h);
+      moonTintCtx.globalCompositeOperation = 'source-in';
+      moonTintCtx.fillStyle = moonColor;
+      moonTintCtx.fillRect(0, 0, w, h);
+      cachedTintedKey = key;
+    }
+    return moonTintCanvas;
+  };
+
+  const uiEntries = specs.map((s) => {
+    const cellEl   = typeof document !== 'undefined' ? document.getElementById(s.cellId) : null;
+    const modEl    = typeof document !== 'undefined' ? document.getElementById(s.moduleId) : null;
+    const canvasEl = typeof document !== 'undefined' ? document.getElementById(s.canvasId) : null;
+    const ctx      = canvasEl ? canvasEl.getContext('2d', { alpha: false }) : null;
     if (modEl && weatherAppUrl) {
       modEl.title = `${s.fullTitle} — Open Weather App`;
       modEl.addEventListener('click', () => {
         window.location.href = weatherAppUrl;
       });
     }
+    return { ...s, cellEl, modEl, canvasEl, ctx };
   });
+
+  const isEntryVisible = (entry) =>
+    Boolean(
+      entry.cellEl &&
+      entry.canvasEl &&
+      entry.ctx &&
+      !entry.cellEl.classList.contains('is-hidden') &&
+      entry.cellEl.style.display !== 'none'
+    );
+
+  let rafId = null;
+  const animOriginMs = typeof performance !== 'undefined' ? performance.now() : 0;
+
+  const paintVisibleCanvases = (nowMs = performance.now()) => {
+    rafId = null;
+    if (!enabled || (typeof document !== 'undefined' && document.hidden)) return;
+
+    const visibleEntries = uiEntries.filter(isEntryVisible);
+    if (visibleEntries.length === 0) return; // Zero CPU/GPU when no gap-filler popups are active!
+
+    const isDesktop = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+    const orbHeightFrac = parsePctToFrac(isDesktop ? desktopOrbHeight : mobileOrbHeight, 148);
+    const innerScaleFrac = parsePctToFrac(sunInnerScale, 108);
+    const safeLoopSec = Math.max(2, Number(loopSec) || 24);
+    const safePauseSec = Math.max(0, Number(loopPauseSec) || 0);
+    const totalCycleMs = (safeLoopSec + safePauseSec) * 1000;
+    const travelPortion = (safeLoopSec * 1000) / totalCycleMs;
+
+    const rootStyles = typeof getComputedStyle === 'function' && document.documentElement
+      ? getComputedStyle(document.documentElement)
+      : null;
+    const bgTop = rootStyles?.getPropertyValue('--msd-bg-color-top').trim() || 'hsl(270, 40%, 16%)';
+    const bgBot = rootStyles?.getPropertyValue('--msd-bg-color-bottom').trim() || 'hsl(270, 40%, 6%)';
+    const fixedBgEl = document.getElementById('fixed-bg');
+    const bgRect = fixedBgEl
+      ? fixedBgEl.getBoundingClientRect()
+      : { top: 0, height: (typeof window !== 'undefined' && window.innerHeight) || 800 };
+
+    // Prepare shared Sun composite once per frame if any Sun filler is visible
+    let sunDrawable = null;
+    const needSun = visibleEntries.some((e) => e.kind === 'sun');
+    if (needSun && sunSizzleProvider?.getFrameState) {
+      const { currentImg, prevImg, fadeT } = sunSizzleProvider.getFrameState();
+      if (currentImg) {
+        if (fadeT < 1 && prevImg && sunBlendCtx) {
+          const bw = currentImg.naturalWidth || 600;
+          const bh = currentImg.naturalHeight || 600;
+          if (sunBlendCanvas.width !== bw || sunBlendCanvas.height !== bh) {
+            sunBlendCanvas.width  = bw;
+            sunBlendCanvas.height = bh;
+          }
+          sunBlendCtx.globalCompositeOperation = 'source-over';
+          sunBlendCtx.globalAlpha = 1;
+          sunBlendCtx.drawImage(prevImg, 0, 0, bw, bh);
+          sunBlendCtx.globalAlpha = fadeT;
+          sunBlendCtx.drawImage(currentImg, 0, 0, bw, bh);
+          sunDrawable = sunBlendCanvas;
+        } else {
+          sunDrawable = currentImg;
+        }
+      }
+    }
+
+    // Prepare shared Moon image once per frame if any Moon filler is visible
+    const needMoon = visibleEntries.some((e) => e.kind === 'moon');
+    const rawMoonImg = needMoon ? ensureMoonImage() : null;
+    const moonDrawable = rawMoonImg ? getTintedMoonDrawable(rawMoonImg) : null;
+
+    const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2.5);
+
+    for (const entry of visibleEntries) {
+      const { canvasEl, ctx, kind, direction, phaseShift } = entry;
+      const cRect = canvasEl.getBoundingClientRect();
+      const cssW  = cRect.width;
+      const cssH  = cRect.height;
+      if (cssW < 2 || cssH < 2) continue;
+
+      const pxW = Math.max(2, Math.round(cssW * dpr));
+      const pxH = Math.max(2, Math.round(cssH * dpr));
+      if (canvasEl.width !== pxW || canvasEl.height !== pxH) {
+        canvasEl.width  = pxW;
+        canvasEl.height = pxH;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1. Paint exact viewport-aligned slice of MSD's fixed page gradient + card frost tint
+      const gradY0 = bgRect.top - cRect.top;
+      const gradY1 = gradY0 + Math.max(100, bgRect.height);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      const grad = ctx.createLinearGradient(0, gradY0, 0, gradY1);
+      grad.addColorStop(0, bgTop);
+      grad.addColorStop(1, bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      if (moduleBgTint) {
+        ctx.fillStyle = moduleBgTint;
+        ctx.fillRect(0, 0, cssW, cssH);
+      }
+
+      // 2. Compute cyclic progress [0..1] across cell (with optional phase stagger)
+      const shiftMs = staggerPasses ? phaseShift * totalCycleMs : 0;
+      const cycleFrac = (((nowMs - animOriginMs + shiftMs) % totalCycleMs) + totalCycleMs) % totalCycleMs / totalCycleMs;
+
+      if (cycleFrac <= travelPortion) {
+        const p = cycleFrac / travelPortion; // 0 = start off-camera -> 1 = completely exited off-camera
+        const orbDia = cssH * orbHeightFrac;
+        const cx = cssW * 0.5;
+
+        if (kind === 'sun' && sunDrawable) {
+          const clipRadius   = orbDia * 0.5;
+          const travelRadius = clipRadius + 2;
+          const startY = direction === 'rise' ? cssH + travelRadius : -travelRadius;
+          const endY   = direction === 'rise' ? -travelRadius : cssH + travelRadius;
+          const cy     = startY + (endY - startY) * p;
+          const imgSize = orbDia * innerScaleFrac;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, clipRadius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.globalCompositeOperation = 'lighten';
+          ctx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 0.88));
+          ctx.drawImage(sunDrawable, cx - imgSize * 0.5, cy - imgSize * 0.5, imgSize, imgSize);
+          ctx.restore();
+        } else if (kind === 'moon' && moonDrawable) {
+          const safeMatch    = Math.max(0.2, Number(moonDiscMatch) || 0.72);
+          const moonSize     = orbDia * safeMatch;
+          const travelRadius = moonSize * 0.5 + 2;
+          const startY = direction === 'rise' ? cssH + travelRadius : -travelRadius;
+          const endY   = direction === 'rise' ? -travelRadius : cssH + travelRadius;
+          const cy     = startY + (endY - startY) * p;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = Math.max(0, Math.min(1, Number(moonOpacity) || 0.82));
+          ctx.drawImage(moonDrawable, cx - moonSize * 0.5, cy - moonSize * 0.5, moonSize, moonSize);
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    rafId = requestAnimationFrame(paintVisibleCanvases);
+  };
+
+  const kickAnimation = () => {
+    if (!enabled || rafId !== null || (typeof document !== 'undefined' && document.hidden)) return;
+    if (uiEntries.some(isEntryVisible)) {
+      rafId = requestAnimationFrame(paintVisibleCanvases);
+    }
+  };
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        kickAnimation();
+      }
+    });
+  }
 
   const renderAll = () => {
     if (!enabled) return;
@@ -265,42 +533,50 @@ export function initSunMoonFillersModule({
         }
       }
     });
+    kickAnimation();
   };
 
-  // Initial paint immediately from cache / astronomical fallback
-  renderAll();
+  const updateFromOneCall = (oneCallData) => {
+    if (Array.isArray(oneCallData?.daily) && oneCallData.daily.length > 0) {
+      latestDaily = oneCallData.daily;
+      writeCachedDaily(latestDaily);
+    }
+    renderAll();
+  };
 
-  // Warm-fetch shared GoDaddy OneCall cache once if moonrise/moonset aren't cached yet
-  if (enabled && (!latestDaily || !latestDaily[0]?.moonrise)) {
-    fetch(`${ONECALL_PROXY_URL}?lat=${TULSA_LAT}&lon=${TULSA_LON}&units=imperial&_t=${Date.now()}`, {
-      cache: 'no-store'
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
+  const fetchSharedOneCallIfNeeded = async () => {
+    if (!enabled) return;
+    const hasMoon = Array.isArray(latestDaily) && latestDaily.some((d) => d?.moonrise || d?.moonset);
+    if (hasMoon) return;
+    try {
+      const res = await fetch(
+        `${ONECALL_PROXY_URL}?lat=${TULSA_LAT}&lon=${TULSA_LON}&units=imperial&_t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
+      if (res.ok) {
+        const json = await res.json();
         if (Array.isArray(json?.daily) && json.daily.length > 0) {
-          latestDaily = json.daily;
-          writeCachedDaily(json.daily);
-          renderAll();
+          updateFromOneCall(json);
         }
-      })
-      .catch(() => {});
-  }
+      }
+    } catch {
+      // Silent fallback; tulsa-temp.js also pushes rawData
+    }
+  };
 
-  // Re-evaluate every 30s so passing sunrise/sunset/moonrise/moonset rolls immediately to the next one
   if (enabled) {
-    setInterval(renderAll, 30000);
+    renderAll();
+    fetchSharedOneCallIfNeeded();
+    setInterval(renderAll, 60 * 1000);
   }
 
   return {
-    updateFromOneCall(oneCallData) {
-      if (Array.isArray(oneCallData?.daily) && oneCallData.daily.length > 0) {
-        latestDaily = oneCallData.daily;
-        writeCachedDaily(oneCallData.daily);
-        renderAll();
-      }
-    },
-    refreshTitles() {
-      renderAll();
+    updateFromOneCall,
+    refreshTitles: renderAll,
+    kickAnimation,
+    attachSunSizzle(controller) {
+      sunSizzleProvider = controller || null;
+      kickAnimation();
     }
   };
 }

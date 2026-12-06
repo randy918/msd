@@ -29,8 +29,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19t';
-const VERSION_DATE   = '2026-12-05';
+const VERSION_NUMBER = '20a';
+const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -157,7 +157,7 @@ const MSD_TOP_SHADE_ON_MOVIES            = false;                            // 
 const MSD_TOP_SHADE_ON_BATTERIES         = true;                             // EDITABLE: Apply upper-inside shade to Watch + iPhone/iPad half-cards
 const MSD_TOP_SHADE_ON_CAMERAS           = false;                            // EDITABLE: Apply upper-inside shade to SkyCams + TC Cam + World Cam
 const MSD_TOP_SHADE_ON_WEATHER_POPUPS    = true;                             // EDITABLE: Apply upper-inside shade to Wind, Doppler, Snow & Weather Alert Banners
-const MSD_TOP_SHADE_ON_SUN_MOON_FILLERS  = true;                             // EDITABLE: Apply upper-inside shade to Sunrise/Sunset/Moonrise/Moonset spares
+const MSD_TOP_SHADE_ON_SUN_MOON_FILLERS  = false;                            // EDITABLE: Exempt Sun/Moon spares since they animate live rising/setting solar video & lunar photo
 
 // 4th Module Empty Slot (Leaves blank space where the 4th module will eventually show up) (JCV)
 const MSD_EMPTY_SLOT_BG              = 'transparent';                    // EDITABLE: Set to 'rgba(255,255,255,0.015)' to preview faint ghost slot, or 'transparent' for pure blank space
@@ -697,27 +697,31 @@ const MOBILE_RAIN_SP_BETWEEN          = '2.30vw';                         // EDI
 
 // 14. Temporary 1x1 Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset for 4xN Grid) (JCV)
 const MSD_GAP_FILLERS_ENABLED         = true;                             // EDITABLE: Auto-fill remaining 1x1 gaps to form a solid 4xN (d) / 2xN (m) rectangle
+const MSD_SUNMOON_LOOP_SEC            = 24;                               // EDITABLE: Seconds for 1 slow rise/set pass from off-camera -> across cell -> completely gone
+const MSD_SUNMOON_LOOP_PAUSE_SEC      = 0.8;                              // EDITABLE: Brief off-camera pause (seconds) before starting the next rise/set pass
+const MSD_SUNMOON_STAGGER_PASSES      = true;                             // EDITABLE: Stagger loop phase when 2+ Sun/Moon spares appear together (false = synchronized)
+const MSD_SUNMOON_SUN_OPACITY         = 0.88;                             // EDITABLE: Rising/setting live Sun Sizzle video opacity behind time digits (0-1)
+const MSD_SUNMOON_MOON_OPACITY        = 0.82;                             // EDITABLE: Rising/setting current Moon Phase photo opacity behind time digits (0-1)
+const MSD_SUNMOON_MOON_DISC_MATCH     = 0.72;                             // EDITABLE: Scales 2moonXX.png (96% disc fill) to match NOAA SUVI solar disc size (1.0 = raw square)
+const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDITABLE: Moon Phase tint ('#ffffff' = crisp photographic silver-white craters)
 const MSD_SUNMOON_HM_FONT_STYLE       = 'bold';                           // EDITABLE: Hour:minute ('7:20') font style ('bold' = FiraSans-Black, matches Time cell)
 const MSD_SUNMOON_AMPM_FONT_STYLE     = 'wide';                           // EDITABLE: 'a' / 'p' suffix font style
 const MSD_SUNMOON_COLOR               = '#ffffff';                        // EDITABLE: Main time digits color
-const MSD_SUNMOON_AMPM_COLOR          = 'rgba(255, 255, 255, 0.72)';      // EDITABLE: 'a' / 'p' suffix color
-const MSD_SUNMOON_BACKDROP_OPACITY    = '0.28';                           // EDITABLE: Horizon & sun/moon backdrop illustration opacity (o)
-const MSD_SUNMOON_SUN_COLOR           = '#ffb703';                        // EDITABLE: Sunrise warm gold disc tint
-const MSD_SUNMOON_SUNSET_COLOR        = '#fb8500';                        // EDITABLE: Sunset warm amber-orange disc tint
-const MSD_SUNMOON_MOON_COLOR          = '#cbd5e1';                        // EDITABLE: Moonrise / Moonset silver-blue crescent tint
+const MSD_SUNMOON_AMPM_COLOR          = 'rgba(255, 255, 255, 0.82)';      // EDITABLE: 'a' / 'p' suffix color
+const MSD_SUNMOON_TEXT_SHADOW         = '0 0.14vw 0.65vw rgba(0, 0, 0, 0.72)'; // EDITABLE: Legibility shadow behind digits when bright Sun/Moon passes underneath
 const MSD_SUNMOON_STROKE_COLOR        = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
 
 const DESKTOP_SUNMOON_HM_SIZE         = '3.65vw';                         // EDITABLE (d): Hour:minute font size on desktop
 const DESKTOP_SUNMOON_AMPM_SIZE       = '1.55vw';                         // EDITABLE (d): 'a' / 'p' suffix font size on desktop
 const DESKTOP_SUNMOON_HM_KERNING      = '-0.07vw';                        // EDITABLE (d): Hour:minute kerning on desktop
 const DESKTOP_SUNMOON_AMPM_SP_LEFT    = '0.16vw';                         // EDITABLE (d): +/- margin-left between digits and 'a'/'p' on desktop
-const DESKTOP_SUNMOON_BACKDROP_H      = '76%';                            // EDITABLE (d): Horizon SVG height (% of cell) on desktop
+const DESKTOP_SUNMOON_ORB_HEIGHT      = '148%';                           // EDITABLE (d): Rising/setting Sun & Moon orb diameter (% of cell height) on desktop
 
 const MOBILE_SUNMOON_HM_SIZE          = '7.40vw';                         // EDITABLE (m): Hour:minute font size on mobile
 const MOBILE_SUNMOON_AMPM_SIZE        = '3.10vw';                         // EDITABLE (m): 'a' / 'p' suffix font size on mobile
 const MOBILE_SUNMOON_HM_KERNING       = '-0.14vw';                        // EDITABLE (m): Hour:minute kerning on mobile
 const MOBILE_SUNMOON_AMPM_SP_LEFT     = '0.32vw';                         // EDITABLE (m): +/- margin-left between digits and 'a'/'p' on mobile
-const MOBILE_SUNMOON_BACKDROP_H       = '76%';                            // EDITABLE (m): Horizon SVG height (% of cell) on mobile
+const MOBILE_SUNMOON_ORB_HEIGHT       = '148%';                           // EDITABLE (m): Rising/setting Sun & Moon orb diameter (% of cell height) on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
@@ -1194,21 +1198,19 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-sunmoon-ampm-font-style',     MSD_SUNMOON_AMPM_FONT_STYLE);
   root.setProperty('--msd-sunmoon-color',               MSD_SUNMOON_COLOR);
   root.setProperty('--msd-sunmoon-ampm-color',          MSD_SUNMOON_AMPM_COLOR);
-  root.setProperty('--msd-sunmoon-backdrop-opacity',    MSD_SUNMOON_BACKDROP_OPACITY);
-  root.setProperty('--msd-sunmoon-sun-color',           MSD_SUNMOON_SUN_COLOR);
-  root.setProperty('--msd-sunmoon-sunset-color',        MSD_SUNMOON_SUNSET_COLOR);
+  root.setProperty('--msd-sunmoon-text-shadow',         MSD_SUNMOON_TEXT_SHADOW);
   root.setProperty('--msd-sunmoon-moon-color',          MSD_SUNMOON_MOON_COLOR);
   root.setProperty('--msd-sunmoon-stroke-color',        MSD_SUNMOON_STROKE_COLOR);
   root.setProperty('--desktop-sunmoon-hm-size',         DESKTOP_SUNMOON_HM_SIZE);
   root.setProperty('--desktop-sunmoon-ampm-size',       DESKTOP_SUNMOON_AMPM_SIZE);
   root.setProperty('--desktop-sunmoon-hm-kerning',      DESKTOP_SUNMOON_HM_KERNING);
   root.setProperty('--desktop-sunmoon-ampm-sp-left',    DESKTOP_SUNMOON_AMPM_SP_LEFT);
-  root.setProperty('--desktop-sunmoon-backdrop-h',      DESKTOP_SUNMOON_BACKDROP_H);
+  root.setProperty('--desktop-sunmoon-orb-height',      DESKTOP_SUNMOON_ORB_HEIGHT);
   root.setProperty('--mobile-sunmoon-hm-size',          MOBILE_SUNMOON_HM_SIZE);
   root.setProperty('--mobile-sunmoon-ampm-size',        MOBILE_SUNMOON_AMPM_SIZE);
   root.setProperty('--mobile-sunmoon-hm-kerning',       MOBILE_SUNMOON_HM_KERNING);
   root.setProperty('--mobile-sunmoon-ampm-sp-left',     MOBILE_SUNMOON_AMPM_SP_LEFT);
-  root.setProperty('--mobile-sunmoon-backdrop-h',       MOBILE_SUNMOON_BACKDROP_H);
+  root.setProperty('--mobile-sunmoon-orb-height',       MOBILE_SUNMOON_ORB_HEIGHT);
 }
 
 applyMsdJcvVariables();
@@ -2056,7 +2058,19 @@ function initMsdDashboard() {
   // Module 14: Temporary 1x1 Sun/Moon Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset)
   sunMoonFillersController = initSunMoonFillersModule({
     enabled: MSD_GAP_FILLERS_ENABLED,
-    weatherAppUrl: MSD_WEATHER_APP_URL
+    weatherAppUrl: MSD_WEATHER_APP_URL,
+    loopSec: MSD_SUNMOON_LOOP_SEC,
+    loopPauseSec: MSD_SUNMOON_LOOP_PAUSE_SEC,
+    staggerPasses: MSD_SUNMOON_STAGGER_PASSES,
+    desktopOrbHeight: DESKTOP_SUNMOON_ORB_HEIGHT,
+    mobileOrbHeight: MOBILE_SUNMOON_ORB_HEIGHT,
+    sunInnerScale: DESKTOP_SUN_INNER_SCALE,
+    sunOpacity: MSD_SUNMOON_SUN_OPACITY,
+    moonOpacity: MSD_SUNMOON_MOON_OPACITY,
+    moonDiscMatch: MSD_SUNMOON_MOON_DISC_MATCH,
+    moonColor: MSD_SUNMOON_MOON_COLOR,
+    moonImageOffset: MSD_DATE_MOON_IMAGE_OFFSET,
+    moduleBgTint: MSD_MODULE_BG
   });
 
   // Module 10: Spontaneous Weather Alert Banner Popup Cells (bottom of grid)
@@ -2110,6 +2124,7 @@ function initMsdDashboard() {
         requestAnimationFrame(() => sunMoonFillersController?.refreshTitles?.());
       } else {
         fillerEl.classList.add('is-visible');
+        sunMoonFillersController?.kickAnimation?.();
       }
     } else {
       fillerEl.classList.remove('is-visible');
@@ -3704,6 +3719,7 @@ function initMsdDashboard() {
   });
 
   const sunModuleEl = document.getElementById('msdModuleSun');
+  sunMoonFillersController?.attachSunSizzle?.(sunSizzleController);
   if (sunModuleEl && sunSizzleController?.refreshNow) {
     sunModuleEl.addEventListener('click', () => {
       sunSizzleController.refreshNow();

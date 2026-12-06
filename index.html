@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" class="msd-no-top-shade-covers msd-no-top-shade-sun msd-no-top-shade-movies msd-no-top-shade-cameras">
+<html lang="en" class="msd-no-top-shade-covers msd-no-top-shade-sun msd-no-top-shade-movies msd-no-top-shade-cameras msd-no-top-shade-fillers">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>19t MSD</title>
+  <title>20a MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -111,7 +111,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">19t</span>
+            <span id="msdVersionValue" class="msd-version-value">20a</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -823,20 +823,7 @@
       <!-- TEMPORARY 1x1 GAP-FILLER POPUPS (COMPLETE 4xN RECTANGLE IN ORDER: SUNRISE -> SUNSET -> MOONRISE -> MOONSET) -->
       <div id="msdCellFillerSunrise" class="msd-cell msd-cell-popup msd-cell-gap-filler is-hidden" aria-hidden="true">
         <section id="msdModuleFillerSunrise" class="msd-module msd-module-sunmoon is-sun-event is-rise-event" aria-label="Next Sunrise">
-          <div class="msd-sunmoon-backdrop" aria-hidden="true">
-            <svg class="msd-sunmoon-svg" viewBox="0 0 120 80" fill="none">
-              <defs>
-                <clipPath id="msdClipAboveHorizonSunrise">
-                  <rect x="0" y="0" width="120" height="54" />
-                </clipPath>
-              </defs>
-              <g clip-path="url(#msdClipAboveHorizonSunrise)">
-                <circle class="msd-sunmoon-disc is-sun" cx="60" cy="54" r="24" />
-              </g>
-              <line class="msd-sunmoon-horizon" x1="16" y1="54" x2="104" y2="54" />
-              <path class="msd-sunmoon-arrow" d="M60 22 V10 M54 15 L60 9 L66 15" />
-            </svg>
-          </div>
+          <canvas id="msdFillerSunriseCanvas" class="msd-sunmoon-canvas" aria-hidden="true"></canvas>
           <div class="msd-sunmoon-time-row">
             <span id="msdFillerSunriseHm" class="msd-sunmoon-hm">7:20</span>
             <span id="msdFillerSunriseAmpm" class="msd-sunmoon-ampm">a</span>
@@ -847,20 +834,7 @@
 
       <div id="msdCellFillerSunset" class="msd-cell msd-cell-popup msd-cell-gap-filler is-hidden" aria-hidden="true">
         <section id="msdModuleFillerSunset" class="msd-module msd-module-sunmoon is-sun-event is-set-event" aria-label="Next Sunset">
-          <div class="msd-sunmoon-backdrop" aria-hidden="true">
-            <svg class="msd-sunmoon-svg" viewBox="0 0 120 80" fill="none">
-              <defs>
-                <clipPath id="msdClipAboveHorizonSunset">
-                  <rect x="0" y="0" width="120" height="54" />
-                </clipPath>
-              </defs>
-              <g clip-path="url(#msdClipAboveHorizonSunset)">
-                <circle class="msd-sunmoon-disc is-sunset" cx="60" cy="58" r="24" />
-              </g>
-              <line class="msd-sunmoon-horizon" x1="16" y1="54" x2="104" y2="54" />
-              <path class="msd-sunmoon-arrow" d="M60 10 V22 M54 17 L60 23 L66 17" />
-            </svg>
-          </div>
+          <canvas id="msdFillerSunsetCanvas" class="msd-sunmoon-canvas" aria-hidden="true"></canvas>
           <div class="msd-sunmoon-time-row">
             <span id="msdFillerSunsetHm" class="msd-sunmoon-hm">5:09</span>
             <span id="msdFillerSunsetAmpm" class="msd-sunmoon-ampm">p</span>
@@ -871,20 +845,7 @@
 
       <div id="msdCellFillerMoonrise" class="msd-cell msd-cell-popup msd-cell-gap-filler is-hidden" aria-hidden="true">
         <section id="msdModuleFillerMoonrise" class="msd-module msd-module-sunmoon is-moon-event is-rise-event" aria-label="Next Moonrise">
-          <div class="msd-sunmoon-backdrop" aria-hidden="true">
-            <svg class="msd-sunmoon-svg" viewBox="0 0 120 80" fill="none">
-              <defs>
-                <clipPath id="msdClipAboveHorizonMoonrise">
-                  <rect x="0" y="0" width="120" height="54" />
-                </clipPath>
-              </defs>
-              <g clip-path="url(#msdClipAboveHorizonMoonrise)">
-                <path class="msd-sunmoon-disc is-moon" d="M67 28 A20 20 0 1 0 77 56 A15.5 15.5 0 1 1 67 28 Z" />
-              </g>
-              <line class="msd-sunmoon-horizon" x1="16" y1="54" x2="104" y2="54" />
-              <path class="msd-sunmoon-arrow" d="M60 20 V9 M54.5 14 L60 8.5 L65.5 14" />
-            </svg>
-          </div>
+          <canvas id="msdFillerMoonriseCanvas" class="msd-sunmoon-canvas" aria-hidden="true"></canvas>
           <div class="msd-sunmoon-time-row">
             <span id="msdFillerMoonriseHm" class="msd-sunmoon-hm">--:--</span>
             <span id="msdFillerMoonriseAmpm" class="msd-sunmoon-ampm">p</span>
@@ -895,20 +856,7 @@
 
       <div id="msdCellFillerMoonset" class="msd-cell msd-cell-popup msd-cell-gap-filler is-hidden" aria-hidden="true">
         <section id="msdModuleFillerMoonset" class="msd-module msd-module-sunmoon is-moon-event is-set-event" aria-label="Next Moonset">
-          <div class="msd-sunmoon-backdrop" aria-hidden="true">
-            <svg class="msd-sunmoon-svg" viewBox="0 0 120 80" fill="none">
-              <defs>
-                <clipPath id="msdClipAboveHorizonMoonset">
-                  <rect x="0" y="0" width="120" height="54" />
-                </clipPath>
-              </defs>
-              <g clip-path="url(#msdClipAboveHorizonMoonset)">
-                <path class="msd-sunmoon-disc is-moon" d="M67 33 A20 20 0 1 0 77 61 A15.5 15.5 0 1 1 67 33 Z" />
-              </g>
-              <line class="msd-sunmoon-horizon" x1="16" y1="54" x2="104" y2="54" />
-              <path class="msd-sunmoon-arrow" d="M60 9 V20 M54.5 15 L60 20.5 L65.5 15" />
-            </svg>
-          </div>
+          <canvas id="msdFillerMoonsetCanvas" class="msd-sunmoon-canvas" aria-hidden="true"></canvas>
           <div class="msd-sunmoon-time-row">
             <span id="msdFillerMoonsetHm" class="msd-sunmoon-hm">--:--</span>
             <span id="msdFillerMoonsetAmpm" class="msd-sunmoon-ampm">a</span>

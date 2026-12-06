@@ -157,7 +157,7 @@
   --msd-sunmoon-ampm-size: var(--mobile-sunmoon-ampm-size, 3.1vw);
   --msd-sunmoon-hm-kerning: var(--mobile-sunmoon-hm-kerning, -0.14vw);
   --msd-sunmoon-ampm-sp-left: var(--mobile-sunmoon-ampm-sp-left, 0.32vw);
-  --msd-sunmoon-backdrop-h: var(--mobile-sunmoon-backdrop-h, 76%);
+  --msd-sunmoon-orb-height: var(--mobile-sunmoon-orb-height, 148%);
 }
 
 @media (min-width: 1024px) {
@@ -316,7 +316,7 @@
     --msd-sunmoon-ampm-size: var(--desktop-sunmoon-ampm-size, 1.55vw);
     --msd-sunmoon-hm-kerning: var(--desktop-sunmoon-hm-kerning, -0.07vw);
     --msd-sunmoon-ampm-sp-left: var(--desktop-sunmoon-ampm-sp-left, 0.16vw);
-    --msd-sunmoon-backdrop-h: var(--desktop-sunmoon-backdrop-h, 76%);
+    --msd-sunmoon-orb-height: var(--desktop-sunmoon-orb-height, 148%);
   }
 }
 
@@ -4141,50 +4141,19 @@
 }
 
 .msd-module-sunmoon {
+  padding: 0;
   border-color: var(--msd-sunmoon-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
   isolation: isolate;
 }
 
-.msd-sunmoon-backdrop {
+.msd-sunmoon-canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: var(--msd-sunmoon-backdrop-opacity, 0.28);
+  display: block;
   pointer-events: none;
-}
-
-.msd-sunmoon-svg {
-  height: var(--msd-sunmoon-backdrop-h, 76%);
-  width: auto;
-  overflow: visible;
-}
-
-.msd-sunmoon-disc.is-sun {
-  fill: var(--msd-sunmoon-sun-color, #ffb703);
-}
-
-.msd-sunmoon-disc.is-sunset {
-  fill: var(--msd-sunmoon-sunset-color, #fb8500);
-}
-
-.msd-sunmoon-disc.is-moon {
-  fill: var(--msd-sunmoon-moon-color, #cbd5e1);
-}
-
-.msd-sunmoon-horizon {
-  stroke: rgba(255, 255, 255, 0.55);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
-.msd-sunmoon-arrow {
-  stroke: rgba(255, 255, 255, 0.72);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .msd-sunmoon-time-row {
@@ -4203,7 +4172,7 @@
   letter-spacing: var(--msd-sunmoon-hm-kerning, -0.07vw);
   color: var(--msd-sunmoon-color, #ffffff);
   line-height: 1;
-  text-shadow: 0 0.12vw 0.48vw rgba(0, 0, 0, 0.55);
+  text-shadow: var(--msd-sunmoon-text-shadow, 0 0.14vw 0.65vw rgba(0, 0, 0, 0.72));
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
@@ -4212,10 +4181,10 @@
   margin-left: var(--msd-sunmoon-ampm-sp-left, 0.16vw);
   font-family: var(--msd-sunmoon-ampm-font-style, "wide"), sans-serif;
   font-size: var(--msd-sunmoon-ampm-size, 1.55vw);
-  color: var(--msd-sunmoon-ampm-color, rgba(255, 255, 255, 0.72));
+  color: var(--msd-sunmoon-ampm-color, rgba(255, 255, 255, 0.82));
   line-height: 1;
   text-transform: lowercase;
-  text-shadow: 0 0.12vw 0.48vw rgba(0, 0, 0, 0.55);
+  text-shadow: var(--msd-sunmoon-text-shadow, 0 0.14vw 0.65vw rgba(0, 0, 0, 0.72));
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
