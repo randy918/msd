@@ -53,5 +53,7 @@
   { "ch": 52, "id": "rQ3VvxadJeo", "title": "SINGAPORE", "fullTitle": "DOWNTOWN SINGAPORE", "tz": "Asia/Singapore", "lat": 1.284, "lon": 103.860, "weight": 2 },
   { "ch": 53, "id": "72CIdk2b3RU", "title": "DUBAI", "fullTitle": "DUBAI ISLANDS, UAE", "tz": "Asia/Dubai", "lat": 25.301, "lon": 55.307, "weight": 2 },
   { "ch": 54, "id": "ZvYvZLfPatQ", "title": "FREMONT ST", "fullTitle": "FREMONT STREET, LAS VEGAS", "tz": "America/Los_Angeles", "lat": 36.171, "lon": -115.144, "weight": 8 },
-  { "ch": 55, "id": "TKFGGr8UpaU", "title": "VEGAS NEON", "fullTitle": "STRIP NEON, LAS VEGAS", "tz": "America/Los_Angeles", "lat": 36.118, "lon": -115.172, "weight": 8 }
+  { "ch": 55, "id": "TKFGGr8UpaU", "title": "VEGAS NEON", "fullTitle": "STRIP NEON, LAS VEGAS", "tz": "America/Los_Angeles", "lat": 36.118, "lon": -115.172, "weight": 8, "enabled": false },
+  { "ch": 56, "id": "uaIhqF1hz0I", "title": "CIRCA NEON", "fullTitle": "CIRCA NEON, LAS VEGAS", "tz": "America/Los_Angeles", "lat": 36.172, "lon": -115.146, "weight": 6 },
+  { "ch": 57, "id": "OVRLbDAPbtc", "title": "VEGAS SPHERE", "fullTitle": "THE SPHERE, LAS VEGAS", "tz": "America/Los_Angeles", "lat": 36.121, "lon": -115.162, "weight": 6 }
 ]
