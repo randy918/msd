@@ -2,7 +2,7 @@
   { "ch": 1,  "id": "a4ead85bfd1666284b393f31b6a26c31", "type": "wetmet", "title": "GATHERING PLACE", "fullTitle": "GATHERING PLACE, TULSA", "tz": "America/Chicago", "lat": 36.124, "lon": -95.984, "enabled": false },
   { "ch": 2,  "id": "3890f91647afe95eb5f73e40bb08cfa9", "type": "wetmet", "title": "JENKS RIVER", "fullTitle": "JENKS RIVERWALK, TULSA", "tz": "America/Chicago", "lat": 36.023, "lon": -95.961, "enabled": false },
   { "ch": 3,  "id": "8-V9uEqFLwE", "title": "TRAVERSE CITY", "fullTitle": "TRAVERSE CITY, MI", "tz": "America/Detroit", "lat": 44.763, "lon": -85.621, "weight": 8, "enabled": false },
-  { "ch": 4,  "id": "rxBBRLWF0mM", "title": "CLEARWATER", "fullTitle": "CLEARWATER BEACH, FL", "tz": "America/New_York", "lat": 27.978, "lon": -82.827, "weight": 2 },
+  { "ch": 4,  "id": "rxBBRLWF0mM", "title": "CLEARWATER", "fullTitle": "CLEARWATER BEACH, FL", "tz": "America/New_York", "lat": 27.978, "lon": -82.827, "weight": 2, "dayOnly": true },
   { "ch": 5,  "id": "NLhxcyzXQxM", "title": "SARASOTA", "fullTitle": "SIESTA KEY, SARASOTA", "tz": "America/New_York", "lat": 27.267, "lon": -82.546, "weight": 2, "dayOnly": true },
   { "ch": 6,  "id": "3hwTkO_5KXo", "title": "DAYTONA BEACH", "fullTitle": "DAYTONA BEACH, FL", "tz": "America/New_York", "lat": 29.211, "lon": -81.023, "enabled": false },
   { "ch": 7,  "id": "jfeKQ3Vg3uI", "title": "MIAMI", "fullTitle": "MIAMI INTRACOASTAL, FL", "tz": "America/New_York", "lat": 25.762, "lon": -80.192, "weight": 2 },

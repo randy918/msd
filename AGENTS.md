@@ -67,7 +67,7 @@ Whenever a `.msd-cell-title` overflows its target line budget (1, 2, or 3 lines)
 5. **Final fallback**: Only use `...` (`text-overflow: ellipsis`) if the title still overflows after all 3 stages.
 
 ## 11. World Video Daytime-Only (`"dayOnly": true`) `±1 Hour` Sun Buffer Rule
-Whenever a World Video channel (`public/data/world-cams.json`) has its nighttime hours turned off (`"dayOnly": true`, e.g., Channel 5 Sarasota / Siesta Key):
+Whenever a World Video channel (`public/data/world-cams.json`) has its nighttime hours turned off (`"dayOnly": true`, e.g., Channel 4 Clearwater Beach, Channel 5 Sarasota / Siesta Key):
 - **Always include 1 hour before local sunrise AND 1 hour after local sunset** (`MSD_WORLD_DAY_ONLY_BUFFER_MIN = 60`, computed via NOAA solar altitude `>= -0.833°` across `[t - 60m .. t + 60m]`).
 - The channel is unchoosable **only** during deep night — from **1 hour after local sunset through 1 hour before local dawn/sunrise**.
 

@@ -29,7 +29,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19r';
+const VERSION_NUMBER = '19t';
 const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -150,12 +150,12 @@ const MOBILE_CELL_TOP_SHADE_SIZE         = '6.40vw';                         // 
 // Per-cell-family JCV backtrack switches (flip any to false to exempt specific cells; Temp & Rain already have native top shading):
 const MSD_TOP_SHADE_ON_VERSION           = true;                             // EDITABLE: Apply upper-inside shade to VERSION cell
 const MSD_TOP_SHADE_ON_DATETIME          = true;                             // EDITABLE: Apply upper-inside shade to Date + Time cells
-const MSD_TOP_SHADE_ON_SUN               = true;                             // EDITABLE: Apply upper-inside shade to Sun Sizzle cell
+const MSD_TOP_SHADE_ON_SUN               = false;                            // EDITABLE: Apply upper-inside shade to Sun Sizzle live solar movie cell
 const MSD_TOP_SHADE_ON_COVERS            = false;                            // EDITABLE: Apply upper-inside shade to Comic + Paperback covers
 const MSD_TOP_SHADE_ON_CONTROLLERS       = true;                             // EDITABLE: Apply upper-inside shade to COMICS / PAPERBACKS / WORLD controllers (over ON/OFF & C)
-const MSD_TOP_SHADE_ON_MOVIES            = true;                             // EDITABLE: Apply upper-inside shade to Movies + AMC 20 cells
+const MSD_TOP_SHADE_ON_MOVIES            = false;                            // EDITABLE: Apply upper-inside shade to Movies + AMC 20 cells
 const MSD_TOP_SHADE_ON_BATTERIES         = true;                             // EDITABLE: Apply upper-inside shade to Watch + iPhone/iPad half-cards
-const MSD_TOP_SHADE_ON_CAMERAS           = true;                             // EDITABLE: Apply upper-inside shade to SkyCams + TC Cam + World Cam
+const MSD_TOP_SHADE_ON_CAMERAS           = false;                            // EDITABLE: Apply upper-inside shade to SkyCams + TC Cam + World Cam
 const MSD_TOP_SHADE_ON_WEATHER_POPUPS    = true;                             // EDITABLE: Apply upper-inside shade to Wind, Doppler, Snow & Weather Alert Banners
 const MSD_TOP_SHADE_ON_SUN_MOON_FILLERS  = true;                             // EDITABLE: Apply upper-inside shade to Sunrise/Sunset/Moonrise/Moonset spares
 
