@@ -267,6 +267,10 @@ export function initSunMoonFillersModule({
   moonDiscMatch = 0.72,
   moonColor = '#ffffff',
   moonImageOffset = 0,
+  destinyScaleEnabled = true,
+  destinyMinScale = 0.50,
+  destinyMaxScale = 1.50,
+  destinyRandomReentry = true,
   starsEnabled = true,
   starDensity = 63,
   starMinAlpha = 0.16,
@@ -444,8 +448,35 @@ export function initSunMoonFillersModule({
         window.location.href = weatherAppUrl;
       });
     }
-    return { ...s, seed: (idx + 1) * 9973 + 137, stars: [], starsCount: -1, cellEl, modEl, canvasEl, ctx };
+    return {
+      ...s,
+      seed: (idx + 1) * 9973 + 137,
+      stars: [],
+      starsCount: -1,
+      passStartMs: null,
+      passIndex: 0,
+      initialP: 0,
+      startScale: 1.0,
+      endScale: 1.0,
+      cellEl,
+      modEl,
+      canvasEl,
+      ctx
+    };
   });
+
+  const rollDestinyScale = (prevScale = null) => {
+    const lo = Math.max(0.2, Math.min(3.0, Number(destinyMinScale) || 0.50));
+    const hi = Math.max(lo, Math.min(3.0, Number(destinyMaxScale) || 1.50));
+    if (hi - lo < 0.01) return lo;
+    let pick = lo + Math.random() * (hi - lo);
+    if (typeof prevScale === 'number' && hi - lo >= 0.4) {
+      for (let i = 0; i < 6 && Math.abs(pick - prevScale) < 0.22; i++) {
+        pick = lo + Math.random() * (hi - lo);
+      }
+    }
+    return pick;
+  };
 
   const isEntryVisible = (entry) =>
     Boolean(
@@ -558,44 +589,99 @@ export function initSunMoonFillersModule({
         ctx.fillRect(0, 0, cssW, cssH);
       }
 
-      // 2. Compute exact visible travel distance & fixed off-camera pause (zero dead black gap!)
-      const orbDia  = cssH * orbHeightFrac;
-      const imgSize = orbDia * innerScaleFrac;
-      const safeMatch = Math.max(0.2, Number(moonDiscMatch) || 0.72);
-      const moonSize  = orbDia * safeMatch;
+      // 2. Compute exact visible travel distance, dynamic 50%..150% circle-center destiny scale,
+      //    and fixed off-camera pause (zero dead black gap and zero premature clipping at 150%!)
+      const baseOrbDia   = cssH * orbHeightFrac;
+      const baseImgSize  = baseOrbDia * innerScaleFrac;
+      const safeMatch    = Math.max(0.2, Number(moonDiscMatch) || 0.72);
+      const baseMoonSize = baseOrbDia * safeMatch;
 
       const safeSunInnerFrac = Math.max(0.1, Math.min(0.95, Number(sunMaskInnerFrac) || 0.54));
       const safeSunOuterFrac = Math.max(safeSunInnerFrac + 0.04, Math.min(1.1, Number(sunMaskOuterFrac) || 0.78));
       const safeMoonMaskFrac = Math.max(0.15, Math.min(0.55, Number(moonMaskRadiusFrac) || 0.48));
 
-      const sunInnerMaskR  = (imgSize * 0.5) * safeSunInnerFrac;
-      const sunOuterMaskR  = (imgSize * 0.5) * safeSunOuterFrac;
-      const moonMaskRadius = moonSize * safeMoonMaskFrac;
+      const baseSunOuterMaskR  = (baseImgSize * 0.5) * safeSunOuterFrac;
+      const baseMoonMaskRadius = baseMoonSize * safeMoonMaskFrac;
 
-      // Include sunOuterMaskR / moonMaskRadius in travel span so even the occultation boundary
-      // is 100% off-camera at entry/exit (zero star blink at loop turnaround!)
-      const visRadiusPx = kind === 'sun'
-        ? Math.max((imgSize * 0.5) * safeSunVisFrac, sunOuterMaskR)
-        : Math.max(moonSize * cachedMoonVisR, moonMaskRadius);
+      // Base (1.0x) visible/mask radius from circle center
+      const baseVisRadiusPx = kind === 'sun'
+        ? Math.max((baseImgSize * 0.5) * safeSunVisFrac, baseSunOuterMaskR)
+        : Math.max(baseMoonSize * cachedMoonVisR, baseMoonMaskRadius);
 
-      const totalTravelCellHeights = (cssH + 2 * visRadiusPx) / Math.max(1, cssH);
-      const travelMs = (totalTravelCellHeights / cellHeightsPerSec) * 1000;
-      const entryCycleMs = travelMs + safePauseMs;
-      const shiftMs = staggerPasses ? phaseShift * travelMs : 0;
-      const elapsedInCycle = (((nowMs - animOriginMs + shiftMs) % entryCycleMs) + entryCycleMs) % entryCycleMs;
-
-      const isOrbInPass = elapsedInCycle <= travelMs;
+      let isOrbInPass = false;
       let orbCx = cssW * 0.5 + (kind === 'sun' ? sunOffsetXPx : moonOffsetXPx);
       let orbCy = -99999;
       let edgeFeather = 0;
+      let curScale = 1.0;
 
-      if (isOrbInPass) {
-        const p = elapsedInCycle / Math.max(1, travelMs); // 0 = visible limb enters -> 1 = visible limb gone
-        edgeFeather = p < 0.025 ? p / 0.025 : (p > 0.975 ? (1 - p) / 0.025 : 1);
-        const startY = direction === 'rise' ? cssH + visRadiusPx : -visRadiusPx;
-        const endY   = direction === 'rise' ? -visRadiusPx : cssH + visRadiusPx;
-        orbCy        = startY + (endY - startY) * p;
+      if (!destinyScaleEnabled) {
+        const totalTravelCellHeights = (cssH + 2 * baseVisRadiusPx) / Math.max(1, cssH);
+        const travelMs = (totalTravelCellHeights / cellHeightsPerSec) * 1000;
+        const entryCycleMs = travelMs + safePauseMs;
+        const shiftMs = staggerPasses ? phaseShift * travelMs : 0;
+        const elapsedInCycle = (((nowMs - animOriginMs + shiftMs) % entryCycleMs) + entryCycleMs) % entryCycleMs;
+        isOrbInPass = elapsedInCycle <= travelMs;
+        if (isOrbInPass) {
+          const p = elapsedInCycle / Math.max(1, travelMs);
+          edgeFeather = p < 0.025 ? p / 0.025 : (p > 0.975 ? (1 - p) / 0.025 : 1);
+          const startY = direction === 'rise' ? cssH + baseVisRadiusPx : -baseVisRadiusPx;
+          const endY   = direction === 'rise' ? -baseVisRadiusPx : cssH + baseVisRadiusPx;
+          orbCy        = startY + (endY - startY) * p;
+        }
+      } else {
+        if (entry.passStartMs === null) {
+          entry.passIndex  = 0;
+          entry.initialP   = staggerPasses ? phaseShift : 0;
+          entry.startScale = 1.0; // Preserve exact 100% session beginning!
+          entry.endScale   = rollDestinyScale(1.0);
+          entry.passStartMs = nowMs;
+        }
+
+        const computePassBounds = () => {
+          const s0 = entry.startScale;
+          const s1 = entry.endScale;
+          const baseStart1x = direction === 'rise' ? cssH + baseVisRadiusPx : -baseVisRadiusPx;
+          const baseEnd1x   = direction === 'rise' ? -baseVisRadiusPx : cssH + baseVisRadiusPx;
+          // Pass 0 begins at its exact staggered 100% session-opening Y; subsequent passes enter cleanly off-camera at s0!
+          const yStart = entry.initialP > 0
+            ? baseStart1x + (baseEnd1x - baseStart1x) * entry.initialP
+            : (direction === 'rise' ? cssH + baseVisRadiusPx * s0 : -baseVisRadiusPx * s0);
+          const yEnd = direction === 'rise' ? -baseVisRadiusPx * s1 : cssH + baseVisRadiusPx * s1;
+          const distPx = Math.max(1, Math.abs(yEnd - yStart));
+          const activeMs = ((distPx / Math.max(1, cssH)) / cellHeightsPerSec) * 1000;
+          return { yStart, yEnd, activeMs };
+        };
+
+        let bounds = computePassBounds();
+        let elapsed = nowMs - entry.passStartMs;
+        if (elapsed >= bounds.activeMs + safePauseMs) {
+          const overshoot = elapsed - (bounds.activeMs + safePauseMs);
+          entry.passIndex += 1;
+          entry.initialP   = 0;
+          entry.startScale = destinyRandomReentry ? rollDestinyScale(entry.endScale) : 1.0;
+          entry.endScale   = rollDestinyScale(entry.startScale);
+          entry.passStartMs = nowMs - (overshoot < 2000 ? overshoot : 0);
+          bounds = computePassBounds();
+          elapsed = Math.max(0, nowMs - entry.passStartMs);
+        }
+
+        isOrbInPass = elapsed <= bounds.activeMs;
+        if (isOrbInPass) {
+          const u = Math.max(0, Math.min(1, elapsed / Math.max(1, bounds.activeMs)));
+          curScale = entry.startScale + (entry.endScale - entry.startScale) * u;
+          orbCy    = bounds.yStart + (bounds.yEnd - bounds.yStart) * u;
+          const enterFeather = entry.initialP === 0 && u < 0.025 ? u / 0.025 : 1;
+          const exitFeather  = u > 0.975 ? (1 - u) / 0.025 : 1;
+          edgeFeather = Math.min(enterFeather, exitFeather);
+        }
       }
+
+      const orbDia   = baseOrbDia * curScale;
+      const imgSize  = baseImgSize * curScale;
+      const moonSize = baseMoonSize * curScale;
+      const sunInnerMaskR  = (imgSize * 0.5) * safeSunInnerFrac;
+      const sunOuterMaskR  = (imgSize * 0.5) * safeSunOuterFrac;
+      const moonMaskRadius = moonSize * safeMoonMaskFrac;
 
       // 3. Contrary-Drifting Starfield (strictly occulted wherever the Sun or Moon is!)
       const targetStarCount = starsEnabled ? Math.max(0, Math.min(300, Math.round(Number(starDensity) || 0))) : 0;
