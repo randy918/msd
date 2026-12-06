@@ -21,6 +21,7 @@
   --msd-module-stroke-width-active: var(--mobile-module-stroke-width-active, 1.35vw);
   --msd-module-stroke-width-hover: var(--mobile-module-stroke-width-hover, 1.35vw);
   --msd-module-pad: var(--mobile-module-pad, 2.5vw);
+  --msd-cell-top-shade-size: var(--mobile-cell-top-shade-size, 6.4vw);
 
   /* Cell Referential Titles (m) */
   --msd-cell-title-size: var(--mobile-cell-title-size, 2vw);
@@ -179,6 +180,7 @@
     --msd-module-stroke-width-active: var(--desktop-module-stroke-width-active, 0.94vw);
     --msd-module-stroke-width-hover: var(--desktop-module-stroke-width-hover, 0.94vw);
     --msd-module-pad: var(--desktop-module-pad, 1.4vw);
+    --msd-cell-top-shade-size: var(--desktop-cell-top-shade-size, 3.2vw);
 
     /* Cell Referential Titles (d) */
     --msd-cell-title-size: var(--desktop-cell-title-size, 0.95vw);
@@ -485,6 +487,55 @@
       0 0 0 max(0vw, calc(var(--msd-module-stroke-width-hover) - var(--msd-module-stroke-width))) var(--msd-hover-stroke-color, var(--msd-highlight-color-plus20, #ff832b)),
       var(--msd-module-shadow, 0 0.8vw 2.4vw rgba(0, 0, 0, 0.45));
   }
+}
+
+/* Universal Upper-Inside 3D Shadow Tinge (overlaps top interior content like 61° & Rain; Temp & Rain keep native shading) */
+.msd-module:not(.is-empty-slot):not(.no-top-shade):not(.msd-module-temp):not(.msd-module-tulsa-rain)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--msd-cell-top-shade-size, 3.2vw);
+  max-height: 60%;
+  border-top-left-radius: max(0px, calc(var(--msd-module-radius, 1.2vw) - var(--msd-module-stroke-width, 0.8vw)));
+  border-top-right-radius: max(0px, calc(var(--msd-module-radius, 1.2vw) - var(--msd-module-stroke-width, 0.8vw)));
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, var(--msd-cell-top-shade-severity, 0.62)) 0%,
+    rgba(0, 0, 0, calc(var(--msd-cell-top-shade-severity, 0.62) * 0.42)) var(--msd-cell-top-shade-mid-stop, 46%),
+    rgba(0, 0, 0, 0) 100%
+  );
+  mix-blend-mode: var(--msd-cell-top-shade-blend, normal);
+  pointer-events: none;
+  z-index: 14;
+}
+
+.msd-apple-half:not(.no-top-shade)::before {
+  height: calc(var(--msd-cell-top-shade-size, 3.2vw) * 0.56);
+}
+
+:root.msd-no-top-shade-all .msd-module::before,
+:root.msd-no-top-shade-version .msd-module-version::before,
+:root.msd-no-top-shade-datetime .msd-module-date::before,
+:root.msd-no-top-shade-datetime .msd-module-time::before,
+:root.msd-no-top-shade-sun .msd-module-sun::before,
+:root.msd-no-top-shade-covers .msd-module-comic::before,
+:root.msd-no-top-shade-covers .msd-module-paperback::before,
+:root.msd-no-top-shade-controllers .msd-module-comic-ctrl::before,
+:root.msd-no-top-shade-movies .msd-module-movie::before,
+:root.msd-no-top-shade-movies .msd-module-amc20::before,
+:root.msd-no-top-shade-batteries .msd-module-watch::before,
+:root.msd-no-top-shade-batteries .msd-module-iphone::before,
+:root.msd-no-top-shade-cameras .msd-module-skycam::before,
+:root.msd-no-top-shade-cameras .msd-module-nature::before,
+:root.msd-no-top-shade-wx-popups .msd-module-wind::before,
+:root.msd-no-top-shade-wx-popups .msd-module-doppler::before,
+:root.msd-no-top-shade-wx-popups .msd-module-tc::before,
+:root.msd-no-top-shade-wx-popups .msd-module-tc-frz::before,
+:root.msd-no-top-shade-wx-popups .msd-module-weather-banner::before,
+:root.msd-no-top-shade-fillers .msd-module-sunmoon::before {
+  display: none;
 }
 
 /* Reserved empty slot for the future 4th module (and future modules) */
@@ -1286,7 +1337,7 @@
   width: auto;
   height: 0;
   pointer-events: none;
-  z-index: 4;
+  z-index: 16;
 }
 
 .msd-ctrl-timer-track[data-side="top"] {
@@ -2901,7 +2952,7 @@
   right: var(--msd-tc-corner-right, 0%);
   width: var(--msd-tc-corner-width, 27%);
   height: var(--msd-tc-corner-height, 32%);
-  z-index: 2;
+  z-index: 15;
   transform: translateZ(0);
   container-type: size;
   display: flex;

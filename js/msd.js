@@ -29,7 +29,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '19n';
+const VERSION_NUMBER = '19o';
 const VERSION_DATE   = '2026-12-05';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -139,6 +139,25 @@ const MSD_HOVER_TEMP_OFFSET_DEG          = 20;                               // 
 const MSD_HOVER_STROKE_COLOR             = 'var(--msd-highlight-color-plus20, #ff832b)'; // EDITABLE: Pure hover-only stroke color (unfocused sets)
 const MSD_MODULE_SHADOW                  = '0 0.8vw 2.4vw rgba(0, 0, 0, 0.45)'; // EDITABLE: Module drop shadow
 const MSD_MODULE_BACKDROP_FILTER         = 'blur(0.75vw)';                   // EDITABLE: Frosted glass blur (vw)
+
+// 3a. Universal Upper-Inside 3D Shadow Tinge (Multiplied Recessed Top-Edge Darkness) (JCV)
+const MSD_CELL_TOP_SHADE_ENABLED         = true;                             // EDITABLE: Master enable/disable upper-inside 3D darkness across cells
+const MSD_CELL_TOP_SHADE_SEVERITY        = 0.62;                             // EDITABLE: Top-edge darkness severity (0 = off, 0.35 = subtle, 0.62 = matches 61° / Rain lip, 0.85 = heavy)
+const MSD_CELL_TOP_SHADE_MID_STOP        = '46%';                            // EDITABLE: Mid-gradient shoulder (% of shade height) for velvety non-banded transition
+const MSD_CELL_TOP_SHADE_BLEND           = 'normal';                         // EDITABLE: Blend mode ('normal' = multiplied black alpha over all DOM & video iframes | 'multiply')
+const DESKTOP_CELL_TOP_SHADE_SIZE        = '3.20vw';                         // EDITABLE (d): Vertical reach down from upper inside edge on desktop (overlaps ON/OFF & C zone)
+const MOBILE_CELL_TOP_SHADE_SIZE         = '6.40vw';                         // EDITABLE (m): Vertical reach down from upper inside edge on mobile
+// Per-cell-family JCV backtrack switches (flip any to false to exempt specific cells; Temp & Rain already have native top shading):
+const MSD_TOP_SHADE_ON_VERSION           = true;                             // EDITABLE: Apply upper-inside shade to VERSION cell
+const MSD_TOP_SHADE_ON_DATETIME          = true;                             // EDITABLE: Apply upper-inside shade to Date + Time cells
+const MSD_TOP_SHADE_ON_SUN               = true;                             // EDITABLE: Apply upper-inside shade to Sun Sizzle cell
+const MSD_TOP_SHADE_ON_COVERS            = false;                            // EDITABLE: Apply upper-inside shade to Comic + Paperback covers
+const MSD_TOP_SHADE_ON_CONTROLLERS       = true;                             // EDITABLE: Apply upper-inside shade to COMICS / PAPERBACKS / WORLD controllers (over ON/OFF & C)
+const MSD_TOP_SHADE_ON_MOVIES            = true;                             // EDITABLE: Apply upper-inside shade to Movies + AMC 20 cells
+const MSD_TOP_SHADE_ON_BATTERIES         = true;                             // EDITABLE: Apply upper-inside shade to Watch + iPhone/iPad half-cards
+const MSD_TOP_SHADE_ON_CAMERAS           = true;                             // EDITABLE: Apply upper-inside shade to SkyCams + TC Cam + World Cam
+const MSD_TOP_SHADE_ON_WEATHER_POPUPS    = true;                             // EDITABLE: Apply upper-inside shade to Wind, Doppler, Snow & Weather Alert Banners
+const MSD_TOP_SHADE_ON_SUN_MOON_FILLERS  = true;                             // EDITABLE: Apply upper-inside shade to Sunrise/Sunset/Moonrise/Moonset spares
 
 // 4th Module Empty Slot (Leaves blank space where the 4th module will eventually show up) (JCV)
 const MSD_EMPTY_SLOT_BG              = 'transparent';                    // EDITABLE: Set to 'rgba(255,255,255,0.015)' to preview faint ghost slot, or 'transparent' for pure blank space
@@ -771,6 +790,28 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-module-backdrop-filter',         MSD_MODULE_BACKDROP_FILTER);
   root.setProperty('--msd-empty-slot-bg',           MSD_EMPTY_SLOT_BG);
   root.setProperty('--msd-empty-slot-stroke-color', MSD_EMPTY_SLOT_STROKE_COLOR);
+
+  // Universal Upper-Inside 3D Shadow Tinge (Size, Severity & Easy Backtrack Switches)
+  const clampedShadeSeverity = Math.max(0, Math.min(1, Number(MSD_CELL_TOP_SHADE_SEVERITY) || 0));
+  root.setProperty('--msd-cell-top-shade-severity',     String(clampedShadeSeverity));
+  root.setProperty('--msd-cell-top-shade-mid-stop',     MSD_CELL_TOP_SHADE_MID_STOP);
+  root.setProperty('--msd-cell-top-shade-blend',        MSD_CELL_TOP_SHADE_BLEND);
+  root.setProperty('--desktop-cell-top-shade-size',     DESKTOP_CELL_TOP_SHADE_SIZE);
+  root.setProperty('--mobile-cell-top-shade-size',      MOBILE_CELL_TOP_SHADE_SIZE);
+  if (typeof document !== 'undefined' && document.documentElement) {
+    const htmlCl = document.documentElement.classList;
+    htmlCl.toggle('msd-no-top-shade-all',         !MSD_CELL_TOP_SHADE_ENABLED || clampedShadeSeverity <= 0);
+    htmlCl.toggle('msd-no-top-shade-version',     !MSD_TOP_SHADE_ON_VERSION);
+    htmlCl.toggle('msd-no-top-shade-datetime',    !MSD_TOP_SHADE_ON_DATETIME);
+    htmlCl.toggle('msd-no-top-shade-sun',         !MSD_TOP_SHADE_ON_SUN);
+    htmlCl.toggle('msd-no-top-shade-covers',      !MSD_TOP_SHADE_ON_COVERS);
+    htmlCl.toggle('msd-no-top-shade-controllers', !MSD_TOP_SHADE_ON_CONTROLLERS);
+    htmlCl.toggle('msd-no-top-shade-movies',      !MSD_TOP_SHADE_ON_MOVIES);
+    htmlCl.toggle('msd-no-top-shade-batteries',   !MSD_TOP_SHADE_ON_BATTERIES);
+    htmlCl.toggle('msd-no-top-shade-cameras',     !MSD_TOP_SHADE_ON_CAMERAS);
+    htmlCl.toggle('msd-no-top-shade-wx-popups',   !MSD_TOP_SHADE_ON_WEATHER_POPUPS);
+    htmlCl.toggle('msd-no-top-shade-fillers',     !MSD_TOP_SHADE_ON_SUN_MOON_FILLERS);
+  }
 
   // Cell Referential Titles (Underneath Each Cell)
   root.setProperty('--msd-cell-title-font-style',   MSD_CELL_TITLE_FONT_STYLE);
