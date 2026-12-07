@@ -1,9 +1,10 @@
 // =============================================================================
-// ⚪ CTRL-TIMER-DOT.JS - 4-Side Subject-Facing Border Countdown Dot
-// Ensures every controller cell's floating white countdown dot (#msdComicTimerDot,
-// #msdPaperbackTimerDot, #msdNatureTimerDot) always glides along whichever of its
-// four border sides ('top' | 'bottom' | 'left' | 'right') faces the subject cell
-// it controls — seamlessly re-orienting mid-countdown if the layout shifts!
+// ◀ CTRL-TIMER-DOT.JS - 4-Side Subject-Pointing Border Countdown Triangle
+// Ensures every controller cell's -10° temp-colored countdown triangle
+// (#msdComicTimerDot, #msdPaperbackTimerDot, #msdNatureTimerDot) always glides
+// along and points outward across whichever of its four border strokes
+// ('top' | 'bottom' | 'left' | 'right') faces the subject cell it controls —
+// seamlessly re-orienting mid-countdown if the layout shifts!
 // =============================================================================
 
 const registeredDots = new Set();

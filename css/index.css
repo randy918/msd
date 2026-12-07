@@ -95,7 +95,10 @@
   --msd-ctrl-btn-size: var(--mobile-ctrl-btn-size, 4.4vw);
   --msd-ctrl-btn-gap: var(--mobile-ctrl-btn-gap, 1.1vw);
   --msd-ctrl-blackball-stroke: var(--mobile-ctrl-blackball-stroke, 0.26vw);
-  --msd-ctrl-timer-dot-size: var(--mobile-ctrl-timer-dot-size, 1.0vw);
+  --msd-ctrl-timer-dot-size: var(--mobile-ctrl-timer-dot-size, 3.00vw);
+  --msd-ctrl-timer-tri-length: var(--mobile-ctrl-timer-tri-length, 2.60vw);
+  --msd-ctrl-timer-outward-offset: var(--mobile-ctrl-timer-outward-offset, 0vw);
+  --msd-ctrl-timer-shadow: var(--mobile-ctrl-timer-shadow, drop-shadow(0 0.28vw 0.56vw rgba(0, 0, 0, 0.58)));
 
   /* Module 8: Movies Hero Cell (m) */
   --msd-movie-title-line-height: var(--mobile-movie-title-line-height, 1.6);
@@ -254,7 +257,10 @@
     --msd-ctrl-btn-size: var(--desktop-ctrl-btn-size, 2.1vw);
     --msd-ctrl-btn-gap: var(--desktop-ctrl-btn-gap, 0.55vw);
     --msd-ctrl-blackball-stroke: var(--desktop-ctrl-blackball-stroke, 0.12vw);
-    --msd-ctrl-timer-dot-size: var(--desktop-ctrl-timer-dot-size, 0.50vw);
+    --msd-ctrl-timer-dot-size: var(--desktop-ctrl-timer-dot-size, 1.60vw);
+    --msd-ctrl-timer-tri-length: var(--desktop-ctrl-timer-tri-length, 1.40vw);
+    --msd-ctrl-timer-outward-offset: var(--desktop-ctrl-timer-outward-offset, 0vw);
+    --msd-ctrl-timer-shadow: var(--desktop-ctrl-timer-shadow, drop-shadow(0 0.14vw 0.28vw rgba(0, 0, 0, 0.58)));
 
     /* Module 8: Movies Hero Cell (d) */
     --msd-movie-title-line-height: var(--desktop-movie-title-line-height, 1.6);
@@ -1329,6 +1335,13 @@
 /* ═══════════════════════════════════════════════════════════════════════════════
    MODULE 7: COMIC CONTROLLER CELL (TOGGLES, NAVIGATION, COPY, WHITEBALL & BLACKBALL)
    ═══════════════════════════════════════════════════════════════════════════════ */
+#msdCellComicCtrl,
+#msdCellPaperbackCtrl,
+#msdCellNatureCtrl {
+  position: relative;
+  z-index: 5;
+}
+
 .msd-module-comic-ctrl {
   align-items: stretch;
   justify-content: center;
@@ -1338,7 +1351,7 @@
   overflow: visible;
 }
 
-/* Countdown dot gliding along whichever of the 4 border strokes faces the controlled subject cell */
+/* Subject-pointing -10° temp-colored countdown triangle gliding along whichever of the 4 border strokes faces the controlled image */
 .msd-ctrl-timer-track,
 .msd-ctrl-timer-track[data-side="bottom"] {
   position: absolute;
@@ -1383,24 +1396,62 @@
   position: absolute;
   top: 0;
   left: 0;
-  margin-left: calc(var(--msd-ctrl-timer-dot-size, 0.5vw) * -0.5);
-  margin-top: 0;
-  width: var(--msd-ctrl-timer-dot-size, 0.5vw);
-  height: var(--msd-ctrl-timer-dot-size, 0.5vw);
-  border-radius: 50%;
-  background: var(--msd-ctrl-timer-dot-color, #ffffff);
-  box-shadow: 0 0 0.45vw rgba(255, 255, 255, 0.85);
+  margin-left: calc(var(--msd-ctrl-timer-dot-size, 1.60vw) * -0.5);
+  margin-top: var(--msd-ctrl-timer-outward-offset, 0vw);
+  width: var(--msd-ctrl-timer-dot-size, 1.60vw);
+  height: var(--msd-ctrl-timer-tri-length, 1.40vw);
+  background: transparent;
+  filter: var(--msd-ctrl-timer-shadow, drop-shadow(0 0.14vw 0.28vw rgba(0, 0, 0, 0.58)));
   transform: translate3d(0px, -50%, 0);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
 }
 
-.msd-ctrl-timer-track[data-side="left"] .msd-ctrl-timer-dot,
-.msd-ctrl-timer-track[data-side="right"] .msd-ctrl-timer-dot {
-  margin-left: 0;
-  margin-top: calc(var(--msd-ctrl-timer-dot-size, 0.5vw) * -0.5);
+.msd-ctrl-timer-dot::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--msd-ctrl-timer-dot-color, var(--msd-highlight-color-minus10, #0f62fe));
+  /* Default / bottom side: points DOWN toward subject below */
+  clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+  transition: background-color 0.25s ease;
+}
+
+.msd-ctrl-timer-track[data-side="top"] .msd-ctrl-timer-dot {
+  margin-top: calc(var(--msd-ctrl-timer-outward-offset, 0vw) * -1);
+}
+
+.msd-ctrl-timer-track[data-side="top"] .msd-ctrl-timer-dot::before {
+  /* Top side: points UP toward subject above */
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.msd-ctrl-timer-track[data-side="left"] .msd-ctrl-timer-dot {
+  width: var(--msd-ctrl-timer-tri-length, 1.40vw);
+  height: var(--msd-ctrl-timer-dot-size, 1.60vw);
+  margin-left: calc(var(--msd-ctrl-timer-outward-offset, 0vw) * -1);
+  margin-top: calc(var(--msd-ctrl-timer-dot-size, 1.60vw) * -0.5);
   transform: translate3d(-50%, 0px, 0);
+}
+
+.msd-ctrl-timer-track[data-side="left"] .msd-ctrl-timer-dot::before {
+  /* Left side: points LEFT toward subject on the left */
+  clip-path: polygon(0% 50%, 100% 0%, 100% 100%);
+}
+
+.msd-ctrl-timer-track[data-side="right"] .msd-ctrl-timer-dot {
+  width: var(--msd-ctrl-timer-tri-length, 1.40vw);
+  height: var(--msd-ctrl-timer-dot-size, 1.60vw);
+  margin-left: var(--msd-ctrl-timer-outward-offset, 0vw);
+  margin-top: calc(var(--msd-ctrl-timer-dot-size, 1.60vw) * -0.5);
+  transform: translate3d(-50%, 0px, 0);
+}
+
+.msd-ctrl-timer-track[data-side="right"] .msd-ctrl-timer-dot::before {
+  /* Right side: points RIGHT toward subject on the right */
+  clip-path: polygon(100% 50%, 0% 0%, 0% 100%);
 }
 
 .msd-ctrl-list {

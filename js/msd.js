@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '21-f';
+const VERSION_NUMBER = '21-h';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -441,18 +441,24 @@ const DESKTOP_CTRL_SWITCH_W          = '2.90vw';                         // EDIT
 const DESKTOP_CTRL_SWITCH_H          = '1.50vw';                         // EDITABLE (d): Toggle switch pill height on desktop
 const DESKTOP_CTRL_TOGGLE_SP         = '0.75vw';                         // EDITABLE (d): Horizontal spacing between label & switch on desktop (+/-)
 const DESKTOP_CTRL_BTN_SIZE          = '1.95vw';                         // EDITABLE (d): Arrow, C, Whiteball & Blackball button diameter on desktop
-const DESKTOP_CTRL_BTN_GAP           = '0.45vw';                         // EDITABLE (d): Horizontal spacing between paired buttons on desktop (+/-)
-const DESKTOP_CTRL_TIMER_DOT_SIZE    = '0.50vw';                         // EDITABLE (d): 1-minute countdown dot diameter riding the bottom stroke on desktop
-const MOBILE_CTRL_LABEL_SIZE         = '1.85vw';                         // EDITABLE (m): Toggle label font size on mobile
-const MOBILE_CTRL_LABEL_KERNING      = '0.24vw';                         // EDITABLE (m): Toggle label kerning on mobile
-const MOBILE_CTRL_ROW_SP             = '0.70vw';                         // EDITABLE (m): Vertical spacing between the 4 controller rows on mobile (+/-)
-const MOBILE_CTRL_SWITCH_W           = '6.00vw';                         // EDITABLE (m): Toggle switch pill width on mobile
-const MOBILE_CTRL_SWITCH_H           = '3.10vw';                         // EDITABLE (m): Toggle switch pill height on mobile
-const MOBILE_CTRL_TOGGLE_SP          = '1.50vw';                         // EDITABLE (m): Horizontal spacing between label & switch on mobile (+/-)
-const MOBILE_CTRL_BTN_SIZE           = '4.10vw';                         // EDITABLE (m): Arrow, C, Whiteball & Blackball button diameter on mobile
-const MOBILE_CTRL_BTN_GAP            = '0.95vw';                         // EDITABLE (m): Horizontal spacing between paired buttons on mobile (+/-)
-const MOBILE_CTRL_TIMER_DOT_SIZE     = '1.00vw';                         // EDITABLE (m): 1-minute countdown dot diameter riding the bottom stroke on mobile
-const MSD_CTRL_TIMER_DOT_COLOR       = '#ffffff';                        // EDITABLE: 1-minute countdown dot color
+const DESKTOP_CTRL_BTN_GAP               = '0.45vw';                     // EDITABLE (d): Horizontal spacing between paired buttons on desktop (+/-)
+const DESKTOP_CTRL_TIMER_DOT_SIZE        = '1.60vw';                     // EDITABLE (d): Subject-pointing countdown triangle base span along stroke on desktop
+const DESKTOP_CTRL_TIMER_TRI_LENGTH      = '1.40vw';                     // EDITABLE (d): Subject-pointing countdown triangle pointer length on desktop
+const DESKTOP_CTRL_TIMER_OUTWARD_OFFSET  = '0vw';                        // EDITABLE (d): +/- outward shift from stroke centerline ('0vw' = centered overlapping stroke)
+const DESKTOP_CTRL_TIMER_SHADOW          = 'drop-shadow(0 0.14vw 0.28vw rgba(0, 0, 0, 0.58))'; // EDITABLE (d): Modest shadow on countdown triangle on desktop
+const MOBILE_CTRL_LABEL_SIZE             = '1.85vw';                     // EDITABLE (m): Toggle label font size on mobile
+const MOBILE_CTRL_LABEL_KERNING          = '0.24vw';                     // EDITABLE (m): Toggle label kerning on mobile
+const MOBILE_CTRL_ROW_SP                 = '0.70vw';                     // EDITABLE (m): Vertical spacing between the 4 controller rows on mobile (+/-)
+const MOBILE_CTRL_SWITCH_W               = '6.00vw';                     // EDITABLE (m): Toggle switch pill width on mobile
+const MOBILE_CTRL_SWITCH_H               = '3.10vw';                     // EDITABLE (m): Toggle switch pill height on mobile
+const MOBILE_CTRL_TOGGLE_SP              = '1.50vw';                     // EDITABLE (m): Horizontal spacing between label & switch on mobile (+/-)
+const MOBILE_CTRL_BTN_SIZE               = '4.10vw';                     // EDITABLE (m): Arrow, C, Whiteball & Blackball button diameter on mobile
+const MOBILE_CTRL_BTN_GAP                = '0.95vw';                     // EDITABLE (m): Horizontal spacing between paired buttons on mobile (+/-)
+const MOBILE_CTRL_TIMER_DOT_SIZE         = '3.00vw';                     // EDITABLE (m): Subject-pointing countdown triangle base span along stroke on mobile
+const MOBILE_CTRL_TIMER_TRI_LENGTH       = '2.60vw';                     // EDITABLE (m): Subject-pointing countdown triangle pointer length on mobile
+const MOBILE_CTRL_TIMER_OUTWARD_OFFSET   = '0vw';                        // EDITABLE (m): +/- outward shift from stroke centerline ('0vw' = centered overlapping stroke)
+const MOBILE_CTRL_TIMER_SHADOW           = 'drop-shadow(0 0.28vw 0.56vw rgba(0, 0, 0, 0.58))'; // EDITABLE (m): Modest shadow on countdown triangle on mobile
+const MSD_CTRL_TIMER_DOT_COLOR           = 'var(--msd-highlight-color-minus10, #0f62fe)'; // EDITABLE: Countdown triangle fill (live Tulsa temp - 10° color)
 
 // 12. Companion Hosted App URLs & Module #8: Movies Hero Cell (JCV)
 const MSD_WEATHER_APP_URL             = 'https://randymillerportfolio.com/weather/'; // EDITABLE: Weather app URL (opened in same tab on TEMP click)
@@ -1068,18 +1074,24 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-ctrl-switch-h',          DESKTOP_CTRL_SWITCH_H);
   root.setProperty('--desktop-ctrl-toggle-sp',         DESKTOP_CTRL_TOGGLE_SP);
   root.setProperty('--desktop-ctrl-btn-size',          DESKTOP_CTRL_BTN_SIZE);
-  root.setProperty('--desktop-ctrl-btn-gap',           DESKTOP_CTRL_BTN_GAP);
-  root.setProperty('--desktop-ctrl-timer-dot-size',    DESKTOP_CTRL_TIMER_DOT_SIZE);
-  root.setProperty('--mobile-ctrl-label-size',         MOBILE_CTRL_LABEL_SIZE);
-  root.setProperty('--mobile-ctrl-label-kerning',      MOBILE_CTRL_LABEL_KERNING);
-  root.setProperty('--mobile-ctrl-row-sp',             MOBILE_CTRL_ROW_SP);
-  root.setProperty('--mobile-ctrl-switch-w',           MOBILE_CTRL_SWITCH_W);
-  root.setProperty('--mobile-ctrl-switch-h',           MOBILE_CTRL_SWITCH_H);
-  root.setProperty('--mobile-ctrl-toggle-sp',          MOBILE_CTRL_TOGGLE_SP);
-  root.setProperty('--mobile-ctrl-btn-size',           MOBILE_CTRL_BTN_SIZE);
-  root.setProperty('--mobile-ctrl-btn-gap',            MOBILE_CTRL_BTN_GAP);
-  root.setProperty('--mobile-ctrl-timer-dot-size',     MOBILE_CTRL_TIMER_DOT_SIZE);
-  root.setProperty('--msd-ctrl-timer-dot-color',       MSD_CTRL_TIMER_DOT_COLOR);
+  root.setProperty('--desktop-ctrl-btn-gap',            DESKTOP_CTRL_BTN_GAP);
+  root.setProperty('--desktop-ctrl-timer-dot-size',     DESKTOP_CTRL_TIMER_DOT_SIZE);
+  root.setProperty('--desktop-ctrl-timer-tri-length',   DESKTOP_CTRL_TIMER_TRI_LENGTH);
+  root.setProperty('--desktop-ctrl-timer-outward-offset', DESKTOP_CTRL_TIMER_OUTWARD_OFFSET);
+  root.setProperty('--desktop-ctrl-timer-shadow',       DESKTOP_CTRL_TIMER_SHADOW);
+  root.setProperty('--mobile-ctrl-label-size',          MOBILE_CTRL_LABEL_SIZE);
+  root.setProperty('--mobile-ctrl-label-kerning',       MOBILE_CTRL_LABEL_KERNING);
+  root.setProperty('--mobile-ctrl-row-sp',              MOBILE_CTRL_ROW_SP);
+  root.setProperty('--mobile-ctrl-switch-w',            MOBILE_CTRL_SWITCH_W);
+  root.setProperty('--mobile-ctrl-switch-h',            MOBILE_CTRL_SWITCH_H);
+  root.setProperty('--mobile-ctrl-toggle-sp',           MOBILE_CTRL_TOGGLE_SP);
+  root.setProperty('--mobile-ctrl-btn-size',            MOBILE_CTRL_BTN_SIZE);
+  root.setProperty('--mobile-ctrl-btn-gap',             MOBILE_CTRL_BTN_GAP);
+  root.setProperty('--mobile-ctrl-timer-dot-size',      MOBILE_CTRL_TIMER_DOT_SIZE);
+  root.setProperty('--mobile-ctrl-timer-tri-length',    MOBILE_CTRL_TIMER_TRI_LENGTH);
+  root.setProperty('--mobile-ctrl-timer-outward-offset', MOBILE_CTRL_TIMER_OUTWARD_OFFSET);
+  root.setProperty('--mobile-ctrl-timer-shadow',        MOBILE_CTRL_TIMER_SHADOW);
+  root.setProperty('--msd-ctrl-timer-dot-color',        MSD_CTRL_TIMER_DOT_COLOR);
 
   // Module 8: Movies Hero Cell
   root.setProperty('--msd-movie-stroke-color',           MSD_MOVIE_STROKE_COLOR);
