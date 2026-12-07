@@ -3219,7 +3219,8 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-comic-remaster-dot {
   position: absolute;
-  top: 1.4vw;
+  top: auto;
+  bottom: 1.4vw;
   left: 1.4vw;
   z-index: 6;
   width: 1.2vw;
@@ -3229,10 +3230,11 @@
   box-shadow: 0 0 0.8vw rgba(250, 204, 21, 0.85), 0 0.15vw 0.4vw rgba(0, 0, 0, 0.75);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--msd-fade-duration, 0.45s) ease-in-out;
+  transition: opacity 0.28s ease-in-out;
 }
 
-.msd-module-comic.is-remastered .msd-comic-remaster-dot {
+.msd-module-comic.is-remastered:hover .msd-comic-remaster-dot,
+.msd-module-comic.is-remastered:focus-within .msd-comic-remaster-dot {
   opacity: 0.92;
 }
 
@@ -3364,7 +3366,8 @@
 
 @media (min-width: 1024px) {
   .msd-comic-remaster-dot {
-    top: 0.7vw;
+    top: auto;
+    bottom: 0.7vw;
     left: 0.7vw;
     width: 0.58vw;
     height: 0.58vw;
