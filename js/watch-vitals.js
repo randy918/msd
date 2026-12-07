@@ -106,6 +106,7 @@ export function initWatchVitalsModule({
     cellEl.style.display = 'none';
     return null;
   }
+  cellEl.style.display = '';
 
   const orientation = String(barOrientation || 'h').toLowerCase() === 'v' ? 'v' : 'h';
   if (barsEl) {

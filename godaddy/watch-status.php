@@ -19,9 +19,10 @@
 
 declare(strict_types=1);
 
-const ENDPOINT_VERSION = '1.3';
-const SHARED_TOKEN     = 'rm_zepp_active_max_v1';
-const LOCAL_TIMEZONE   = 'America/Chicago';
+const ENDPOINT_VERSION       = '1.4';
+const PAUSE_TELEMETRY_WRITES = true; // EDITABLE: true = dormant no-op (0 disk writes); flip false when re-enabling Watch + iPhone/iPad battery cells
+const SHARED_TOKEN           = 'rm_zepp_active_max_v1';
+const LOCAL_TIMEZONE         = 'America/Chicago';
 
 date_default_timezone_set(LOCAL_TIMEZONE);
 
@@ -33,6 +34,12 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
+    exit;
+}
+
+if (PAUSE_TELEMETRY_WRITES) {
+    http_response_code(200);
+    echo json_encode(['ok' => true, 'paused' => true, 'hasData' => false], JSON_UNESCAPED_SLASHES);
     exit;
 }
 

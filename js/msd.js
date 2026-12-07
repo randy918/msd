@@ -32,7 +32,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '22d';
+const VERSION_NUMBER = '22h';
 const VERSION_DATE   = '2026-12-07';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -584,7 +584,7 @@ const MOBILE_ALERT_MODAL_BODY_SIZE     = '2.8vw';                         // EDI
 const MOBILE_ALERT_MODAL_CLOSE_SIZE    = '4.8vw';                         // EDITABLE (m): Modal 'x' close button font size on mobile--
 
 // 13. Module #9: Amazfit Active Max Live Storage, RAM & Battery Cell (JCV)
-const MSD_WATCH_ENABLED               = true;                             // EDITABLE: Enable/disable Active Max Watch telemetry cell
+const MSD_WATCH_ENABLED               = false;                            // EDITABLE: Enable/disable Active Max Watch telemetry cell (false = hidden, 0 polling)
 const MSD_WATCH_STATUS_URL            = 'https://randymillerportfolio.com/api/watch-status.php'; // EDITABLE: GoDaddy watch telemetry JSON endpoint
 const MSD_WATCH_REFRESH_SEC           = 60;                               // EDITABLE: Poll interval (seconds) for live watch storage, RAM & battery
 const MSD_WATCH_TEST_MODE             = false;                            // EDITABLE: Set true to preview sample Active Max numbers anytime; false for live GoDaddy
@@ -633,7 +633,7 @@ const MOBILE_WATCH_SP_ABOVE_HERO      = '1.75vw';                         // EDI
 const MOBILE_WATCH_SP_BELOW_HERO      = '1.75vw';                         // EDITABLE (m): +/- ink-to-ink margin between hero storage row & RAM line on mobile
 
 // 13c. Module #9b: Split-Height iPhone + iPad Battery Cell (2 half-cards = 1x1 cell) (JCV)
-const MSD_IPHONE_ENABLED              = true;                             // EDITABLE: Enable/disable split iPhone + iPad Battery cell
+const MSD_IPHONE_ENABLED              = false;                            // EDITABLE: Enable/disable split iPhone + iPad Battery cell (false = hidden, 0 polling)
 const MSD_IPHONE_STATUS_URL           = 'https://randymillerportfolio.com/api/watch-status.php?apple=1'; // EDITABLE: Combined GoDaddy iPhone + iPad JSON endpoint
 const MSD_IPHONE_REFRESH_SEC          = 10;                               // EDITABLE: Poll interval (seconds) for live iPhone + iPad battery (10s = near-instant bolt response)
 const MSD_IPHONE_TEST_MODE            = false;                            // EDITABLE: true = preview sample 84% iPhone + iPad; false = live GoDaddy Shortcut data
@@ -2599,14 +2599,17 @@ function initMsdDashboard() {
         isVisible(comicEl) &&
         isComic2x4;
       const alreadyPlaced1x1Count = placed.size;
-      const count1x1Other = cells
+      const camsPushComicDown = !isComic1x2 && isVisible(comicEl) && (hasLargeCam || count2x2Cams >= 2);
+      const count3x3Cams = expandedCams.filter((c) => getCamSpan(c) === 3).length;
+      const sidePocketCapacity = camsPushComicDown
+        ? (COLS - comicW) * comicH + count3x3Cams * (COLS - 3) * 3
+        : 0;
+      const totalUnplaced1x1 = cells
         .filter(
           (el) =>
             !placed.has(el) &&
             isVisible(el) &&
             !(el === comicEl && !isComic1x2) &&
-            !(el === comicCtrlEl && isVisible(comicEl) && comicW === COLS) &&
-            !(el === natureCtrlEl && expandedCamSet.has(natureEl)) &&
             !expandedCamSet.has(el)
         )
         .reduce(
@@ -2614,7 +2617,24 @@ function initMsdDashboard() {
             sum + (el === comicEl && isComic1x2 ? 2 : 1),
           0
         );
-      const fullTopRows = Math.floor((alreadyPlaced1x1Count + count1x1Other) / COLS);
+      const count1x1AboveCams = camsPushComicDown
+        ? Math.max(0, totalUnplaced1x1 - sidePocketCapacity)
+        : cells
+            .filter(
+              (el) =>
+                !placed.has(el) &&
+                isVisible(el) &&
+                !(el === comicEl && !isComic1x2) &&
+                !(el === comicCtrlEl && isVisible(comicEl) && comicW === COLS) &&
+                !(el === natureCtrlEl && expandedCamSet.has(natureEl)) &&
+                !expandedCamSet.has(el)
+            )
+            .reduce(
+              (sum, el) =>
+                sum + (el === comicEl && isComic1x2 ? 2 : 1),
+              0
+            );
+      const fullTopRows = Math.floor((alreadyPlaced1x1Count + count1x1AboveCams) / COLS);
       const maxCompactStartRow = Math.max(2, fullTopRows + 1);
 
       // Upward-growth anchor placement for expanded 2x2 / 3x3 cameras:
@@ -2760,11 +2780,76 @@ function initMsdDashboard() {
         if (isVisible(tcFrzEl) && !placed.has(tcFrzEl)) placePartnerAdjacent(tcCamEl, tcFrzEl);
       }
 
-      // 3b. High-Priority Side-Caption Lock for Comic Controller (#msdCellComicCtrl):
+      // 3b. High-Priority Adjacent Lock for Expanded World Video + #msdCellNatureCtrl:
+      //     Runs BEFORE #msdCellComicCtrl because an expanded 2x2/3x3/4x4 World Cam on Row 2
+      //     may have only ONE open adjacent slot (e.g. r4:c4 beside 2x4 Comic), whereas 2x4 Comic
+      //     has 8 side slots. Prefers top-backed Left/Right first, then Y-Down, then Y-Up, and
+      //     prefers the outer edge column (Col 4 / Col 1) on Y-Down/Y-Up so adjacent 2x1 pairs stay intact!
+      if (placed.has(natureEl) && isVisible(natureCtrlEl) && !placed.has(natureCtrlEl)) {
+        const natSpan = getCamSpan(natureEl);
+        const natR = parseInt(String(natureEl.style.gridRow).split('/')[0], 10) || 2;
+        const natC = parseInt(String(natureEl.style.gridColumn).split('/')[0], 10) || 1;
+        let worldCtrlPos = null;
+
+        const lrCandidates = [];
+        if (natSpan < COLS) {
+          for (let r = natR; r < natR + natSpan; r++) {
+            for (const sc of [natC + natSpan, natC - 1]) {
+              if (sc >= 1 && sc <= COLS && isFree(r, sc, 1, 1)) {
+                const backed = r <= 2 || occ.has(`${r - 1},${sc}`) ? 1 : 0;
+                lrCandidates.push({ r, c: sc, backed });
+              }
+            }
+          }
+          lrCandidates.sort((a, b) => (b.backed - a.backed) || (a.r - b.r));
+        }
+
+        const spanCols = [];
+        for (let sc = natC; sc < natC + natSpan; sc++) spanCols.push(sc);
+        // Prefer outer grid edge column (Col 4 on right half, Col 1 on left half) so remaining row slots stay contiguous
+        if (natC + natSpan - 1 === COLS && natC > 1) {
+          spanCols.reverse();
+        }
+
+        // 1) Top-backed Left / Right
+        if (lrCandidates.length > 0 && lrCandidates[0].backed) {
+          worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
+        }
+        // 2) Y-Down (directly below #msdCellNature — guaranteed top-backed by #msdCellNature itself!)
+        if (!worldCtrlPos) {
+          const belowR = natR + natSpan;
+          for (const sc of spanCols) {
+            if (isFree(belowR, sc, 1, 1)) {
+              worldCtrlPos = { r: belowR, c: sc };
+              break;
+            }
+          }
+        }
+        // 3) Remaining Left / Right
+        if (!worldCtrlPos && lrCandidates.length > 0) {
+          worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
+        }
+        // 4) Y-Up (directly above #msdCellNature — strictly Row >= 2 so Row 1 mainstays are never displaced)
+        if (!worldCtrlPos && natR > 2) {
+          const aboveR = natR - 1;
+          for (const sc of spanCols) {
+            if (isFree(aboveR, sc, 1, 1)) {
+              worldCtrlPos = { r: aboveR, c: sc };
+              break;
+            }
+          }
+        }
+
+        if (worldCtrlPos) {
+          placeCell(natureCtrlEl, worldCtrlPos.r, worldCtrlPos.c, 1, 1);
+          placed.add(natureCtrlEl);
+        }
+      }
+
+      // 3c. High-Priority Side-Caption Lock for Comic Controller (#msdCellComicCtrl):
       //     Whenever Comic Cover shifts below Row 2 (e.g. under a 3x3 or twin 2x2 cameras),
       //     place #msdCellComicCtrl directly to the RIGHT or LEFT of Comic Cover BEFORE
-      //     loose 1x1 cells fill the top — preferring the side column that is open above it
-      //     (so it clusters cleanly under the single-cell column, e.g. Col 4 beside a 3x3 cam).
+      //     loose 1x1 cells fill the top — preferring a top-backed side slot first.
       if (!isComic1x2 && isVisible(comicEl) && isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
         const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
         const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
@@ -2809,64 +2894,6 @@ function initMsdDashboard() {
             placeCell(comicCtrlEl, sidePos.r, sidePos.c, 1, 1);
             placed.add(comicCtrlEl);
           }
-        }
-      }
-
-      // 3d. High-Priority Adjacent Lock for Expanded World Video + #msdCellNatureCtrl:
-      //     Whenever #msdCellNature is expanded (2x2 / 3x3 / 4x4), lock #msdCellNatureCtrl
-      //     adjacent BEFORE loose 1x1 cells claim its neighbors — preferring
-      //     top-backed Left/Right first, then Y-Down (directly underneath), then Y-Up (directly above)!
-      if (placed.has(natureEl) && isVisible(natureCtrlEl) && !placed.has(natureCtrlEl)) {
-        const natSpan = getCamSpan(natureEl);
-        const natR = parseInt(String(natureEl.style.gridRow).split('/')[0], 10) || 2;
-        const natC = parseInt(String(natureEl.style.gridColumn).split('/')[0], 10) || 1;
-        let worldCtrlPos = null;
-
-        const lrCandidates = [];
-        if (natSpan < COLS) {
-          for (let r = natR; r < natR + natSpan; r++) {
-            for (const sc of [natC + natSpan, natC - 1]) {
-              if (sc >= 1 && sc <= COLS && isFree(r, sc, 1, 1)) {
-                const backed = r <= 2 || occ.has(`${r - 1},${sc}`) ? 1 : 0;
-                lrCandidates.push({ r, c: sc, backed });
-              }
-            }
-          }
-          lrCandidates.sort((a, b) => (b.backed - a.backed) || (a.r - b.r));
-        }
-
-        // 1) Top-backed Left / Right
-        if (lrCandidates.length > 0 && lrCandidates[0].backed) {
-          worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
-        }
-        // 2) Y-Down (directly below #msdCellNature — guaranteed top-backed by #msdCellNature itself!)
-        if (!worldCtrlPos) {
-          const belowR = natR + natSpan;
-          for (let sc = natC; sc < natC + natSpan; sc++) {
-            if (isFree(belowR, sc, 1, 1)) {
-              worldCtrlPos = { r: belowR, c: sc };
-              break;
-            }
-          }
-        }
-        // 3) Remaining Left / Right
-        if (!worldCtrlPos && lrCandidates.length > 0) {
-          worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
-        }
-        // 4) Y-Up (directly above #msdCellNature — strictly Row >= 2 so Row 1 mainstays are never displaced)
-        if (!worldCtrlPos && natR > 2) {
-          const aboveR = natR - 1;
-          for (let sc = natC; sc < natC + natSpan; sc++) {
-            if (isFree(aboveR, sc, 1, 1)) {
-              worldCtrlPos = { r: aboveR, c: sc };
-              break;
-            }
-          }
-        }
-
-        if (worldCtrlPos) {
-          placeCell(natureCtrlEl, worldCtrlPos.r, worldCtrlPos.c, 1, 1);
-          placed.add(natureCtrlEl);
         }
       }
 
@@ -3224,7 +3251,7 @@ function initMsdDashboard() {
       // 5. Comic Controller Affinity Pass (Desktop only — mobile may place above/below):
       //    Fallback safety net if Comic Cover is on Row 2 and #msdCellComicCtrl ended up
       //    separated from it — swap cleanly (1x1 <-> 1x1) with a loose 1x1 cell flanking it.
-      if (!pairedCoversSideBySide && isVisible(comicEl) && isVisible(comicCtrlEl)) {
+      if (isVisible(comicEl) && isVisible(comicCtrlEl)) {
         const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
         const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
         const isBesideComic = (r, c) =>

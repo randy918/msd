@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>22d MSD</title>
+  <title>22h MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,7 +85,7 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-DgEWiH5a.js"></script>
+  <script type="module" crossorigin src="./assets/main-DEbH6p5d.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DUnppIJ9.css">
 </head>
 
@@ -110,7 +110,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">22d</span>
+            <span id="msdVersionValue" class="msd-version-value">22h</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -410,16 +410,16 @@
         <div id="msdAmc20Title" class="msd-cell-title">AMC 20</div>
       </div>
 
-      <!-- MODULE 9: AMAZFIT ACTIVE MAX LIVE STORAGE & BATTERY BARS CELL -->
-      <div id="msdCellWatch" class="msd-cell">
+      <!-- MODULE 9: AMAZFIT ACTIVE MAX LIVE STORAGE & BATTERY BARS CELL (Dormant — flip MSD_WATCH_ENABLED = true in js/msd.js to restore) -->
+      <div id="msdCellWatch" class="msd-cell" style="display: none;">
         <section id="msdModuleWatch" class="msd-module msd-module-watch" aria-label="Amazfit Active Max Battery and Storage">
           <div id="msdWatchBars" class="msd-watch-bars is-bars-h" aria-live="polite"></div>
         </section>
         <div id="msdWatchTitle" class="msd-cell-title">ACTIVE MAX</div>
       </div>
 
-      <!-- MODULE 9b: SPLIT-HEIGHT IPHONE + IPAD BATTERY CELL (2 HALF-CARDS = 1x1 CELL, 1 SHARED TITLE) -->
-      <div id="msdCellIphone" class="msd-cell msd-cell-apple-stack">
+      <!-- MODULE 9b: SPLIT-HEIGHT IPHONE + IPAD BATTERY CELL (Dormant — flip MSD_IPHONE_ENABLED = true in js/msd.js to restore) -->
+      <div id="msdCellIphone" class="msd-cell msd-cell-apple-stack" style="display: none;">
         <div class="msd-apple-stack">
           <section id="msdModuleIphone" class="msd-module msd-module-iphone msd-apple-half" aria-label="iPhone Battery">
             <div id="msdIphoneBody" class="msd-iphone-body" aria-live="polite"></div>

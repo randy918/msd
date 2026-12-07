@@ -86,6 +86,7 @@ export function initIphoneBatteryModule({
     cellEl.style.display = 'none';
     return null;
   }
+  cellEl.style.display = '';
 
   let latestPhone = null;
   let latestIpad  = null;
