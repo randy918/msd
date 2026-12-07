@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '21-a';
+const VERSION_NUMBER = '21-d';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -726,11 +726,13 @@ const MSD_SUNMOON_MOON_OPACITY        = 0.82;                             // EDI
 const MSD_SUNMOON_MOON_DISC_MATCH     = 0.72;                             // EDITABLE: Scales 2moonXX.png (96% disc fill) to match NOAA SUVI solar disc size (1.0 = raw square)
 const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDITABLE: Moon Phase tint ('#ffffff' = crisp photographic silver-white craters)
 
-// 14a. Experimental Random Destiny Scale (50%..150% Around Circle Center — Flip ENABLED = false to Cancel!) (JCV)
-const MSD_SUNMOON_DESTINY_SCALE_ENABLED  = true;                          // EDITABLE: true = scale around circle center across each pass (50%-150%); false = classic fixed 100% size
-const MSD_SUNMOON_DESTINY_MIN_SCALE      = 0.50;                          // EDITABLE: Minimum random scale multiplier (0.50 = 50%)
-const MSD_SUNMOON_DESTINY_MAX_SCALE      = 1.50;                          // EDITABLE: Maximum random scale multiplier (1.50 = 150%)
-const MSD_SUNMOON_DESTINY_RANDOM_REENTRY = true;                          // EDITABLE: true = subsequent passes also re-enter at a new random 50%-150% size; false = always re-enter at 100%
+// 14a. Random Start & Destination ("Destiny") Scale Pass — Easily Tunable via JCV (Flip ENABLED = false to Cancel!)
+const MSD_SUNMOON_DESTINY_SCALE_ENABLED  = true;                          // EDITABLE: true = random start -> random destination scale per pass; false = fixed 100% size
+const MSD_SUNMOON_START_MIN_SCALE        = 0.30;                          // EDITABLE: Minimum random starting scale just out of sight (0.30 = 30%)
+const MSD_SUNMOON_START_MAX_SCALE        = 1.00;                          // EDITABLE: Maximum random starting scale just out of sight (1.00 = 100%)
+const MSD_SUNMOON_DESTINY_MIN_SCALE      = 0.50;                          // EDITABLE: Minimum random destination scale on far side just out of sight (0.50 = 50%)
+const MSD_SUNMOON_DESTINY_MAX_SCALE      = 1.50;                          // EDITABLE: Maximum random destination scale on far side just out of sight (1.50 = 150%)
+const MSD_SUNMOON_START_STAGGER_SEC      = 1.5;                           // EDITABLE: Off-camera start stagger (seconds) between spares so all begin out of sight without marching in unison (0 = simultaneous)
 
 // 14b. Contrary-Drifting Starfield & Sun Corona / Sharp Lunar Occultation Masks (JCV)
 const MSD_SUNMOON_STARS_ENABLED       = true;                             // EDITABLE: Enable/disable slow contrary-moving stars in all 4 Sun/Moon spares
@@ -2125,9 +2127,11 @@ function initMsdDashboard() {
     moonColor: MSD_SUNMOON_MOON_COLOR,
     moonImageOffset: MSD_DATE_MOON_IMAGE_OFFSET,
     destinyScaleEnabled: MSD_SUNMOON_DESTINY_SCALE_ENABLED,
+    startMinScale: MSD_SUNMOON_START_MIN_SCALE,
+    startMaxScale: MSD_SUNMOON_START_MAX_SCALE,
     destinyMinScale: MSD_SUNMOON_DESTINY_MIN_SCALE,
     destinyMaxScale: MSD_SUNMOON_DESTINY_MAX_SCALE,
-    destinyRandomReentry: MSD_SUNMOON_DESTINY_RANDOM_REENTRY,
+    startStaggerSec: MSD_SUNMOON_START_STAGGER_SEC,
     starsEnabled: MSD_SUNMOON_STARS_ENABLED,
     starDensity: MSD_SUNMOON_STAR_DENSITY,
     starMinAlpha: MSD_SUNMOON_STAR_MIN_ALPHA,

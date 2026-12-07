@@ -268,9 +268,11 @@ export function initSunMoonFillersModule({
   moonColor = '#ffffff',
   moonImageOffset = 0,
   destinyScaleEnabled = true,
+  startMinScale = 0.30,
+  startMaxScale = 1.00,
   destinyMinScale = 0.50,
   destinyMaxScale = 1.50,
-  destinyRandomReentry = true,
+  startStaggerSec = 1.5,
   starsEnabled = true,
   starDensity = 63,
   starMinAlpha = 0.16,
@@ -450,12 +452,12 @@ export function initSunMoonFillersModule({
     }
     return {
       ...s,
+      idx,
       seed: (idx + 1) * 9973 + 137,
       stars: [],
       starsCount: -1,
       passStartMs: null,
       passIndex: 0,
-      initialP: 0,
       startScale: 1.0,
       endScale: 1.0,
       cellEl,
@@ -465,13 +467,13 @@ export function initSunMoonFillersModule({
     };
   });
 
-  const rollDestinyScale = (prevScale = null) => {
-    const lo = Math.max(0.2, Math.min(3.0, Number(destinyMinScale) || 0.50));
-    const hi = Math.max(lo, Math.min(3.0, Number(destinyMaxScale) || 1.50));
+  const rollScaleInRange = (minVal, maxVal, avoidScale = null) => {
+    const lo = Math.max(0.08, Math.min(4.0, Number(minVal) || 0.30));
+    const hi = Math.max(lo, Math.min(4.0, Number(maxVal) || 1.00));
     if (hi - lo < 0.01) return lo;
     let pick = lo + Math.random() * (hi - lo);
-    if (typeof prevScale === 'number' && hi - lo >= 0.4) {
-      for (let i = 0; i < 6 && Math.abs(pick - prevScale) < 0.22; i++) {
+    if (typeof avoidScale === 'number' && hi - lo >= 0.35) {
+      for (let i = 0; i < 6 && Math.abs(pick - avoidScale) < 0.18; i++) {
         pick = lo + Math.random() * (hi - lo);
       }
     }
@@ -609,7 +611,6 @@ export function initSunMoonFillersModule({
         : Math.max(baseMoonSize * cachedMoonVisR, baseMoonMaskRadius);
 
       let isOrbInPass = false;
-      let orbCx = cssW * 0.5 + (kind === 'sun' ? sunOffsetXPx : moonOffsetXPx);
       let orbCy = -99999;
       let edgeFeather = 0;
       let curScale = 1.0;
@@ -618,35 +619,34 @@ export function initSunMoonFillersModule({
         const totalTravelCellHeights = (cssH + 2 * baseVisRadiusPx) / Math.max(1, cssH);
         const travelMs = (totalTravelCellHeights / cellHeightsPerSec) * 1000;
         const entryCycleMs = travelMs + safePauseMs;
-        const shiftMs = staggerPasses ? phaseShift * travelMs : 0;
-        const elapsedInCycle = (((nowMs - animOriginMs + shiftMs) % entryCycleMs) + entryCycleMs) % entryCycleMs;
-        isOrbInPass = elapsedInCycle <= travelMs;
-        if (isOrbInPass) {
-          const p = elapsedInCycle / Math.max(1, travelMs);
-          edgeFeather = p < 0.025 ? p / 0.025 : (p > 0.975 ? (1 - p) / 0.025 : 1);
-          const startY = direction === 'rise' ? cssH + baseVisRadiusPx : -baseVisRadiusPx;
-          const endY   = direction === 'rise' ? -baseVisRadiusPx : cssH + baseVisRadiusPx;
-          orbCy        = startY + (endY - startY) * p;
+        const staggerDelayMs = staggerPasses ? Math.max(0, Number(startStaggerSec) || 0) * 1000 * entry.idx : 0;
+        const rawElapsed = nowMs - animOriginMs - staggerDelayMs;
+        if (rawElapsed >= 0) {
+          const elapsedInCycle = rawElapsed % entryCycleMs;
+          isOrbInPass = elapsedInCycle <= travelMs;
+          if (isOrbInPass) {
+            const p = elapsedInCycle / Math.max(1, travelMs);
+            edgeFeather = p < 0.025 ? p / 0.025 : (p > 0.975 ? (1 - p) / 0.025 : 1);
+            const startY = direction === 'rise' ? cssH + baseVisRadiusPx : -baseVisRadiusPx;
+            const endY   = direction === 'rise' ? -baseVisRadiusPx : cssH + baseVisRadiusPx;
+            orbCy        = startY + (endY - startY) * p;
+          }
         }
       } else {
         if (entry.passStartMs === null) {
-          entry.passIndex  = 0;
-          entry.initialP   = staggerPasses ? phaseShift : 0;
-          entry.startScale = 1.0; // Preserve exact 100% session beginning!
-          entry.endScale   = rollDestinyScale(1.0);
-          entry.passStartMs = nowMs;
+          const staggerDelayMs = staggerPasses ? Math.max(0, Number(startStaggerSec) || 0) * 1000 * entry.idx : 0;
+          entry.passIndex   = 0;
+          entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
+          entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
+          entry.passStartMs = nowMs + staggerDelayMs;
         }
 
         const computePassBounds = () => {
           const s0 = entry.startScale;
           const s1 = entry.endScale;
-          const baseStart1x = direction === 'rise' ? cssH + baseVisRadiusPx : -baseVisRadiusPx;
-          const baseEnd1x   = direction === 'rise' ? -baseVisRadiusPx : cssH + baseVisRadiusPx;
-          // Pass 0 begins at its exact staggered 100% session-opening Y; subsequent passes enter cleanly off-camera at s0!
-          const yStart = entry.initialP > 0
-            ? baseStart1x + (baseEnd1x - baseStart1x) * entry.initialP
-            : (direction === 'rise' ? cssH + baseVisRadiusPx * s0 : -baseVisRadiusPx * s0);
-          const yEnd = direction === 'rise' ? -baseVisRadiusPx * s1 : cssH + baseVisRadiusPx * s1;
+          // Begins JUST out of sight at s0 (30%..100%) and travels to the other side JUST out of sight at s1 (50%..150%)!
+          const yStart = direction === 'rise' ? cssH + baseVisRadiusPx * s0 : -baseVisRadiusPx * s0;
+          const yEnd   = direction === 'rise' ? -baseVisRadiusPx * s1 : cssH + baseVisRadiusPx * s1;
           const distPx = Math.max(1, Math.abs(yEnd - yStart));
           const activeMs = ((distPx / Math.max(1, cssH)) / cellHeightsPerSec) * 1000;
           return { yStart, yEnd, activeMs };
@@ -657,24 +657,27 @@ export function initSunMoonFillersModule({
         if (elapsed >= bounds.activeMs + safePauseMs) {
           const overshoot = elapsed - (bounds.activeMs + safePauseMs);
           entry.passIndex += 1;
-          entry.initialP   = 0;
-          entry.startScale = destinyRandomReentry ? rollDestinyScale(entry.endScale) : 1.0;
-          entry.endScale   = rollDestinyScale(entry.startScale);
+          entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
+          entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
           entry.passStartMs = nowMs - (overshoot < 2000 ? overshoot : 0);
           bounds = computePassBounds();
           elapsed = Math.max(0, nowMs - entry.passStartMs);
         }
 
-        isOrbInPass = elapsed <= bounds.activeMs;
+        isOrbInPass = elapsed >= 0 && elapsed <= bounds.activeMs;
         if (isOrbInPass) {
           const u = Math.max(0, Math.min(1, elapsed / Math.max(1, bounds.activeMs)));
           curScale = entry.startScale + (entry.endScale - entry.startScale) * u;
           orbCy    = bounds.yStart + (bounds.yEnd - bounds.yStart) * u;
-          const enterFeather = entry.initialP === 0 && u < 0.025 ? u / 0.025 : 1;
+          const enterFeather = u < 0.025 ? u / 0.025 : 1;
           const exitFeather  = u > 0.975 ? (1 - u) / 0.025 : 1;
           edgeFeather = Math.min(enterFeather, exitFeather);
         }
       }
+
+      // Scale optical X-offset proportionally with curScale so the visible Sun/Moon disc stays
+      // 100% centered on the cell's centerline at every scale from 30% up to 150%!
+      const orbCx = cssW * 0.5 + (kind === 'sun' ? sunOffsetXPx * curScale : moonOffsetXPx * curScale);
 
       const orbDia   = baseOrbDia * curScale;
       const imgSize  = baseImgSize * curScale;
