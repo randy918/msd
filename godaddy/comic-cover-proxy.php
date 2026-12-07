@@ -796,7 +796,7 @@ if (!$volumeId) {
     $volResp = comicVineGet('/volumes/', [
         'filter'     => 'name:' . $title,
         'field_list' => 'id,name,start_year,publisher,count_of_issues',
-        'limit'      => 25,
+        'limit'      => 100,
     ], $cacheDir, $allowFallback, $excludeKeys);
 
     $normVol = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ', (string)preg_replace('/^the\s+/i', '', strtolower(trim($s)))));

@@ -1,25 +1,11 @@
 {
   "meta": {
-    "version": "1.4",
-    "lastUpdated": "2026-12-06 01:16 PM CST",
+    "version": "1.5",
+    "lastUpdated": "2026-12-06 08:06 PM CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
   "series": [
-    {
-      "title": "1st Issue Special",
-      "publisher": "DC",
-      "startYear": 1975,
-      "startIssue": 1,
-      "endIssue": 13
-    },
-    {
-      "title": "80 Page Giant",
-      "publisher": "DC",
-      "startYear": 1964,
-      "startIssue": 1,
-      "endIssue": 15
-    },
     {
       "title": "1984",
       "publisher": "Warren",
@@ -37,6 +23,13 @@
       "isMagazine": true
     },
     {
+      "title": "1st Issue Special",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 13
+    },
+    {
       "title": "2001: A Space Odyssey",
       "publisher": "Marvel",
       "startYear": 1976,
@@ -44,11 +37,25 @@
       "endIssue": 10
     },
     {
+      "title": "80 Page Giant",
+      "publisher": "DC",
+      "startYear": 1964,
+      "startIssue": 1,
+      "endIssue": 15
+    },
+    {
       "title": "Action Comics",
       "publisher": "DC",
       "startYear": 1938,
       "startIssue": 250,
       "endIssue": 500
+    },
+    {
+      "title": "Advanced Dungeons & Dragons",
+      "publisher": "DC",
+      "startYear": 1988,
+      "startIssue": 1,
+      "endIssue": 36
     },
     {
       "title": "Adventure Comics",
@@ -86,6 +93,13 @@
       "endIssue": 122
     },
     {
+      "title": "Amethyst, Princess of Gemworld",
+      "publisher": "DC",
+      "startYear": 1983,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
       "title": "Angel and the Ape",
       "publisher": "DC",
       "startYear": 1968,
@@ -105,6 +119,20 @@
       "startYear": 1962,
       "startIssue": 1,
       "endIssue": 63
+    },
+    {
+      "title": "Arak, Son of Thunder",
+      "publisher": "DC",
+      "startYear": 1981,
+      "startIssue": 1,
+      "endIssue": 50
+    },
+    {
+      "title": "Arion, Lord of Atlantis",
+      "publisher": "DC",
+      "startYear": 1982,
+      "startIssue": 1,
+      "endIssue": 35
     },
     {
       "title": "Arrgh!",
@@ -133,6 +161,13 @@
       "startYear": 1940,
       "startIssue": 157,
       "endIssue": 260
+    },
+    {
+      "title": "Beowulf",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 6
     },
     {
       "title": "Beware the Creeper",
@@ -177,6 +212,13 @@
       "startYear": 1968,
       "startIssue": 1,
       "endIssue": 2
+    },
+    {
+      "title": "Camelot 3000",
+      "publisher": "DC",
+      "startYear": 1982,
+      "startIssue": 1,
+      "endIssue": 12
     },
     {
       "title": "Captain America",
@@ -236,6 +278,13 @@
       "endIssue": 26
     },
     {
+      "title": "Claw the Unconquered",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
       "title": "Combat Kelly and the Deadly Dozen",
       "publisher": "Marvel",
       "startYear": 1972,
@@ -251,11 +300,48 @@
       "isMagazine": true
     },
     {
+      "title": "Conan",
+      "publisher": "Marvel",
+      "startYear": 1995,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
+      "title": "Conan Saga",
+      "publisher": "Marvel",
+      "startYear": 1987,
+      "startIssue": 1,
+      "endIssue": 97,
+      "isMagazine": true
+    },
+    {
+      "title": "Conan the Adventurer",
+      "publisher": "Marvel",
+      "startYear": 1994,
+      "startIssue": 1,
+      "endIssue": 14
+    },
+    {
       "title": "Conan the Barbarian",
       "publisher": "Marvel",
       "startYear": 1970,
       "startIssue": 1,
-      "endIssue": 100
+      "endIssue": 275
+    },
+    {
+      "title": "Conan the King",
+      "publisher": "Marvel",
+      "startYear": 1984,
+      "startIssue": 20,
+      "endIssue": 55
+    },
+    {
+      "title": "Conan the Savage",
+      "publisher": "Marvel",
+      "startYear": 1995,
+      "startIssue": 1,
+      "endIssue": 10,
+      "isMagazine": true
     },
     {
       "title": "Crazy Magazine",
@@ -388,6 +474,13 @@
       "isMagazine": true
     },
     {
+      "title": "Dragonlance",
+      "publisher": "DC",
+      "startYear": 1988,
+      "startIssue": 1,
+      "endIssue": 34
+    },
+    {
       "title": "Echo of Futurepast",
       "publisher": "Continuity",
       "startYear": 1984,
@@ -410,6 +503,13 @@
       "startIssue": 1,
       "endIssue": 34,
       "isMagazine": true
+    },
+    {
+      "title": "Fafhrd and the Gray Mouser",
+      "publisher": "Marvel",
+      "startYear": 1990,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Falling in Love",
@@ -461,6 +561,13 @@
       "startYear": 1972,
       "startIssue": 5,
       "endIssue": 15
+    },
+    {
+      "title": "Forgotten Realms",
+      "publisher": "DC",
+      "startYear": 1989,
+      "startIssue": 1,
+      "endIssue": 25
     },
     {
       "title": "G.I. Combat",
@@ -534,6 +641,13 @@
       "isMagazine": true
     },
     {
+      "title": "Hercules Unbound",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 12
+    },
+    {
       "title": "Hero for Hire",
       "publisher": "Marvel",
       "startYear": 1972,
@@ -592,6 +706,13 @@
       "endIssue": 100
     },
     {
+      "title": "John Carter, Warlord of Mars",
+      "publisher": "Marvel",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 28
+    },
+    {
       "title": "Jonah Hex",
       "publisher": "DC",
       "startYear": 1977,
@@ -641,6 +762,27 @@
       "endIssue": 175
     },
     {
+      "title": "King Conan",
+      "publisher": "Marvel",
+      "startYear": 1980,
+      "startIssue": 1,
+      "endIssue": 19
+    },
+    {
+      "title": "Kong the Untamed",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
+      "title": "Korak, Son of Tarzan",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 46,
+      "endIssue": 59
+    },
+    {
       "title": "Kull and the Barbarians",
       "publisher": "Marvel",
       "startYear": 1975,
@@ -653,7 +795,14 @@
       "publisher": "Marvel",
       "startYear": 1971,
       "startIssue": 1,
-      "endIssue": 15
+      "endIssue": 10
+    },
+    {
+      "title": "Kull the Destroyer",
+      "publisher": "Marvel",
+      "startYear": 1973,
+      "startIssue": 11,
+      "endIssue": 29
     },
     {
       "title": "Limited Collectors' Edition",
@@ -970,6 +1119,13 @@
       "endIssue": 4
     },
     {
+      "title": "Red Sonja",
+      "publisher": "Marvel",
+      "startYear": 1977,
+      "startIssue": 1,
+      "endIssue": 15
+    },
+    {
       "title": "Red Wolf",
       "publisher": "Marvel",
       "startYear": 1972,
@@ -1059,7 +1215,7 @@
       "publisher": "DC",
       "startYear": 1956,
       "startIssue": 4,
-      "endIssue": 80
+      "endIssue": 93
     },
     {
       "title": "Skull the Slayer",
@@ -1081,6 +1237,13 @@
       "startYear": 1970,
       "startIssue": 1,
       "endIssue": 5
+    },
+    {
+      "title": "Stalker",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Star Spangled War Stories",
@@ -1174,6 +1337,13 @@
       "endIssue": 36
     },
     {
+      "title": "Sword of Sorcery",
+      "publisher": "DC",
+      "startYear": 1973,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
       "title": "Tales of Suspense",
       "publisher": "Marvel",
       "startYear": 1959,
@@ -1210,6 +1380,13 @@
       "endIssue": 258
     },
     {
+      "title": "Tarzan Family",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 60,
+      "endIssue": 66
+    },
+    {
       "title": "Teen Titans",
       "publisher": "DC",
       "startYear": 1966,
@@ -1230,6 +1407,13 @@
       "startYear": 1962,
       "startIssue": 1,
       "endIssue": 38
+    },
+    {
+      "title": "The Black Knight",
+      "publisher": "Marvel",
+      "startYear": 1955,
+      "startIssue": 1,
+      "endIssue": 5
     },
     {
       "title": "The Cat",
@@ -1384,11 +1568,18 @@
       "isMagazine": true
     },
     {
+      "title": "The Saga of Crystar, Crystal Warrior",
+      "publisher": "Marvel",
+      "startYear": 1983,
+      "startIssue": 1,
+      "endIssue": 11
+    },
+    {
       "title": "The Savage Sword of Conan",
       "publisher": "Marvel",
       "startYear": 1974,
       "startIssue": 1,
-      "endIssue": 100,
+      "endIssue": 235,
       "isMagazine": true
     },
     {
@@ -1428,6 +1619,13 @@
       "endIssue": 222
     },
     {
+      "title": "The Sword of Solomon Kane",
+      "publisher": "Marvel",
+      "startYear": 1985,
+      "startIssue": 1,
+      "endIssue": 6
+    },
+    {
       "title": "The Tomb of Dracula",
       "publisher": "Marvel",
       "startYear": 1972,
@@ -1449,6 +1647,13 @@
       "endIssue": 176
     },
     {
+      "title": "The Warlord",
+      "publisher": "DC",
+      "startYear": 1976,
+      "startIssue": 1,
+      "endIssue": 133
+    },
+    {
       "title": "The Witching Hour",
       "publisher": "DC",
       "startYear": 1969,
@@ -1461,6 +1666,13 @@
       "startYear": 1966,
       "startIssue": 126,
       "endIssue": 200
+    },
+    {
+      "title": "Tor",
+      "publisher": "DC",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 6
     },
     {
       "title": "Tower of Shadows",
@@ -1576,6 +1788,13 @@
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 22
+    },
+    {
+      "title": "Weird Worlds",
+      "publisher": "DC",
+      "startYear": 1972,
+      "startIssue": 1,
+      "endIssue": 10
     },
     {
       "title": "Werewolf by Night",

@@ -83,6 +83,8 @@ const MAGAZINE_SERIES_TITLES_LOWER = new Set([
   'blazing combat',
   'cheval noir',
   'comix international',
+  'conan saga',
+  'conan the savage',
   'crazy magazine',
   'creepy',
   'doc savage',
