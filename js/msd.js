@@ -7,7 +7,6 @@
 import { initTulsaTempHighlight, tempToColor } from './tulsa-temp.js';
 import { initSunSizzleModule } from './sun-sizzle.js';
 import { initComicCoverModule } from './comic-cover.js';
-import { initPaperbackCoverModule } from './paperback-cover.js';
 import { initMovieHeroModule } from './movie-hero.js';
 import { initWeatherBannersModule } from './weather-banners.js';
 import { initWatchVitalsModule } from './watch-vitals.js';
@@ -33,8 +32,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '21-o';
-const VERSION_DATE   = '2026-12-06';
+const VERSION_NUMBER = '22d';
+const VERSION_DATE   = '2026-12-07';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -156,8 +155,8 @@ const MOBILE_CELL_TOP_SHADE_SIZE         = '6.40vw';                         // 
 const MSD_TOP_SHADE_ON_VERSION           = true;                             // EDITABLE: Apply upper-inside shade to VERSION cell
 const MSD_TOP_SHADE_ON_DATETIME          = true;                             // EDITABLE: Apply upper-inside shade to Date + Time cells
 const MSD_TOP_SHADE_ON_SUN               = false;                            // EDITABLE: Apply upper-inside shade to Sun Sizzle live solar movie cell
-const MSD_TOP_SHADE_ON_COVERS            = false;                            // EDITABLE: Apply upper-inside shade to Comic + Paperback covers
-const MSD_TOP_SHADE_ON_CONTROLLERS       = true;                             // EDITABLE: Apply upper-inside shade to COMICS / PAPERBACKS / WORLD controllers (over ON/OFF & C)
+const MSD_TOP_SHADE_ON_COVERS            = false;                            // EDITABLE: Apply upper-inside shade to Comic cover
+const MSD_TOP_SHADE_ON_CONTROLLERS       = true;                             // EDITABLE: Apply upper-inside shade to COMICS / WORLD controllers (over ON/OFF & C)
 const MSD_TOP_SHADE_ON_MOVIES            = false;                            // EDITABLE: Apply upper-inside shade to Movies + AMC 20 cells
 const MSD_TOP_SHADE_ON_BATTERIES         = true;                             // EDITABLE: Apply upper-inside shade to Watch + iPhone/iPad half-cards
 const MSD_TOP_SHADE_ON_CAMERAS           = false;                            // EDITABLE: Apply upper-inside shade to SkyCams + TC Cam + World Cam
@@ -389,11 +388,10 @@ const MSD_COMIC_SF_MAG_ENABLED       = true;                             // EDIT
 const MSD_COMIC_SF_MAG_JSON_URL      = './data/sf-magazines.json';       // EDITABLE: Verified 1955-1980 SF magazine cover manifest (Omni: full 1978-1995 run)
 const MSD_COMIC_MAGAZINE_ISSUE_WEIGHT = 0.5;                             // EDITABLE: Per-issue ticket weight for ALL magazines (Creepy, Eerie, Cinefantastique, Starlog, Heavy Metal, Savage Sword, etc.; 0.5 = half ticket vs 1x Marvel comic; ! whitelists keep full 4x)
 const MSD_COMIC_SF_MAG_ISSUE_WEIGHT  = MSD_COMIC_MAGAZINE_ISSUE_WEIGHT;  // EDITABLE: Alias kept synced with MSD_COMIC_MAGAZINE_ISSUE_WEIGHT
+const MSD_COMIC_ROMANCE_ISSUE_WEIGHT = 0.125;                            // EDITABLE: Per-issue ticket weight for unwhitelisted Romance / Teen-Romance comics (0.125 = 1/8x; ! whitelists keep full 4x)
+const MSD_COMIC_WESTERN_ISSUE_WEIGHT = 0.125;                            // EDITABLE: Per-issue ticket weight for unwhitelisted Western comics (0.125 = 1/8x; ! whitelists keep full 4x)
+const MSD_COMIC_WAR_ISSUE_WEIGHT     = 0.5;                              // EDITABLE: Per-issue ticket weight for unwhitelisted War comics (0.5 = 1/2x; ! whitelists keep full 4x)
 const MSD_COMIC_OMNI_MAX_YEAR        = 1995;                             // EDITABLE: End-year cutoff for Omni magazine covers (1995 = full print duration; lower e.g. 1985 to trim later years)
-const MSD_PAPERBACK_ENABLED          = true;                             // EDITABLE: Enable/disable 1x2 / 2x4 1975-1980 Del Rey Paperback cell & controller
-const MSD_PAPERBACK_HERO_DEFAULT_ON  = true;                             // EDITABLE: Default On/Off state for Del Rey Paperback cover cell
-const MSD_PAPERBACK_JSON_URL         = './data/delrey-paperbacks.json';  // EDITABLE: Verified flat 1975-1980 Del Rey mass-market paperback covers
-const MSD_PAPERBACK_AUTO_ADVANCE_SEC = 60;                               // EDITABLE: Auto-advance interval (seconds) for Del Rey paperback covers (0 = manual click only)
 const MSD_COMIC_AUTO_ADVANCE_SEC     = 60;                               // EDITABLE: Seconds between automatic random cover advances (60 = '1 MINUTE' toggle label)
 const MSD_COMIC_NO_DUP_HISTORY_SIZE  = 30;                               // EDITABLE: Prevent repeats within the last N displayed covers
 const MSD_COMIC_DC_ISSUE_WEIGHT      = 2;                                // EDITABLE: Per-issue weight multiplier for DC titles (2 = every DC issue has 2x odds of every Marvel issue)
@@ -741,11 +739,14 @@ const MSD_SUNMOON_DESTINY_MAX_SCALE      = 1.15;                          // EDI
 const MSD_SUNMOON_START_STAGGER_SEC      = 1.5;                           // EDITABLE: Off-camera start stagger (seconds) between spares so all begin out of sight without marching in unison (0 = simultaneous)
 
 // 14b. Contrary-Drifting Starfield & Sun Corona / Sharp Lunar Occultation Masks (JCV)
-const MSD_SUNMOON_STARS_ENABLED       = true;                             // EDITABLE: Enable/disable slow contrary-moving stars in all 4 Sun/Moon spares
-const MSD_SUNMOON_STAR_DENSITY        = 63;                               // EDITABLE: Star count per 1x1 cell (63 = +50% over 42)
-const MSD_SUNMOON_STAR_MIN_ALPHA      = 0.16;                             // EDITABLE: Faintest star brightness/opacity (0-1)
-const MSD_SUNMOON_STAR_MAX_ALPHA      = 0.92;                             // EDITABLE: Brightest star brightness/opacity (0-1)
-const MSD_SUNMOON_STAR_SPEED_RATIO    = 1.11;                             // EDITABLE: Independent star drift speed multiplier (decoupled from MSD_SUNMOON_SPEED so tuning orb speed leaves stars untouched)
+const MSD_SUNMOON_STARS_ENABLED            = true;                          // EDITABLE: Enable/disable slow contrary-moving stars in all 4 Sun/Moon spares
+const MSD_SUNMOON_STAR_DENSITY             = '100%';                        // EDITABLE: Inherited default star density ('100%' = 63-star baseline for Sun spares & Full Moon)
+const MSD_SUNMOON_MOON_PHASE_STARS_ENABLED = true;                          // EDITABLE: Continuously slide Moonrise/Moonset star density with lunar appearance (Sun spares stay at 100%)
+const MSD_SUNMOON_MOON_NEW_STAR_DENSITY    = '250%';                        // EDITABLE: Moonrise/Moonset star density at New Moon (0% lit -> '250%' of MSD_SUNMOON_STAR_DENSITY)
+const MSD_SUNMOON_MOON_FULL_STAR_DENSITY   = '100%';                        // EDITABLE: Moonrise/Moonset star density at Full Moon (100% lit -> '100%' of MSD_SUNMOON_STAR_DENSITY)
+const MSD_SUNMOON_STAR_MIN_ALPHA           = 0.16;                          // EDITABLE: Faintest star brightness/opacity (0-1)
+const MSD_SUNMOON_STAR_MAX_ALPHA           = 0.92;                          // EDITABLE: Brightest star brightness/opacity (0-1)
+const MSD_SUNMOON_STAR_SPEED_RATIO         = 1.11;                          // EDITABLE: Independent star drift speed multiplier (decoupled from MSD_SUNMOON_SPEED so tuning orb speed leaves stars untouched)
 const MSD_SUNMOON_SUN_MASK_INNER      = 0.54;                             // EDITABLE: Inner Sun/corona radius fraction (0-1) where stars are 100% blocked
 const MSD_SUNMOON_SUN_MASK_OUTER      = 0.78;                             // EDITABLE: Outer solar corona soft-focus fade boundary (stars melt smoothly as they enter corona)
 const MSD_SUNMOON_MOON_MASK_RADIUS    = 0.48;                             // EDITABLE: Sharp circular Moon occultation radius fraction of moonSize (0.48 = exact 96% lunar sphere, dark side included)
@@ -1603,7 +1604,6 @@ const MSD_ASSOCIATED_CELL_GROUPS = {
     'msdCellTulsaSnow'
   ],
   comic:        ['msdCellComic', 'msdCellComicCtrl'],
-  paperback:    ['msdCellPaperback', 'msdCellPaperbackCtrl'],
   world:        ['msdCellNature', 'msdCellNatureCtrl'],
   battery:      ['msdCellWatch', 'msdCellIphone'],
   movies:       ['msdCellMovie', 'msdCellAmc20'],
@@ -2146,6 +2146,9 @@ function initMsdDashboard() {
     startStaggerSec: MSD_SUNMOON_START_STAGGER_SEC,
     starsEnabled: MSD_SUNMOON_STARS_ENABLED,
     starDensity: MSD_SUNMOON_STAR_DENSITY,
+    moonPhaseStarsEnabled: MSD_SUNMOON_MOON_PHASE_STARS_ENABLED,
+    moonNewStarDensity: MSD_SUNMOON_MOON_NEW_STAR_DENSITY,
+    moonFullStarDensity: MSD_SUNMOON_MOON_FULL_STAR_DENSITY,
     starMinAlpha: MSD_SUNMOON_STAR_MIN_ALPHA,
     starMaxAlpha: MSD_SUNMOON_STAR_MAX_ALPHA,
     starSpeedRatio: MSD_SUNMOON_STAR_SPEED_RATIO,
@@ -2266,9 +2269,6 @@ function initMsdDashboard() {
           let mh = 1;
           if (el.id === 'msdCellComic') {
             mw = el.classList.contains('is-comic-1x2') ? 1 : mobCols;
-            mh = 2;
-          } else if (el.id === 'msdCellPaperback') {
-            mw = el.classList.contains('is-expanded-2x4') ? mobCols : 1;
             mh = 2;
           } else if (
             el.classList.contains('is-expanded-2x2') ||
@@ -2406,9 +2406,6 @@ function initMsdDashboard() {
       const { w: comicW, h: comicH } = getComicDims(comicEl);
       const isComic1x2      = comicW === 1 && comicH === 2;
       const isComic2x4      = comicW === 2 && comicH === COMIC_ROWS;
-      const paperbackEl     = document.getElementById('msdCellPaperback');
-      const paperbackCtrlEl = document.getElementById('msdCellPaperbackCtrl');
-      const isPaperback2x4  = Boolean(paperbackEl && paperbackEl.classList.contains('is-expanded-2x4'));
       const movieEl         = document.getElementById('msdCellMovie');
       const amc20El   = document.getElementById('msdCellAmc20');
       const watchEl   = document.getElementById('msdCellWatch');
@@ -2601,14 +2598,6 @@ function initMsdDashboard() {
         getCamSpan(expandedCams[0]) === 2 &&
         isVisible(comicEl) &&
         isComic2x4;
-      const willPairCoversBelowCams =
-        COLS === 4 &&
-        isVisible(comicEl) &&
-        isComic2x4 &&
-        isVisible(paperbackEl) &&
-        isPaperback2x4 &&
-        count2x2Cams % 2 === 0 &&
-        (hasLargeCam || count2x2Cams >= 2);
       const alreadyPlaced1x1Count = placed.size;
       const count1x1Other = cells
         .filter(
@@ -2617,14 +2606,12 @@ function initMsdDashboard() {
             isVisible(el) &&
             !(el === comicEl && !isComic1x2) &&
             !(el === comicCtrlEl && isVisible(comicEl) && comicW === COLS) &&
-            !(el === paperbackEl && isPaperback2x4) &&
-            !(willPairCoversBelowCams && (el === comicCtrlEl || el === paperbackCtrlEl)) &&
             !(el === natureCtrlEl && expandedCamSet.has(natureEl)) &&
             !expandedCamSet.has(el)
         )
         .reduce(
           (sum, el) =>
-            sum + (el === paperbackEl || (el === comicEl && isComic1x2) ? 2 : 1),
+            sum + (el === comicEl && isComic1x2 ? 2 : 1),
           0
         );
       const fullTopRows = Math.floor((alreadyPlaced1x1Count + count1x1Other) / COLS);
@@ -2706,10 +2693,6 @@ function initMsdDashboard() {
       //    P3: Scan downward from Row 3+, preferring centered (Cols 2..3) on a row, then left
       //        (Cols 1..2) or right (Cols 3..4) on that SAME row before dropping lower — so it
       //        slides straight up into any open 2x4 half beside a 3rd 2x2 camera with zero gaps!
-      //    P3-Pair: When Comic is pushed below Row 2 onto an open 4-col span AND Paperback is
-      //        also 2x4, place [Comic 2x4 (Cols 1..2) | Paperback 2x4 (Cols 3..4)] side-by-side
-      //        with [COMICS (Col 2) | PAPERBACKS (Col 3)] tucked directly underneath!
-      let pairedCoversSideBySide = false;
       if (isVisible(comicEl) && !isComic1x2) {
         let comicPos = null;
         if (comicW === 2) {
@@ -2742,41 +2725,8 @@ function initMsdDashboard() {
           }
         }
         if (!comicPos) comicPos = findFirstFit(comicW, comicH, 2);
-
-        if (
-          COLS === 4 &&
-          isComic2x4 &&
-          comicPos.r > 2 &&
-          isVisible(paperbackEl) &&
-          isPaperback2x4 &&
-          isFree(comicPos.r, 1, 2, comicH) &&
-          isFree(comicPos.r, 3, 2, comicH)
-        ) {
-          pairedCoversSideBySide = true;
-          placeCell(comicEl, comicPos.r, 1, 2, comicH);
-          placed.add(comicEl);
-          placeCell(paperbackEl, comicPos.r, 3, 2, comicH);
-          placed.add(paperbackEl);
-
-          const underR = comicPos.r + comicH;
-          if (isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
-            const cCol = isFree(underR, 2, 1, 1) ? 2 : (isFree(underR, 1, 1, 1) ? 1 : 0);
-            if (cCol) {
-              placeCell(comicCtrlEl, underR, cCol, 1, 1);
-              placed.add(comicCtrlEl);
-            }
-          }
-          if (isVisible(paperbackCtrlEl) && !placed.has(paperbackCtrlEl)) {
-            const pCol = isFree(underR, 3, 1, 1) ? 3 : (isFree(underR, 4, 1, 1) ? 4 : 0);
-            if (pCol) {
-              placeCell(paperbackCtrlEl, underR, pCol, 1, 1);
-              placed.add(paperbackCtrlEl);
-            }
-          }
-        } else {
-          placeCell(comicEl, comicPos.r, comicPos.c, comicW, comicH);
-          placed.add(comicEl);
-        }
+        placeCell(comicEl, comicPos.r, comicPos.c, comicW, comicH);
+        placed.add(comicEl);
       }
 
       // If one Tulsa SkyCam is expanded and its 1x1 partner isn't placed yet, keep partner adjacent
@@ -2815,7 +2765,7 @@ function initMsdDashboard() {
       //     place #msdCellComicCtrl directly to the RIGHT or LEFT of Comic Cover BEFORE
       //     loose 1x1 cells fill the top — preferring the side column that is open above it
       //     (so it clusters cleanly under the single-cell column, e.g. Col 4 beside a 3x3 cam).
-      if (!pairedCoversSideBySide && !isComic1x2 && isVisible(comicEl) && isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
+      if (!isComic1x2 && isVisible(comicEl) && isVisible(comicCtrlEl) && !placed.has(comicCtrlEl)) {
         const comicR = parseInt(String(comicEl.style.gridRow).split('/')[0], 10) || 2;
         const comicC = parseInt(String(comicEl.style.gridColumn).split('/')[0], 10) || 2;
         if (comicR > 2 || comicW >= 3 || (comicR === 2 && comicC !== 2)) {
@@ -2862,79 +2812,9 @@ function initMsdDashboard() {
         }
       }
 
-      // 3c. Expanded 2x4 Paperback Cover + Side-Caption Lock for #msdCellPaperbackCtrl:
-      //     When Paperback is clicked into 2x4 mode (.is-expanded-2x4), snap flush into any open
-      //     2-col half beside a 2x2 block ([1, 3, 2] -> zero gaps) or center on Cols 2..3 ([2, 1, 3]),
-      //     and lock #msdCellPaperbackCtrl immediately to its left or right!
-      if (!pairedCoversSideBySide && isVisible(paperbackEl) && isPaperback2x4 && !placed.has(paperbackEl)) {
-        let pbPos = null;
-        for (let r = 2; r < 60 && !pbPos; r++) {
-          let rowHasBlock = false;
-          for (let dr = 0; dr < 2 && !rowHasBlock; dr++) {
-            for (let tc = 1; tc <= COLS; tc++) {
-              if (occ.has(`${r + dr},${tc}`)) {
-                rowHasBlock = true;
-                break;
-              }
-            }
-          }
-          const colsTry = rowHasBlock ? [1, 3, 2] : [2, 1, 3];
-          for (const c of colsTry) {
-            if (isFree(r, c, 2, COMIC_ROWS)) {
-              pbPos = { r, c };
-              break;
-            }
-          }
-        }
-        if (!pbPos) pbPos = findFirstFit(2, COMIC_ROWS, 2);
-        placeCell(paperbackEl, pbPos.r, pbPos.c, 2, COMIC_ROWS);
-        placed.add(paperbackEl);
-
-        if (isVisible(paperbackCtrlEl) && !placed.has(paperbackCtrlEl)) {
-          let pbSidePos = null;
-          for (let r = pbPos.r; r < pbPos.r + COMIC_ROWS && !pbSidePos; r++) {
-            const rightC = pbPos.c + 2;
-            const leftC  = pbPos.c - 1;
-            const canR = rightC <= COLS && isFree(r, rightC, 1, 1);
-            const canL = leftC >= 1 && isFree(r, leftC, 1, 1);
-            if (canR && canL) {
-              const rightBackedAbove = r <= 2 || occ.has(`${r - 1},${rightC}`);
-              const leftBackedAbove  = r <= 2 || occ.has(`${r - 1},${leftC}`);
-              if (rightBackedAbove && !leftBackedAbove) {
-                pbSidePos = { r, c: rightC };
-              } else if (leftBackedAbove && !rightBackedAbove) {
-                pbSidePos = { r, c: leftC };
-              } else {
-                pbSidePos = { r, c: rightC };
-              }
-            } else if (canR) {
-              pbSidePos = { r, c: rightC };
-            } else if (canL) {
-              pbSidePos = { r, c: leftC };
-            }
-          }
-          // Y-Down / Y-Up fallback before giving up if both Left & Right are blocked
-          if (!pbSidePos) {
-            const belowR = pbPos.r + COMIC_ROWS;
-            for (let c = pbPos.c; c < pbPos.c + 2 && !pbSidePos; c++) {
-              if (isFree(belowR, c, 1, 1)) pbSidePos = { r: belowR, c };
-            }
-            if (!pbSidePos && pbPos.r > 2) {
-              for (let c = pbPos.c; c < pbPos.c + 2 && !pbSidePos; c++) {
-                if (isFree(pbPos.r - 1, c, 1, 1)) pbSidePos = { r: pbPos.r - 1, c };
-              }
-            }
-          }
-          if (pbSidePos) {
-            placeCell(paperbackCtrlEl, pbSidePos.r, pbSidePos.c, 1, 1);
-            placed.add(paperbackCtrlEl);
-          }
-        }
-      }
-
       // 3d. High-Priority Adjacent Lock for Expanded World Video + #msdCellNatureCtrl:
       //     Whenever #msdCellNature is expanded (2x2 / 3x3 / 4x4), lock #msdCellNatureCtrl
-      //     adjacent BEFORE Paperback and loose 1x1 cells claim its neighbors — preferring
+      //     adjacent BEFORE loose 1x1 cells claim its neighbors — preferring
       //     top-backed Left/Right first, then Y-Down (directly underneath), then Y-Up (directly above)!
       if (placed.has(natureEl) && isVisible(natureCtrlEl) && !placed.has(natureCtrlEl)) {
         const natSpan = getCamSpan(natureEl);
@@ -3110,7 +2990,6 @@ function initMsdDashboard() {
             !placed.has(el) &&
             isVisible(el) &&
             !unplacedTulsaWx.includes(el) &&
-            el !== paperbackEl &&
             !(el === comicEl && isComic1x2)
         ).length;
 
@@ -3240,48 +3119,6 @@ function initMsdDashboard() {
             const cPos = findFirstFit(1, 2, 2);
             placeCell(comicEl, cPos.r, cPos.c, 1, 2);
             placed.add(comicEl);
-          }
-          continue;
-        }
-
-        // 1x2 Tall Paperback Cover Cell + Side-Adjacent #msdCellPaperbackCtrl Proximity Pair
-        if (el === paperbackEl) {
-          let paired = false;
-          if (isVisible(paperbackCtrlEl) && !placed.has(paperbackCtrlEl)) {
-            for (let r = 2; r < 60 && !paired; r++) {
-              for (const c of [2, 3, 1, 4]) {
-                if (!isFree(r, c, 1, 2)) continue;
-                const sideOpts = [
-                  { sr: r,     sc: c - 1 },
-                  { sr: r,     sc: c + 1 },
-                  { sr: r + 1, sc: c - 1 },
-                  { sr: r + 1, sc: c + 1 }
-                ].filter((p) => p.sc >= 1 && p.sc <= COLS && isFree(p.sr, p.sc, 1, 1));
-                if (sideOpts.length > 0) {
-                  sideOpts.sort((a, b) => {
-                    const backA = a.sr <= 2 || occ.has(`${a.sr - 1},${a.sc}`) ? 1 : 0;
-                    const backB = b.sr <= 2 || occ.has(`${b.sr - 1},${b.sc}`) ? 1 : 0;
-                    return backB - backA || a.sr - b.sr;
-                  });
-                  const bestSide = sideOpts[0];
-                  placeCell(paperbackEl, r, c, 1, 2);
-                  paperbackEl.dataset.baseRow = String(r);
-                  paperbackEl.dataset.baseCol = String(c);
-                  placed.add(paperbackEl);
-                  placeCell(paperbackCtrlEl, bestSide.sr, bestSide.sc, 1, 1);
-                  placed.add(paperbackCtrlEl);
-                  paired = true;
-                  break;
-                }
-              }
-            }
-          }
-          if (!paired) {
-            const pbPos = findFirstFit(1, 2, 1);
-            placeCell(paperbackEl, pbPos.r, pbPos.c, 1, 2);
-            paperbackEl.dataset.baseRow = String(pbPos.r);
-            paperbackEl.dataset.baseCol = String(pbPos.c);
-            placed.add(paperbackEl);
           }
           continue;
         }
@@ -3482,121 +3319,9 @@ function initMsdDashboard() {
         }
       }
 
-      // 5b-pb. Paperback Controller Side-Caption Safety Net (Desktop):
-      //        Ensure #msdCellPaperbackCtrl stays beside #msdCellPaperback without displacing #msdCellComicCtrl.
-      if (!pairedCoversSideBySide && isVisible(paperbackEl) && isVisible(paperbackCtrlEl)) {
-        const pbW = isPaperback2x4 ? 2 : 1;
-        const pbH = isPaperback2x4 ? COMIC_ROWS : 2;
-        const pbR = parseInt(String(paperbackEl.style.gridRow).split('/')[0], 10) || 2;
-        const pbC = parseInt(String(paperbackEl.style.gridColumn).split('/')[0], 10) || 1;
-        const isBesidePb = (r, c) =>
-          r >= pbR && r < pbR + pbH && (c === pbC - 1 || c === pbC + pbW);
-        const isAboveBelowPb = (r, c) =>
-          c >= pbC && c < pbC + pbW && (r === pbR - 1 || r === pbR + pbH);
-        const pbCtrlItem = loose1x1Placements.find((item) => item.el === paperbackCtrlEl);
-        if (pbCtrlItem && !isBesidePb(pbCtrlItem.r, pbCtrlItem.c) && !isAboveBelowPb(pbCtrlItem.r, pbCtrlItem.c)) {
-          let swapCandidates = loose1x1Placements
-            .filter(
-              (item) =>
-                item.el !== paperbackCtrlEl &&
-                item.el !== comicCtrlEl &&
-                item.r >= 2 &&
-                isBesidePb(item.r, item.c)
-            )
-            .sort((a, b) => a.r - b.r);
-          if (swapCandidates.length === 0) {
-            swapCandidates = loose1x1Placements
-              .filter(
-                (item) =>
-                  item.el !== paperbackCtrlEl &&
-                  item.el !== comicCtrlEl &&
-                  item.r >= 2 &&
-                  isAboveBelowPb(item.r, item.c)
-              )
-              .sort((a, b) => a.r - b.r);
-          }
-          if (swapCandidates.length > 0) {
-            const target = swapCandidates[0];
-            const oldCtrlR = pbCtrlItem.r;
-            const oldCtrlC = pbCtrlItem.c;
-            const oldTgtR  = target.r;
-            const oldTgtC  = target.c;
-            placeCell(paperbackCtrlEl, oldTgtR, oldTgtC, 1, 1);
-            placeCell(target.el, oldCtrlR, oldCtrlC, 1, 1);
-            pbCtrlItem.r = oldTgtR;
-            pbCtrlItem.c = oldTgtC;
-            target.r = oldCtrlR;
-            target.c = oldCtrlC;
-          }
-        }
-
-        // 5b-pb2. 1x3 Vertical Opportunity Upgrade for 1x2 Paperback + Controller (Desktop):
-        //         While side-by-side (left/right) controller placement is preferred at equal height,
-        //         whenever an open 1x3 vertical pocket ([Paperback 1x2] over [PAPERBACKS 1x1], backed
-        //         above so zero 1x1 hole is trapped) exists strictly higher up (rr + 2 < curBottom —
-        //         e.g. in a side column beside a 3x3 cam + 2x4 Comic after 5b flips COMICS), tuck the
-        //         1x2 Paperback + PAPERBACKS controller into that 1x3 vertical opportunity!
-        if (!isPaperback2x4 && placed.has(paperbackEl) && placed.has(paperbackCtrlEl)) {
-          const curPbR   = parseInt(String(paperbackEl.style.gridRow).split('/')[0], 10) || 2;
-          const curPbC   = parseInt(String(paperbackEl.style.gridColumn).split('/')[0], 10) || 1;
-          const curCtrlR = parseInt(String(paperbackCtrlEl.style.gridRow).split('/')[0], 10) || 2;
-          const curCtrlC = parseInt(String(paperbackCtrlEl.style.gridColumn).split('/')[0], 10) || 1;
-          const curBottom = Math.max(curPbR + 1, curCtrlR);
-
-          occ.delete(`${curPbR},${curPbC}`);
-          occ.delete(`${curPbR + 1},${curPbC}`);
-          occ.delete(`${curCtrlR},${curCtrlC}`);
-
-          let best1x3 = null;
-          for (let rr = 2; rr + 2 < curBottom && !best1x3; rr++) {
-            for (const col of [4, 1, 2, 3]) {
-              if (isFree(rr, col, 1, 3) && (rr <= 2 || occ.has(`${rr - 1},${col}`))) {
-                best1x3 = { r: rr, c: col };
-                break;
-              }
-            }
-          }
-
-          if (best1x3) {
-            placeCell(paperbackEl, best1x3.r, best1x3.c, 1, 2);
-            paperbackEl.dataset.baseRow = String(best1x3.r);
-            paperbackEl.dataset.baseCol = String(best1x3.c);
-            placeCell(paperbackCtrlEl, best1x3.r + 2, best1x3.c, 1, 1);
-            if (pbCtrlItem) {
-              pbCtrlItem.r = best1x3.r + 2;
-              pbCtrlItem.c = best1x3.c;
-            }
-
-            // Re-pack any loose 1x1 cells that were stranded down at/below Paperback's vacated row
-            const trailingLoose = loose1x1Placements
-              .filter(
-                (item) =>
-                  item.el !== comicCtrlEl &&
-                  item.el !== paperbackCtrlEl &&
-                  item.r >= curPbR
-              )
-              .sort((a, b) => (a.r - b.r) || (a.c - b.c));
-            for (const item of trailingLoose) {
-              occ.delete(`${item.r},${item.c}`);
-              const fp = findFirstFit(1, 1, 2);
-              if (fp.r < item.r || (fp.r === item.r && fp.c < item.c)) {
-                placeCell(item.el, fp.r, fp.c, 1, 1);
-                item.r = fp.r;
-                item.c = fp.c;
-              } else {
-                placeCell(item.el, item.r, item.c, 1, 1);
-              }
-            }
-          } else {
-            occupy(curPbR, curPbC, 1, 2);
-            occupy(curCtrlR, curCtrlC, 1, 1);
-          }
-        }
-      }
-
       // 5c. World Controller Side-Caption Affinity Pass (Desktop only — mobile stacks cleanly):
       //     Prefer #msdCellNatureCtrl left or right of #msdCellNature, and always consider Y-Up / Y-Down
-      //     before giving up (without displacing #msdCellComicCtrl / #msdCellPaperbackCtrl).
+      //     before giving up (without displacing #msdCellComicCtrl).
       if (isVisible(natureEl) && isVisible(natureCtrlEl)) {
         const natSpan = getCamSpan(natureEl);
         const natR = parseInt(String(natureEl.style.gridRow).split('/')[0], 10) || 1;
@@ -3619,7 +3344,6 @@ function initMsdDashboard() {
               (item) =>
                 item.el !== natureCtrlEl &&
                 item.el !== comicCtrlEl &&
-                item.el !== paperbackCtrlEl &&
                 item.r >= 2 &&
                 isBesideNature(item.r, item.c)
             )
@@ -3632,7 +3356,6 @@ function initMsdDashboard() {
                 (item) =>
                   item.el !== natureCtrlEl &&
                   item.el !== comicCtrlEl &&
-                  item.el !== paperbackCtrlEl &&
                   item.r >= 2 &&
                   isAdjAboveBelowNature(item.r, item.c)
               )
@@ -3656,7 +3379,7 @@ function initMsdDashboard() {
       }
 
       // 5d. Device Battery Pair Adjacency Pass (#msdCellWatch + #msdCellIphone):
-      //     If a controller affinity swap (5 / 5b-pb / 5c) displaced Watch or iPhone/iPad
+      //     If a controller affinity swap (5 / 5c) displaced Watch or iPhone/iPad
       //     (e.g. WORLD controller claiming the top slot of a column and stranding Doppler
       //     between iPhone/iPad and Watch), reunite the two battery cells via a clean 1x1 <-> 1x1
       //     swap without touching any controller cells.
@@ -3669,7 +3392,7 @@ function initMsdDashboard() {
         const iPos = getRC(iphoneEl);
         const isOrthoAdj = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
         if (!isOrthoAdj(wPos, iPos)) {
-          const protectedEls = new Set([watchEl, iphoneEl, comicCtrlEl, paperbackCtrlEl, natureCtrlEl]);
+          const protectedEls = new Set([watchEl, iphoneEl, comicCtrlEl, natureCtrlEl]);
           const firstIsWatch = wPos.r < iPos.r || (wPos.r === iPos.r && wPos.c <= iPos.c);
           const attempts = firstIsWatch
             ? [
@@ -3861,6 +3584,9 @@ function initMsdDashboard() {
     sfMagJsonUrl: MSD_COMIC_SF_MAG_JSON_URL,
     magazineIssueWeight: MSD_COMIC_MAGAZINE_ISSUE_WEIGHT,
     sfMagIssueWeight: MSD_COMIC_SF_MAG_ISSUE_WEIGHT,
+    romanceIssueWeight: MSD_COMIC_ROMANCE_ISSUE_WEIGHT,
+    westernIssueWeight: MSD_COMIC_WESTERN_ISSUE_WEIGHT,
+    warIssueWeight: MSD_COMIC_WAR_ISSUE_WEIGHT,
     omniMaxYear: MSD_COMIC_OMNI_MAX_YEAR,
     autoAdvanceMs: MSD_COMIC_AUTO_ADVANCE_SEC * 1000,
     noDupHistorySize: MSD_COMIC_NO_DUP_HISTORY_SIZE,
@@ -3873,20 +3599,6 @@ function initMsdDashboard() {
     defaultMarvelImg: MSD_COMIC_DEFAULT_MARVEL_IMG,
     persistLayout: MSD_SAVE_LAYOUT_STATE,
     onLayoutChange: () => requestAnimationFrame(packMsdDesktopGrid)
-  });
-
-  // Module 8b & 8c: 1x2 / 2x4 Late-70s Del Rey Paperback Cell + Proximity Controller
-  initPaperbackCoverModule({
-    enabled: MSD_PAPERBACK_ENABLED,
-    defaultVisible: MSD_PAPERBACK_HERO_DEFAULT_ON,
-    jsonUrl: MSD_PAPERBACK_JSON_URL,
-    proxyUrl: MSD_COMIC_PROXY_URL,
-    autoAdvanceMs: MSD_PAPERBACK_AUTO_ADVANCE_SEC * 1000,
-    noDupWindow: MSD_COMIC_NO_DUP_HISTORY_SIZE,
-    whitelistWeight: MSD_COMIC_WHITELIST_ISSUE_WEIGHT,
-    colorShiftDurationMs: MSD_COMIC_COLOR_SHIFT_MS,
-    persistLayout: MSD_SAVE_LAYOUT_STATE,
-    onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
 
   // Module 8: Movies Hero Cell (horizontal hero movie from Movies app)
@@ -4488,7 +4200,7 @@ function initMsdDashboard() {
     const shieldEl = cellEl?.querySelector('.msd-cam-click-shield');
     if (!shieldEl) return;
 
-    shieldEl.title = 'Click to cycle size';
+    shieldEl.removeAttribute('title');
     shieldEl.addEventListener('click', (e) => {
       e.stopPropagation();
       const isDesktop = window.innerWidth >= 1024;

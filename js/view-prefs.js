@@ -17,11 +17,6 @@ export function getDefaultLayoutState() {
     comicAuto: true,
     comicMode: 'all',
     comicLast: null,
-    pbSize: '1x2',
-    pbVisible: true,
-    pbAuto: true,
-    pbMode: 'all',
-    pbLastKey: '',
     worldVisible: true,
     worldAuto: true,
     worldCamId: '',
@@ -75,18 +70,13 @@ function normalizeLayoutState(base, patch) {
   if (['1x2', '2x4', '3x6', '4x6'].includes(patch.comicSize)) {
     out.comicSize = patch.comicSize;
   }
-  if (['1x2', '2x4'].includes(patch.pbSize)) {
-    out.pbSize = patch.pbSize;
-  }
-  for (const bKey of ['comicVisible', 'comicAuto', 'pbVisible', 'pbAuto', 'worldVisible', 'worldAuto']) {
+  for (const bKey of ['comicVisible', 'comicAuto', 'worldVisible', 'worldAuto']) {
     if (typeof patch[bKey] === 'boolean') {
       out[bKey] = patch[bKey];
     }
   }
-  for (const mKey of ['comicMode', 'pbMode']) {
-    if (['all', 'liked', 'loved'].includes(patch[mKey])) {
-      out[mKey] = patch[mKey];
-    }
+  if (['all', 'liked', 'loved'].includes(patch.comicMode)) {
+    out.comicMode = patch.comicMode;
   }
   if ('comicLast' in patch) {
     const cl = patch.comicLast;
@@ -99,9 +89,6 @@ function normalizeLayoutState(base, patch) {
     } else if (cl === null) {
       out.comicLast = null;
     }
-  }
-  if (typeof patch.pbLastKey === 'string') {
-    out.pbLastKey = patch.pbLastKey.slice(0, 500);
   }
   if (typeof patch.worldCamId === 'string') {
     out.worldCamId = patch.worldCamId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
@@ -130,13 +117,6 @@ function hydrateLegacyControllerKeysIfFresh() {
     if (cVis === '0' || cVis === '1') prefsState.layout.comicVisible = cVis === '1';
     if (cAuto === '0' || cAuto === '1') prefsState.layout.comicAuto = cAuto === '1';
     if (['all', 'liked', 'loved'].includes(cMode)) prefsState.layout.comicMode = cMode;
-
-    const pVis = localStorage.getItem('msd_paperback_visible_v1');
-    const pAuto = localStorage.getItem('msd_paperback_auto_v1');
-    const pMode = localStorage.getItem('msd_paperback_mode_v1');
-    if (pVis === '0' || pVis === '1') prefsState.layout.pbVisible = pVis === '1';
-    if (pAuto === '0' || pAuto === '1') prefsState.layout.pbAuto = pAuto === '1';
-    if (['all', 'liked', 'loved'].includes(pMode)) prefsState.layout.pbMode = pMode;
 
     const wVis = localStorage.getItem('msd_world_cam_visible_v1');
     const wAuto = localStorage.getItem('msd_world_cam_auto_v1');
@@ -350,7 +330,6 @@ export async function resetSavedCellSizes() {
   const defaults = getDefaultLayoutState();
   const next = normalizeLayoutState(prefsState.layout, {
     comicSize: defaults.comicSize,
-    pbSize: defaults.pbSize,
     cams: defaults.cams,
     updatedAt: Date.now()
   });

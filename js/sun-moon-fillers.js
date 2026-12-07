@@ -23,9 +23,55 @@ export const SUN_MOON_FILLER_IDS = [
   'msdCellFillerMoonset'
 ];
 
+// Locked inherited '100%' reference star population per 1x1 cell
+const BASELINE_100_PCT_STAR_COUNT = 63;
+const SYNODIC_MONTH_DAYS          = 29.53058867;
+const KNOWN_NEW_MOON_UTC_MS       = Date.UTC(2000, 0, 6, 18, 14, 0);
+
 function parsePctToFrac(val, fallbackPct = 222) {
   const n = parseFloat(String(val || '').trim());
   return Number.isFinite(n) && n > 0 ? n / 100 : fallbackPct / 100;
+}
+
+// Parses percentage JCV ('100%', '250%', 100, 250, '0%') into a 0+ multiplier (1.0 = 100%)
+function parseDensityPctToMult(val, fallbackPct = 100) {
+  if (val === 0 || val === '0' || val === '0%') return 0;
+  const n = parseFloat(String(val ?? '').trim());
+  return Number.isFinite(n) ? Math.max(0, n / 100) : fallbackPct / 100;
+}
+
+// Continuous real-time lunar phase in [0, 1) (0 = New Moon, 0.5 = Full Moon)
+function getContinuousLunarPhase(dailyList = null, nowMs = Date.now()) {
+  const nowSec = nowMs / 1000;
+  if (Array.isArray(dailyList) && dailyList.length >= 2) {
+    for (let i = 0; i < dailyList.length - 1; i++) {
+      const d0 = dailyList[i];
+      const d1 = dailyList[i + 1];
+      if (
+        typeof d0?.dt === 'number' &&
+        typeof d1?.dt === 'number' &&
+        typeof d0?.moon_phase === 'number' &&
+        typeof d1?.moon_phase === 'number' &&
+        d1.dt > d0.dt &&
+        nowSec >= d0.dt &&
+        nowSec <= d1.dt
+      ) {
+        let delta = d1.moon_phase - d0.moon_phase;
+        if (delta < -0.5) delta += 1;
+        else if (delta > 0.5) delta -= 1;
+        const t = (nowSec - d0.dt) / (d1.dt - d0.dt);
+        return (((d0.moon_phase + delta * t) % 1) + 1) % 1;
+      }
+    }
+  }
+  const elapsedDays = (nowMs - KNOWN_NEW_MOON_UTC_MS) / 86400000;
+  return (((elapsedDays % SYNODIC_MONTH_DAYS) + SYNODIC_MONTH_DAYS) % SYNODIC_MONTH_DAYS) / SYNODIC_MONTH_DAYS;
+}
+
+// Continuous visible illuminated disc fraction in [0, 1] (0 = New Moon 0% lit, 1 = Full Moon 100% lit)
+function getContinuousMoonIllumination(dailyList = null, nowMs = Date.now()) {
+  const phase = getContinuousLunarPhase(dailyList, nowMs);
+  return 0.5 * (1 - Math.cos(2 * Math.PI * phase));
 }
 
 function parseVwToPx(val) {
@@ -74,12 +120,9 @@ function buildStarfield(count, seed) {
 }
 
 function getFallbackMoonPhaseSrc(imageOffset = 0) {
-  const synodicMonthDays = 29.53058867;
-  const knownNewMoonMs   = Date.UTC(2000, 0, 6, 18, 14, 0);
-  const elapsedDays      = (Date.now() - knownNewMoonMs) / 86400000;
-  const phase            = (((elapsedDays % synodicMonthDays) + synodicMonthDays) % synodicMonthDays) / synodicMonthDays;
-  const rawIndex         = Math.round(phase * 30);
-  let imgIndex           = ((rawIndex + imageOffset) % 30) + 1;
+  const phase    = getContinuousLunarPhase(null, Date.now());
+  const rawIndex = Math.round(phase * 30);
+  let imgIndex   = ((rawIndex + imageOffset) % 30) + 1;
   if (imgIndex < 1)  imgIndex += 30;
   if (imgIndex > 30) imgIndex -= 30;
   return `img/moon/2moon${String(imgIndex).padStart(2, '0')}.png`;
@@ -189,7 +232,8 @@ function writeCachedDaily(daily) {
       sunrise: d?.sunrise || 0,
       sunset: d?.sunset || 0,
       moonrise: d?.moonrise || 0,
-      moonset: d?.moonset || 0
+      moonset: d?.moonset || 0,
+      moon_phase: typeof d?.moon_phase === 'number' ? d.moon_phase : null
     }));
     localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), daily: slim }));
   } catch {
@@ -274,7 +318,10 @@ export function initSunMoonFillersModule({
   destinyMaxScale = 1.50,
   startStaggerSec = 1.5,
   starsEnabled = true,
-  starDensity = 63,
+  starDensity = '100%',
+  moonPhaseStarsEnabled = true,
+  moonNewStarDensity = '250%',
+  moonFullStarDensity = '100%',
   starMinAlpha = 0.16,
   starMaxAlpha = 0.92,
   starSpeedRatio = 1.65,
@@ -551,10 +598,19 @@ export function initSunMoonFillersModule({
       }
     }
 
-    // Prepare shared Moon image once per frame if any Moon filler is visible
+    // Prepare shared Moon image & continuous lunar illumination once per frame if any Moon filler is visible
     const needMoon = visibleEntries.some((e) => e.kind === 'moon');
     const rawMoonImg = needMoon ? ensureMoonImage() : null;
     const moonDrawable = rawMoonImg ? getTintedMoonDrawable(rawMoonImg) : null;
+    const baseStarMult = parseDensityPctToMult(starDensity, 100);
+    const moonIllumFrac = needMoon && moonPhaseStarsEnabled
+      ? getContinuousMoonIllumination(latestDaily, Date.now())
+      : 1;
+    const moonNewMult  = parseDensityPctToMult(moonNewStarDensity, 250);
+    const moonFullMult = parseDensityPctToMult(moonFullStarDensity, 100);
+    const moonLunarMult = moonPhaseStarsEnabled
+      ? (moonNewMult + (moonFullMult - moonNewMult) * moonIllumFrac)
+      : 1;
 
     const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2.5);
 
@@ -687,7 +743,15 @@ export function initSunMoonFillersModule({
       const moonMaskRadius = moonSize * safeMoonMaskFrac;
 
       // 3. Contrary-Drifting Starfield (strictly occulted wherever the Sun or Moon is!)
-      const targetStarCount = starsEnabled ? Math.max(0, Math.min(300, Math.round(Number(starDensity) || 0))) : 0;
+      //    - Sun spares always use 100% baseline * MSD_SUNMOON_STAR_DENSITY.
+      //    - Moon spares slide continuously between MSD_SUNMOON_MOON_NEW_STAR_DENSITY (250% at New Moon)
+      //      and MSD_SUNMOON_MOON_FULL_STAR_DENSITY (100% at Full Moon) based on live lunar illumination!
+      const effectiveMult = kind === 'moon' ? (baseStarMult * moonLunarMult) : baseStarMult;
+      const exactStarCount = starsEnabled
+        ? Math.max(0, Math.min(1200, BASELINE_100_PCT_STAR_COUNT * effectiveMult))
+        : 0;
+      const targetStarCount = Math.ceil(exactStarCount);
+      const trailingStarAlphaScale = exactStarCount - Math.floor(exactStarCount);
       if (targetStarCount > 0) {
         if (entry.starsCount !== targetStarCount) {
           entry.stars = buildStarfield(targetStarCount, entry.seed);
@@ -730,6 +794,10 @@ export function initSunMoonFillersModule({
           if (sy + starR < 0 || sy - starR > cssH) continue;
 
           let starAlpha = minA + (maxA - minA) * st.lumT;
+          if (trailingStarAlphaScale > 0 && si === targetStarCount - 1) {
+            starAlpha *= trailingStarAlphaScale;
+            if (starAlpha < 0.008) continue;
+          }
 
           // Sun requires a soft-focus radial mask so stars melt away smoothly as they enter the solar corona
           if (hasSunMask) {

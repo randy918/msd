@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "1.6",
-    "lastUpdated": "2026-12-06 08:58 PM CST",
+    "version": "1.7",
+    "lastUpdated": "2026-12-07 10:21 AM CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -196,7 +196,8 @@
       "publisher": "Atlas/Seaboard",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 1
+      "endIssue": 1,
+      "genre": "war"
     },
     {
       "title": "Blazing Combat",
@@ -204,7 +205,8 @@
       "startYear": 1965,
       "startIssue": 1,
       "endIssue": 4,
-      "isMagazine": true
+      "isMagazine": true,
+      "genre": "war"
     },
     {
       "title": "Boris Karloff Tales of Mystery",
@@ -253,7 +255,8 @@
       "publisher": "Marvel",
       "startYear": 1968,
       "startIssue": 1,
-      "endIssue": 19
+      "endIssue": 19,
+      "genre": "war"
     },
     {
       "title": "Challengers of the Unknown",
@@ -289,7 +292,8 @@
       "publisher": "Marvel",
       "startYear": 1969,
       "startIssue": 1,
-      "endIssue": 26
+      "endIssue": 26,
+      "genre": "romance"
     },
     {
       "title": "Claw the Unconquered",
@@ -303,7 +307,8 @@
       "publisher": "Marvel",
       "startYear": 1972,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "genre": "war"
     },
     {
       "title": "Comix International",
@@ -413,7 +418,8 @@
       "publisher": "DC",
       "startYear": 1969,
       "startIssue": 1,
-      "endIssue": 18
+      "endIssue": 18,
+      "genre": "romance"
     },
     {
       "title": "DC 100-Page Super Spectacular",
@@ -545,7 +551,8 @@
       "publisher": "DC",
       "startYear": 1955,
       "startIssue": 1,
-      "endIssue": 143
+      "endIssue": 143,
+      "genre": "romance"
     },
     {
       "title": "Famous Monsters of Filmland",
@@ -610,7 +617,8 @@
       "publisher": "DC",
       "startYear": 1957,
       "startIssue": 87,
-      "endIssue": 200
+      "endIssue": 200,
+      "genre": "war"
     },
     {
       "title": "Ghost Rider",
@@ -631,14 +639,16 @@
       "publisher": "DC",
       "startYear": 1949,
       "startIssue": 32,
-      "endIssue": 180
+      "endIssue": 180,
+      "genre": "romance"
     },
     {
       "title": "Girls' Romances",
       "publisher": "DC",
       "startYear": 1950,
       "startIssue": 31,
-      "endIssue": 160
+      "endIssue": 160,
+      "genre": "romance"
     },
     {
       "title": "Green Lantern",
@@ -673,7 +683,8 @@
       "publisher": "DC",
       "startYear": 1957,
       "startIssue": 47,
-      "endIssue": 146
+      "endIssue": 146,
+      "genre": "romance"
     },
     {
       "title": "Help!",
@@ -767,7 +778,8 @@
       "publisher": "DC",
       "startYear": 1977,
       "startIssue": 1,
-      "endIssue": 35
+      "endIssue": 35,
+      "genre": "western"
     },
     {
       "title": "Journey Into Mystery",
@@ -809,7 +821,8 @@
       "publisher": "Marvel",
       "startYear": 1949,
       "startIssue": 95,
-      "endIssue": 175
+      "endIssue": 175,
+      "genre": "western"
     },
     {
       "title": "King Conan",
@@ -867,7 +880,8 @@
       "publisher": "Marvel",
       "startYear": 1949,
       "startIssue": 45,
-      "endIssue": 106
+      "endIssue": 106,
+      "genre": "romance"
     },
     {
       "title": "Machine Man",
@@ -1023,7 +1037,8 @@
       "publisher": "Marvel",
       "startYear": 1945,
       "startIssue": 58,
-      "endIssue": 207
+      "endIssue": 207,
+      "genre": "romance"
     },
     {
       "title": "Mister Miracle",
@@ -1037,7 +1052,8 @@
       "publisher": "Marvel",
       "startYear": 1963,
       "startIssue": 21,
-      "endIssue": 54
+      "endIssue": 54,
+      "genre": "romance"
     },
     {
       "title": "Monsters of the Movies",
@@ -1089,7 +1105,8 @@
       "publisher": "Marvel",
       "startYear": 1969,
       "startIssue": 1,
-      "endIssue": 39
+      "endIssue": 39,
+      "genre": "romance"
     },
     {
       "title": "Mystery in Space",
@@ -1110,7 +1127,8 @@
       "publisher": "Marvel",
       "startYear": 1972,
       "startIssue": 1,
-      "endIssue": 4
+      "endIssue": 4,
+      "genre": "romance"
     },
     {
       "title": "Not Brand Echh",
@@ -1138,28 +1156,32 @@
       "publisher": "DC",
       "startYear": 1952,
       "startIssue": 91,
-      "endIssue": 265
+      "endIssue": 265,
+      "genre": "war"
     },
     {
       "title": "Our Love Story",
       "publisher": "Marvel",
       "startYear": 1969,
       "startIssue": 1,
-      "endIssue": 38
+      "endIssue": 38,
+      "genre": "romance"
     },
     {
       "title": "Patsy and Hedy",
       "publisher": "Marvel",
       "startYear": 1952,
       "startIssue": 33,
-      "endIssue": 110
+      "endIssue": 110,
+      "genre": "romance"
     },
     {
       "title": "Patsy Walker",
       "publisher": "Marvel",
       "startYear": 1945,
       "startIssue": 56,
-      "endIssue": 124
+      "endIssue": 124,
+      "genre": "romance"
     },
     {
       "title": "Phoenix",
@@ -1216,7 +1238,8 @@
       "publisher": "Marvel",
       "startYear": 1972,
       "startIssue": 1,
-      "endIssue": 9
+      "endIssue": 9,
+      "genre": "western"
     },
     {
       "title": "Rima, the Jungle Girl",
@@ -1230,7 +1253,8 @@
       "publisher": "Marvel",
       "startYear": 1970,
       "startIssue": 1,
-      "endIssue": 30
+      "endIssue": 30,
+      "genre": "western"
     },
     {
       "title": "Rip Hunter... Time Master",
@@ -1251,7 +1275,8 @@
       "publisher": "Atlas/Seaboard",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 3
+      "endIssue": 3,
+      "genre": "war"
     },
     {
       "title": "Savage Tales",
@@ -1273,7 +1298,8 @@
       "publisher": "DC",
       "startYear": 1949,
       "startIssue": 25,
-      "endIssue": 153
+      "endIssue": 153,
+      "genre": "romance"
     },
     {
       "title": "Secrets of Sinister House",
@@ -1287,7 +1313,8 @@
       "publisher": "Marvel",
       "startYear": 1963,
       "startIssue": 1,
-      "endIssue": 120
+      "endIssue": 120,
+      "genre": "war"
     },
     {
       "title": "Shanna the She-Devil",
@@ -1343,7 +1370,8 @@
       "publisher": "DC",
       "startYear": 1952,
       "startIssue": 90,
-      "endIssue": 204
+      "endIssue": 204,
+      "genre": "war"
     },
     {
       "title": "Star Trek",
@@ -1427,7 +1455,8 @@
       "publisher": "DC",
       "startYear": 1966,
       "startIssue": 1,
-      "endIssue": 36
+      "endIssue": 36,
+      "genre": "romance"
     },
     {
       "title": "Sword of Sorcery",
@@ -1670,7 +1699,8 @@
       "publisher": "Marvel",
       "startYear": 1970,
       "startIssue": 1,
-      "endIssue": 30
+      "endIssue": 30,
+      "genre": "western"
     },
     {
       "title": "The Phantom Stranger",
@@ -1692,7 +1722,8 @@
       "publisher": "Marvel",
       "startYear": 1960,
       "startIssue": 17,
-      "endIssue": 125
+      "endIssue": 125,
+      "genre": "western"
     },
     {
       "title": "The Rook",
@@ -1864,7 +1895,8 @@
       "publisher": "Marvel",
       "startYear": 1948,
       "startIssue": 60,
-      "endIssue": 125
+      "endIssue": 125,
+      "genre": "western"
     },
     {
       "title": "UFO Flying Saucers",
@@ -1945,14 +1977,16 @@
       "publisher": "DC",
       "startYear": 1971,
       "startIssue": 1,
-      "endIssue": 85
+      "endIssue": 85,
+      "genre": "war"
     },
     {
       "title": "Weird Western Tales",
       "publisher": "DC",
       "startYear": 1972,
       "startIssue": 12,
-      "endIssue": 59
+      "endIssue": 59,
+      "genre": "western"
     },
     {
       "title": "Weird Wonder Tales",
@@ -1980,14 +2014,16 @@
       "publisher": "Atlas/Seaboard",
       "startYear": 1975,
       "startIssue": 1,
-      "endIssue": 1
+      "endIssue": 1,
+      "genre": "western"
     },
     {
       "title": "Western Gunfighters",
       "publisher": "Marvel",
       "startYear": 1970,
       "startIssue": 1,
-      "endIssue": 33
+      "endIssue": 33,
+      "genre": "western"
     },
     {
       "title": "What If?",
@@ -2058,14 +2094,16 @@
       "publisher": "DC",
       "startYear": 1963,
       "startIssue": 39,
-      "endIssue": 126
+      "endIssue": 126,
+      "genre": "romance"
     },
     {
       "title": "Young Romance",
       "publisher": "DC",
       "startYear": 1963,
       "startIssue": 125,
-      "endIssue": 208
+      "endIssue": 208,
+      "genre": "romance"
     }
   ]
 }

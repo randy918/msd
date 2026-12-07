@@ -1,8 +1,7 @@
 // =============================================================================
 // ◀ CTRL-TIMER-DOT.JS - 4-Side Subject-Pointing Border Countdown Triangle
 // Ensures every controller cell's -10° temp-colored countdown triangle
-// (#msdComicTimerDot, #msdPaperbackTimerDot, #msdNatureTimerDot) always glides
-// along and points outward across whichever of its four border strokes
+// (#msdComicTimerDot, #msdNatureTimerDot) always glides along and points outward across whichever of its four border strokes
 // ('top' | 'bottom' | 'left' | 'right') faces the subject cell it controls —
 // moving TOP -> BOTTOM when vertical ('left' | 'right') and RIGHT -> LEFT when
 // horizontal ('top' | 'bottom'), seamlessly re-orienting if the layout shifts!

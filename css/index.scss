@@ -539,7 +539,6 @@
 :root.msd-no-top-shade-datetime .msd-module-time::before,
 :root.msd-no-top-shade-sun .msd-module-sun::before,
 :root.msd-no-top-shade-covers .msd-module-comic::before,
-:root.msd-no-top-shade-covers .msd-module-paperback::before,
 :root.msd-no-top-shade-controllers .msd-module-comic-ctrl::before,
 :root.msd-no-top-shade-movies .msd-module-movie::before,
 :root.msd-no-top-shade-movies .msd-module-amc20::before,
@@ -1336,7 +1335,6 @@
    MODULE 7: COMIC CONTROLLER CELL (TOGGLES, NAVIGATION, COPY, WHITEBALL & BLACKBALL)
    ═══════════════════════════════════════════════════════════════════════════════ */
 #msdCellComicCtrl,
-#msdCellPaperbackCtrl,
 #msdCellNatureCtrl {
   position: relative;
   z-index: 5;
@@ -3057,69 +3055,8 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   MODULE 8b & 8c: 1x2 / 2x4 LATE-70S DEL REY PAPERBACK CELL + BLOWGLOW FILL
+   COMIC 4x6 INTERIOR-ONLY SLIVER BLOWGLOW FILL
    ═══════════════════════════════════════════════════════════════════════════════ */
-.msd-cell-paperback {
-  --msd-pb-fill-blur: 3.4vw;
-  position: relative;
-  grid-column: span 1;
-  grid-row: span 2;
-  height: 100%;
-  min-height: 0;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
-  opacity: 0;
-  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
-}
-
-.msd-cell-paperback.is-visible {
-  opacity: 1;
-}
-
-.msd-cell-paperback.is-hidden {
-  display: none;
-}
-
-/* Mobile (< 1024px, 2-col grid): 2x4 spans full 2-wide with 4-row showcase proportion */
-.msd-cell-paperback.is-expanded-2x4 {
-  --msd-pb-fill-blur: 5.4vw;
-  grid-column: span 2;
-  grid-row: auto;
-  height: auto;
-}
-
-.msd-pb-stage {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  overflow: visible;
-}
-
-.msd-module-paperback {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  aspect-ratio: auto;
-  padding: 0;
-  overflow: hidden;
-  background: var(--msd-module-bg, rgba(255, 255, 255, 0.04));
-  background-clip: padding-box;
-  border-color: var(--msd-comic-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
-  cursor: zoom-in;
-}
-
-.msd-cell-paperback.is-expanded-2x4 .msd-module-paperback {
-  aspect-ratio: 10 / 13.8;
-  height: auto;
-  cursor: zoom-out;
-}
-
 /* Interior-only BlowGlow layer: fills left & right slivers strictly inside the cell stroke */
 .msd-pb-fill-glow {
   position: absolute;
@@ -3148,71 +3085,6 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-}
-
-/* Full uncropped paperback cover fitted top-to-bottom in the frame */
-.msd-pb-img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  height: 100%;
-  width: auto;
-  max-width: 100%;
-  transform: translate(-50%, -50%);
-  object-fit: contain;
-  display: block;
-  opacity: 0;
-  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.msd-pb-img.is-loaded {
-  opacity: 1;
-}
-
-.msd-pb-cross-img {
-  z-index: 3;
-  pointer-events: none;
-}
-
-.msd-pb-title-wrap {
-  position: relative;
-  z-index: 5;
-  flex: 0 0 auto;
-  width: 100%;
-  max-width: 100%;
-}
-
-.msd-cell-paperback .msd-cell-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: pre-line;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: center;
-  line-height: 1.45;
-  text-box-trim: normal;
-}
-
-@media (min-width: 1024px) {
-  .msd-cell-paperback {
-    --msd-pb-fill-blur: 1.45vw;
-  }
-
-  .msd-cell-paperback.is-expanded-2x4 {
-    --msd-pb-fill-blur: 2.6vw;
-    grid-column: span 2;
-    grid-row: span 4;
-    height: 100%;
-  }
-
-  .msd-cell-paperback.is-expanded-2x4 .msd-module-paperback {
-    aspect-ratio: auto;
-    height: 100%;
-  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════

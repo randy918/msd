@@ -123,6 +123,53 @@ const MAGAZINE_SERIES_TITLES_LOWER = new Set([
   'witzend'
 ]);
 
+const ROMANCE_SERIES_TITLES_LOWER = new Set([
+  'chili',
+  'date with debbi',
+  'falling in love',
+  "girls' love stories",
+  "girls' romances",
+  'heart throbs',
+  'love romances',
+  'millie the model',
+  'modeling with millie',
+  'my love',
+  'night nurse',
+  'our love story',
+  'patsy and hedy',
+  'patsy walker',
+  'secret hearts',
+  'swing with scooter',
+  'young love',
+  'young romance'
+]);
+
+const WESTERN_SERIES_TITLES_LOWER = new Set([
+  'jonah hex',
+  'kid colt outlaw',
+  'red wolf',
+  'ringo kid',
+  'the outlaw kid',
+  'the rawhide kid',
+  'two-gun kid',
+  'weird western tales',
+  'western action',
+  'western gunfighters'
+]);
+
+const WAR_SERIES_TITLES_LOWER = new Set([
+  'blazing battle tales',
+  'blazing combat',
+  'captain savage and his leatherneck raiders',
+  'combat kelly and the deadly dozen',
+  'g.i. combat',
+  'our army at war',
+  'savage combat tales',
+  'sgt. fury and his howling commandos',
+  'star spangled war stories',
+  'weird war tales'
+]);
+
 function isMagazineSeries(s) {
   if (!s) return false;
   if (s.isMagazine || s.isSfMagazine) return true;
@@ -135,20 +182,55 @@ function isMagazineSeries(s) {
   return MAGAZINE_SERIES_TITLES_LOWER.has(titleLower);
 }
 
+function isRomanceSeries(s) {
+  if (!s) return false;
+  if (String(s.genre || '').trim().toLowerCase() === 'romance') return true;
+  return ROMANCE_SERIES_TITLES_LOWER.has(String(s.title || '').trim().toLowerCase());
+}
+
+function isWesternSeries(s) {
+  if (!s) return false;
+  if (String(s.genre || '').trim().toLowerCase() === 'western') return true;
+  return WESTERN_SERIES_TITLES_LOWER.has(String(s.title || '').trim().toLowerCase());
+}
+
+function isWarSeries(s) {
+  if (!s) return false;
+  if (String(s.genre || '').trim().toLowerCase() === 'war') return true;
+  return WAR_SERIES_TITLES_LOWER.has(String(s.title || '').trim().toLowerCase());
+}
+
 /**
  * Build a weighted per-issue bucket table where:
+ *   - Unwhitelisted Romance = romanceIssueWeight (0.125x)
+ *   - Unwhitelisted Western = westernIssueWeight (0.125x)
+ *   - Unwhitelisted War     = warIssueWeight (0.5x)
+ *   - Any Magazine issue    = magazineIssueWeight (0.5x — Warren, SF/Film mags, Marvel/Atlas B&W mags, indie mags)
  *   - Regular non-DC comic  = 1x
  *   - Regular DC comic      = dcIssueWeight (2x)
- *   - Any Magazine issue    = magazineIssueWeight (0.5x — Warren, SF/Film mags, Marvel B&W/color mags, indie mags)
- *   - Any whitelisted cover = superseding whitelistIssueWeight (4x, replacing 0.5x/1x/2x cleanly)
+ *   - Any whitelisted cover = superseding whitelistIssueWeight (4x, replacing base weight cleanly)
  */
-function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, magazineIssueWeight = 0.5) {
+function buildWeightedIssuePool(
+  seriesList,
+  dcIssueWeight = 2,
+  whitelistKeys = null,
+  whitelistIssueWeight = 4,
+  magazineIssueWeight = 0.5,
+  {
+    romanceIssueWeight = 0.125,
+    westernIssueWeight = 0.125,
+    warIssueWeight = 0.5
+  } = {}
+) {
   if (!Array.isArray(seriesList) || seriesList.length === 0) {
     return { buckets: [], bonusEntries: [], totalWeight: 0 };
   }
-  const dcWeight  = Number.isFinite(Number(dcIssueWeight)) ? Math.max(0, Number(dcIssueWeight)) : 2;
-  const magWeight = Number.isFinite(Number(magazineIssueWeight)) ? Math.max(0, Number(magazineIssueWeight)) : 0.5;
-  const wlWeight  = Math.max(1, Number(whitelistIssueWeight) || 4);
+  const dcWeight      = Number.isFinite(Number(dcIssueWeight)) ? Math.max(0, Number(dcIssueWeight)) : 2;
+  const magWeight     = Number.isFinite(Number(magazineIssueWeight)) ? Math.max(0, Number(magazineIssueWeight)) : 0.5;
+  const romanceWeight = Number.isFinite(Number(romanceIssueWeight)) ? Math.max(0, Number(romanceIssueWeight)) : 0.125;
+  const westernWeight = Number.isFinite(Number(westernIssueWeight)) ? Math.max(0, Number(westernIssueWeight)) : 0.125;
+  const warWeight     = Number.isFinite(Number(warIssueWeight)) ? Math.max(0, Number(warIssueWeight)) : 0.5;
+  const wlWeight      = Math.max(1, Number(whitelistIssueWeight) || 4);
   let totalWeight = 0;
 
   const seriesByLowerTitle = new Map();
@@ -157,9 +239,24 @@ function buildWeightedIssuePool(seriesList, dcIssueWeight = 2, whitelistKeys = n
     const end   = Math.max(start, Number(s.endIssue) || start);
     const count = end - start + 1;
     const pubUpper = String(s.publisher || '').trim().toUpperCase();
+    const isRom = isRomanceSeries(s);
+    const isWst = !isRom && isWesternSeries(s);
+    const isWar = !isRom && !isWst && isWarSeries(s);
     const isMag = isMagazineSeries(s);
-    const isDc  = !isMag && pubUpper === 'DC';
-    const perIssueWeight = isMag ? magWeight : (isDc ? dcWeight : 1);
+    let perIssueWeight;
+    if (isRom) {
+      perIssueWeight = romanceWeight;
+    } else if (isWst) {
+      perIssueWeight = westernWeight;
+    } else if (isWar) {
+      perIssueWeight = isMag ? Math.min(warWeight, magWeight) : warWeight;
+    } else if (isMag) {
+      perIssueWeight = magWeight;
+    } else if (pubUpper === 'DC') {
+      perIssueWeight = dcWeight;
+    } else {
+      perIssueWeight = 1;
+    }
     const bucketWeight = count * perIssueWeight;
     const bucket = {
       series: s,
@@ -243,8 +340,16 @@ function drawFromWeightedPool(pool, ticketFloat) {
 /**
  * Pick a deterministic (series, issueNumber) from the weighted per-issue pool for a given seed.
  */
-function pickIssueForSeed(seriesList, seedOffset = 0, dcIssueWeight = 2, whitelistKeys = null, whitelistIssueWeight = 4, magazineIssueWeight = 0.5) {
-  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight, magazineIssueWeight);
+function pickIssueForSeed(
+  seriesList,
+  seedOffset = 0,
+  dcIssueWeight = 2,
+  whitelistKeys = null,
+  whitelistIssueWeight = 4,
+  magazineIssueWeight = 0.5,
+  genreWeights = {}
+) {
+  const pool = buildWeightedIssuePool(seriesList, dcIssueWeight, whitelistKeys, whitelistIssueWeight, magazineIssueWeight, genreWeights);
   if (pool.totalWeight <= 0) return null;
   const hash = hashString(`${getTodayKey()}::${seedOffset}`);
   const fraction = hash / 4294967296; // [0, 1)
@@ -428,6 +533,9 @@ export function initComicCoverModule(config = {}) {
     sfMagJsonUrl = DEFAULT_SF_MAG_JSON_URL,
     sfMagIssueWeight = 0.5,
     magazineIssueWeight = sfMagIssueWeight,
+    romanceIssueWeight = 0.125,
+    westernIssueWeight = 0.125,
+    warIssueWeight = 0.5,
     omniMaxYear = 1995,
     autoAdvanceMs = 45000,
     noDupHistorySize = 30,
@@ -648,9 +756,7 @@ export function initComicCoverModule(config = {}) {
     const sz = getCurrentComicSize();
     const isMax = isDesktop ? sz === '4x6' : sz !== '1x2';
     moduleEl.classList.toggle('is-max-size', isMax);
-    moduleEl.title = isDesktop
-      ? `Click cover to cycle size (${sz} → ${sz === '1x2' ? '2x4' : sz === '2x4' ? '3x6' : sz === '3x6' ? '4x6' : '1x2'})`
-      : `Click cover to toggle size (${sz === '1x2' ? '1x2 → 2x4' : '2x4 → 1x2'})`;
+    moduleEl.removeAttribute('title');
     if (titleEl) {
       titleEl.style.cursor = 'pointer';
       titleEl.title = 'Click title for next comic cover';
@@ -942,19 +1048,37 @@ export function initComicCoverModule(config = {}) {
   async function fetchRandomCachedFromProxy() {
     if (!proxyUrl) return null;
     try {
-      const qs = new URLSearchParams({
-        randomCached: '1',
-        exclude: buildExcludeParam(),
-        _t: String(Date.now())
-      });
-      const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (data && data.ok && data.imageUrl) {
-        data.isPlaceholder = isComicVinePlaceholderUrl(data.imageUrl);
-        return data;
+      const wlKeys = getActiveWhitelistKeySet();
+      let lastValid = null;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const qs = new URLSearchParams({
+          randomCached: '1',
+          exclude: buildExcludeParam(),
+          _t: `${Date.now()}_${attempt}`
+        });
+        const res = await fetch(`${proxyUrl}?${qs.toString()}`, { cache: 'no-store' });
+        if (!res.ok) return lastValid;
+        const data = await res.json();
+        if (data && data.ok && data.imageUrl) {
+          data.isPlaceholder = isComicVinePlaceholderUrl(data.imageUrl);
+          lastValid = data;
+          const k = makeCoverKey(data.title, data.issueNumber);
+          if (!wlKeys.has(k)) {
+            const pseudo = { title: data.title, publisher: data.publisher };
+            let acceptProb = 1;
+            if (isRomanceSeries(pseudo)) acceptProb = Math.min(1, Number(romanceIssueWeight) || 0.125);
+            else if (isWesternSeries(pseudo)) acceptProb = Math.min(1, Number(westernIssueWeight) || 0.125);
+            else if (isWarSeries(pseudo)) acceptProb = Math.min(1, Number(warIssueWeight) || 0.5);
+            else if (isMagazineSeries(pseudo)) acceptProb = Math.min(1, Number(magazineIssueWeight) || 0.5);
+            if (acceptProb < 1 && attempt < 3 && Math.random() > acceptProb) {
+              continue;
+            }
+          }
+          return data;
+        }
+        return lastValid;
       }
-      return null;
+      return lastValid;
     } catch (_) {
       return null;
     }
@@ -1345,8 +1469,10 @@ export function initComicCoverModule(config = {}) {
     return keys;
   }
 
+  const genreWeights = { romanceIssueWeight, westernIssueWeight, warIssueWeight };
+
   function pickRandomIssue() {
-    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, magazineIssueWeight);
+    const pool = buildWeightedIssuePool(curatedSeries, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, magazineIssueWeight, genreWeights);
     if (pool.totalWeight <= 0) return null;
     const recentSet = new Set(recentKeys.slice(-noDupHistorySize));
 
@@ -1505,7 +1631,7 @@ export function initComicCoverModule(config = {}) {
           if (random || attempt > 0) {
             pick = pickRandomIssue();
           } else {
-            const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, magazineIssueWeight);
+            const seeded = pickIssueForSeed(curatedSeries, offset, dcIssueWeight, getActiveWhitelistKeySet(), whitelistIssueWeight, magazineIssueWeight, genreWeights);
             if (seeded) {
               const k = makeCoverKey(seeded.series.title, seeded.issueNumber);
               if (!blackballSet.has(k) && !recentKeys.includes(k)) {
