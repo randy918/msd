@@ -4,7 +4,8 @@
 // (#msdComicTimerDot, #msdPaperbackTimerDot, #msdNatureTimerDot) always glides
 // along and points outward across whichever of its four border strokes
 // ('top' | 'bottom' | 'left' | 'right') faces the subject cell it controls —
-// seamlessly re-orienting mid-countdown if the layout shifts!
+// moving TOP -> BOTTOM when vertical ('left' | 'right') and RIGHT -> LEFT when
+// horizontal ('top' | 'bottom'), seamlessly re-orienting if the layout shifts!
 // =============================================================================
 
 const registeredDots = new Set();
@@ -140,12 +141,14 @@ export function createSubjectFacingTimerDot({
     const p97  = (spanPx * 0.97).toFixed(2);
     const p100 = spanPx.toFixed(2);
 
+    // Vertical ('left' | 'right' border): top (0px) -> bottom (spanPx)
+    // Horizontal ('top' | 'bottom' border): right (spanPx) -> left (0px)
     const keyframes = isVert
       ? [
-          { transform: `translate3d(-50%, ${p100}px, 0)`, opacity: 0, offset: 0 },
-          { transform: `translate3d(-50%, ${p97}px, 0)`,  opacity: 1, offset: 0.03 },
-          { transform: `translate3d(-50%, ${p03}px, 0)`,  opacity: 1, offset: 0.97 },
-          { transform: 'translate3d(-50%, 0px, 0)',       opacity: 0, offset: 1 }
+          { transform: 'translate3d(-50%, 0px, 0)',       opacity: 0, offset: 0 },
+          { transform: `translate3d(-50%, ${p03}px, 0)`,  opacity: 1, offset: 0.03 },
+          { transform: `translate3d(-50%, ${p97}px, 0)`,  opacity: 1, offset: 0.97 },
+          { transform: `translate3d(-50%, ${p100}px, 0)`, opacity: 0, offset: 1 }
         ]
       : [
           { transform: `translate3d(${p100}px, -50%, 0)`, opacity: 0, offset: 0 },
