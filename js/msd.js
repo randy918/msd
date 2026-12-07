@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '21-l';
+const VERSION_NUMBER = '21-o';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -734,10 +734,10 @@ const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDI
 
 // 14a. Random Start & Destination ("Destiny") Scale Pass — Easily Tunable via JCV (Flip ENABLED = false to Cancel!)
 const MSD_SUNMOON_DESTINY_SCALE_ENABLED  = true;                          // EDITABLE: true = random start -> random destination scale per pass; false = fixed 100% size
-const MSD_SUNMOON_START_MIN_SCALE        = 0.30;                          // EDITABLE: Minimum random starting scale just out of sight (0.30 = 30%)
+const MSD_SUNMOON_START_MIN_SCALE        = 0.15;                          // EDITABLE: Minimum random starting scale just out of sight (0.30 = 30%)
 const MSD_SUNMOON_START_MAX_SCALE        = 1.00;                          // EDITABLE: Maximum random starting scale just out of sight (1.00 = 100%)
-const MSD_SUNMOON_DESTINY_MIN_SCALE      = 0.50;                          // EDITABLE: Minimum random destination scale on far side just out of sight (0.50 = 50%)
-const MSD_SUNMOON_DESTINY_MAX_SCALE      = 1.50;                          // EDITABLE: Maximum random destination scale on far side just out of sight (1.50 = 150%)
+const MSD_SUNMOON_DESTINY_MIN_SCALE      = 0.30;                          // EDITABLE: Minimum random destination scale on far side just out of sight (0.50 = 50%)
+const MSD_SUNMOON_DESTINY_MAX_SCALE      = 1.15;                          // EDITABLE: Maximum random destination scale on far side just out of sight (1.50 = 150%)
 const MSD_SUNMOON_START_STAGGER_SEC      = 1.5;                           // EDITABLE: Off-camera start stagger (seconds) between spares so all begin out of sight without marching in unison (0 = simultaneous)
 
 // 14b. Contrary-Drifting Starfield & Sun Corona / Sharp Lunar Occultation Masks (JCV)

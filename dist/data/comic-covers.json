@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "1.5",
-    "lastUpdated": "2026-12-06 08:06 PM CST",
+    "version": "1.6",
+    "lastUpdated": "2026-12-06 08:58 PM CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -156,6 +156,13 @@
       "endIssue": 100
     },
     {
+      "title": "Barbarians",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 1
+    },
+    {
       "title": "Batman",
       "publisher": "DC",
       "startYear": 1940,
@@ -183,6 +190,13 @@
       "startIssue": 25,
       "endIssue": 34,
       "isMagazine": true
+    },
+    {
+      "title": "Blazing Battle Tales",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 1
     },
     {
       "title": "Blazing Combat",
@@ -423,6 +437,13 @@
       "endIssue": 11
     },
     {
+      "title": "Demon Hunter",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 1
+    },
+    {
       "title": "Detective Comics",
       "publisher": "DC",
       "startYear": 1937,
@@ -435,6 +456,14 @@
       "startYear": 1978,
       "startIssue": 1,
       "endIssue": 9
+    },
+    {
+      "title": "Devilina",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 2,
+      "isMagazine": true
     },
     {
       "title": "Doc Savage",
@@ -570,6 +599,13 @@
       "endIssue": 25
     },
     {
+      "title": "Fright",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 1
+    },
+    {
       "title": "G.I. Combat",
       "publisher": "DC",
       "startYear": 1957,
@@ -617,6 +653,13 @@
       "startYear": 1972,
       "startIssue": 1,
       "endIssue": 55
+    },
+    {
+      "title": "Hands of the Dragon",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 1
     },
     {
       "title": "Hawkman",
@@ -697,6 +740,13 @@
       "startYear": 1975,
       "startIssue": 1,
       "endIssue": 12
+    },
+    {
+      "title": "Iron Jaw",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Iron Man",
@@ -1013,6 +1063,21 @@
       "isMagazine": true
     },
     {
+      "title": "Morlock 2001",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
+      "title": "Movie Monsters",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1974,
+      "startIssue": 1,
+      "endIssue": 4,
+      "isMagazine": true
+    },
+    {
       "title": "My Greatest Adventure",
       "publisher": "DC",
       "startYear": 1955,
@@ -1097,6 +1162,13 @@
       "endIssue": 124
     },
     {
+      "title": "Phoenix",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
       "title": "Planet of the Apes",
       "publisher": "Marvel",
       "startYear": 1974,
@@ -1105,11 +1177,25 @@
       "isMagazine": true
     },
     {
+      "title": "Planet of Vampires",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
       "title": "Plop!",
       "publisher": "DC",
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 24
+    },
+    {
+      "title": "Police Action",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
     },
     {
       "title": "Prez",
@@ -1159,6 +1245,13 @@
       "startYear": 1965,
       "startIssue": 4,
       "endIssue": 94
+    },
+    {
+      "title": "Savage Combat Tales",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
     },
     {
       "title": "Savage Tales",
@@ -1344,6 +1437,13 @@
       "endIssue": 5
     },
     {
+      "title": "Tales of Evil",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
       "title": "Tales of Suspense",
       "publisher": "Marvel",
       "startYear": 1959,
@@ -1371,6 +1471,13 @@
       "startYear": 1959,
       "startIssue": 1,
       "endIssue": 101
+    },
+    {
+      "title": "Targitt",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
     },
     {
       "title": "Tarzan",
@@ -1416,6 +1523,13 @@
       "endIssue": 5
     },
     {
+      "title": "The Brute",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
       "title": "The Cat",
       "publisher": "Marvel",
       "startYear": 1972,
@@ -1428,6 +1542,13 @@
       "startYear": 1975,
       "startIssue": 1,
       "endIssue": 17
+    },
+    {
+      "title": "The Cougar",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 2
     },
     {
       "title": "The Deadly Hands of Kung Fu",
@@ -1450,6 +1571,13 @@
       "startYear": 1972,
       "startIssue": 1,
       "endIssue": 16
+    },
+    {
+      "title": "The Destructor",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "The Eternals",
@@ -1478,6 +1606,13 @@
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 18
+    },
+    {
+      "title": "The Grim Ghost",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
     },
     {
       "title": "The Haunt of Horror",
@@ -1583,6 +1718,13 @@
       "isMagazine": true
     },
     {
+      "title": "The Scorpion",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
       "title": "The Shadow",
       "publisher": "DC",
       "startYear": 1973,
@@ -1666,6 +1808,21 @@
       "startYear": 1966,
       "startIssue": 126,
       "endIssue": 200
+    },
+    {
+      "title": "Thrilling Adventure Stories",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 2,
+      "isMagazine": true
+    },
+    {
+      "title": "Tiger-Man",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
     },
     {
       "title": "Tor",
@@ -1769,6 +1926,21 @@
       "endIssue": 24
     },
     {
+      "title": "Weird Suspense",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
+      "title": "Weird Tales of the Macabre",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 2,
+      "isMagazine": true
+    },
+    {
       "title": "Weird War Tales",
       "publisher": "DC",
       "startYear": 1971,
@@ -1802,6 +1974,13 @@
       "startYear": 1972,
       "startIssue": 1,
       "endIssue": 43
+    },
+    {
+      "title": "Western Action",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 1
     },
     {
       "title": "Western Gunfighters",
@@ -1859,6 +2038,13 @@
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 8
+    },
+    {
+      "title": "Wulf the Barbarian",
+      "publisher": "Atlas/Seaboard",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "X-Men",

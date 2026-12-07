@@ -87,6 +87,7 @@ const MAGAZINE_SERIES_TITLES_LOWER = new Set([
   'conan the savage',
   'crazy magazine',
   'creepy',
+  'devilina',
   'doc savage',
   'dracula lives!',
   'echo of futurepast',
@@ -102,6 +103,7 @@ const MAGAZINE_SERIES_TITLES_LOWER = new Set([
   'marvel super special',
   'monsters of the movies',
   'monsters unleashed!',
+  'movie monsters',
   'planet of the apes',
   'savage tales',
   'tales of the zombie',
@@ -113,9 +115,11 @@ const MAGAZINE_SERIES_TITLES_LOWER = new Set([
   'the rook',
   'the savage sword of conan',
   'the spirit',
+  'thrilling adventure stories',
   'unknown worlds of science fiction',
   'vampire tales',
   'vampirella',
+  'weird tales of the macabre',
   'witzend'
 ]);
 
