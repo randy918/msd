@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '21-d';
+const VERSION_NUMBER = '21-f';
 const VERSION_DATE   = '2026-12-06';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -716,7 +716,7 @@ const MOBILE_RAIN_SP_BETWEEN          = '2.30vw';                         // EDI
 // 14. Temporary 1x1 Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset for 4xN Grid) (JCV)
 const MSD_GAP_FILLERS_ENABLED         = true;                             // EDITABLE: Auto-fill remaining 1x1 gaps to form a solid 4xN (d) / 2xN (m) rectangle
 const MSD_SUNMOON_LOOP_SEC            = 208;                              // EDITABLE: Reference pass time at MSD_SUNMOON_SPEED = 1.0
-const MSD_SUNMOON_SPEED               = 0.67;                             // EDITABLE: Speed multiplier (0.67 = +33% over 0.5; 1.0 = 20c speed; 2.0 = 2x faster)
+const MSD_SUNMOON_SPEED               = 0.95;                             // EDITABLE: Sun/Moon orb speed multiplier (0.95 = 30% shorter duration / +42% quicker than 0.67; tune freely!)
 const MSD_SUNMOON_LOOP_PAUSE_SEC      = 3.0;                              // EDITABLE: Exact off-camera pause (seconds) once completely gone before next rise/set starts
 const MSD_SUNMOON_SUN_VISIBLE_R       = 0.67;                             // EDITABLE: Visible solar corona fraction of NOAA SUVI frame (trims outer black space so zero dead gap)
 const MSD_SUNMOON_SUN_USE_MOVIE       = true;                             // EDITABLE: true = live sizzling NOAA Sun movie; false = static latest solar frame
@@ -739,7 +739,7 @@ const MSD_SUNMOON_STARS_ENABLED       = true;                             // EDI
 const MSD_SUNMOON_STAR_DENSITY        = 63;                               // EDITABLE: Star count per 1x1 cell (63 = +50% over 42)
 const MSD_SUNMOON_STAR_MIN_ALPHA      = 0.16;                             // EDITABLE: Faintest star brightness/opacity (0-1)
 const MSD_SUNMOON_STAR_MAX_ALPHA      = 0.92;                             // EDITABLE: Brightest star brightness/opacity (0-1)
-const MSD_SUNMOON_STAR_SPEED_RATIO    = 1.65;                             // EDITABLE: Contrary star drift speed relative to Sun/Moon speed (1.65 = +50% over 1.10)
+const MSD_SUNMOON_STAR_SPEED_RATIO    = 1.11;                             // EDITABLE: Independent star drift speed multiplier (decoupled from MSD_SUNMOON_SPEED so tuning orb speed leaves stars untouched)
 const MSD_SUNMOON_SUN_MASK_INNER      = 0.54;                             // EDITABLE: Inner Sun/corona radius fraction (0-1) where stars are 100% blocked
 const MSD_SUNMOON_SUN_MASK_OUTER      = 0.78;                             // EDITABLE: Outer solar corona soft-focus fade boundary (stars melt smoothly as they enter corona)
 const MSD_SUNMOON_MOON_MASK_RADIUS    = 0.48;                             // EDITABLE: Sharp circular Moon occultation radius fraction of moonSize (0.48 = exact 96% lunar sphere, dark side included)

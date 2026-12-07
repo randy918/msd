@@ -701,8 +701,10 @@ export function initSunMoonFillersModule({
         const safeStarRatio = Math.max(0, Number(starSpeedRatio) ?? 0.55);
 
         // Contrary direction: when Sun/Moon rises UP (-y), stars drift DOWN (+y); when setting DOWN (+y), stars drift UP (-y)
+        // Decoupled from speedMult so tuning MSD_SUNMOON_SPEED never unexpectedly accelerates the starfield!
         const starDirSign = direction === 'rise' ? 1 : -1;
-        const starPxPerMs = (cellHeightsPerSec * cssH * safeStarRatio) / 1000;
+        const starBaseHeightsPerSec = (1 + orbHeightFrac) / safeRefLoopSec;
+        const starPxPerMs = (starBaseHeightsPerSec * cssH * safeStarRatio) / 1000;
         const padPx = maxStarDia + 2;
         const wrapH = cssH + padPx * 2;
         const continuousShiftPx = (nowMs - animOriginMs) * starPxPerMs * starDirSign;
