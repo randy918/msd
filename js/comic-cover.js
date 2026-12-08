@@ -1115,7 +1115,7 @@ export function initComicCoverModule(config = {}) {
     if (!proxyUrl) return null;
     try {
       const qs = new URLSearchParams({
-        title: series.title,
+        title: series.cvTitle || series.title,
         issue: String(issueNumber),
         startYear: String(series.startYear || 0)
       });
@@ -1135,6 +1135,12 @@ export function initComicCoverModule(config = {}) {
         rateLimitCooldownUntil = 0;
       }
       if (data && data.ok && data.imageUrl) {
+        const seriesSlug = makeCustomSlugClient(series.title, String(issueNumber));
+        if (series.cvTitle && customCoverSlugs.has(seriesSlug)) {
+          data.originalImageUrl = data.originalImageUrl || data.imageUrl;
+          data.imageUrl = `${proxyUrl}?customImage=${encodeURIComponent(seriesSlug)}`;
+          data.remastered = true;
+        }
         // Flag Comic Vine placeholder images so caller swaps in our custom DC/Marvel filler
         data.isPlaceholder = isComicVinePlaceholderUrl(data.imageUrl);
         return data;

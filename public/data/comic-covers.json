@@ -1,7 +1,7 @@
 {
   "meta": {
-    "version": "1.7",
-    "lastUpdated": "2026-12-07 10:21 AM CST",
+    "version": "1.8",
+    "lastUpdated": "2026-12-07 07:21 PM CST",
     "description": "Curated Silver Age DC & Marvel comic book cover ranges for MSD Cover of the Day (alphabetical by title).",
     "sortedBy": "title"
   },
@@ -70,6 +70,13 @@
       "startYear": 1982,
       "startIssue": 1,
       "endIssue": 9
+    },
+    {
+      "title": "Alpha Flight",
+      "publisher": "Marvel",
+      "startYear": 1983,
+      "startIssue": 1,
+      "endIssue": 103
     },
     {
       "title": "Amazing Adult Fantasy",
@@ -168,6 +175,13 @@
       "startYear": 1940,
       "startIssue": 157,
       "endIssue": 260
+    },
+    {
+      "title": "Beauty and the Beast",
+      "publisher": "Marvel",
+      "startYear": 1984,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Beowulf",
@@ -296,6 +310,13 @@
       "genre": "romance"
     },
     {
+      "title": "Classic X-Men",
+      "publisher": "Marvel",
+      "startYear": 1986,
+      "startIssue": 1,
+      "endIssue": 45
+    },
+    {
       "title": "Claw the Unconquered",
       "publisher": "DC",
       "startYear": 1975,
@@ -422,6 +443,13 @@
       "genre": "romance"
     },
     {
+      "title": "Dazzler",
+      "publisher": "Marvel",
+      "startYear": 1981,
+      "startIssue": 1,
+      "endIssue": 42
+    },
+    {
       "title": "DC 100-Page Super Spectacular",
       "publisher": "DC",
       "startYear": 1971,
@@ -540,11 +568,25 @@
       "isMagazine": true
     },
     {
+      "title": "Excalibur",
+      "publisher": "Marvel",
+      "startYear": 1988,
+      "startIssue": 1,
+      "endIssue": 45
+    },
+    {
       "title": "Fafhrd and the Gray Mouser",
       "publisher": "Marvel",
       "startYear": 1990,
       "startIssue": 1,
       "endIssue": 4
+    },
+    {
+      "title": "Fallen Angels",
+      "publisher": "Marvel",
+      "startYear": 1987,
+      "startIssue": 1,
+      "endIssue": 8
     },
     {
       "title": "Falling in Love",
@@ -568,6 +610,13 @@
       "startYear": 1961,
       "startIssue": 1,
       "endIssue": 102
+    },
+    {
+      "title": "Fantastic Four vs. the X-Men",
+      "publisher": "Marvel",
+      "startYear": 1987,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Fantasy Masterpieces",
@@ -635,6 +684,13 @@
       "endIssue": 52
     },
     {
+      "title": "Giant-Size X-Men",
+      "publisher": "Marvel",
+      "startYear": 1975,
+      "startIssue": 1,
+      "endIssue": 1
+    },
+    {
       "title": "Girls' Love Stories",
       "publisher": "DC",
       "startYear": 1949,
@@ -670,6 +726,13 @@
       "startYear": 1975,
       "startIssue": 1,
       "endIssue": 1
+    },
+    {
+      "title": "Havok & Wolverine: Meltdown",
+      "publisher": "Marvel",
+      "startYear": 1988,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Hawkman",
@@ -729,6 +792,13 @@
       "startIssue": 1,
       "endIssue": 9,
       "isMagazine": true
+    },
+    {
+      "title": "Iceman",
+      "publisher": "Marvel",
+      "startYear": 1984,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Imagine",
@@ -832,6 +902,13 @@
       "endIssue": 19
     },
     {
+      "title": "Kitty Pryde and Wolverine",
+      "publisher": "Marvel",
+      "startYear": 1984,
+      "startIssue": 1,
+      "endIssue": 6
+    },
+    {
       "title": "Kong the Untamed",
       "publisher": "DC",
       "startYear": 1975,
@@ -876,6 +953,13 @@
       "endIssue": 59
     },
     {
+      "title": "Longshot",
+      "publisher": "Marvel",
+      "startYear": 1985,
+      "startIssue": 1,
+      "endIssue": 6
+    },
+    {
       "title": "Love Romances",
       "publisher": "Marvel",
       "startYear": 1949,
@@ -889,6 +973,13 @@
       "startYear": 1978,
       "startIssue": 1,
       "endIssue": 9
+    },
+    {
+      "title": "Magik (Storm and Illyana Limited Series)",
+      "publisher": "Marvel",
+      "startYear": 1983,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Magnus, Robot Fighter",
@@ -912,11 +1003,25 @@
       "endIssue": 22
     },
     {
+      "title": "Marvel Comics Presents",
+      "publisher": "Marvel",
+      "startYear": 1988,
+      "startIssue": 1,
+      "endIssue": 91
+    },
+    {
       "title": "Marvel Double Feature",
       "publisher": "Marvel",
       "startYear": 1973,
       "startIssue": 1,
       "endIssue": 21
+    },
+    {
+      "title": "Marvel Fanfare",
+      "publisher": "Marvel",
+      "startYear": 1982,
+      "startIssue": 1,
+      "endIssue": 59
     },
     {
       "title": "Marvel Feature",
@@ -1116,6 +1221,13 @@
       "endIssue": 110
     },
     {
+      "title": "New Mutants",
+      "publisher": "Marvel",
+      "startYear": 1983,
+      "startIssue": 1,
+      "endIssue": 100
+    },
+    {
       "title": "Nick Fury, Agent of S.H.I.E.L.D.",
       "publisher": "Marvel",
       "startYear": 1968,
@@ -1129,6 +1241,13 @@
       "startIssue": 1,
       "endIssue": 4,
       "genre": "romance"
+    },
+    {
+      "title": "Nightcrawler",
+      "publisher": "Marvel",
+      "startYear": 1985,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Not Brand Echh",
@@ -2055,6 +2174,21 @@
       "isMagazine": true
     },
     {
+      "title": "Wolverine",
+      "publisher": "Marvel",
+      "startYear": 1988,
+      "startIssue": 1,
+      "endIssue": 49
+    },
+    {
+      "title": "Wolverine (1982)",
+      "cvTitle": "Wolverine",
+      "publisher": "Marvel",
+      "startYear": 1982,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
       "title": "Wonder Woman",
       "publisher": "DC",
       "startYear": 1942,
@@ -2083,11 +2217,61 @@
       "endIssue": 4
     },
     {
+      "title": "X-Factor",
+      "publisher": "Marvel",
+      "startYear": 1986,
+      "startIssue": 1,
+      "endIssue": 73
+    },
+    {
+      "title": "X-Force",
+      "publisher": "Marvel",
+      "startYear": 1991,
+      "startIssue": 1,
+      "endIssue": 5
+    },
+    {
       "title": "X-Men",
       "publisher": "Marvel",
       "startYear": 1963,
       "startIssue": 1,
+      "endIssue": 283
+    },
+    {
+      "title": "X-Men (1991)",
+      "cvTitle": "X-Men",
+      "publisher": "Marvel",
+      "startYear": 1991,
+      "startIssue": 1,
+      "endIssue": 3
+    },
+    {
+      "title": "X-Men and the Micronauts",
+      "publisher": "Marvel",
+      "startYear": 1984,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
+      "title": "X-Men Classic",
+      "publisher": "Marvel",
+      "startYear": 1990,
+      "startIssue": 46,
       "endIssue": 66
+    },
+    {
+      "title": "X-Men vs. the Avengers",
+      "publisher": "Marvel",
+      "startYear": 1987,
+      "startIssue": 1,
+      "endIssue": 4
+    },
+    {
+      "title": "X-Terminators",
+      "publisher": "Marvel",
+      "startYear": 1988,
+      "startIssue": 1,
+      "endIssue": 4
     },
     {
       "title": "Young Love",
