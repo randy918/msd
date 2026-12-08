@@ -74,8 +74,9 @@ Whenever a World Video channel (`public/data/world-cams.json`) has its nighttime
 ## 12. World Video Temporary `"Video unavailable"` Detection & Cooldown
 - World Video automatically detects temporarily unavailable / ended YouTube live streams (`onError`, `videoData.isPlayable === false` / `"This live stream recording is not available"`, `oEmbed` `401`/`403`/`404`, and unstarted playback watchdog) before fading in, skips immediately to a live channel, and places the down stream on a temporary cooldown (`MSD_WORLD_DOWN_COOLDOWN_MIN = 30` min in `sessionStorage`) so temporary outages heal automatically once the stream returns.
 
-## 13. Comic Cover Catalog — Permanent "No Archie" Rule & Genre Per-Issue Weights
+## 13. Comic Cover Catalog — Permanent Exclusions ("No Archie", "No Métal Hurlant") & Genre Per-Issue Weights
 - **Never include Archie Comics**: Never add *Archie* or any Archie-family/imprint titles (*Archie*, *Pep*, *Jughead*, *Betty and Veronica*, *Reggie*, *Josie*, *Sabrina*, Mighty Crusaders/Red Circle Archie titles, etc.) to `public/data/comic-covers.json`.
+- **Never include *Métal Hurlant* / *Metal Hurlant***: Permanently excluded from `public/data/sf-magazines.json` and `public/data/comic-covers.json` (*Heavy Metal* remains included).
 - **Per-Issue Base Ticket Weights (Unwhitelisted Covers)**:
   - **Romance & Teen-Romance (`MSD_COMIC_ROMANCE_ISSUE_WEIGHT = 0.125`)**: `0.125x` (`1/8` ticket per unwhitelisted issue).
   - **Western (`MSD_COMIC_WESTERN_ISSUE_WEIGHT = 0.125`)**: `0.125x` (`1/8` ticket per unwhitelisted issue).

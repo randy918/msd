@@ -612,6 +612,14 @@ export function initComicCoverModule(config = {}) {
       .replace(/^-|-$/g, '');
   }
 
+  function makeCustomSlugFromKey(key) {
+    const hashIdx = String(key || '').lastIndexOf('#');
+    if (hashIdx <= 0) return '';
+    const t = String(key).slice(0, hashIdx).trim();
+    const i = String(key).slice(hashIdx + 1).trim();
+    return t && i ? makeCustomSlugClient(t, i) : '';
+  }
+
   function buildCoverDisplayLabel(liveData, fallbackSeries = null) {
     const datePart = formatCoverDate(liveData?.coverDate);
     const isSf = Boolean(liveData?.isSfMagazine || fallbackSeries?.isSfMagazine);
@@ -664,26 +672,26 @@ export function initComicCoverModule(config = {}) {
       }
     }
 
-    const savedWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_WHITELIST) || '[]');
-    if (Array.isArray(savedWhitelist)) {
-      savedWhitelist.forEach((item) => {
-        if (item && item.key && item.imageUrl) {
-          whitelistMap.set(String(item.key), item);
-        }
-      });
-    }
+      const savedWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_WHITELIST) || '[]');
+      if (Array.isArray(savedWhitelist)) {
+        savedWhitelist.forEach((item) => {
+          if (item && item.key && item.imageUrl && !/^m[eé]tal\s+hurlant#/i.test(String(item.key).trim())) {
+            whitelistMap.set(String(item.key), item);
+          }
+        });
+      }
 
-    const savedSuperWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_SUPER_WHITELIST) || '[]');
-    if (Array.isArray(savedSuperWhitelist)) {
-      savedSuperWhitelist.forEach((item) => {
-        if (item && item.key && item.imageUrl) {
-          const k = String(item.key);
-          superWhitelistMap.set(k, item);
-          // Inclusivity: Super/Loved membership always implies Liked membership
-          whitelistMap.set(k, item);
-        }
-      });
-    }
+      const savedSuperWhitelist = JSON.parse(localStorage.getItem(STORAGE_KEY_SUPER_WHITELIST) || '[]');
+      if (Array.isArray(savedSuperWhitelist)) {
+        savedSuperWhitelist.forEach((item) => {
+          if (item && item.key && item.imageUrl && !/^m[eé]tal\s+hurlant#/i.test(String(item.key).trim())) {
+            const k = String(item.key);
+            superWhitelistMap.set(k, item);
+            // Inclusivity: Super/Loved membership always implies Liked membership
+            whitelistMap.set(k, item);
+          }
+        });
+      }
 
     const savedBlackball = JSON.parse(localStorage.getItem(STORAGE_KEY_BLACKBALL) || '[]');
     if (Array.isArray(savedBlackball)) {
@@ -1135,8 +1143,11 @@ export function initComicCoverModule(config = {}) {
         rateLimitCooldownUntil = 0;
       }
       if (data && data.ok && data.imageUrl) {
+        // Guarantee custom remastered covers resolve even when Comic Vine's volume.name
+        // differs from comic-covers.json's title (e.g. "The Amazing Spider-Man" vs "Amazing Spider-Man",
+        // "Uncanny X-Men" vs "X-Men", or year-disambiguated cvTitle volumes)!
         const seriesSlug = makeCustomSlugClient(series.title, String(issueNumber));
-        if (series.cvTitle && customCoverSlugs.has(seriesSlug)) {
+        if (customCoverSlugs.has(seriesSlug) && !String(data.imageUrl).includes('customImage=')) {
           data.originalImageUrl = data.originalImageUrl || data.imageUrl;
           data.imageUrl = `${proxyUrl}?customImage=${encodeURIComponent(seriesSlug)}`;
           data.remastered = true;
@@ -1214,12 +1225,20 @@ export function initComicCoverModule(config = {}) {
   }
 
   let lastSavedComicKey = '';
+  let lastSavedComicUrl = '';
   let nextComicSaveCloud = false;
 
   function syncNavButtons() {
     const current = historyIndex >= 0 ? displayHistory[historyIndex] : null;
-    if (persistLayout && current && current.key && current.imageUrl && current.key !== lastSavedComicKey) {
+    if (
+      persistLayout &&
+      current &&
+      current.key &&
+      current.imageUrl &&
+      (current.key !== lastSavedComicKey || current.imageUrl !== lastSavedComicUrl)
+    ) {
       lastSavedComicKey = current.key;
+      lastSavedComicUrl = current.imageUrl;
       const sendCloud = nextComicSaveCloud;
       nextComicSaveCloud = false;
       saveLayoutPrefs(
@@ -1283,7 +1302,12 @@ export function initComicCoverModule(config = {}) {
     if (blackballBtn) {
       blackballBtn.disabled = !isHeroVisible || !current;
     }
-    const isRemastered = Boolean(current && current.imageUrl && String(current.imageUrl).includes('customImage='));
+    const curSlug = current?.key ? makeCustomSlugFromKey(current.key) : '';
+    const isRemastered = Boolean(
+      current &&
+      ((current.imageUrl && String(current.imageUrl).includes('customImage=')) ||
+        (curSlug && customCoverSlugs.has(curSlug)))
+    );
     moduleEl.classList.toggle('is-remastered', isRemastered);
   }
 
@@ -1331,7 +1355,10 @@ export function initComicCoverModule(config = {}) {
           superData?.ok &&
           Array.isArray(superData.superWhitelist)
         ) {
-          const isComicKey = (k) => Boolean(k) && !String(k).startsWith('pb::');
+          const isComicKey = (k) =>
+            Boolean(k) &&
+            !String(k).startsWith('pb::') &&
+            !/^m[eé]tal\s+hurlant#/i.test(String(k).trim());
 
           const serverBb = new Set();
           bbData.blackball.forEach((k) => {
@@ -2361,18 +2388,25 @@ export function initComicCoverModule(config = {}) {
         const okForMode =
           savedLast &&
           savedLast.key &&
+          !/^m[eé]tal\s+hurlant#/i.test(String(savedLast.key).trim()) &&
           savedLast.imageUrl &&
           !blackballSet.has(savedLast.key) &&
           (filterMode === 'all' ||
             (filterMode === 'liked' && (whitelistMap.has(savedLast.key) || superWhitelistMap.has(savedLast.key))) ||
             (filterMode === 'loved' && superWhitelistMap.has(savedLast.key)));
         if (okForMode) {
+          const savedSlug = makeCustomSlugFromKey(savedLast.key);
+          const resolvedSavedUrl =
+            proxyUrl && savedSlug && customCoverSlugs.has(savedSlug) && !String(savedLast.imageUrl).includes('customImage=')
+              ? `${proxyUrl}?customImage=${encodeURIComponent(savedSlug)}`
+              : savedLast.imageUrl;
           isLoadingCover = true;
           try {
-            const shown = await displayCoverWithColorShift(savedLast.imageUrl, savedLast.label || '');
+            const shown = await displayCoverWithColorShift(resolvedSavedUrl, savedLast.label || '');
             if (shown) {
               lastSavedComicKey = savedLast.key;
-              displayHistory = [{ key: savedLast.key, label: savedLast.label || '', imageUrl: savedLast.imageUrl }];
+              lastSavedComicUrl = resolvedSavedUrl;
+              displayHistory = [{ key: savedLast.key, label: savedLast.label || '', imageUrl: resolvedSavedUrl }];
               historyIndex = 0;
               resumedSaved = true;
             }
@@ -2549,6 +2583,7 @@ export function initComicCoverModule(config = {}) {
         saveSuperWhitelistLocal();
       }
       await displayCoverWithColorShift(newUrl, info.current.label);
+      nextComicSaveCloud = true;
       syncNavButtons();
       const dims = json.width && json.height ? ` · ${json.width}×${json.height}` : '';
       showRemasterToast(`REMASTERED${dims}`);
@@ -2577,6 +2612,7 @@ export function initComicCoverModule(config = {}) {
           await displayCoverWithColorShift(fresh.imageUrl, info.current.label);
         }
       }
+      nextComicSaveCloud = true;
       syncNavButtons();
       showRemasterToast('REVERTED TO ORIGINAL');
     } catch (err) {

@@ -32,7 +32,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '22l';
+const VERSION_NUMBER = '22o';
 const VERSION_DATE   = '2026-12-07';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -410,9 +410,13 @@ const DESKTOP_COMIC_GLOW_BLUR        = '3.0vw';                          // EDIT
 const DESKTOP_COMIC_GLOW_OPACITY     = '0.85';                           // EDITABLE (d): External BlowGlow opacity on desktop
 const DESKTOP_COMIC_TITLE_LINE_HEIGHT = '1.6';                           // EDITABLE (d): Line-height for 2-line comic cell title on desktop
 const DESKTOP_COMIC_ROW_SPAN          = '4';                             // EDITABLE (d): Exact standard cell-row height of centered comic cover (2 wide x 4 tall)
+const DESKTOP_COMIC_REMASTER_DOT_SIZE  = '0.62vw';                       // EDITABLE (d): Remastered-cover lower-left yellow dot diameter on desktop
+const DESKTOP_COMIC_REMASTER_DOT_INSET = '0.75vw';                       // EDITABLE (d): Exact inset of remastered yellow dot from lower-left inner border corner on desktop
 const MOBILE_COMIC_GLOW_BLUR         = '4.5vw';                          // EDITABLE (m): External BlowGlow blur radius on mobile
 const MOBILE_COMIC_GLOW_OPACITY      = '0.85';                           // EDITABLE (m): External BlowGlow opacity on mobile
 const MOBILE_COMIC_TITLE_LINE_HEIGHT = '1.6';                            // EDITABLE (m): Line-height for 2-line comic cell title on mobile
+const MOBILE_COMIC_REMASTER_DOT_SIZE  = '1.25vw';                        // EDITABLE (m): Remastered-cover lower-left yellow dot diameter on mobile
+const MOBILE_COMIC_REMASTER_DOT_INSET = '1.45vw';                        // EDITABLE (m): Exact inset of remastered yellow dot from lower-left inner border corner on mobile
 
 // 11. Module #7: Comic Controller Cell (Toggles & Switches for Comic Hero Frame) (JCV)
 const MSD_CTRL_LABEL_FONT_STYLE      = 'wide';                           // EDITABLE: Toggle row label font style
@@ -1046,9 +1050,13 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-comic-glow-opacity',     DESKTOP_COMIC_GLOW_OPACITY);
   root.setProperty('--desktop-comic-title-line-height', DESKTOP_COMIC_TITLE_LINE_HEIGHT);
   root.setProperty('--desktop-comic-row-span',          DESKTOP_COMIC_ROW_SPAN);
+  root.setProperty('--desktop-comic-remaster-dot-size',  DESKTOP_COMIC_REMASTER_DOT_SIZE);
+  root.setProperty('--desktop-comic-remaster-dot-inset', DESKTOP_COMIC_REMASTER_DOT_INSET);
   root.setProperty('--mobile-comic-glow-blur',         MOBILE_COMIC_GLOW_BLUR);
   root.setProperty('--mobile-comic-glow-opacity',      MOBILE_COMIC_GLOW_OPACITY);
   root.setProperty('--mobile-comic-title-line-height', MOBILE_COMIC_TITLE_LINE_HEIGHT);
+  root.setProperty('--mobile-comic-remaster-dot-size',  MOBILE_COMIC_REMASTER_DOT_SIZE);
+  root.setProperty('--mobile-comic-remaster-dot-inset', MOBILE_COMIC_REMASTER_DOT_INSET);
 
   // Module 7: Comic Controller Cell
   root.setProperty('--msd-ctrl-label-font-style',      MSD_CTRL_LABEL_FONT_STYLE);

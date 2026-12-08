@@ -189,18 +189,21 @@ function findCustomCoverInfo(string $customDir, string $title, string $issue): ?
     return null;
 }
 
-function applyCustomOverride(array $payload, string $customDir): array {
+function applyCustomOverride(array $payload, string $customDir, string $requestedTitle = ''): array {
     $t = (string)($payload['title'] ?? '');
     $i = (string)($payload['issueNumber'] ?? '');
-    if ($t !== '' && $i !== '') {
-        $custom = findCustomCoverInfo($customDir, $t, $i);
-        if ($custom !== null) {
-            $payload['originalImageUrl'] = $payload['imageUrl'] ?? '';
-            $payload['imageUrl']         = $custom['imageUrl'];
-            $payload['thumbUrl']         = $custom['imageUrl'];
-            $payload['remastered']       = true;
-            $payload['customSlug']       = $custom['slug'];
-            return $payload;
+    if ($i !== '') {
+        $candidates = array_filter(array_unique([$t, $requestedTitle]));
+        foreach ($candidates as $candTitle) {
+            $custom = findCustomCoverInfo($customDir, (string)$candTitle, $i);
+            if ($custom !== null) {
+                $payload['originalImageUrl'] = $payload['imageUrl'] ?? '';
+                $payload['imageUrl']         = $custom['imageUrl'];
+                $payload['thumbUrl']         = $custom['imageUrl'];
+                $payload['remastered']       = true;
+                $payload['customSlug']       = $custom['slug'];
+                return $payload;
+            }
         }
     }
     $payload['remastered'] = false;
@@ -783,7 +786,7 @@ if (is_file($issueCacheFile)) {
     $cached = json_decode((string)file_get_contents($issueCacheFile), true);
     if (is_array($cached) && !empty($cached['imageUrl'])) {
         $cached['cached'] = true;
-        jsonOut(applyCustomOverride($cached, $customDir));
+        jsonOut(applyCustomOverride($cached, $customDir, $title));
     }
 }
 
@@ -877,4 +880,4 @@ $payload = [
 ];
 
 @file_put_contents($issueCacheFile, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-jsonOut(applyCustomOverride($payload, $customDir));
+jsonOut(applyCustomOverride($payload, $customDir, $title));
