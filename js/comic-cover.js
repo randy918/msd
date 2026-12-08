@@ -735,7 +735,7 @@ export function initComicCoverModule(config = {}) {
     if (!cellEl) return '2x4';
     if (cellEl.classList.contains('is-comic-1x2')) return '1x2';
     if (cellEl.classList.contains('is-comic-3x6')) return '3x6';
-    if (cellEl.classList.contains('is-comic-4x6')) return '4x6';
+    if (cellEl.classList.contains('is-comic-4x8')) return '4x8';
     return '2x4';
   };
 
@@ -745,7 +745,7 @@ export function initComicCoverModule(config = {}) {
     if (sz === '1x2') return 12;
     if (!isDesktop) return 23;
     if (sz === '3x6') return 36;
-    if (sz === '4x6') return 48;
+    if (sz === '4x8') return 48;
     return 23;
   };
 
@@ -762,7 +762,7 @@ export function initComicCoverModule(config = {}) {
   const syncComicSizeTooltips = () => {
     const isDesktop = window.innerWidth >= 1024;
     const sz = getCurrentComicSize();
-    const isMax = isDesktop ? sz === '4x6' : sz !== '1x2';
+    const isMax = isDesktop ? sz === '4x8' : sz !== '1x2';
     moduleEl.classList.toggle('is-max-size', isMax);
     moduleEl.removeAttribute('title');
     if (titleEl) {
@@ -771,11 +771,12 @@ export function initComicCoverModule(config = {}) {
     }
   };
 
-  const setComicSize = (nextSize, { persist = true } = {}) => {
+  const setComicSize = (rawNextSize, { persist = true } = {}) => {
     if (!cellEl) return;
+    const nextSize = rawNextSize === '4x6' ? '4x8' : rawNextSize;
     cellEl.classList.toggle('is-comic-1x2', nextSize === '1x2');
     cellEl.classList.toggle('is-comic-3x6', nextSize === '3x6');
-    cellEl.classList.toggle('is-comic-4x6', nextSize === '4x6');
+    cellEl.classList.toggle('is-comic-4x8', nextSize === '4x8');
     moduleEl.style.height = '';
     syncComicSizeTooltips();
     if (persist && persistLayout) {
@@ -792,8 +793,9 @@ export function initComicCoverModule(config = {}) {
 
   if (persistLayout) {
     const initLayout = getLayoutPrefs();
-    if (['1x2', '2x4', '3x6', '4x6'].includes(initLayout.comicSize) && initLayout.comicSize !== '2x4') {
-      setComicSize(initLayout.comicSize, { persist: false });
+    const initSz = initLayout.comicSize === '4x6' ? '4x8' : initLayout.comicSize;
+    if (['1x2', '2x4', '3x6', '4x8'].includes(initSz) && initSz !== '2x4') {
+      setComicSize(initSz, { persist: false });
     }
   }
 
@@ -802,7 +804,7 @@ export function initComicCoverModule(config = {}) {
     const isDesktop = window.innerWidth >= 1024;
     const cur = getCurrentComicSize();
     if (isDesktop) {
-      const order = ['1x2', '2x4', '3x6', '4x6'];
+      const order = ['1x2', '2x4', '3x6', '4x8'];
       const next = order[(order.indexOf(cur) + 1) % order.length];
       setComicSize(next);
     } else {
@@ -2425,8 +2427,9 @@ export function initComicCoverModule(config = {}) {
     if (persistLayout) {
       onLayoutPrefsSync(async (cloudLayout) => {
         if (!cloudLayout) return;
-        if (['1x2', '2x4', '3x6', '4x6'].includes(cloudLayout.comicSize) && cloudLayout.comicSize !== getCurrentComicSize()) {
-          setComicSize(cloudLayout.comicSize, { persist: false });
+        const cloudSz = cloudLayout.comicSize === '4x6' ? '4x8' : cloudLayout.comicSize;
+        if (['1x2', '2x4', '3x6', '4x8'].includes(cloudSz) && cloudSz !== getCurrentComicSize()) {
+          setComicSize(cloudSz, { persist: false });
         }
         if (typeof cloudLayout.comicVisible === 'boolean' && cloudLayout.comicVisible !== isHeroVisible) {
           setHeroVisible(cloudLayout.comicVisible, { persist: false });
@@ -2671,7 +2674,7 @@ export function initComicCoverModule(config = {}) {
     if (file) uploadRemasteredCover(file);
   });
 
-  // Click cover image to cycle size: Desktop 1x2 -> 2x4 -> 3x6 -> 4x6 -> 1x2; Mobile 1x2 <-> 2x4
+  // Click cover image to cycle size: Desktop 1x2 -> 2x4 -> 3x6 -> 4x8 -> 1x2; Mobile 1x2 <-> 2x4
   moduleEl.addEventListener('click', (e) => {
     if (!isHeroVisible) return;
     e.stopPropagation();

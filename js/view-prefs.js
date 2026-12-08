@@ -67,8 +67,8 @@ function normalizeLayoutState(base, patch) {
   };
   if (!patch || typeof patch !== 'object') return out;
 
-  if (['1x2', '2x4', '3x6', '4x6'].includes(patch.comicSize)) {
-    out.comicSize = patch.comicSize;
+  if (['1x2', '2x4', '3x6', '4x8', '4x6'].includes(patch.comicSize)) {
+    out.comicSize = patch.comicSize === '4x6' ? '4x8' : patch.comicSize;
   }
   for (const bKey of ['comicVisible', 'comicAuto', 'worldVisible', 'worldAuto']) {
     if (typeof patch[bKey] === 'boolean') {

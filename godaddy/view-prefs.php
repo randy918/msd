@@ -76,9 +76,10 @@ function defaultLayoutState(): array {
 function sanitizeLayoutPatch(array $existing, array $patch, int $nowMs): array {
     $out = array_merge(defaultLayoutState(), $existing);
 
-    $validComicSizes = ['1x2', '2x4', '3x6', '4x6'];
+    $validComicSizes = ['1x2', '2x4', '3x6', '4x8', '4x6'];
     if (isset($patch['comicSize']) && in_array((string)$patch['comicSize'], $validComicSizes, true)) {
-        $out['comicSize'] = (string)$patch['comicSize'];
+        $cs = (string)$patch['comicSize'];
+        $out['comicSize'] = ($cs === '4x6') ? '4x8' : $cs;
     }
 
     $validPbSizes = ['1x2', '2x4'];

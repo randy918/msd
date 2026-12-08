@@ -32,7 +32,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '22t';
+const VERSION_NUMBER = '22v';
 const VERSION_DATE   = '2026-12-07';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2408,7 +2408,7 @@ function initMsdDashboard() {
         if (!el) return { w: 2, h: COMIC_ROWS };
         if (el.classList.contains('is-comic-1x2')) return { w: 1, h: 2 };
         if (el.classList.contains('is-comic-3x6')) return { w: Math.min(3, COLS), h: 6 };
-        if (el.classList.contains('is-comic-4x6')) return { w: Math.min(4, COLS), h: 6 };
+        if (el.classList.contains('is-comic-4x8')) return { w: Math.min(4, COLS), h: 8 };
         return { w: Math.min(2, COLS), h: COMIC_ROWS };
       };
       const { w: comicW, h: comicH } = getComicDims(comicEl);
@@ -2886,7 +2886,7 @@ function initMsdDashboard() {
               }
             }
           }
-          // Y-Down / Y-Up fallback before giving up if both Left & Right are blocked (e.g. 4x6)
+          // Y-Down / Y-Up fallback before giving up if both Left & Right are blocked (e.g. 4x8)
           if (!sidePos) {
             const belowR = comicR + comicH;
             for (let c = comicC; c < comicC + comicW && !sidePos; c++) {
