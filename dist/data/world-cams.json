@@ -8,7 +8,7 @@
   { "ch": 7,  "id": "jfeKQ3Vg3uI", "title": "MIAMI", "fullTitle": "MIAMI INTRACOASTAL, FL", "tz": "America/New_York", "lat": 25.762, "lon": -80.192, "weight": 2 },
   { "ch": 8,  "id": "m1R-LmvVt30", "title": "PORT MIAMI", "fullTitle": "PORT MIAMI CRUISE PORT", "tz": "America/New_York", "lat": 25.774, "lon": -80.170, "weight": 2 },
   { "ch": 9,  "id": "tqO3cQELieE", "title": "PORT CANAVERAL", "fullTitle": "PORT CANAVERAL, FL", "tz": "America/New_York", "lat": 28.410, "lon": -80.608, "weight": 2 },
-  { "ch": 10, "id": "Mnj84qrUbXc", "title": "GALVESTON PORT", "fullTitle": "GALVESTON CRUISE PORT", "tz": "America/Chicago", "lat": 29.308, "lon": -94.795, "weight": 2 },
+  { "ch": 10, "id": "Mnj84qrUbXc", "title": "GALVESTON PORT", "fullTitle": "GALVESTON CRUISE PORT", "tz": "America/Chicago", "lat": 29.308, "lon": -94.795, "weight": 2, "dayOnly": true },
   { "ch": 11, "id": "CTivhpHqQ0o", "title": "COZUMEL", "fullTitle": "COZUMEL, MEXICO", "tz": "America/Cancun", "lat": 20.508, "lon": -86.946, "weight": 2 },
   { "ch": 12, "id": "cmkAbDUEoyA", "title": "HOLLYWOOD BEACH", "fullTitle": "HOLLYWOOD BEACH, FL", "tz": "America/New_York", "lat": 26.011, "lon": -80.116, "weight": 2 },
   { "ch": 13, "id": "bM0GplM_vPY", "title": "FT LAUDERDALE", "fullTitle": "FORT LAUDERDALE, FL", "tz": "America/New_York", "lat": 26.122, "lon": -80.104, "weight": 2 },
