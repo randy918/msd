@@ -1161,17 +1161,20 @@
   }
 
   .msd-cell-comic.is-comic-4x6 .msd-comic-img,
+  .msd-cell-comic.is-comic-4x6 .msd-module-comic.is-crossfading .msd-comic-img,
   .msd-cell-comic.is-comic-4x6 .msd-comic-cross-img {
     position: absolute;
     top: 50%;
     left: 50%;
-    inset: auto;
+    right: auto;
+    bottom: auto;
     z-index: 2;
     height: 100%;
     width: auto;
     max-width: 100%;
     transform: translate(-50%, -50%);
     object-fit: contain;
+    object-position: center center;
   }
 
   .msd-cell-comic.is-comic-4x6 .msd-comic-cross-img {
