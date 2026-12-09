@@ -466,7 +466,7 @@ export function initMovieHeroModule(config = {}) {
           }
           const targetCs = getComputedStyle(incomingEl);
           const targetKerning = targetCs.letterSpacing === 'normal' ? '0px' : targetCs.letterSpacing;
-          const targetScale = incomingEl.classList.contains('is-fit-s3') ? 'scaleX(0.80)' : 'scaleX(1)';
+          const targetScale = 'scaleX(1)';
 
           // Stage 1: outgoing title kerning -> 0, condensing 100% -> 80%, fades toward end
           const outAnim = titleEl.animate(

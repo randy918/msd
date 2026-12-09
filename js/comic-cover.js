@@ -739,23 +739,42 @@ export function initComicCoverModule(config = {}) {
     return '2x4';
   };
 
-  const getMaxCharsForComicSize = () => {
-    const isDesktop = window.innerWidth >= 1024;
-    const sz = getCurrentComicSize();
-    if (sz === '1x2') return 12;
-    if (!isDesktop) return 23;
-    if (sz === '3x6') return 36;
-    if (sz === '4x8') return 48;
-    return 23;
+  const buildComicTitleVariants = (rawTitleText) => {
+    const normalized = String(rawTitleText || '').replace(/\s*·\s*/g, '\n').trim();
+    if (!normalized) return { oneLine: '', multiLine: '' };
+    const parts = normalized.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (parts.length === 0) return { oneLine: '', multiLine: '' };
+
+    const dateRegex = /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[\s\u00A0]+\d{4}$/i;
+    let datePart = '';
+    let titleParts = parts;
+    if (parts.length > 1 && dateRegex.test(parts[parts.length - 1])) {
+      datePart = parts[parts.length - 1].replace(/\s+/g, '\u00A0');
+      titleParts = parts.slice(0, -1);
+    }
+    const combinedTitle = titleParts.join(' ').replace(/\s+/g, ' ').trim();
+    if (!datePart) {
+      return { oneLine: combinedTitle, multiLine: combinedTitle };
+    }
+    return {
+      oneLine: `${combinedTitle} · ${datePart}`,
+      multiLine: `${combinedTitle}\n${datePart}`
+    };
   };
 
-  const applyComicTitleFit = (el, formattedText) => {
+  const applyComicTitleFit = (el, rawTitleText) => {
     if (!el) return;
-    if (getCurrentComicSize() === '1x2' && typeof window.msdFitCellTitle === 'function') {
-      window.msdFitCellTitle(el, { maxLines: 2, rawText: formattedText });
+    const { oneLine, multiLine } = buildComicTitleVariants(rawTitleText);
+    const maxLines = getCurrentComicSize() === '1x2' ? 2 : 3;
+    if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
+      window.msdFitCellTitle(el, {
+        maxLines,
+        rawText: oneLine,
+        multiLineText: multiLine
+      });
     } else {
-      el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3');
-      el.textContent = formattedText;
+      el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3', 'is-fit-ellipsis');
+      el.textContent = oneLine;
     }
   };
 
@@ -785,8 +804,7 @@ export function initComicCoverModule(config = {}) {
     if (typeof onLayoutChange === 'function') onLayoutChange();
     requestAnimationFrame(() => {
       if (lastRawTitleText && titleEl) {
-        const formatted = formatSmartComicLabel(lastRawTitleText, getMaxCharsForComicSize());
-        applyComicTitleFit(titleEl, formatted);
+        applyComicTitleFit(titleEl, lastRawTitleText);
       }
     });
   };
@@ -884,7 +902,6 @@ export function initComicCoverModule(config = {}) {
   function transitionComicTitle(nextTitleText) {
     if (!titleEl || !nextTitleText) return;
     lastRawTitleText = nextTitleText;
-    const formatted = formatSmartComicLabel(nextTitleText, getMaxCharsForComicSize());
 
     // Clean up any in-flight comic title transition before starting a new one
     if (activeTitleTransition) {
@@ -895,7 +912,7 @@ export function initComicCoverModule(config = {}) {
     }
 
     if (!titleAnimEnabled || !hasShownInitial || !titleEl.parentElement) {
-      applyComicTitleFit(titleEl, formatted);
+      applyComicTitleFit(titleEl, nextTitleText);
       return;
     }
 
@@ -910,9 +927,11 @@ export function initComicCoverModule(config = {}) {
 
     const incomingEl = document.createElement('div');
     incomingEl.className = 'msd-cell-title msd-comic-title-incoming';
-    incomingEl.textContent = formatted;
     incomingEl.style.opacity = '0';
     wrapEl.appendChild(incomingEl);
+    applyComicTitleFit(incomingEl, nextTitleText);
+    const targetCs = getComputedStyle(incomingEl);
+    const targetKerning = targetCs.letterSpacing === 'normal' ? '0px' : targetCs.letterSpacing;
 
     // Stage 1: outgoing title kerning -> 0, condensing 100% -> 80%, fades toward end
     const outAnim = titleEl.animate(
@@ -927,9 +946,9 @@ export function initComicCoverModule(config = {}) {
     // Stage 2 (overlapping): incoming title fades in condensed, then spreads condensing & kerning back
     const inAnim = incomingEl.animate(
       [
-        { letterSpacing: '0px',       transform: 'scaleX(0.80)', opacity: 0,                  offset: 0 },
-        { letterSpacing: '0px',       transform: 'scaleX(0.84)', opacity: baseOpacity * 0.9,  offset: 0.42 },
-        { letterSpacing: baseKerning, transform: 'scaleX(1)',    opacity: baseOpacity,        offset: 1 }
+        { letterSpacing: '0px',         transform: 'scaleX(0.80)', opacity: 0,                  offset: 0 },
+        { letterSpacing: '0px',         transform: 'scaleX(0.84)', opacity: baseOpacity * 0.9,  offset: 0.42 },
+        { letterSpacing: targetKerning, transform: 'scaleX(1)',    opacity: baseOpacity,        offset: 1 }
       ],
       { duration: stageMs, delay: overlapDelay, easing: 'ease-in-out', fill: 'forwards' }
     );
@@ -942,10 +961,10 @@ export function initComicCoverModule(config = {}) {
       inAnim.finished.catch(() => {})
     ]).then(() => {
       if (activeTitleTransition !== record) return;
-      applyComicTitleFit(titleEl, formatted);
       outAnim.cancel();
       inAnim.cancel();
       incomingEl.remove();
+      applyComicTitleFit(titleEl, nextTitleText);
       activeTitleTransition = null;
     });
   }

@@ -389,12 +389,11 @@
 .msd-cell-title {
   position: relative;
   z-index: 5;
-  display: flex;
-  justify-content: center;
-  width: 100%;
+  display: block;
+  width: calc(100% + var(--msd-cell-title-kerning, 0.14vw));
   margin-top: var(--msd-cell-title-sp-above, 0.85vw);
   margin-bottom: var(--msd-cell-title-sp-below, 1.8vw);
-  padding-left: var(--msd-cell-title-kerning, 0.14vw);
+  padding-left: 0;
   font-family: var(--msd-cell-title-font-style, "wide"), sans-serif;
   font-size: var(--msd-cell-title-size, 0.95vw);
   letter-spacing: var(--msd-cell-title-kerning, 0.14vw);
@@ -414,26 +413,23 @@
   color: var(--msd-highlight-color, #0f62fe);
 }
 
-/* 3-Stage Gradual Title Fitting Escalation (Rule #10): S1 Loosened Fit Kern -> S2 Title Case -> S3 80% Condense -> Ellipsis */
+/* 3-Level Line-Minimizing Title Display System (Rule #10):
+   Level 1 (default): ALL CAPS + wide default kerning (--msd-cell-title-kerning)
+   Level 2 (.is-fit-s1): ALL CAPS + closer fit kerning (--msd-cell-title-fit-kerning) — only when it reduces line count
+   Level 3 (.is-fit-s1.is-fit-s2): Closer fit kerning + Upper/Lower Title Case (u/lc) — only when it reduces line count */
 .msd-cell-title.is-fit-s1 {
+  width: calc(100% + var(--msd-cell-title-fit-kerning, 0.32vw)) !important;
   letter-spacing: var(--msd-cell-title-fit-kerning, 0.32vw) !important;
-  padding-left: var(--msd-cell-title-fit-kerning, 0.32vw) !important;
+  padding-left: 0 !important;
 }
 
 .msd-cell-title.is-fit-s2 {
   text-transform: none !important;
 }
 
-.msd-cell-title.is-fit-s3 {
-  width: 125% !important;
-  max-width: none !important;
-  margin-left: -12.5% !important;
-  transform: scaleX(0.8);
-  transform-origin: center top;
-}
-
-#msdNatureTitle.is-fit-s3 {
-  display: block;
+.msd-cell-title.is-fit-ellipsis {
+  width: 100% !important;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   text-box-trim: normal;
@@ -1208,7 +1204,6 @@
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
   pointer-events: none;
 }
 
@@ -1939,8 +1934,8 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--msd-movie-title-max-lines, 3);
-  width: 100%;
-  max-width: 100%;
+  width: calc(100% + var(--msd-cell-title-kerning, 0.14vw));
+  max-width: none;
   box-sizing: border-box;
   white-space: normal;
   overflow-wrap: break-word;
@@ -1958,7 +1953,6 @@
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
   pointer-events: none;
 }
 
@@ -2690,30 +2684,9 @@
 
 .msd-cell-weather-banner .msd-banner-cell-title {
   flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-left: 0;
+  white-space: pre-line;
+  line-height: 1.45;
   opacity: var(--msd-banner-cell-title-opacity, var(--msd-cell-title-opacity, 0.55));
-}
-
-.msd-banner-subtitle-line {
-  display: block;
-  max-width: 100%;
-  padding-left: var(--msd-cell-title-kerning, 0.14vw);
-  line-height: 1;
-  white-space: nowrap;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-.msd-banner-subtitle-line.is-long-line {
-  letter-spacing: calc(var(--msd-cell-title-kerning, 0.14vw) * 0.62);
-  padding-left: calc(var(--msd-cell-title-kerning, 0.14vw) * 0.62);
-}
-
-.msd-banner-subtitle-line + .msd-banner-subtitle-line {
-  margin-top: var(--msd-banner-subtitle-line-sp, 0.65vw);
 }
 
 .msd-banner-stack {

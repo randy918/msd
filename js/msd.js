@@ -32,7 +32,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '23m';
+const VERSION_NUMBER = '23n';
 const VERSION_DATE   = '2026-12-08';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -3999,7 +3999,8 @@ function initMsdDashboard() {
 
     const updateCamTitle = () => {
       if (!titleEl || !titleText) return;
-      let label = titleText;
+      let fullLabel = titleText;
+      let compactLabel = titleText;
       if (tz) {
         try {
           const clock = new Intl.DateTimeFormat('en-US', {
@@ -4010,15 +4011,16 @@ function initMsdDashboard() {
           })
             .format(new Date())
             .toUpperCase();
-          label = `${titleText} · ${clock}`;
+          fullLabel = `${titleText} · ${clock}`;
+          compactLabel = `${titleText} · ${clock.replace(/\s+(AM|PM)$/i, '$1')}`;
         } catch (_) {}
       }
       titleEl.style.cursor = 'pointer';
-      titleEl.title = `${label} — Click to refresh live stream`;
+      titleEl.title = `${fullLabel} — Click to refresh live stream`;
       if (typeof window.msdFitCellTitle === 'function') {
-        window.msdFitCellTitle(titleEl, { maxLines: 1, rawText: label, fullText: label });
+        window.msdFitCellTitle(titleEl, { maxLines: 1, rawText: compactLabel, fullText: fullLabel });
       } else {
-        titleEl.textContent = label;
+        titleEl.textContent = fullLabel;
       }
     };
 
@@ -4262,37 +4264,69 @@ function initMsdDashboard() {
     });
   });
 
-  // Rule #10: Reusable 3-Stage Gradual Title Fitting Escalation
-  //   Stage 1: Loosened fit kerning (.is-fit-s1)
-  //   Stage 2: Upper/Lower Title Case (.is-fit-s2)
-  //   Stage 3: Condense X-scale to 80% at 125% width (.is-fit-s3)
-  //   Fallback: CSS ellipsis (...) only if still overflowing after all 3 stages
+  // Rule #10: Universal 3-Level Line-Minimizing Cell Title Display System
+  //   Level 1 (Normal default): ALL CAPS + wide default kerning (--msd-cell-title-kerning)
+  //   Level 2 (Closer kerning, .is-fit-s1): ALL CAPS + closer fit kerning (--msd-cell-title-fit-kerning) — used ONLY IF it results in fewer lines
+  //   Level 3 (Extreme Level, .is-fit-s1.is-fit-s2): Closer kerning + Upper/Lower Title Case (u/lc) — used ONLY IF it results in fewer lines
   const toTitleCaseText = (str) => {
-    const minor = new Set(['of', 'the', 'and', 'in', 'on', 'at', 'to', 'for', 'a', 'an', 'vs', 'vs.']);
-    const keepUpper = new Set(['am', 'pm', 'tc', 'nyc', 'amc', 'nola', 'lv', 'fl', 'mi', 'ca', 'nv', 'ok', 'ny', 'tx', 'uk', 'us', 'usa', 'st', 'mph']);
-    return String(str || '')
-      .toLowerCase()
-      .split(/\s+/)
-      .map((w, idx) => {
-        if (!w) return w;
-        // Preserve attached clock meridiem like "6pm" -> "6PM", "10am" -> "10AM"
-        const clockMatch = w.match(/^(\d{1,2}(?::\d{2})?)(am|pm)([^a-z]*)$/i);
-        if (clockMatch) {
-          return `${clockMatch[1]}${clockMatch[2].toUpperCase()}${clockMatch[3]}`;
+    const minor = new Set(['of', 'the', 'and', 'in', 'on', 'at', 'to', 'for', 'a', 'an', 'vs', 'vs.', 'by', 'or', 'nor']);
+    const keepUpper = new Set([
+      'am', 'pm', 'tc', 'nyc', 'amc', 'nola', 'lv', 'fl', 'mi', 'ca', 'nv', 'ok', 'ny', 'tx', 'uk', 'us', 'usa',
+      'mph', 'dc', 'sf', 'tv', 'ufo', 'fbi', 'cia', '3d', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix',
+      'cdt', 'cst', 'edt', 'est', 'pdt', 'pst', 'mdt', 'mst', 'utc', 'gmt', 'dst', 'uv', 'hd', '4k'
+    ]);
+    const tokens = String(str || '').toLowerCase().split(/([ \t\r\n\u00A0]+)/);
+    let forceCapNext = true;
+
+    const capSegment = (seg, isMajorWord) => {
+      if (!seg) return seg;
+      const clockMatch = seg.match(/^(\d{1,2}(?::\d{2})?)(am|pm)([^a-z]*)$/i);
+      if (clockMatch) {
+        return `${clockMatch[1]}${clockMatch[2].toUpperCase()}${clockMatch[3]}`;
+      }
+      const stripped = seg.replace(/[^a-z0-9.]/g, '');
+      if (keepUpper.has(stripped)) {
+        return seg.toUpperCase();
+      }
+      if (!isMajorWord && minor.has(stripped)) {
+        return seg;
+      }
+      return seg.replace(/^([^a-z]*)([a-z])/, (_, pre, ch) => pre + ch.toUpperCase());
+    };
+
+    return tokens
+      .map((tok) => {
+        if (!tok) return tok;
+        if (/^[ \t\r\n\u00A0]+$/.test(tok)) {
+          if (tok.includes('\n')) forceCapNext = true;
+          return tok;
         }
-        const stripped = w.replace(/[^a-z.]/g, '');
-        if (keepUpper.has(stripped)) {
-          return w.toUpperCase();
+        if (tok === '·' || tok === '—' || tok === '–' || tok === '-' || tok === '/') {
+          forceCapNext = true;
+          return tok;
         }
-        if (idx > 0 && minor.has(w)) return w;
-        return w.replace(/^([^a-z]*)([a-z])/, (_, pre, ch) => pre + ch.toUpperCase());
+        const isStart = forceCapNext;
+        const parts = tok.split('-');
+        const formatted = parts
+          .map((part, pIdx) => capSegment(part, isStart || pIdx > 0))
+          .join('-');
+        forceCapNext = /[:?!·—–/]$/.test(tok);
+        return formatted;
       })
-      .join(' ');
+      .join('');
   };
 
   let isFittingTitleDom = false;
+  const titleMeasureRange = typeof document !== 'undefined' && document.createRange ? document.createRange() : null;
   const observedTitleCells = new WeakSet();
   const observedTitleNodes = new WeakSet();
+  const isTransientTitleClone = (el) =>
+    Boolean(
+      el &&
+      (el.classList.contains('msd-comic-title-incoming') ||
+        el.classList.contains('msd-movie-title-incoming'))
+    );
+
   const titleFitResizeObserver =
     typeof ResizeObserver === 'function'
       ? new ResizeObserver((entries) => {
@@ -4302,11 +4336,13 @@ function initMsdDashboard() {
             if (w <= 0 || String(w) === cell.dataset.lastTitleFitW) continue;
             cell.dataset.lastTitleFitW = String(w);
             cell.querySelectorAll('.msd-cell-title').forEach((titleEl) => {
+              if (isTransientTitleClone(titleEl)) return;
               const ml = parseInt(titleEl.dataset.fitMaxLines || '1', 10) || 1;
               fitCellTitleEscalation(titleEl, {
                 maxLines: ml,
                 rawText: titleEl.dataset.rawTitle ?? titleEl.textContent,
-                fullText: titleEl.dataset.fullTitle || null
+                fullText: titleEl.dataset.fullTitle || null,
+                multiLineText: titleEl.dataset.multiLineTitle || null
               });
             });
           }
@@ -4321,18 +4357,26 @@ function initMsdDashboard() {
           for (const m of mutations) {
             const el = m.target?.nodeType === 1 ? m.target : m.target?.parentElement;
             const titleEl = el?.closest?.('.msd-cell-title');
-            if (titleEl) touched.add(titleEl);
+            if (titleEl && !isTransientTitleClone(titleEl)) touched.add(titleEl);
           }
           touched.forEach((titleEl) => {
             const freshText = (titleEl.textContent || '').trim();
             if (!freshText || freshText === titleEl.dataset.lastFittedText) return;
             const ml = parseInt(titleEl.dataset.fitMaxLines || '1', 10) || 1;
-            fitCellTitleEscalation(titleEl, { maxLines: ml, rawText: freshText, fullText: '' });
+            fitCellTitleEscalation(titleEl, {
+              maxLines: ml,
+              rawText: freshText,
+              fullText: '',
+              multiLineText: ''
+            });
           });
         })
       : null;
 
-  const fitCellTitleEscalation = (el, { maxLines = 1, rawText = null, fullText = null } = {}) => {
+  const fitCellTitleEscalation = (
+    el,
+    { maxLines = 1, rawText = null, fullText = null, multiLineText = null } = {}
+  ) => {
     if (!el) return;
     const baseText = rawText !== null ? String(rawText) : (el.dataset.rawTitle || el.textContent || '');
     const completeText =
@@ -4341,88 +4385,210 @@ function initMsdDashboard() {
         : el.dataset.fullTitle
           ? String(el.dataset.fullTitle)
           : '';
+    const altMultiLineText =
+      multiLineText !== null
+        ? String(multiLineText)
+        : el.dataset.multiLineTitle
+          ? String(el.dataset.multiLineTitle)
+          : '';
+
     el.dataset.rawTitle = baseText;
     if (completeText) {
       el.dataset.fullTitle = completeText;
     } else if (fullText === '') {
       delete el.dataset.fullTitle;
     }
+    if (altMultiLineText) {
+      el.dataset.multiLineTitle = altMultiLineText;
+    } else if (multiLineText === '') {
+      delete el.dataset.multiLineTitle;
+    }
     el.dataset.fitMaxLines = String(maxLines);
 
-    // Observe the parent .msd-cell so ANY width change (1x1 -> 2x2 -> 3x3 -> 1x1,
-    // grid reflow, or viewport resize) automatically re-evaluates title fitting
-    // without risking a ResizeObserver loop from .is-fit-s3's width: 125%.
+    const isClone = isTransientTitleClone(el);
     const parentCell = el.closest('.msd-cell') || el.parentElement;
-    if (titleFitResizeObserver && parentCell && !observedTitleCells.has(parentCell)) {
+    if (!isClone && titleFitResizeObserver && parentCell && !observedTitleCells.has(parentCell)) {
       observedTitleCells.add(parentCell);
-      parentCell.dataset.lastTitleFitW = String(Math.round(parentCell.getBoundingClientRect().width));
+      const initCellW = Math.round(parentCell.getBoundingClientRect().width);
+      if (initCellW > 0) {
+        parentCell.dataset.lastTitleFitW = String(initCellW);
+      }
       titleFitResizeObserver.observe(parentCell);
     }
-    if (titleTextMutationObserver && !observedTitleNodes.has(el)) {
+    if (!isClone && titleTextMutationObserver && !observedTitleNodes.has(el)) {
       observedTitleNodes.add(el);
       titleTextMutationObserver.observe(el, { childList: true, characterData: true, subtree: true });
     }
 
-    const isOverflowing = () => {
-      if (maxLines <= 1) {
-        return el.scrollWidth > el.clientWidth + 3;
+    const applyDisplayLevel = (level, text) => {
+      el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3', 'is-fit-ellipsis');
+      if (level === 2) {
+        el.classList.add('is-fit-s1');
+        el.textContent = text;
+      } else if (level === 3) {
+        el.classList.add('is-fit-s1', 'is-fit-s2');
+        el.textContent = toTitleCaseText(text);
+      } else {
+        el.textContent = text;
       }
-      // Temporarily lift -webkit-line-clamp & overflow:hidden while measuring so
-      // Chromium/Safari report true natural multi-line height instead of clamping scrollHeight to maxLines!
-      const prevClamp    = el.style.webkitLineClamp;
-      const prevDisplay  = el.style.display;
-      const prevOverflow = el.style.overflow;
-      el.style.webkitLineClamp = 'unset';
-      el.style.display         = 'block';
-      el.style.overflow        = 'visible';
-      let over = false;
-      try {
-        const cs = getComputedStyle(el);
-        const fontSize = parseFloat(cs.fontSize) || 14;
-        const lineH = parseFloat(cs.lineHeight) || fontSize * 1.35;
-        const maxAllowedH = lineH * maxLines + 4;
-        over = el.scrollHeight > maxAllowedH || el.scrollWidth > el.clientWidth + 3;
-      } finally {
-        el.style.webkitLineClamp = prevClamp;
-        el.style.display         = prevDisplay;
-        el.style.overflow        = prevOverflow;
-      }
-      return over;
     };
 
-    const tryFitString = (text, allowStage3 = true) => {
-      el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3');
-      el.textContent = text;
-      if (!el.clientWidth) return true;
-      if (!isOverflowing()) return true;
+    // Exact line-count & line-width probe using DOM Range client rects under natural word wrapping:
+    // measures how many visual lines the text actually needs at the active level (1, 2, or 3).
+    const measureLineMetrics = () => {
+      const prevWhiteSpace   = el.style.whiteSpace;
+      const prevDisplay      = el.style.display;
+      const prevClamp        = el.style.webkitLineClamp;
+      const prevOverflow     = el.style.overflow;
+      const prevTextOverflow = el.style.textOverflow;
+      const prevOverflowWrap = el.style.overflowWrap;
+      const prevWordBreak    = el.style.wordBreak;
 
-      // Stage 1: Loosened fit kerning (JCV --msd-cell-title-fit-kerning)
-      el.classList.add('is-fit-s1');
-      if (!isOverflowing()) return true;
+      el.style.whiteSpace      = 'pre-line';
+      el.style.display         = 'block';
+      el.style.webkitLineClamp = 'unset';
+      el.style.overflow        = 'visible';
+      el.style.textOverflow    = 'clip';
+      el.style.overflowWrap    = 'normal';
+      el.style.wordBreak       = 'normal';
 
-      // Stage 2: Upper/Lower Title Case + loosened kerning
-      el.classList.add('is-fit-s2');
-      el.textContent = toTitleCaseText(text);
-      if (!isOverflowing()) return true;
+      let rawLines = 1;
+      let effectiveLines = 1;
+      let overflowPx = 0;
 
-      if (!allowStage3) return false;
+      try {
+        const availW = el.getBoundingClientRect().width;
+        if (availW <= 0) {
+          return { measured: false, rawLines: 1, effectiveLines: 1, overflowPx: 0 };
+        }
+        const cs = getComputedStyle(el);
+        const fontSize = parseFloat(cs.fontSize) || 14;
+        const rowMergeTol = Math.max(4, fontSize * 0.45);
 
-      // Stage 3: Condense X-scale to 80%
-      el.classList.add('is-fit-s3');
-      return !isOverflowing();
+        let rects = [];
+        if (titleMeasureRange) {
+          titleMeasureRange.selectNodeContents(el);
+          rects = Array.from(titleMeasureRange.getClientRects()).filter(
+            (r) => r.width > 0.5 && r.height > 0.5
+          );
+        }
+
+        if (rects.length > 0) {
+          rects.sort((a, b) => a.top - b.top);
+          const rows = [];
+          for (const r of rects) {
+            const midY = (r.top + r.bottom) * 0.5;
+            const match = rows.find((row) => Math.abs(row.midY - midY) <= rowMergeTol);
+            if (match) {
+              match.left = Math.min(match.left, r.left);
+              match.right = Math.max(match.right, r.right);
+            } else {
+              rows.push({ midY, left: r.left, right: r.right });
+            }
+          }
+          rawLines = Math.max(1, rows.length);
+          const maxRowW = rows.reduce((m, row) => Math.max(m, row.right - row.left), 0);
+          overflowPx = Math.max(0, maxRowW - availW - 1.25);
+        } else {
+          const lineH = parseFloat(cs.lineHeight) || fontSize * 1.35;
+          rawLines = Math.max(1, Math.round(el.scrollHeight / Math.max(1, lineH)));
+          overflowPx = Math.max(0, el.scrollWidth - availW - 1.5);
+        }
+
+        effectiveLines =
+          overflowPx > 0
+            ? rawLines + Math.max(1, Math.ceil(overflowPx / Math.max(1, availW)))
+            : rawLines;
+      } finally {
+        el.style.whiteSpace      = prevWhiteSpace;
+        el.style.display         = prevDisplay;
+        el.style.webkitLineClamp = prevClamp;
+        el.style.overflow        = prevOverflow;
+        el.style.textOverflow    = prevTextOverflow;
+        el.style.overflowWrap    = prevOverflowWrap;
+        el.style.wordBreak       = prevWordBreak;
+      }
+
+      return { measured: true, rawLines, effectiveLines, overflowPx };
+    };
+
+    const pickBestThreeLevelFit = (text) => {
+      // Level 1: Normal default (ALL CAPS + wide default kerning)
+      applyDisplayLevel(1, text);
+      const m1 = measureLineMetrics();
+      if (!m1.measured) {
+        return { measured: false, level: 1, ...m1 };
+      }
+
+      let bestLevel = 1;
+      let best = m1;
+
+      if (best.effectiveLines > 1) {
+        // Level 2: Closer kerning (ALL CAPS) — choose ONLY IF it yields fewer lines
+        applyDisplayLevel(2, text);
+        const m2 = measureLineMetrics();
+        if (
+          m2.effectiveLines < best.effectiveLines ||
+          (m2.rawLines < best.rawLines && m2.overflowPx <= best.overflowPx)
+        ) {
+          bestLevel = 2;
+          best = m2;
+        }
+
+        if (best.effectiveLines > 1) {
+          // Level 3: Extreme Level (Closer kerning + u/lc) — choose ONLY IF it yields fewer lines than best so far
+          applyDisplayLevel(3, text);
+          const m3 = measureLineMetrics();
+          if (
+            m3.effectiveLines < best.effectiveLines ||
+            (m3.rawLines < best.rawLines && m3.overflowPx <= best.overflowPx)
+          ) {
+            bestLevel = 3;
+            best = m3;
+          }
+        }
+      }
+
+      applyDisplayLevel(bestLevel, text);
+      return { measured: true, level: bestLevel, ...best };
     };
 
     isFittingTitleDom = true;
+    let didMeasure = false;
     try {
-      // If a complete/full title is available (e.g. "CLEARWATER BEACH, FL" vs "CLEARWATER"),
-      // prefer the complete title whenever it fits cleanly at the current cell size (1x1, 2x2, or 3x3)!
+      // 1) Full vs. Short Title Promotion: when fullText exists (e.g. "CLEARWATER BEACH, FL · 6:23 PM"),
+      //    use fullText whenever it fits cleanly within maxLines at Level 1, 2, or 3!
       if (completeText && completeText !== baseText) {
-        if (tryFitString(completeText, false)) return;
+        const fullRes = pickBestThreeLevelFit(completeText);
+        if (!fullRes.measured) return;
+        didMeasure = true;
+        if (fullRes.effectiveLines <= maxLines) {
+          return;
+        }
       }
 
-      tryFitString(baseText, true);
+      // 2) Fit baseText across Level 1 -> Level 2 -> Level 3, minimizing line count
+      let res = pickBestThreeLevelFit(baseText);
+      if (!res.measured) return;
+      didMeasure = true;
+
+      // 3) Clean Multi-Line Phrase Break (e.g. Comic Cover "TITLE #N\nMAY 1977" or Weather Banner "UNTIL 11:45PM\nWEDNESDAY"):
+      //    If single-line "TITLE #N · MAY 1977" fit on 1 line at Level 1, 2, or 3, keep that 1-line display!
+      //    Only when 2+ lines are genuinely needed on a multi-line cell, switch to altMultiLineText so lines break cleanly without a dangling "·".
+      if (maxLines > 1 && res.effectiveLines > 1 && altMultiLineText && altMultiLineText !== baseText) {
+        res = pickBestThreeLevelFit(altMultiLineText);
+      }
+
+      // 4) Emergency safety net on single-line cells only if still overflowing after all 3 levels
+      if (maxLines <= 1 && res.effectiveLines > 1) {
+        el.classList.add('is-fit-ellipsis');
+      }
     } finally {
-      el.dataset.lastFittedText = (el.textContent || '').trim();
+      if (didMeasure) {
+        el.dataset.lastFittedText = (el.textContent || '').trim();
+      } else {
+        delete el.dataset.lastFittedText;
+      }
       if (titleTextMutationObserver) titleTextMutationObserver.takeRecords();
       isFittingTitleDom = false;
     }
@@ -4430,13 +4596,15 @@ function initMsdDashboard() {
 
   const refitAllCellTitles = () => {
     document.querySelectorAll('.msd-cell-title').forEach((el) => {
+      if (isTransientTitleClone(el)) return;
       const ml = parseInt(el.dataset.fitMaxLines || '1', 10) || 1;
       const raw = el.dataset.rawTitle !== undefined ? el.dataset.rawTitle : (el.textContent || '').trim();
       if (!raw) return;
       fitCellTitleEscalation(el, {
         maxLines: ml,
         rawText: raw,
-        fullText: el.dataset.fullTitle || null
+        fullText: el.dataset.fullTitle || null,
+        multiLineText: el.dataset.multiLineTitle || null
       });
     });
   };

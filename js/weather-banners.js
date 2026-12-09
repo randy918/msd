@@ -749,13 +749,10 @@ export function initWeatherBannersModule(config = {}) {
 
       const cellTitle = document.createElement('div');
       cellTitle.className = 'msd-cell-title msd-banner-cell-title';
-      subLines.forEach((lineStr) => {
-        const span = document.createElement('span');
-        const cleanStr = String(lineStr || '').trim();
-        span.className = `msd-banner-subtitle-line${cleanStr.length > 10 ? ' is-long-line' : ''}`;
-        span.textContent = cleanStr;
-        cellTitle.appendChild(span);
-      });
+      const cleanSubParts = subLines.map((s) => String(s || '').trim()).filter(Boolean);
+      const oneLineSub = cleanSubParts.join(' · ');
+      const multiLineSub = cleanSubParts.join('\n');
+      cellTitle.textContent = oneLineSub;
 
       bodyCol.appendChild(card);
       bodyCol.appendChild(cellTitle);
@@ -783,6 +780,14 @@ export function initWeatherBannersModule(config = {}) {
         tulsaAnchor = cell;
       } else {
         gridEl.appendChild(cell);
+      }
+
+      if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
+        window.msdFitCellTitle(cellTitle, {
+          maxLines: 2,
+          rawText: oneLineSub,
+          multiLineText: multiLineSub
+        });
       }
 
       // Smooth opacity fade-in (Rule #5)
