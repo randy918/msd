@@ -24,5 +24,20 @@
     "peakWeekdaysOnly": true,
     "maxAgeHours": 24,
     "enabled": true
+  },
+  {
+    "ch": "Y3",
+    "channelId": "UC1yNl2E66ZzKApQdRuTQ4tw",
+    "handle": "@SabineHossenfelder",
+    "title": "SABINE HOSSENFELDER",
+    "tz": "America/Chicago",
+    "releaseHourLocal": null,
+    "refreshMin": 5,
+    "peakRefreshMin": 1,
+    "peakStartHour": 10,
+    "peakEndHour": 11,
+    "peakWeekdaysOnly": false,
+    "maxAgeHours": 24,
+    "enabled": true
   }
 ]

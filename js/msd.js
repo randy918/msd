@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '24i';
+const VERSION_NUMBER = '24j';
 const VERSION_DATE   = '2026-12-09';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -819,6 +819,22 @@ const MSD_FLAAWSOME_TITLE_TEXT           = 'FLAAWSOME TALK';              // EDI
 const MSD_FLAAWSOME_SHOW_EPISODE_WHEN_WIDE = true;                        // EDITABLE: Promote to 'FLAAWSOME TALK · <EPISODE>' when expanded (2x2..4x4) & fitting cleanly
 const MSD_FLAAWSOME_RESET_SIZE_ON_DISMISS  = true;                        // EDITABLE: Reset cell back to 1x1 after dismissal / video completion
 const MSD_FLAAWSOME_TEST_MODE            = false;                         // EDITABLE: Set true to force-preview Channel Y2 anytime (press 'F' in test mode to toggle on/off)
+
+// Channel Y3 — Sabine Hossenfelder (Daily Science News — Typically 10:00 AM CST / 16:00 UTC) (JCV)
+const MSD_SABINE_ENABLED                 = true;                          // EDITABLE: Enable/disable Channel Y3 (Sabine Hossenfelder)
+const MSD_SABINE_CHANNEL_ID              = 'UC1yNl2E66ZzKApQdRuTQ4tw';    // EDITABLE: @SabineHossenfelder main daily YouTube channel ID
+const MSD_SABINE_PROXY_URL               = MSD_GMM_PROXY_URL;             // EDITABLE: Shared GoDaddy YouTube RSS + dismiss proxy
+const MSD_SABINE_SCHEDULE_TZ             = 'America/Chicago';             // EDITABLE: Timezone for peak-window polling ('America/Chicago' = CST/CDT)
+const MSD_SABINE_REFRESH_MIN             = 5;                             // EDITABLE: Normal background poll interval in minutes
+const MSD_SABINE_PEAK_REFRESH_MIN        = 1;                             // EDITABLE: Accelerated 1-min poll interval during her daily 10:00-11:00 AM Central release window
+const MSD_SABINE_PEAK_START_HOUR         = 10;                            // EDITABLE: Peak 1-min polling start hour in Central Time (10 = 10:00 AM CST / 16:00 UTC)
+const MSD_SABINE_PEAK_END_HOUR           = 11;                            // EDITABLE: Peak 1-min polling end hour in Central Time (11 = 11:00 AM; covers CST & CDT transitions)
+const MSD_SABINE_PEAK_WEEKDAYS_ONLY      = false;                         // EDITABLE: false = daily (she posts on Saturdays & Sundays too)
+const MSD_SABINE_MAX_AGE_HOURS           = 24;                            // EDITABLE: Max episode age (hours) to qualify as a fresh unwatched popup
+const MSD_SABINE_TITLE_TEXT              = 'SABINE HOSSENFELDER';         // EDITABLE: Paired referential title underneath cell
+const MSD_SABINE_SHOW_EPISODE_WHEN_WIDE  = true;                          // EDITABLE: Promote to 'SABINE HOSSENFELDER · <EPISODE>' when expanded (2x2..4x4) & fitting cleanly
+const MSD_SABINE_RESET_SIZE_ON_DISMISS   = true;                          // EDITABLE: Reset cell back to 1x1 after dismissal / video completion
+const MSD_SABINE_TEST_MODE               = false;                         // EDITABLE: Set true to force-preview Channel Y3 anytime (press 'S' in test mode to toggle on/off)
 
 const MSD_GMM_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
 const MSD_GMM_PLAY_COLOR              = '#ff3b3b';                        // EDITABLE: Movies-App circular lower-right Play button ring & triangle color
@@ -4588,6 +4604,24 @@ function initMsdDashboard() {
         resetSizeOnDismiss: MSD_FLAAWSOME_RESET_SIZE_ON_DISMISS,
         testMode: MSD_FLAAWSOME_TEST_MODE,
         demoShortcutKey: 'f'
+      },
+      Y3: {
+        enabled: MSD_SABINE_ENABLED,
+        channelId: MSD_SABINE_CHANNEL_ID,
+        proxyUrl: MSD_SABINE_PROXY_URL,
+        tz: MSD_SABINE_SCHEDULE_TZ,
+        releaseHourLocal: null,
+        maxAgeHours: MSD_SABINE_MAX_AGE_HOURS,
+        refreshMin: MSD_SABINE_REFRESH_MIN,
+        peakRefreshMin: MSD_SABINE_PEAK_REFRESH_MIN,
+        peakStartHour: MSD_SABINE_PEAK_START_HOUR,
+        peakEndHour: MSD_SABINE_PEAK_END_HOUR,
+        peakWeekdaysOnly: MSD_SABINE_PEAK_WEEKDAYS_ONLY,
+        title: MSD_SABINE_TITLE_TEXT,
+        showEpisodeWhenWide: MSD_SABINE_SHOW_EPISODE_WHEN_WIDE,
+        resetSizeOnDismiss: MSD_SABINE_RESET_SIZE_ON_DISMISS,
+        testMode: MSD_SABINE_TEST_MODE,
+        demoShortcutKey: 's'
       }
     },
     onRegisterExpandableCell: registerExpandableCell,
@@ -4599,6 +4633,7 @@ function initMsdDashboard() {
       window.msdYtChannels = ytSeries;
       window.msdGmm = ytSeries.byCh.Y1;
       window.msdFlaawsome = ytSeries.byCh.Y2;
+      window.msdSabine = ytSeries.byCh.Y3;
       window.toggleYtDemo = (ch = 'Y1', force) => ytSeries?.toggleDemo?.(ch, force);
     }
   });

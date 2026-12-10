@@ -31,6 +31,13 @@ const DEMO_FALLBACK_BY_CHANNEL = {
     published: '2026-12-09T23:29:54.000Z',
     publishedMs: 1796858994000,
     thumbnailUrl: 'https://i.ytimg.com/vi/0CFNc3R_Sgc/maxresdefault.jpg'
+  },
+  'UC1yNl2E66ZzKApQdRuTQ4tw': {
+    videoId: 'yn0CqeYfmTM',
+    title: 'Something Strange Is Going On With Quantum Computing',
+    published: '2026-12-08T16:00:22.000Z',
+    publishedMs: 1796745622000,
+    thumbnailUrl: 'https://i.ytimg.com/vi/yn0CqeYfmTM/maxresdefault.jpg'
   }
 };
 
@@ -108,8 +115,8 @@ function cleanShortEpisodeSubtitle(rawTitle) {
   return String(rawTitle || '')
     .replace(/\s*\([^)]*\)\s*$/g, '')
     .replace(/\s*\[[^\]]*\]\s*$/g, '')
-    .replace(/\s+\|\s+(Good Mythical Morning|Flaawsome Talk).*$/i, '')
-    .replace(/\s+-\s+(Good Mythical Morning|Flaawsome Talk).*$/i, '')
+    .replace(/\s+\|\s+(Good Mythical Morning|Flaawsome Talk|Sabine Hossenfelder).*$/i, '')
+    .replace(/\s+-\s+(Good Mythical Morning|Flaawsome Talk|Sabine Hossenfelder).*$/i, '')
     .trim();
 }
 
@@ -897,6 +904,21 @@ const FALLBACK_YOUTUBE_CHANNELS = [
     peakStartHour: 15,
     peakEndHour: 17,
     peakWeekdaysOnly: true,
+    maxAgeHours: 24,
+    enabled: true
+  },
+  {
+    ch: 'Y3',
+    channelId: 'UC1yNl2E66ZzKApQdRuTQ4tw',
+    handle: '@SabineHossenfelder',
+    title: 'SABINE HOSSENFELDER',
+    tz: 'America/Chicago',
+    releaseHourLocal: null,
+    refreshMin: 5,
+    peakRefreshMin: 1,
+    peakStartHour: 10,
+    peakEndHour: 11,
+    peakWeekdaysOnly: false,
     maxAgeHours: 24,
     enabled: true
   }
