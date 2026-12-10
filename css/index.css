@@ -171,6 +171,7 @@
   --msd-gmm-play-icon-size: var(--mobile-gmm-play-icon-size, 2.12vw);
   --msd-gmm-icon-size: var(--mobile-gmm-icon-size, 2.38vw);
   --msd-gmm-btn-inset: var(--mobile-gmm-btn-inset, 1.8vw);
+  --msd-gmm-playing-bottom: var(--mobile-gmm-playing-bottom, 8.5vw);
   --msd-gmm-btn-sp: var(--mobile-gmm-btn-sp, 1.15vw);
 }
 
@@ -344,6 +345,7 @@
     --msd-gmm-play-icon-size: var(--desktop-gmm-play-icon-size, 0.96vw);
     --msd-gmm-icon-size: var(--desktop-gmm-icon-size, 1.08vw);
     --msd-gmm-btn-inset: var(--desktop-gmm-btn-inset, 0.85vw);
+    --msd-gmm-playing-bottom: var(--desktop-gmm-playing-bottom, 2.95vw);
     --msd-gmm-btn-sp: var(--desktop-gmm-btn-sp, 0.52vw);
   }
 }
@@ -4299,15 +4301,18 @@
 
 .msd-gmm-playing-actions {
   position: absolute;
-  top: var(--msd-gmm-btn-inset, 0.85vw);
+  top: auto;
+  bottom: var(--msd-gmm-playing-bottom, 2.95vw);
   right: var(--msd-gmm-btn-inset, 0.85vw);
   z-index: 40;
   transform: translateZ(0);
   display: flex;
   align-items: center;
-  opacity: var(--msd-gmm-playing-idle-opacity, 0.92);
+  padding: 0.45vw;
+  margin: -0.45vw;
+  opacity: var(--msd-gmm-playing-idle-opacity, 0);
   pointer-events: auto;
-  transition: opacity 0.22s ease-in-out;
+  transition: opacity 0.24s ease-in-out;
 }
 
 .msd-gmm-playing-actions .msd-gmm-action-btn {
@@ -4333,9 +4338,9 @@
   border-color: #ffffff;
 }
 
+.msd-module-gmm.is-playing:hover .msd-gmm-playing-actions,
 .msd-gmm-playing-actions:hover,
-.msd-gmm-playing-actions:focus-within,
-.msd-module-gmm.is-paused .msd-gmm-playing-actions {
+.msd-gmm-playing-actions:focus-within {
   opacity: 1;
 }
 

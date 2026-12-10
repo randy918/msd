@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25e';
+const VERSION_NUMBER = '25g';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -841,7 +841,7 @@ const MSD_GMM_PLAY_COLOR              = '#ff3b3b';                        // EDI
 const MSD_GMM_PLAY_HOVER_COLOR        = '#ff5252';                        // EDITABLE: Play button hover highlight color
 const MSD_GMM_BTN_BG                  = 'rgba(0, 0, 0, 0.48)';            // EDITABLE: Discrete circular hover button backdrop fill
 const MSD_GMM_PLAYING_BTN_BG          = 'rgba(8, 10, 15, 0.90)';          // EDITABLE: Opaque dark control fill over GPU YouTube iframe
-const MSD_GMM_PLAYING_IDLE_OPACITY    = '0.92';                           // EDITABLE: Resting opacity of upper-right Resize & red-ringed Dismiss over YouTube iframe (rises to 1 on pause or hover)
+const MSD_GMM_PLAYING_IDLE_OPACITY    = '0';                              // EDITABLE: 0 = completely hidden while watching; appears only on hover
 const MSD_GMM_DISMISS_COLOR           = 'rgba(255, 255, 255, 0.85)';      // EDITABLE: Discrete Dismiss (×) & Resize icon color
 const MSD_GMM_DISMISS_STROKE          = 'rgba(255, 255, 255, 0.42)';      // EDITABLE: Discrete Dismiss (×) & Resize resting ring color
 const MSD_GMM_DISMISS_HOVER_BG        = 'rgba(255, 0, 0, 0.82)';          // EDITABLE: Movies-App red fill when hovering Dismiss (×)
@@ -851,7 +851,8 @@ const DESKTOP_GMM_BTN_STROKE          = '0.22vw';                         // EDI
 const DESKTOP_GMM_DISMISS_STROKE_W    = '0.13vw';                         // EDITABLE (d): Discrete Dismiss / Resize circle border thickness on desktop
 const DESKTOP_GMM_PLAY_ICON_SIZE      = '0.96vw';                         // EDITABLE (d): Play triangle icon size on desktop
 const DESKTOP_GMM_ICON_SIZE           = '1.08vw';                         // EDITABLE (d): Dismiss (×) / Resize icon size on desktop
-const DESKTOP_GMM_BTN_INSET           = '0.85vw';                         // EDITABLE (d): Inset from lower-right / upper-right corner on desktop
+const DESKTOP_GMM_BTN_INSET           = '0.85vw';                         // EDITABLE (d): Inset from lower-right corner on desktop
+const DESKTOP_GMM_PLAYING_BOTTOM      = '2.95vw';                         // EDITABLE (d): Lower-right bottom inset while playing on desktop (clears YouTube's bottom scrub/fullscreen bar)
 const DESKTOP_GMM_BTN_SP              = '0.52vw';                         // EDITABLE (d): +/- margin-left spacing between hover action buttons on desktop
 
 const MOBILE_GMM_BTN_SIZE             = '5.40vw';                         // EDITABLE (m): Lower-right hover circle button diameter on mobile
@@ -859,7 +860,8 @@ const MOBILE_GMM_BTN_STROKE           = '0.48vw';                         // EDI
 const MOBILE_GMM_DISMISS_STROKE_W     = '0.28vw';                         // EDITABLE (m): Discrete Dismiss / Resize circle border thickness on mobile
 const MOBILE_GMM_PLAY_ICON_SIZE       = '2.12vw';                         // EDITABLE (m): Play triangle icon size on mobile
 const MOBILE_GMM_ICON_SIZE            = '2.38vw';                         // EDITABLE (m): Dismiss (×) / Resize icon size on mobile
-const MOBILE_GMM_BTN_INSET            = '1.80vw';                         // EDITABLE (m): Inset from lower-right / upper-right corner on mobile
+const MOBILE_GMM_BTN_INSET            = '1.80vw';                         // EDITABLE (m): Inset from lower-right corner on mobile
+const MOBILE_GMM_PLAYING_BOTTOM       = '8.50vw';                         // EDITABLE (m): Lower-right bottom inset while playing on mobile (clears YouTube's bottom scrub/fullscreen bar)
 const MOBILE_GMM_BTN_SP               = '1.15vw';                         // EDITABLE (m): +/- margin-left spacing between hover action buttons on mobile
 
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
@@ -1380,6 +1382,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-gmm-play-icon-size',      DESKTOP_GMM_PLAY_ICON_SIZE);
   root.setProperty('--desktop-gmm-icon-size',           DESKTOP_GMM_ICON_SIZE);
   root.setProperty('--desktop-gmm-btn-inset',           DESKTOP_GMM_BTN_INSET);
+  root.setProperty('--desktop-gmm-playing-bottom',      DESKTOP_GMM_PLAYING_BOTTOM);
   root.setProperty('--desktop-gmm-btn-sp',              DESKTOP_GMM_BTN_SP);
   root.setProperty('--mobile-gmm-btn-size',             MOBILE_GMM_BTN_SIZE);
   root.setProperty('--mobile-gmm-btn-stroke',           MOBILE_GMM_BTN_STROKE);
@@ -1387,6 +1390,7 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-gmm-play-icon-size',       MOBILE_GMM_PLAY_ICON_SIZE);
   root.setProperty('--mobile-gmm-icon-size',            MOBILE_GMM_ICON_SIZE);
   root.setProperty('--mobile-gmm-btn-inset',            MOBILE_GMM_BTN_INSET);
+  root.setProperty('--mobile-gmm-playing-bottom',       MOBILE_GMM_PLAYING_BOTTOM);
   root.setProperty('--mobile-gmm-btn-sp',               MOBILE_GMM_BTN_SP);
 }
 
