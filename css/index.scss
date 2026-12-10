@@ -173,11 +173,11 @@
   --msd-gmm-btn-inset: var(--mobile-gmm-btn-inset, 1.8vw);
   --msd-gmm-playing-bottom: var(--mobile-gmm-playing-bottom, 8.5vw);
   --msd-gmm-btn-sp: var(--mobile-gmm-btn-sp, 1.15vw);
-  --msd-yt-thumb-time-size: var(--mobile-yt-thumb-time-size, 6.35vw);
-  --msd-yt-thumb-suffix-size: var(--mobile-yt-thumb-suffix-size, 3.68vw);
+  --msd-yt-thumb-time-size: var(--mobile-yt-thumb-time-size, 7.2vw);
+  --msd-yt-thumb-suffix-size: var(--mobile-yt-thumb-suffix-size, 4.25vw);
   --msd-yt-thumb-time-kerning: var(--mobile-yt-thumb-time-kerning, -0.14vw);
-  --msd-yt-thumb-suffix-kerning: var(--mobile-yt-thumb-suffix-kerning, -0.06vw);
-  --msd-yt-thumb-suffix-sp-left: var(--mobile-yt-thumb-suffix-sp-left, 0.64vw);
+  --msd-yt-thumb-suffix-kerning: var(--mobile-yt-thumb-suffix-kerning, -0.08vw);
+  --msd-yt-thumb-suffix-sp-left: var(--mobile-yt-thumb-suffix-sp-left, 0.72vw);
 }
 
 @media (min-width: 1024px) {
@@ -352,11 +352,11 @@
     --msd-gmm-btn-inset: var(--desktop-gmm-btn-inset, 0.85vw);
     --msd-gmm-playing-bottom: var(--desktop-gmm-playing-bottom, 2.95vw);
     --msd-gmm-btn-sp: var(--desktop-gmm-btn-sp, 0.52vw);
-    --msd-yt-thumb-time-size: var(--desktop-yt-thumb-time-size, 3.25vw);
-    --msd-yt-thumb-suffix-size: var(--desktop-yt-thumb-suffix-size, 1.88vw);
+    --msd-yt-thumb-time-size: var(--desktop-yt-thumb-time-size, 3.65vw);
+    --msd-yt-thumb-suffix-size: var(--desktop-yt-thumb-suffix-size, 2.15vw);
     --msd-yt-thumb-time-kerning: var(--desktop-yt-thumb-time-kerning, -0.07vw);
-    --msd-yt-thumb-suffix-kerning: var(--desktop-yt-thumb-suffix-kerning, -0.03vw);
-    --msd-yt-thumb-suffix-sp-left: var(--desktop-yt-thumb-suffix-sp-left, 0.32vw);
+    --msd-yt-thumb-suffix-kerning: var(--desktop-yt-thumb-suffix-kerning, -0.04vw);
+    --msd-yt-thumb-suffix-sp-left: var(--desktop-yt-thumb-suffix-sp-left, 0.36vw);
   }
 }
 
@@ -4244,26 +4244,26 @@
 
 .msd-gmm-time-val {
   font-family: var(--msd-yt-thumb-time-font-style, "bold"), sans-serif;
-  font-size: var(--msd-yt-thumb-time-size, 3.25vw);
+  font-size: var(--msd-yt-thumb-time-size, 3.65vw);
   letter-spacing: var(--msd-yt-thumb-time-kerning, -0.07vw);
   margin-right: calc(var(--msd-yt-thumb-time-kerning, -0.07vw) * -1);
   color: var(--msd-yt-thumb-time-color, #ffffff);
   line-height: 1;
-  text-shadow: var(--msd-yt-thumb-time-shadow, 0 0.14vw 0.55vw rgba(0, 0, 0, 0.92), 0 0 1.35vw rgba(0, 0, 0, 0.78));
+  text-shadow: var(--msd-yt-thumb-time-shadow, 0 0.16vw 0.6vw rgba(0, 0, 0, 0.94), 0 0 1.45vw rgba(0, 0, 0, 0.82));
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
 .msd-gmm-time-suffix {
-  margin-left: var(--msd-yt-thumb-suffix-sp-left, 0.32vw);
-  font-family: var(--msd-yt-thumb-suffix-font-style, "medium"), sans-serif;
-  font-size: var(--msd-yt-thumb-suffix-size, 1.88vw);
-  letter-spacing: var(--msd-yt-thumb-suffix-kerning, -0.03vw);
-  margin-right: calc(var(--msd-yt-thumb-suffix-kerning, -0.03vw) * -1);
-  color: var(--msd-yt-thumb-suffix-color, rgba(255, 255, 255, 0.88));
+  margin-left: var(--msd-yt-thumb-suffix-sp-left, 0.36vw);
+  font-family: var(--msd-yt-thumb-suffix-font-style, "bold"), sans-serif;
+  font-size: var(--msd-yt-thumb-suffix-size, 2.15vw);
+  letter-spacing: var(--msd-yt-thumb-suffix-kerning, -0.04vw);
+  margin-right: calc(var(--msd-yt-thumb-suffix-kerning, -0.04vw) * -1);
+  color: var(--msd-yt-thumb-suffix-color, #ffffff);
   line-height: 1;
   text-transform: lowercase;
-  text-shadow: var(--msd-yt-thumb-time-shadow, 0 0.14vw 0.55vw rgba(0, 0, 0, 0.92), 0 0 1.35vw rgba(0, 0, 0, 0.78));
+  text-shadow: var(--msd-yt-thumb-time-shadow, 0 0.16vw 0.6vw rgba(0, 0, 0, 0.94), 0 0 1.45vw rgba(0, 0, 0, 0.82));
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
