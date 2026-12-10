@@ -163,6 +163,15 @@
   --msd-sunmoon-hm-kerning: var(--mobile-sunmoon-hm-kerning, -0.14vw);
   --msd-sunmoon-ampm-sp-left: var(--mobile-sunmoon-ampm-sp-left, 0.32vw);
   --msd-sunmoon-orb-height: var(--mobile-sunmoon-orb-height, 222%);
+
+  /* Module 15: Good Mythical Morning 5:00 AM Weekday Popup Cell (m) */
+  --msd-gmm-btn-size: var(--mobile-gmm-btn-size, 5.4vw);
+  --msd-gmm-btn-stroke: var(--mobile-gmm-btn-stroke, 0.48vw);
+  --msd-gmm-dismiss-stroke-w: var(--mobile-gmm-dismiss-stroke-w, 0.28vw);
+  --msd-gmm-play-icon-size: var(--mobile-gmm-play-icon-size, 2.12vw);
+  --msd-gmm-icon-size: var(--mobile-gmm-icon-size, 2.38vw);
+  --msd-gmm-btn-inset: var(--mobile-gmm-btn-inset, 1.8vw);
+  --msd-gmm-btn-sp: var(--mobile-gmm-btn-sp, 1.15vw);
 }
 
 @media (min-width: 1024px) {
@@ -327,6 +336,15 @@
     --msd-sunmoon-hm-kerning: var(--desktop-sunmoon-hm-kerning, -0.07vw);
     --msd-sunmoon-ampm-sp-left: var(--desktop-sunmoon-ampm-sp-left, 0.16vw);
     --msd-sunmoon-orb-height: var(--desktop-sunmoon-orb-height, 222%);
+
+    /* Module 15: Good Mythical Morning 5:00 AM Weekday Popup Cell (d) */
+    --msd-gmm-btn-size: var(--desktop-gmm-btn-size, 2.45vw);
+    --msd-gmm-btn-stroke: var(--desktop-gmm-btn-stroke, 0.22vw);
+    --msd-gmm-dismiss-stroke-w: var(--desktop-gmm-dismiss-stroke-w, 0.13vw);
+    --msd-gmm-play-icon-size: var(--desktop-gmm-play-icon-size, 0.96vw);
+    --msd-gmm-icon-size: var(--desktop-gmm-icon-size, 1.08vw);
+    --msd-gmm-btn-inset: var(--desktop-gmm-btn-inset, 0.85vw);
+    --msd-gmm-btn-sp: var(--desktop-gmm-btn-sp, 0.52vw);
   }
 }
 
@@ -551,7 +569,8 @@
 :root.msd-no-top-shade-wx-popups .msd-module-tc::before,
 :root.msd-no-top-shade-wx-popups .msd-module-tc-frz::before,
 :root.msd-no-top-shade-wx-popups .msd-module-weather-banner::before,
-:root.msd-no-top-shade-fillers .msd-module-sunmoon::before {
+:root.msd-no-top-shade-fillers .msd-module-sunmoon::before,
+:root.msd-no-top-shade-gmm .msd-module-gmm::before {
   display: none;
 }
 
@@ -4095,5 +4114,204 @@
   .msd-sunmoon-hm,
   .msd-sunmoon-ampm {
     line-height: 0.82;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 15: GOOD MYTHICAL MORNING 5:00 AM WEEKDAY YOUTUBE POPUP CELL
+   (Clean full-bleed HD thumbnail + Movies-App lower-right on-hover Play & Dismiss)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-cell-gmm {
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-cell-gmm.is-visible {
+  opacity: 1;
+}
+
+.msd-cell-gmm.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.msd-module-gmm {
+  padding: 0;
+  background: #000000;
+  background-clip: padding-box;
+  border-color: var(--msd-gmm-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  cursor: zoom-in;
+  isolation: isolate;
+}
+
+.msd-cell-gmm.is-expanded-2x2 .msd-module-gmm {
+  cursor: zoom-out;
+}
+
+@media (min-width: 1024px) {
+  .msd-cell-gmm.is-expanded-2x2 .msd-module-gmm,
+  .msd-cell-gmm.is-expanded-3x3 .msd-module-gmm {
+    cursor: zoom-in;
+  }
+
+  .msd-cell-gmm.is-expanded-4x4 .msd-module-gmm {
+    cursor: zoom-out;
+  }
+}
+
+.msd-module-gmm.is-playing {
+  cursor: default;
+}
+
+.msd-gmm-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.msd-gmm-thumb.is-loaded {
+  opacity: 1;
+}
+
+.msd-gmm-hover-actions {
+  position: absolute;
+  right: var(--msd-gmm-btn-inset, 0.85vw);
+  bottom: var(--msd-gmm-btn-inset, 0.85vw);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.msd-module-gmm:hover .msd-gmm-hover-actions,
+.msd-module-gmm:focus-within .msd-gmm-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.msd-gmm-action-btn {
+  width: var(--msd-gmm-btn-size, 2.45vw);
+  height: var(--msd-gmm-btn-size, 2.45vw);
+  border-radius: 50%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  backdrop-filter: blur(0.35vw);
+  -webkit-backdrop-filter: blur(0.35vw);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.msd-gmm-action-btn + .msd-gmm-action-btn {
+  margin-left: var(--msd-gmm-btn-sp, 0.52vw);
+}
+
+.msd-gmm-play-btn {
+  background: var(--msd-gmm-btn-bg, rgba(0, 0, 0, 0.48));
+  color: var(--msd-gmm-play-color, #ff3b3b);
+  border: var(--msd-gmm-btn-stroke, 0.22vw) solid var(--msd-gmm-play-color, #ff3b3b);
+  font-size: var(--msd-gmm-play-icon-size, 0.96vw);
+  box-shadow: 0 0.22vw 0.7vw rgba(0, 0, 0, 0.85);
+}
+
+.msd-gmm-play-btn i {
+  margin-left: 0.12em;
+  filter: drop-shadow(0 0.15vw 0.4vw rgba(0, 0, 0, 0.95));
+}
+
+.msd-gmm-play-btn:hover {
+  transform: scale(1.1);
+  color: var(--msd-gmm-play-hover-color, #ff5252);
+  border-color: var(--msd-gmm-play-hover-color, #ff5252);
+  box-shadow: 0 0.3vw 0.95vw rgba(255, 0, 0, 0.52), 0 0.22vw 0.7vw rgba(0, 0, 0, 0.85);
+}
+
+.msd-gmm-dismiss-btn,
+.msd-gmm-resize-btn {
+  background: var(--msd-gmm-btn-bg, rgba(0, 0, 0, 0.48));
+  color: var(--msd-gmm-dismiss-color, rgba(255, 255, 255, 0.85));
+  border: var(--msd-gmm-dismiss-stroke-w, 0.13vw) solid var(--msd-gmm-dismiss-stroke, rgba(255, 255, 255, 0.42));
+  font-size: var(--msd-gmm-icon-size, 1.08vw);
+  box-shadow: 0 0.2vw 0.6vw rgba(0, 0, 0, 0.78);
+}
+
+.msd-gmm-dismiss-btn i,
+.msd-gmm-resize-btn i {
+  filter: drop-shadow(0 0.12vw 0.35vw rgba(0, 0, 0, 0.92));
+}
+
+.msd-gmm-dismiss-btn:hover {
+  transform: scale(1.1);
+  color: #ffffff;
+  background: var(--msd-gmm-dismiss-hover-bg, rgba(255, 0, 0, 0.82));
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.msd-gmm-resize-btn:hover {
+  transform: scale(1.1);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.msd-gmm-video-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  background: #000000;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.msd-gmm-video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000000;
+}
+
+.msd-gmm-playing-actions {
+  position: absolute;
+  top: var(--msd-gmm-btn-inset, 0.85vw);
+  right: var(--msd-gmm-btn-inset, 0.85vw);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.msd-module-gmm.is-playing:hover .msd-gmm-playing-actions,
+.msd-module-gmm.is-playing:focus-within .msd-gmm-playing-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .msd-gmm-hover-actions {
+    opacity: 0.92;
+    pointer-events: auto;
+  }
+
+  .msd-module-gmm.is-playing .msd-gmm-playing-actions {
+    opacity: 0.92;
+    pointer-events: auto;
   }
 }

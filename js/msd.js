@@ -18,6 +18,7 @@ import { initTulsaRainModule } from './tulsa-rain.js';
 import { initSunMoonFillersModule } from './sun-moon-fillers.js';
 import { createSubjectFacingTimerDot, syncAllControllerTimerDots } from './ctrl-timer-dot.js';
 import { initAmc20TopModule } from './amc20-top.js';
+import { initMythicalMorningModule } from './mythical-morning.js';
 import {
   loadCloudViewPrefs,
   getWorldViewPref,
@@ -32,8 +33,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '23p';
-const VERSION_DATE   = '2026-12-08';
+const VERSION_NUMBER = '24b';
+const VERSION_DATE   = '2026-12-09';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -162,6 +163,7 @@ const MSD_TOP_SHADE_ON_BATTERIES         = true;                             // 
 const MSD_TOP_SHADE_ON_CAMERAS           = false;                            // EDITABLE: Apply upper-inside shade to SkyCams + TC Cam + World Cam
 const MSD_TOP_SHADE_ON_WEATHER_POPUPS    = true;                             // EDITABLE: Apply upper-inside shade to Wind, Doppler, Snow & Weather Alert Banners
 const MSD_TOP_SHADE_ON_SUN_MOON_FILLERS  = false;                            // EDITABLE: Exempt Sun/Moon spares since they animate live rising/setting solar video & lunar photo
+const MSD_TOP_SHADE_ON_GMM               = false;                            // EDITABLE: Exempt Good Mythical Morning thumbnail & video player from top darkness shade
 
 // 3a-2. Final 30-Minute Imminent / Expiring Vivid Red Warning Stroke (JCV)
 const MSD_IMMINENT_RED_ENABLED           = true;                             // EDITABLE: Master enable/disable vivid red border on final/incoming 30-min countdowns
@@ -781,6 +783,43 @@ const MOBILE_SUNMOON_MOON_OFFSET_X    = '0vw';                            // EDI
 const MOBILE_SUNMOON_STAR_MIN_SIZE    = '0.14vw';                         // EDITABLE (m): Smallest star diameter on mobile
 const MOBILE_SUNMOON_STAR_MAX_SIZE    = '0.36vw';                         // EDITABLE (m): Largest star diameter on mobile
 
+// 15. Module #15: Good Mythical Morning 5:00 AM Central Weekday YouTube Popup Cell (JCV)
+const MSD_GMM_ENABLED                 = true;                             // EDITABLE: Master enable/disable Good Mythical Morning 5:00 AM popup cell
+const MSD_GMM_CHANNEL_ID              = 'UC4PooiX37Pld1T8J5SYT-SQ';       // EDITABLE: @goodmythicalmorning YouTube channel ID
+const MSD_GMM_PROXY_URL               = 'https://randymillerportfolio.com/api/gmm-proxy.php'; // EDITABLE: GoDaddy RSS proxy + cross-device dismiss store (auto-falls back to direct browser RSS if unavailable)
+const MSD_GMM_SCHEDULE_TZ             = 'America/Chicago';                // EDITABLE: Release gate timezone (5:00 AM Central)
+const MSD_GMM_RELEASE_HOUR_LOCAL      = 5;                                // EDITABLE: Local hour (0-23) when weekday episode becomes eligible to pop up
+const MSD_GMM_MAX_AGE_HOURS           = 24;                               // EDITABLE: Max episode age (hours) to qualify as today's fresh popup
+const MSD_GMM_REFRESH_MIN             = 5;                                // EDITABLE: Poll interval (minutes)
+const MSD_GMM_TITLE_TEXT              = 'MYTHICAL MORNING';               // EDITABLE: Paired referential title underneath cell
+const MSD_GMM_SHOW_EPISODE_WHEN_WIDE  = true;                             // EDITABLE: Promote to 'MYTHICAL MORNING · <EPISODE>' when expanded (2x2..4x4) & fitting cleanly
+const MSD_GMM_RESET_SIZE_ON_DISMISS   = true;                             // EDITABLE: Reset cell back to 1x1 after dismissal / video completion so tomorrow starts fresh at 1x1
+const MSD_GMM_TEST_MODE               = true;                             // EDITABLE: Set true to force-preview latest episode even if >24h old or already dismissed (press 'G' to toggle on/off live)
+
+const MSD_GMM_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
+const MSD_GMM_PLAY_COLOR              = '#ff3b3b';                        // EDITABLE: Movies-App circular lower-right Play button ring & triangle color
+const MSD_GMM_PLAY_HOVER_COLOR        = '#ff5252';                        // EDITABLE: Play button hover highlight color
+const MSD_GMM_BTN_BG                  = 'rgba(0, 0, 0, 0.48)';            // EDITABLE: Discrete circular hover button backdrop fill
+const MSD_GMM_DISMISS_COLOR           = 'rgba(255, 255, 255, 0.85)';      // EDITABLE: Discrete Dismiss (×) & Resize icon color
+const MSD_GMM_DISMISS_STROKE          = 'rgba(255, 255, 255, 0.42)';      // EDITABLE: Discrete Dismiss (×) & Resize resting ring color
+const MSD_GMM_DISMISS_HOVER_BG        = 'rgba(255, 0, 0, 0.82)';          // EDITABLE: Movies-App red fill when hovering Dismiss (×)
+
+const DESKTOP_GMM_BTN_SIZE            = '2.45vw';                         // EDITABLE (d): Lower-right hover circle button diameter on desktop
+const DESKTOP_GMM_BTN_STROKE          = '0.22vw';                         // EDITABLE (d): Circular Play ring thickness on desktop (Movies-App style)
+const DESKTOP_GMM_DISMISS_STROKE_W    = '0.13vw';                         // EDITABLE (d): Discrete Dismiss / Resize circle border thickness on desktop
+const DESKTOP_GMM_PLAY_ICON_SIZE      = '0.96vw';                         // EDITABLE (d): Play triangle icon size on desktop
+const DESKTOP_GMM_ICON_SIZE           = '1.08vw';                         // EDITABLE (d): Dismiss (×) / Resize icon size on desktop
+const DESKTOP_GMM_BTN_INSET           = '0.85vw';                         // EDITABLE (d): Inset from lower-right / upper-right corner on desktop
+const DESKTOP_GMM_BTN_SP              = '0.52vw';                         // EDITABLE (d): +/- margin-left spacing between hover action buttons on desktop
+
+const MOBILE_GMM_BTN_SIZE             = '5.40vw';                         // EDITABLE (m): Lower-right hover circle button diameter on mobile
+const MOBILE_GMM_BTN_STROKE           = '0.48vw';                         // EDITABLE (m): Circular Play ring thickness on mobile
+const MOBILE_GMM_DISMISS_STROKE_W     = '0.28vw';                         // EDITABLE (m): Discrete Dismiss / Resize circle border thickness on mobile
+const MOBILE_GMM_PLAY_ICON_SIZE       = '2.12vw';                         // EDITABLE (m): Play triangle icon size on mobile
+const MOBILE_GMM_ICON_SIZE            = '2.38vw';                         // EDITABLE (m): Dismiss (×) / Resize icon size on mobile
+const MOBILE_GMM_BTN_INSET            = '1.80vw';                         // EDITABLE (m): Inset from lower-right / upper-right corner on mobile
+const MOBILE_GMM_BTN_SP               = '1.15vw';                         // EDITABLE (m): +/- margin-left spacing between hover action buttons on mobile
+
 //>  ████████████████████████████████████  APPLY JCV VARIABLES TO :ROOT
 
 function applyMsdJcvVariables() {
@@ -873,6 +912,7 @@ function applyMsdJcvVariables() {
     htmlCl.toggle('msd-no-top-shade-cameras',     !MSD_TOP_SHADE_ON_CAMERAS);
     htmlCl.toggle('msd-no-top-shade-wx-popups',   !MSD_TOP_SHADE_ON_WEATHER_POPUPS);
     htmlCl.toggle('msd-no-top-shade-fillers',     !MSD_TOP_SHADE_ON_SUN_MOON_FILLERS);
+    htmlCl.toggle('msd-no-top-shade-gmm',         !MSD_TOP_SHADE_ON_GMM);
     htmlCl.toggle('msd-no-imminent-red',          !MSD_IMMINENT_RED_ENABLED);
   }
   root.setProperty('--msd-imminent-red-color',          MSD_IMMINENT_RED_COLOR);
@@ -1281,6 +1321,29 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-sunmoon-hm-kerning',       MOBILE_SUNMOON_HM_KERNING);
   root.setProperty('--mobile-sunmoon-ampm-sp-left',     MOBILE_SUNMOON_AMPM_SP_LEFT);
   root.setProperty('--mobile-sunmoon-orb-height',       MOBILE_SUNMOON_ORB_HEIGHT);
+
+  // Module 15: Good Mythical Morning 5:00 AM Weekday Popup Cell (m & d)
+  root.setProperty('--msd-gmm-stroke-color',            MSD_GMM_STROKE_COLOR);
+  root.setProperty('--msd-gmm-play-color',              MSD_GMM_PLAY_COLOR);
+  root.setProperty('--msd-gmm-play-hover-color',        MSD_GMM_PLAY_HOVER_COLOR);
+  root.setProperty('--msd-gmm-btn-bg',                  MSD_GMM_BTN_BG);
+  root.setProperty('--msd-gmm-dismiss-color',           MSD_GMM_DISMISS_COLOR);
+  root.setProperty('--msd-gmm-dismiss-stroke',          MSD_GMM_DISMISS_STROKE);
+  root.setProperty('--msd-gmm-dismiss-hover-bg',        MSD_GMM_DISMISS_HOVER_BG);
+  root.setProperty('--desktop-gmm-btn-size',            DESKTOP_GMM_BTN_SIZE);
+  root.setProperty('--desktop-gmm-btn-stroke',          DESKTOP_GMM_BTN_STROKE);
+  root.setProperty('--desktop-gmm-dismiss-stroke-w',    DESKTOP_GMM_DISMISS_STROKE_W);
+  root.setProperty('--desktop-gmm-play-icon-size',      DESKTOP_GMM_PLAY_ICON_SIZE);
+  root.setProperty('--desktop-gmm-icon-size',           DESKTOP_GMM_ICON_SIZE);
+  root.setProperty('--desktop-gmm-btn-inset',           DESKTOP_GMM_BTN_INSET);
+  root.setProperty('--desktop-gmm-btn-sp',              DESKTOP_GMM_BTN_SP);
+  root.setProperty('--mobile-gmm-btn-size',             MOBILE_GMM_BTN_SIZE);
+  root.setProperty('--mobile-gmm-btn-stroke',           MOBILE_GMM_BTN_STROKE);
+  root.setProperty('--mobile-gmm-dismiss-stroke-w',     MOBILE_GMM_DISMISS_STROKE_W);
+  root.setProperty('--mobile-gmm-play-icon-size',       MOBILE_GMM_PLAY_ICON_SIZE);
+  root.setProperty('--mobile-gmm-icon-size',            MOBILE_GMM_ICON_SIZE);
+  root.setProperty('--mobile-gmm-btn-inset',            MOBILE_GMM_BTN_INSET);
+  root.setProperty('--mobile-gmm-btn-sp',               MOBILE_GMM_BTN_SP);
 }
 
 applyMsdJcvVariables();
@@ -2652,6 +2715,7 @@ function initMsdDashboard() {
       // (Cols 1-2) or right half (Cols 3-4) before ever using the middle (Cols 2-3).
       const findUpwardAnchoredFit = (el, span) => {
         const defaultBaseByCam = {
+          msdCellGmm:     { r: 5, c: 1 },
           msdCellTcCam:   { r: 6, c: 1 },
           msdCellSkycamA: { r: 6, c: 3 },
           msdCellSkycamB: { r: 6, c: 4 },
@@ -4177,10 +4241,10 @@ function initMsdDashboard() {
   };
   initTcCornerTempOverlay();
 
-  // Independent single-click cycle for all 4 live camera cells:
+  // Independent single-click cycle for all expandable video/camera cells:
   //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1 (if 2+ min elapsed in 2x2/3x3, click returns directly to 1x1)
   //   Mobile  (<  1024px): 1x1 -> 2x2 -> 1x1 (2x2 max on mobile; no 3x3 or 4x4)
-  const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature'];
+  const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature', 'msdCellGmm'];
   const camExpandedEnteredAt = new Map();
   const getCameraExpandMode = (cellId) => {
     const el = document.getElementById(cellId);
@@ -4232,6 +4296,34 @@ function initMsdDashboard() {
       }
     });
   }
+  const cycleExpandableCellSize = (cellId, { ignoreTimeout = false } = {}) => {
+    const cellEl = document.getElementById(cellId);
+    if (!cellEl) return;
+    const isDesktop = window.innerWidth >= 1024;
+    const is2x2 = cellEl.classList.contains('is-expanded-2x2');
+    const is3x3 = cellEl.classList.contains('is-expanded-3x3');
+    const is4x4 = cellEl.classList.contains('is-expanded-4x4');
+
+    const enteredAt = camExpandedEnteredAt.get(cellId) || 0;
+    const expiredTo1x1 =
+      !ignoreTimeout &&
+      MSD_CAM_2X2_RESET_MIN > 0 &&
+      enteredAt > 0 &&
+      Date.now() - enteredAt >= MSD_CAM_2X2_RESET_MIN * 60 * 1000;
+
+    if (is4x4) {
+      setCameraExpandMode(cellId, 1);
+    } else if (is3x3) {
+      setCameraExpandMode(cellId, !isDesktop || expiredTo1x1 ? 1 : 4);
+    } else if (is2x2) {
+      // World Cam defaults to 2x2, so clicking it at 2x2 on desktop always steps up to 3x3
+      const shouldExpire2x2 = cellId !== 'msdCellNature' && expiredTo1x1;
+      setCameraExpandMode(cellId, !isDesktop || shouldExpire2x2 ? 1 : 3);
+    } else {
+      setCameraExpandMode(cellId, 2);
+    }
+  };
+
   EXPANDABLE_CAM_IDS.forEach((cellId) => {
     const cellEl = document.getElementById(cellId);
     const shieldEl = cellEl?.querySelector('.msd-cam-click-shield');
@@ -4240,29 +4332,34 @@ function initMsdDashboard() {
     shieldEl.removeAttribute('title');
     shieldEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isDesktop = window.innerWidth >= 1024;
-      const is2x2 = cellEl.classList.contains('is-expanded-2x2');
-      const is3x3 = cellEl.classList.contains('is-expanded-3x3');
-      const is4x4 = cellEl.classList.contains('is-expanded-4x4');
-
-      const enteredAt = camExpandedEnteredAt.get(cellId) || 0;
-      const expiredTo1x1 =
-        MSD_CAM_2X2_RESET_MIN > 0 &&
-        Date.now() - enteredAt >= MSD_CAM_2X2_RESET_MIN * 60 * 1000;
-
-      if (is4x4) {
-        setCameraExpandMode(cellId, 1);
-      } else if (is3x3) {
-        setCameraExpandMode(cellId, !isDesktop || expiredTo1x1 ? 1 : 4);
-      } else if (is2x2) {
-        // World Cam defaults to 2x2, so clicking it at 2x2 on desktop always steps up to 3x3
-        const shouldExpire2x2 = cellId !== 'msdCellNature' && expiredTo1x1;
-        setCameraExpandMode(cellId, !isDesktop || shouldExpire2x2 ? 1 : 3);
-      } else {
-        setCameraExpandMode(cellId, 2);
-      }
+      cycleExpandableCellSize(cellId);
     });
   });
+
+  // Module 15: Good Mythical Morning 5:00 AM Central Weekday YouTube Popup Cell
+  const gmmCtrl = initMythicalMorningModule({
+    enabled: MSD_GMM_ENABLED,
+    channelId: MSD_GMM_CHANNEL_ID,
+    proxyUrl: MSD_GMM_PROXY_URL,
+    scheduleTz: MSD_GMM_SCHEDULE_TZ,
+    releaseHourLocal: MSD_GMM_RELEASE_HOUR_LOCAL,
+    maxAgeHours: MSD_GMM_MAX_AGE_HOURS,
+    refreshMin: MSD_GMM_REFRESH_MIN,
+    titleText: MSD_GMM_TITLE_TEXT,
+    showEpisodeWhenWide: MSD_GMM_SHOW_EPISODE_WHEN_WIDE,
+    resetSizeOnDismiss: MSD_GMM_RESET_SIZE_ON_DISMISS,
+    fadeDurationMs,
+    persistLayout: MSD_SAVE_LAYOUT_STATE,
+    testMode: MSD_GMM_TEST_MODE,
+    onCycleSize: ({ isPlaying = false } = {}) =>
+      cycleExpandableCellSize('msdCellGmm', { ignoreTimeout: isPlaying }),
+    onResetSize: () => setCameraExpandMode('msdCellGmm', 1),
+    onLayoutChange: () => requestAnimationFrame(packMsdDesktopGrid)
+  });
+  if (typeof window !== 'undefined') {
+    window.msdGmm = gmmCtrl;
+    window.toggleGmmDemo = (force) => gmmCtrl?.toggleDemo?.(force);
+  }
 
   // Rule #10: Universal 3-Level Line-Minimizing Cell Title Display System
   //   Level 1 (Normal default): ALL CAPS + wide default kerning (--msd-cell-title-kerning)

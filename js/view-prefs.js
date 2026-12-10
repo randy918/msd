@@ -20,11 +20,13 @@ export function getDefaultLayoutState() {
     worldVisible: true,
     worldAuto: true,
     worldCamId: '',
+    gmmDismissed: [],
     cams: {
       msdCellSkycamA: 1,
       msdCellSkycamB: 1,
       msdCellTcCam: 1,
-      msdCellNature: 2
+      msdCellNature: 2,
+      msdCellGmm: 1
     },
     updatedAt: 0
   };
@@ -93,8 +95,17 @@ function normalizeLayoutState(base, patch) {
   if (typeof patch.worldCamId === 'string') {
     out.worldCamId = patch.worldCamId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   }
+  if (Array.isArray(patch.gmmDismissed)) {
+    const merged = new Set(Array.isArray(out.gmmDismissed) ? out.gmmDismissed : []);
+    for (const rawId of patch.gmmDismissed) {
+      if (typeof rawId === 'string' && /^[A-Za-z0-9_-]{11}$/.test(rawId)) {
+        merged.add(rawId);
+      }
+    }
+    out.gmmDismissed = Array.from(merged).slice(-20);
+  }
   if (patch.cams && typeof patch.cams === 'object') {
-    for (const cid of ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature']) {
+    for (const cid of ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature', 'msdCellGmm']) {
       const n = Number(patch.cams[cid]);
       if (Number.isFinite(n) && n >= 1 && n <= 4) {
         out.cams[cid] = Math.round(n);
@@ -302,6 +313,9 @@ export function getLayoutPrefs() {
   return {
     ...prefsState.layout,
     comicLast: prefsState.layout.comicLast ? { ...prefsState.layout.comicLast } : null,
+    gmmDismissed: Array.isArray(prefsState.layout.gmmDismissed)
+      ? [...prefsState.layout.gmmDismissed]
+      : [],
     cams: { ...prefsState.layout.cams }
   };
 }

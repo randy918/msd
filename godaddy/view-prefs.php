@@ -63,11 +63,13 @@ function defaultLayoutState(): array {
         'worldVisible' => true,
         'worldAuto'    => true,
         'worldCamId'   => '',
+        'gmmDismissed' => [],
         'cams'         => [
             'msdCellSkycamA' => 1,
             'msdCellSkycamB' => 1,
             'msdCellTcCam'   => 1,
-            'msdCellNature'  => 2
+            'msdCellNature'  => 2,
+            'msdCellGmm'     => 1
         ],
         'updatedAt'    => 0
     ];
@@ -122,8 +124,22 @@ function sanitizeLayoutPatch(array $existing, array $patch, int $nowMs): array {
         $out['worldCamId'] = substr((string)$cleanCam, 0, 64);
     }
 
+    if (isset($patch['gmmDismissed']) && is_array($patch['gmmDismissed'])) {
+        $existingIds = isset($out['gmmDismissed']) && is_array($out['gmmDismissed']) ? $out['gmmDismissed'] : [];
+        foreach ($patch['gmmDismissed'] as $vid) {
+            $vidStr = trim((string)$vid);
+            if (preg_match('/^[A-Za-z0-9_-]{11}$/', $vidStr) && !in_array($vidStr, $existingIds, true)) {
+                $existingIds[] = $vidStr;
+            }
+        }
+        if (count($existingIds) > 20) {
+            $existingIds = array_slice($existingIds, -20);
+        }
+        $out['gmmDismissed'] = array_values($existingIds);
+    }
+
     if (isset($patch['cams']) && is_array($patch['cams'])) {
-        $allowedCams = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature'];
+        $allowedCams = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature', 'msdCellGmm'];
         if (!isset($out['cams']) || !is_array($out['cams'])) {
             $out['cams'] = defaultLayoutState()['cams'];
         }
