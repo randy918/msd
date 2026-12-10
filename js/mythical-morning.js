@@ -44,6 +44,42 @@ const DEMO_FALLBACK_BY_CHANNEL = {
 // Shared dismissed ID set across all YouTube popup channel instances (11-char YouTube IDs are globally unique)
 const sharedDismissedSet = new Set();
 let hasHydratedSharedDismissed = false;
+let goDaddyProxy404UntilMs = 0;
+
+function toUploadsPlaylistId(cid) {
+  const s = String(cid || '').trim();
+  return /^UC[A-Za-z0-9_-]{22}$/.test(s) ? `UU${s.slice(2)}` : '';
+}
+
+function parseYoutubeAtomXmlToLatestFullEpisode(xmlText) {
+  if (!xmlText || !xmlText.includes('<entry')) return null;
+  const entries = [...xmlText.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)];
+  for (const m of entries) {
+    const entryXml = m[1];
+    const vid = (entryXml.match(/<yt:videoId>([^<]+)<\/yt:videoId>/i) || [])[1]?.trim() || '';
+    const link = (entryXml.match(/<link[^>]+href="([^"]+)"/i) || [])[1]?.trim() || '';
+    const pub = (entryXml.match(/<published>([^<]+)<\/published>/i) || [])[1]?.trim() || '';
+    const rawTitle = (entryXml.match(/<title>([^<]+)<\/title>/i) || [])[1]?.trim() || '';
+    if (vid.length !== 11 || !pub) continue;
+    if (link.toLowerCase().includes('/shorts/')) continue;
+    const pubMs = Date.parse(pub);
+    if (!Number.isFinite(pubMs)) continue;
+    let decodedTitle = rawTitle;
+    if (typeof document !== 'undefined') {
+      const txt = document.createElement('textarea');
+      txt.innerHTML = rawTitle;
+      decodedTitle = txt.value;
+    }
+    return {
+      videoId: vid,
+      title: decodedTitle.trim(),
+      published: new Date(pubMs).toISOString(),
+      publishedMs: pubMs,
+      thumbnailUrl: `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`
+    };
+  }
+  return null;
+}
 
 function hydrateSharedDismissed(persistLayout) {
   if (!hasHydratedSharedDismissed) {
@@ -408,7 +444,7 @@ export function initYoutubePopupModule({
   };
 
   const pushServerDismiss = (videoId) => {
-    if (!proxyUrl || !videoId) return;
+    if (!proxyUrl || !videoId || Date.now() < goDaddyProxy404UntilMs) return;
     const qs = new URLSearchParams({ dismiss: 'add', id: videoId, _t: String(Date.now()) });
     fetch(`${proxyUrl}?${qs.toString()}`, { method: 'GET', cache: 'no-store', keepalive: true }).catch(() => {});
   };
@@ -616,10 +652,27 @@ export function initYoutubePopupModule({
     };
   };
 
+  const fetchFromLocalViteDevMiddleware = async () => {
+    if (typeof window === 'undefined') return null;
+    const host = window.location?.hostname || '';
+    if (host !== 'localhost' && host !== '127.0.0.1') return null;
+    const res = await fetch(`/__msd_yt_rss?channel_id=${encodeURIComponent(channelId)}&_t=${Date.now()}`, {
+      cache: 'no-store'
+    });
+    if (!res.ok) return null;
+    const xml = await res.text();
+    return parseYoutubeAtomXmlToLatestFullEpisode(xml);
+  };
+
   const fetchFromGoDaddyProxy = async (proxyTtlSec = 180) => {
-    if (!proxyUrl) return null;
+    if (!proxyUrl || Date.now() < goDaddyProxy404UntilMs) return null;
     const url = `${proxyUrl}?channel_id=${encodeURIComponent(channelId)}&ttl=${proxyTtlSec}&_t=${Date.now()}`;
     const res = await fetch(url, { cache: 'no-store' });
+    if (res.status === 404) {
+      // Proxy file not uploaded to GoDaddy /api/ yet — cool down 404 probes for 30m and use live UU RSS fallback
+      goDaddyProxy404UntilMs = Date.now() + 30 * 60 * 1000;
+      return null;
+    }
     if (!res.ok) return null;
     const data = await res.json();
     if (!data || !data.ok) return null;
@@ -636,14 +689,9 @@ export function initYoutubePopupModule({
     return data.episode || null;
   };
 
-  const fetchFromDirectRssFallback = async () => {
-    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
-    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-    const res = await fetch(apiUrl, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || !Array.isArray(data.items)) return null;
-    const fullItem = data.items.find(
+  const parseRss2JsonItems = (items) => {
+    if (!Array.isArray(items)) return null;
+    const fullItem = items.find(
       (it) => it && typeof it.link === 'string' && !it.link.includes('/shorts/')
     );
     if (!fullItem) return null;
@@ -674,17 +722,54 @@ export function initYoutubePopupModule({
     };
   };
 
+  const fetchFromDirectRssFallback = async () => {
+    // Crucial: query YouTube's real-time UU uploads playlist feed with a per-minute cache-buster (&t=...)
+    // so neither Google's channel_id edge cache nor rss2json's 24-hr URL cache ever serves yesterday's video!
+    const minuteBucket = Math.floor(Date.now() / 60000);
+    const uploadsId = toUploadsPlaylistId(channelId);
+    const candidateRssUrls = [];
+    if (uploadsId) {
+      candidateRssUrls.push(
+        `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(uploadsId)}&t=${minuteBucket}`
+      );
+    }
+    candidateRssUrls.push(
+      `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}&t=${minuteBucket}`
+    );
+
+    for (const rssUrl of candidateRssUrls) {
+      try {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const ep = parseRss2JsonItems(data?.items);
+        if (ep) return ep;
+      } catch (_) {}
+    }
+    return null;
+  };
+
   let isFetchingFeed = false;
+  let lastFeedFetchAtMs = 0;
   const refreshEpisodeFeed = async () => {
     if (isFetchingFeed) return;
     isFetchingFeed = true;
+    lastFeedFetchAtMs = Date.now();
     try {
       const { proxyTtlSec } = getActivePollConfig();
       let ep = null;
       try {
-        ep = await fetchFromGoDaddyProxy(proxyTtlSec);
+        ep = await fetchFromLocalViteDevMiddleware();
       } catch (_) {
         ep = null;
+      }
+      if (!ep) {
+        try {
+          ep = await fetchFromGoDaddyProxy(proxyTtlSec);
+        } catch (_) {
+          ep = null;
+        }
       }
       if (!ep) {
         try {
@@ -830,18 +915,46 @@ export function initYoutubePopupModule({
     });
   }
 
-  // Render cached episode immediately if already fresh, then fetch live feed
+  // Render cached episode immediately if already fresh, then fetch live feed on startup
   evaluateAndSyncVisibility();
   refreshEpisodeFeed();
   scheduleNextDailyReleaseCheck();
   scheduleNextPoll();
 
+  const handleWakeOrReturn = () => {
+    if (document.visibilityState === 'visible') {
+      // Avoid duplicate rapid fires on startup focus, while waking immediately after >= 45s away/asleep
+      if (Date.now() - lastFeedFetchAtMs >= 45000) {
+        refreshEpisodeFeed();
+      }
+      scheduleNextDailyReleaseCheck();
+      scheduleNextPoll();
+    }
+  };
+
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       refreshEpisodeFeed();
+      scheduleNextDailyReleaseCheck();
       scheduleNextPoll();
     }
   });
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('focus', handleWakeOrReturn);
+    window.addEventListener('pageshow', handleWakeOrReturn);
+    window.addEventListener('online', handleWakeOrReturn);
+    // Overnight Mac/iPad lid-wake watchdog: if wall clock jumped past active poll interval while tab stayed visible, refresh immediately
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const { delayMs } = getActivePollConfig();
+      if (Date.now() - lastFeedFetchAtMs >= Math.max(90000, delayMs + 30000)) {
+        refreshEpisodeFeed();
+        scheduleNextDailyReleaseCheck();
+        scheduleNextPoll();
+      }
+    }, 30000);
+  }
 
   const toggleDemo = (forceVisible) => {
     const nextShow = typeof forceVisible === 'boolean' ? forceVisible : !isVisibleNow;

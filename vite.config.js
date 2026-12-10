@@ -113,8 +113,49 @@ const passiveVersioningPlugin = () => {
     configResolved(config) {
       isBuild = config.command === 'build';
     },
-    configureServer() {
+    configureServer(server) {
       incrementVersionNumber('localhost session');
+      server.middlewares.use('/__msd_yt_rss', async (req, res) => {
+        try {
+          const parsed = new URL(req.url || '', 'http://localhost');
+          const cid = String(parsed.searchParams.get('channel_id') || '')
+            .replace(/[^A-Za-z0-9_-]/g, '')
+            .slice(0, 40);
+          if (!cid) {
+            res.statusCode = 400;
+            res.end('Missing channel_id');
+            return;
+          }
+          const urls = [];
+          if (/^UC[A-Za-z0-9_-]{22}$/.test(cid)) {
+            urls.push(`https://www.youtube.com/feeds/videos.xml?playlist_id=UU${cid.slice(2)}&_t=${Date.now()}`);
+          }
+          urls.push(`https://www.youtube.com/feeds/videos.xml?channel_id=${cid}&_t=${Date.now()}`);
+          let xml = '';
+          for (const u of urls) {
+            const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (MSD-Local-Dev)' } });
+            if (r.ok) {
+              const t = await r.text();
+              if (t.includes('<feed')) {
+                xml = t;
+                break;
+              }
+            }
+          }
+          if (!xml) {
+            res.statusCode = 502;
+            res.end('Upstream RSS fetch failed');
+            return;
+          }
+          res.setHeader('Content-Type', 'application/atom+xml; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.statusCode = 200;
+          res.end(xml);
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(String(err?.message || err));
+        }
+      });
     },
     buildStart() {
       if (isBuild) {

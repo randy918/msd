@@ -108,32 +108,43 @@ if ($useCache) {
 }
 
 if ($xml === '') {
-    $feedUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' . rawurlencode($channelId);
-    if (function_exists('curl_init')) {
-        $ch = curl_init($feedUrl);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT        => 8,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; MSD-GMM-Proxy/1.0)'
-        ]);
-        $fetched = curl_exec($ch);
-        $code    = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        if (is_string($fetched) && $code >= 200 && $code < 300 && strpos($fetched, '<feed') !== false) {
-            $xml = $fetched;
-        }
-    } else {
-        $ctx = stream_context_create([
-            'http' => [
-                'timeout' => 8,
-                'header'  => "User-Agent: Mozilla/5.0 (compatible; MSD-GMM-Proxy/1.0)\r\n"
-            ]
-        ]);
-        $fetched = @file_get_contents($feedUrl, false, $ctx);
-        if (is_string($fetched) && strpos($fetched, '<feed') !== false) {
-            $xml = $fetched;
+    // Prefer YouTube's real-time UU uploads playlist feed (updates immediately without channel_id edge lag)
+    $feedUrls = [];
+    if (strpos($channelId, 'UC') === 0 && strlen($channelId) === 24) {
+        $uploadsId = 'UU' . substr($channelId, 2);
+        $feedUrls[] = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' . rawurlencode($uploadsId) . '&_t=' . time();
+    }
+    $feedUrls[] = 'https://www.youtube.com/feeds/videos.xml?channel_id=' . rawurlencode($channelId) . '&_t=' . time();
+
+    foreach ($feedUrls as $feedUrl) {
+        if (function_exists('curl_init')) {
+            $ch = curl_init($feedUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_TIMEOUT        => 8,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; MSD-GMM-Proxy/1.1)'
+            ]);
+            $fetched = curl_exec($ch);
+            $code    = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if (is_string($fetched) && $code >= 200 && $code < 300 && strpos($fetched, '<feed') !== false) {
+                $xml = $fetched;
+                break;
+            }
+        } else {
+            $ctx = stream_context_create([
+                'http' => [
+                    'timeout' => 8,
+                    'header'  => "User-Agent: Mozilla/5.0 (compatible; MSD-GMM-Proxy/1.1)\r\n"
+                ]
+            ]);
+            $fetched = @file_get_contents($feedUrl, false, $ctx);
+            if (is_string($fetched) && strpos($fetched, '<feed') !== false) {
+                $xml = $fetched;
+                break;
+            }
         }
     }
 
