@@ -29,7 +29,7 @@ These rules establish the core architecture and JCV conventions for all cells an
 - Same-day builds increment `1a` → `1b` → … → `1z`. When rolling past `z` on the same calendar day, use a **hyphen (`-`)** instead of a period (`1z` → `2-a` → `2-b`) so generated files like `Version_2-a.txt` never contain multiple periods.
 - A new calendar day resets to the next number without a hyphen (`1k` → `2a`, or `2-c` → `3a`).
 - **Smart Source-Hash Guard (`vite.config.js`)**: `incrementVersionNumber()` hashes normalized project source inputs (ignoring self-mutating version fields in `js/msd.js` and `index.html`) into `node_modules/.cache/msd-version-source-hash` so back-to-back verification builds and `npm run build` GoDaddy uploads keep the exact same version number until source files actually change.
-- **Lead with Version Number**: Whenever a new build/version number is produced or referenced, state it right at the **beginning** of the reply (e.g., `**Version 14f**`) so past conversations are easy to match to specific builds.
+- **Lead with Version Number (EVERY reply that touches code)**: Begin every reply that edits code or offers/discusses a build with the version it corresponds to, as the very first line (e.g., `**Version 14f**`). Read the current `VERSION_NUMBER` in `js/msd.js` (and `VERSION_DATE`). If edits were made but no build was run yet, state `**Version 14f** (current; edits unbuilt — next build will roll to 14g)`. Never omit it, so the user can always line replies up with the VERSION cell.
 
 ## 7. Human-Friendly English & Clean Number Formatting Rule
 - Always present user-facing copy, labels, and metrics in natural, friendly, plain English—never robotic or over-teched.

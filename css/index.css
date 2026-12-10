@@ -678,7 +678,6 @@
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
-  border: var(--msd-date-moon-ring-width, 0.1vw) solid var(--msd-date-moon-ring-color, rgba(255, 255, 255, 0.14));
   mix-blend-mode: var(--msd-date-moon-blend-mode, lighten);
   opacity: 0;
   transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
@@ -4467,5 +4466,130 @@
   .msd-module-gmm.is-playing .msd-gmm-playing-actions {
     opacity: 0.92;
     pointer-events: auto;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MODULE 16: MARS NOW (near-live NASA rover photos, switchable channels)
+   ═══════════════════════════════════════════════════════════════════════════════ */
+.msd-module-mars {
+  padding: 0;
+  background: #000000;
+  background-clip: padding-box;
+  border-color: var(--msd-mars-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  cursor: pointer;
+  --msd-mars-caption-size: var(--mobile-mars-caption-size, 1.7vw);
+  --msd-mars-btn-size: var(--mobile-mars-btn-size, 1.9vw);
+  --msd-mars-edge-inset: var(--mobile-mars-edge-inset, 1.2vw);
+}
+
+.msd-mars-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 1.4s ease-in-out;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.msd-mars-img.is-mono {
+  filter: var(--msd-mars-mono-filter, none);
+}
+
+.msd-mars-img.is-loaded {
+  opacity: 1;
+}
+
+.msd-mars-img.is-drifting {
+  animation: msd-mars-drift var(--msd-mars-drift-sec, 19s) ease-out forwards;
+}
+
+@keyframes msd-mars-drift {
+  from { transform: scale(1) translate(0, 0); }
+  to   { transform: scale(var(--msd-mars-zoom, 1.14)) translate(var(--msd-mars-dx, 0%), var(--msd-mars-dy, 0%)); }
+}
+
+.msd-mars-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 38%),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(60, 12, 0, 0.35) 100%);
+}
+
+.msd-module-mars.is-mars-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(214, 96, 52, 0.35), rgba(0, 0, 0, 0) 70%);
+  animation: msd-mars-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes msd-mars-pulse {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 0.9; }
+}
+
+.msd-mars-caption {
+  position: absolute;
+  left: var(--msd-mars-edge-inset, 1.2vw);
+  bottom: var(--msd-mars-edge-inset, 1.2vw);
+  z-index: 2;
+  font-family: "wide", sans-serif;
+  font-size: var(--msd-mars-caption-size, 1.7vw);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--msd-mars-caption-color, rgba(255, 255, 255, 0.82));
+  text-shadow: 0 0.1vw 0.4vw rgba(0, 0, 0, 0.85);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+  pointer-events: none;
+}
+
+.msd-mars-caption.is-shown {
+  opacity: 1;
+}
+
+.msd-mars-btn {
+  position: absolute;
+  right: var(--msd-mars-edge-inset, 1.2vw);
+  bottom: var(--msd-mars-edge-inset, 1.2vw);
+  z-index: 3;
+  margin: 0;
+  padding: 0.35em 0.6em;
+  border: 0.08vw solid currentColor;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--msd-mars-btn-color, rgba(255, 255, 255, 0.55));
+  font-family: "wide", sans-serif;
+  font-size: var(--msd-mars-btn-size, 1.9vw);
+  letter-spacing: 0.12em;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--msd-fade-duration, 0.65s) ease-in-out, background var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-mars-btn:hover,
+.msd-mars-btn:focus-visible {
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+
+@media (min-width: 1024px) {
+  .msd-module-mars {
+    --msd-mars-caption-size: var(--desktop-mars-caption-size, 0.8vw);
+    --msd-mars-btn-size: var(--desktop-mars-btn-size, 0.85vw);
+    --msd-mars-edge-inset: var(--desktop-mars-edge-inset, 0.55vw);
   }
 }

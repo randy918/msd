@@ -18,6 +18,7 @@ import { initTulsaRainModule } from './tulsa-rain.js';
 import { initSunMoonFillersModule } from './sun-moon-fillers.js';
 import { createSubjectFacingTimerDot, syncAllControllerTimerDots } from './ctrl-timer-dot.js';
 import { initAmc20TopModule } from './amc20-top.js';
+import { initMarsNowModule } from './mars-now.js';
 import { initYoutubeChannelsSeries } from './mythical-morning.js';
 import {
   loadCloudViewPrefs,
@@ -33,7 +34,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25q';
+const VERSION_NUMBER = '25t';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -489,6 +490,28 @@ const MSD_AMC20_ENABLED               = true;                             // EDI
 const MSD_AMC20_PROXY_URL             = 'https://randymillerportfolio.com/movies/amc20.php'; // EDITABLE: GoDaddy AMC 20 showtimes proxy (15-min cache)
 const MSD_AMC20_PLF_WEIGHT            = 2.0;                              // EDITABLE: 2x bias multiplier for PLF showings (matches Movies app)
 const MSD_AMC20_REFRESH_MIN           = 15;                               // EDITABLE: Auto-refresh interval (minutes; matches amc20.php 15-min cache)
+// 10b. Module #16: MARS NOW (near-live NASA rover photos, switchable channels) (JCV)
+const MSD_MARS_ENABLED                = true;                             // EDITABLE: Mars Now cell (steady on; popup behavior can come later)
+const MSD_MARS_ROTATE_SEC             = 16;                               // EDITABLE: Seconds each photo stays up before the next crossfades in
+const MSD_MARS_REFRESH_MIN            = 30;                               // EDITABLE: Re-check NASA for newer photos every N minutes
+const MSD_MARS_PHOTOS_PER_CHANNEL     = 20;                               // EDITABLE: Photos sampled per channel from NASA's latest batch
+const MSD_MARS_KEN_BURNS_ZOOM         = 1.14;                             // EDITABLE: Slow cinematic push-in scale (1 = off)
+const MSD_MARS_STROKE_COLOR           = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
+const MSD_MARS_MONO_FILTER            = 'sepia(0.62) saturate(1.7) hue-rotate(-14deg) contrast(1.06) brightness(0.98)'; // EDITABLE: Copper tint for black & white cameras ('none' to disable)
+const MSD_MARS_CAPTION_COLOR          = 'rgba(255, 255, 255, 0.82)';      // EDITABLE: Sol / Mars clock caption color
+const MSD_MARS_BTN_COLOR              = 'rgba(255, 255, 255, 0.55)';      // EDITABLE: Channel button resting color (brightens on hover)
+const DESKTOP_MARS_CAPTION_SIZE       = '0.80vw';                         // EDITABLE (d): Caption font size on desktop
+const DESKTOP_MARS_BTN_SIZE           = '0.85vw';                         // EDITABLE (d): Channel button font size on desktop
+const DESKTOP_MARS_EDGE_INSET         = '0.55vw';                         // EDITABLE (d): Caption / button inset from the cell edge on desktop
+const MOBILE_MARS_CAPTION_SIZE        = '1.70vw';                         // EDITABLE (m): Caption font size on mobile
+const MOBILE_MARS_BTN_SIZE            = '1.90vw';                         // EDITABLE (m): Channel button font size on mobile
+const MOBILE_MARS_EDGE_INSET          = '1.20vw';                         // EDITABLE (m): Caption / button inset from the cell edge on mobile
+const MSD_MARS_CHANNELS = [                                               // EDITABLE: Channel list (rover, camera label, NASA mission feed, camera regex, mono = B&W camera)
+  { rover: 'CURIOSITY',    camera: 'MASTCAM', mission: 'msl',      instrument: '^MAST_',    mono: false },
+  { rover: 'PERSEVERANCE', camera: 'NAVCAM',  mission: 'mars2020', instrument: '^NAVCAM_',  mono: true  },
+  { rover: 'CURIOSITY',    camera: 'NAVCAM',  mission: 'msl',      instrument: '^NAV_',     mono: true  },
+  { rover: 'PERSEVERANCE', camera: 'HAZCAM',  mission: 'mars2020', instrument: 'HAZCAM',    mono: true  }
+];
 const MSD_AMC20_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 
 // 11c. Modules #11 & #12: Live Downtown Tulsa SkyCams (NewsOn6 / WetMet HD Streams) (JCV)
@@ -1231,6 +1254,16 @@ function applyMsdJcvVariables() {
 
   // Module 10: AMC 20 (#1 Movie Visual Cell)
   root.setProperty('--msd-amc20-stroke-color',              MSD_AMC20_STROKE_COLOR);
+  root.setProperty('--msd-mars-stroke-color',               MSD_MARS_STROKE_COLOR);
+  root.setProperty('--msd-mars-mono-filter',                MSD_MARS_MONO_FILTER);
+  root.setProperty('--msd-mars-caption-color',              MSD_MARS_CAPTION_COLOR);
+  root.setProperty('--msd-mars-btn-color',                  MSD_MARS_BTN_COLOR);
+  root.setProperty('--desktop-mars-caption-size',           DESKTOP_MARS_CAPTION_SIZE);
+  root.setProperty('--desktop-mars-btn-size',               DESKTOP_MARS_BTN_SIZE);
+  root.setProperty('--desktop-mars-edge-inset',             DESKTOP_MARS_EDGE_INSET);
+  root.setProperty('--mobile-mars-caption-size',            MOBILE_MARS_CAPTION_SIZE);
+  root.setProperty('--mobile-mars-btn-size',                MOBILE_MARS_BTN_SIZE);
+  root.setProperty('--mobile-mars-edge-inset',              MOBILE_MARS_EDGE_INSET);
 
   // Modules 11 & 12: Live Downtown Tulsa SkyCams + TC Corner Odometer
   root.setProperty('--msd-skycam-stroke-color',             MSD_SKYCAM_STROKE_COLOR);
@@ -4165,6 +4198,16 @@ function initMsdDashboard() {
     moviesAppUrl: MSD_MOVIES_APP_URL,
     plfWeight: MSD_AMC20_PLF_WEIGHT,
     refreshIntervalMs: MSD_AMC20_REFRESH_MIN * 60 * 1000
+  });
+
+  // Module 16: Mars Now (near-live NASA rover photos)
+  initMarsNowModule({
+    enabled: MSD_MARS_ENABLED,
+    channels: MSD_MARS_CHANNELS,
+    rotateSec: MSD_MARS_ROTATE_SEC,
+    refreshMin: MSD_MARS_REFRESH_MIN,
+    perChannel: MSD_MARS_PHOTOS_PER_CHANNEL,
+    kenBurnsZoom: MSD_MARS_KEN_BURNS_ZOOM
   });
 
   // Shared Power & Bandwidth Manager for all 3 live video feeds (DOWNTOWN, TULSA AIRPORT, WORLD CAM):
