@@ -817,6 +817,12 @@ export function initComicCoverModule(config = {}) {
     }
   }
 
+  if (typeof window !== 'undefined') {
+    // Used by the DATE / TIME "home arrangement" click in msd.js
+    window.msdGetComicSize = () => getCurrentComicSize();
+    window.msdSetComicSize = (sz, opts) => setComicSize(sz, opts);
+  }
+
   const cycleComicSize = () => {
     if (!isHeroVisible) return;
     const isDesktop = window.innerWidth >= 1024;

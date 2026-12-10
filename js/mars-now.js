@@ -58,6 +58,7 @@ export function initMarsNowModule(config = {}) {
     refreshMin = 30,
     perChannel = 20,
     kenBurnsZoom = 1.14,
+    autoCycleMin = 3,
     cellEl = document.getElementById('msdCellMars'),
     moduleEl = document.getElementById('msdModuleMars'),
     imgEls = [document.getElementById('msdMarsImgA'), document.getElementById('msdMarsImgB')],
@@ -73,9 +74,16 @@ export function initMarsNowModule(config = {}) {
   if (!moduleEl || !imgEls[0] || !imgEls[1]) return null;
 
   let channelIdx = 0;
+  let autoMode = false; // 5th mode "1-4": cycles through every channel on a timer
+  let autoTimer = null;
   try {
-    const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
-    if (Number.isFinite(saved) && saved >= 0 && saved < channels.length) channelIdx = saved;
+    const savedRaw = localStorage.getItem(STORAGE_KEY) || '0';
+    if (savedRaw === 'auto') {
+      autoMode = true;
+    } else {
+      const saved = parseInt(savedRaw, 10);
+      if (Number.isFinite(saved) && saved >= 0 && saved < channels.length) channelIdx = saved;
+    }
   } catch (_) {}
 
   const cache = new Map(); // channel idx -> { at, list }
@@ -102,8 +110,10 @@ export function initMarsNowModule(config = {}) {
   const setButton = () => {
     if (!btnEl) return;
     const ch = channels[channelIdx];
-    btnEl.textContent = `${channelIdx + 1}/${channels.length}`;
-    btnEl.title = `${ch.rover} · ${ch.camera} — click for next Mars channel`;
+    btnEl.textContent = autoMode ? `1-${channels.length}` : `${channelIdx + 1}/${channels.length}`;
+    btnEl.title = autoMode
+      ? `Auto: cycling all ${channels.length} channels every ${autoCycleMin} min (now ${ch.rover} · ${ch.camera}) — click for channel 1`
+      : `${ch.rover} · ${ch.camera} — click for next Mars channel`;
     btnEl.setAttribute('aria-label', btnEl.title);
   };
 
@@ -149,7 +159,7 @@ export function initMarsNowModule(config = {}) {
     frontIdx = nextIdx;
     current = img;
     setCaption(img);
-    moduleEl.title = `${img.title || ''} — click to open NASA raw image`;
+    moduleEl.title = img.title || '';
     return true;
   };
 
@@ -211,15 +221,35 @@ export function initMarsNowModule(config = {}) {
     start();
   };
 
+  const stopAuto = () => {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = null;
+  };
+  const startAuto = () => {
+    stopAuto();
+    if (!autoMode || autoCycleMin <= 0) return;
+    autoTimer = setInterval(() => {
+      if (!autoMode || document.visibilityState !== 'visible') return;
+      channelIdx = (channelIdx + 1) % channels.length;
+      loadChannel();
+    }, autoCycleMin * 60 * 1000);
+  };
+
+  // Button cycle: 1/4 -> 2/4 -> 3/4 -> 4/4 -> 1-4 (auto) -> 1/4 ...
   btnEl?.addEventListener('click', (e) => {
     e.stopPropagation();
-    channelIdx = (channelIdx + 1) % channels.length;
-    try { localStorage.setItem(STORAGE_KEY, String(channelIdx)); } catch (_) {}
+    if (autoMode) {
+      autoMode = false;
+      channelIdx = 0;
+    } else if (channelIdx >= channels.length - 1) {
+      autoMode = true;
+      channelIdx = 0;
+    } else {
+      channelIdx += 1;
+    }
+    try { localStorage.setItem(STORAGE_KEY, autoMode ? 'auto' : String(channelIdx)); } catch (_) {}
+    startAuto();
     loadChannel();
-  });
-
-  moduleEl.addEventListener('click', () => {
-    if (current?.link) window.open(current.link, '_blank', 'noopener');
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -229,6 +259,7 @@ export function initMarsNowModule(config = {}) {
     }
   });
 
+  startAuto();
   loadChannel();
   return { next: () => btnEl?.click(), refresh: () => loadChannel({ force: true }) };
 }

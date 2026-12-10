@@ -34,7 +34,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25t';
+const VERSION_NUMBER = '25v';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -493,6 +493,7 @@ const MSD_AMC20_REFRESH_MIN           = 15;                               // EDI
 // 10b. Module #16: MARS NOW (near-live NASA rover photos, switchable channels) (JCV)
 const MSD_MARS_ENABLED                = true;                             // EDITABLE: Mars Now cell (steady on; popup behavior can come later)
 const MSD_MARS_ROTATE_SEC             = 16;                               // EDITABLE: Seconds each photo stays up before the next crossfades in
+const MSD_MARS_AUTO_CYCLE_MIN        = 3;                                // EDITABLE: In "1-4" auto mode, minutes before switching to the next channel
 const MSD_MARS_REFRESH_MIN            = 30;                               // EDITABLE: Re-check NASA for newer photos every N minutes
 const MSD_MARS_PHOTOS_PER_CHANNEL     = 20;                               // EDITABLE: Photos sampled per channel from NASA's latest batch
 const MSD_MARS_KEN_BURNS_ZOOM         = 1.14;                             // EDITABLE: Slow cinematic push-in scale (1 = off)
@@ -4206,6 +4207,7 @@ function initMsdDashboard() {
     channels: MSD_MARS_CHANNELS,
     rotateSec: MSD_MARS_ROTATE_SEC,
     refreshMin: MSD_MARS_REFRESH_MIN,
+    autoCycleMin: MSD_MARS_AUTO_CYCLE_MIN,
     perChannel: MSD_MARS_PHOTOS_PER_CHANNEL,
     kenBurnsZoom: MSD_MARS_KEN_BURNS_ZOOM
   });
@@ -4869,7 +4871,8 @@ function initMsdDashboard() {
     'msdCellSkycamA',
     'msdCellSkycamB',
     'msdCellTcCam',
-    'msdCellNature'
+    'msdCellNature',
+    'msdCellMars'
   ];
   const registerExpandableCell = (cellId) => {
     if (!cellId) return;
@@ -4972,6 +4975,56 @@ function initMsdDashboard() {
     shieldEl.addEventListener('click', (e) => {
       e.stopPropagation();
       cycleExpandableCellSize(cellId);
+    });
+  });
+
+  // Home Arrangement: click DATE or TIME to return to the saved "default" cell arrangement
+  // (comic size + every non-popup expandable cell size). Popup cells (Y1, Y2, ...) are left alone
+  // so they simply appear on top of the home layout as usual.
+  //   Click:        restore home arrangement
+  //   Shift+Click:  save the CURRENT arrangement as the new home
+  const HOME_ARRANGEMENT_KEY = 'msdHomeArrangement';
+  const isPopupCell = (id) => Boolean(document.getElementById(id)?.dataset?.ytCh);
+  const captureArrangement = () => {
+    const cams = {};
+    EXPANDABLE_CAM_IDS.forEach((id) => {
+      if (!isPopupCell(id)) cams[id] = getCameraExpandMode(id);
+    });
+    return { comic: window.msdGetComicSize?.() || '2x4', cams };
+  };
+  const readHomeArrangement = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(HOME_ARRANGEMENT_KEY) || 'null');
+      if (raw && typeof raw === 'object') return raw;
+    } catch (_) {}
+    return { comic: '2x4', cams: { msdCellNature: 2 } }; // built-in default if none saved yet
+  };
+  const applyHomeArrangement = () => {
+    const home = readHomeArrangement();
+    EXPANDABLE_CAM_IDS.forEach((id) => {
+      if (isPopupCell(id)) return;
+      const m = Number(home.cams?.[id]);
+      setCameraExpandMode(id, Number.isFinite(m) && m >= 1 && m <= 4 ? Math.round(m) : 1, { repack: false });
+    });
+    if (home.comic && typeof window.msdSetComicSize === 'function') {
+      window.msdSetComicSize(home.comic);
+    }
+    requestAnimationFrame(packMsdDesktopGrid);
+  };
+  ['msdModuleDate', 'msdModuleTime'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.cursor = 'pointer';
+    el.title = 'Click: return to home arrangement · Shift+Click: save current arrangement as home';
+    el.addEventListener('click', (e) => {
+      if (e.shiftKey) {
+        try { localStorage.setItem(HOME_ARRANGEMENT_KEY, JSON.stringify(captureArrangement())); } catch (_) {}
+        document.querySelectorAll('#msdModuleDate, #msdModuleTime').forEach((m) => {
+          m.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' });
+        });
+        return;
+      }
+      applyHomeArrangement();
     });
   });
 
