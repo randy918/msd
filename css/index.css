@@ -3146,6 +3146,17 @@
   cursor: zoom-out;
 }
 
+/* Freeze-frame still shown behind the PAUSED label while the World cam is unloaded */
+.msd-module.is-cam-sleeping::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--msd-freeze-img, none) center / cover no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 /* Minimal sleep indicator when all 3 live video feeds unload while unfocused or idle */
 .msd-module.is-cam-sleeping::after {
   content: "PAUSED";

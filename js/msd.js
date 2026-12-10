@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25p';
+const VERSION_NUMBER = '25q';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2542,7 +2542,45 @@ function initMsdDashboard() {
           }
           if (candidates.length > 0) break;
         }
-        const best = candidates[0] || { r: 1, c: 1, orient: 'h' };
+        let best = candidates[0] || { r: 1, c: 1, orient: 'h' };
+
+        // Smooth-bottom pass: among all top-backed spots for the pair, prefer the one that adds the
+        // fewest rows, then leaves the fewest open holes (so fewer Sun/Moon fillers are needed).
+        // Ties keep the earliest position (original behavior).
+        const hasSupport = (r, c, w) => {
+          if (r <= 1) return true;
+          for (let dc = 0; dc < w; dc++) if (!occ.has(`${r - 1},${c + dc}`)) return false;
+          return true;
+        };
+        let currentMaxRow = 0;
+        for (const key of occ.keys()) currentMaxRow = Math.max(currentMaxRow, parseInt(key, 10) || 0);
+        let bestScore = null;
+        for (let r = 1; r < 60; r++) {
+          for (let c = 1; c <= COLS; c++) {
+            for (const orient of ['h', 'v']) {
+              const bR = orient === 'h' ? r : r + hA;
+              const bC = orient === 'h' ? c + wA : c;
+              if (!isFree(r, c, wA, hA) || !hasSupport(r, c, wA)) continue;
+              if (!isFree(bR, bC, wB, hB)) continue;
+              // B must not overlap A and must be supported (directly or by A above it)
+              if (orient === 'h' && !hasSupport(bR, bC, wB)) continue;
+              const maxRow = Math.max(currentMaxRow, r + hA - 1, bR + hB - 1);
+              const holes = maxRow * COLS - occ.size - wA * hA - wB * hB;
+              const score = [maxRow, holes, r, c, orient === (preferVerticalFirst ? 'v' : 'h') ? 0 : 1];
+              let better = !bestScore;
+              if (bestScore) {
+                for (let i = 0; i < score.length; i++) {
+                  if (score[i] !== bestScore[i]) { better = score[i] < bestScore[i]; break; }
+                }
+              }
+              if (better) {
+                bestScore = score;
+                best = { r, c, orient };
+              }
+            }
+          }
+          if (bestScore && r > bestScore[0]) break;
+        }
         placeCell(elA, best.r, best.c, wA, hA);
         if (best.orient === 'h') {
           placeCell(elB, best.r, best.c + wA, wB, hB);
@@ -4237,6 +4275,7 @@ function initMsdDashboard() {
       frameEl.classList.remove('is-loaded');
       frameEl.src = 'about:blank';
       moduleEl?.classList.add('is-cam-sleeping');
+      moduleEl?.style.setProperty('--msd-freeze-img', `url("img/${uid === MSD_SKYCAM_A_UID ? 'skycam-a' : 'skycam-b'}.jpg")`);
     };
 
     camPowerHooks.push({ sleep: sleepStream, wake: reloadStream });
@@ -4244,6 +4283,7 @@ function initMsdDashboard() {
     frameEl.addEventListener('load', () => {
       if (!camsSleeping && frameEl.src && !frameEl.src.startsWith('about:blank')) {
         requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+        setTimeout(() => moduleEl?.style.removeProperty('--msd-freeze-img'), 2000);
       }
     });
 
@@ -5992,6 +6032,7 @@ function initMsdDashboard() {
       requestAnimationFrame(() => {
         if (seq === currentLoadSeq && !camsSleeping && isWorldVisible) {
           frameEl.classList.add('is-loaded');
+          setTimeout(() => moduleEl?.style.removeProperty('--msd-freeze-img'), 2000);
         }
       });
     };
@@ -6117,6 +6158,30 @@ function initMsdDashboard() {
       frameEl.src = 'about:blank';
       moduleEl?.classList.add('is-cam-sleeping');
       stopNatureTimerDot();
+      captureWorldFreezeFrame();
+    };
+
+    // Freeze-frame: show the latest YouTube live still (via proxy) instead of black while paused
+    const captureWorldFreezeFrame = () => {
+      const cam = currentCam;
+      if (!cam || cam.type === 'wetmet' || !moduleEl) return;
+      const vid = encodeURIComponent(cam.id);
+      const urls = [
+        `https://i.ytimg.com/vi/${vid}/maxresdefault_live.jpg`,
+        `https://i.ytimg.com/vi/${vid}/sddefault_live.jpg`,
+        `https://i.ytimg.com/vi/${vid}/hqdefault_live.jpg`
+      ];
+      (async () => {
+        for (const u of urls) {
+          try {
+            const img = await loadProxiedLiveImage(u);
+            if (currentCam === cam && camsSleeping) {
+              moduleEl.style.setProperty('--msd-freeze-img', `url("${img.src}")`);
+            }
+            return;
+          } catch (_) {}
+        }
+      })();
     };
 
     const wakeNatureCam = () => {
