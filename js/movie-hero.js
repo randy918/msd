@@ -332,17 +332,38 @@ export function initMovieHeroModule(config = {}) {
     }
   }
 
+  function normalizeMovieTitleKey(s) {
+    return String(s || '')
+      .toLowerCase()
+      .replace(/^disney's\s+/i, '')
+      .replace(/^marvel studios'\s+/i, '')
+      .replace(/[^a-z0-9]+/g, '');
+  }
+
+  function isCurrentAmc20Movie(item) {
+    if (!item || item.media_type === 'tv') return false;
+    const amc = typeof window !== 'undefined' ? window.__msdAmc20CurrentMovie : null;
+    if (!amc) return false;
+    if (amc.tmdbId && item.id != null && String(item.id) === String(amc.tmdbId)) return true;
+    const itemNorm = normalizeMovieTitleKey(item.title || item.name);
+    if (amc.normTitle && itemNorm && itemNorm === amc.normTitle) return true;
+    return false;
+  }
+
   function filterFreshPool(arr, type) {
-    const fresh = arr.filter((c) => !recentSlideKeys.includes(`${type}_${c.id}`));
-    return fresh.length > 0 ? fresh : arr;
+    const allowed = type === 'movie' ? arr.filter((c) => !isCurrentAmc20Movie(c)) : arr;
+    const fresh = allowed.filter((c) => !recentSlideKeys.includes(`${type}_${c.id}`));
+    return fresh.length > 0 ? fresh : allowed;
   }
 
   async function pickNextHeroItem() {
-    const hasMovies = topMovies.length > 0 || upcomingMovies.length > 0;
+    const hasMovies =
+      topMovies.some((m) => !isCurrentAmc20Movie(m)) ||
+      upcomingMovies.some((m) => !isCurrentAmc20Movie(m));
     const hasTV = topTVShows.length > 0;
     if (!hasMovies && !hasTV) return null;
 
-    for (let attempt = 0; attempt < 10; attempt++) {
+    for (let attempt = 0; attempt < 15; attempt++) {
       let isMovie = Math.random() < HERO_MOVIE_PROBABILITY;
       if (isMovie && !hasMovies) isMovie = false;
       if (!isMovie && !hasTV) isMovie = true;
@@ -358,6 +379,7 @@ export function initMovieHeroModule(config = {}) {
 
         if (chosenPool.length === 0) continue;
         const candidate = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+        if (isCurrentAmc20Movie(candidate)) continue;
 
         // Honor Movies app's MIN_MOVIE_RUNTIME filter (skip shorts <= 40m)
         try {
@@ -370,6 +392,7 @@ export function initMovieHeroModule(config = {}) {
           }
         } catch (_) {}
 
+        if (isCurrentAmc20Movie(candidate)) continue;
         return candidate;
       } else {
         const freshTV = filterFreshPool(topTVShows, 'tv');
@@ -378,7 +401,12 @@ export function initMovieHeroModule(config = {}) {
       }
     }
 
-    return topMovies[0] || upcomingMovies[0] || topTVShows[0] || null;
+    return (
+      topMovies.find((m) => !isCurrentAmc20Movie(m)) ||
+      upcomingMovies.find((m) => !isCurrentAmc20Movie(m)) ||
+      topTVShows[0] ||
+      null
+    );
   }
 
   async function showNextHeroMovie() {
@@ -552,7 +580,20 @@ export function initMovieHeroModule(config = {}) {
       console.log(`🎬 MSD Hero (${mediaType.toUpperCase()}): ${itemTitle}`);
     } finally {
       isTransitioning = false;
+      if (currentItem && isCurrentAmc20Movie(currentItem)) {
+        // AMC 20 resolved to the same movie during this transition — immediately pass to the next one
+        queueMicrotask(() => showNextHeroMovie());
+      }
     }
+  }
+
+  // If AMC 20 loads or updates and matches the currently displayed Movie Hero item, immediately pass to the next one
+  if (typeof window !== 'undefined') {
+    window.addEventListener('msd:amc20-change', () => {
+      if (!isTransitioning && currentItem && isCurrentAmc20Movie(currentItem)) {
+        showNextHeroMovie();
+      }
+    });
   }
 
   (async () => {

@@ -288,18 +288,34 @@ export function initAmc20TopModule(config = {}) {
 
       // Pick #1 movie (falling back down list only if #1 has zero artwork anywhere)
       let chosen = null;
+      let chosenTmdb = null;
       let imgUrl = '';
       for (const candidate of ranked.slice(0, 5)) {
         const tmdb = await matchMovieToTmdb(candidate.cleanTitle, candidate.releaseYear);
         const url = (await fetchEnglishBackdrop(tmdb)) || candidate.fallbackPoster || '';
         if (url) {
           chosen = candidate;
+          chosenTmdb = tmdb;
           imgUrl = url;
           break;
         }
       }
 
       if (!chosen || !imgUrl) return;
+
+      // Publish current AMC 20 #1 movie so the random Movie Hero cell never duplicates it
+      const amcInfo = {
+        tmdbId: chosenTmdb?.id != null ? String(chosenTmdb.id) : '',
+        title: chosen.cleanTitle,
+        normTitle: normalizeTitleKey(chosen.cleanTitle)
+      };
+      if (typeof window !== 'undefined') {
+        const prev = window.__msdAmc20CurrentMovie;
+        window.__msdAmc20CurrentMovie = amcInfo;
+        if (!prev || prev.tmdbId !== amcInfo.tmdbId || prev.normTitle !== amcInfo.normTitle) {
+          window.dispatchEvent(new CustomEvent('msd:amc20-change', { detail: amcInfo }));
+        }
+      }
 
       moduleEl.title = `AMC 20 #1: ${chosen.cleanTitle} — Open Movies App`;
       imgEl.alt = `AMC 20 #1: ${chosen.cleanTitle}`;
