@@ -16,15 +16,18 @@ const DEFAULT_CHANNEL_ID = 'UC4PooiX37Pld1T8J5SYT-SQ'; // Good Mythical Morning
 const DEFAULT_PROXY_URL  = 'https://randymillerportfolio.com/api/gmm-proxy.php';
 const LOCAL_DISMISSED_KEY = 'msd_gmm_dismissed_ids_v1';
 const LOCAL_PROGRESS_KEY = 'msd_yt_progress_v1';
+const LOCAL_DURATION_KEY = 'msd_yt_durations_v1';
 const LOCAL_EPISODE_CACHE_PREFIX = 'msd_yt_latest_ep_v1_';
 const MAX_STORED_DISMISSED = 80;
 const MAX_STORED_PROGRESS = 60;
+const MAX_STORED_DURATIONS = 80;
 const DEMO_FALLBACK_BY_CHANNEL = {
   'UC4PooiX37Pld1T8J5SYT-SQ': {
     videoId: 'FKgr7HDuHlI',
     title: 'Who Makes The Best Snack Cake? (Little Debbie vs Hostess)',
     published: '2026-12-09T11:00:00.000Z',
     publishedMs: 1796814000000,
+    durationSec: 1243,
     thumbnailUrl: 'https://i.ytimg.com/vi/FKgr7HDuHlI/maxresdefault.jpg'
   },
   'UCF6-DtXR5feBLW8k2WJpsTw': {
@@ -32,6 +35,7 @@ const DEMO_FALLBACK_BY_CHANNEL = {
     title: 'WOW, this Backfired fast - Ryan and Hugh in crisis!',
     published: '2026-12-09T23:29:54.000Z',
     publishedMs: 1796858994000,
+    durationSec: 463,
     thumbnailUrl: 'https://i.ytimg.com/vi/0CFNc3R_Sgc/maxresdefault.jpg'
   },
   'UC1yNl2E66ZzKApQdRuTQ4tw': {
@@ -39,15 +43,20 @@ const DEMO_FALLBACK_BY_CHANNEL = {
     title: 'Something Strange Is Going On With Quantum Computing',
     published: '2026-12-08T16:00:22.000Z',
     publishedMs: 1796745622000,
+    durationSec: 518,
     thumbnailUrl: 'https://i.ytimg.com/vi/yn0CqeYfmTM/maxresdefault.jpg'
   }
 };
 
-// Shared dismissed ID set & playback progress map across all YouTube popup channel instances
+// Shared dismissed ID set, playback progress map & duration cache across all YouTube popup channel instances
 const sharedDismissedSet = new Set();
-const sharedProgressMap = new Map(); // videoId -> integer seconds
+const sharedProgressMap = new Map(); // videoId -> integer watched seconds
+const sharedDurationMap = new Map(); // videoId -> integer total duration seconds
+const inFlightDurationPromises = new Map();
+let durationProbeChain = Promise.resolve();
 let hasHydratedSharedDismissed = false;
 let hasHydratedSharedProgress = false;
+let hasHydratedSharedDurations = false;
 let goDaddyProxy404UntilMs = 0;
 
 function hydrateSharedProgress(persistLayout) {
@@ -94,6 +103,236 @@ function writeLocalProgressSnapshot() {
     });
     localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(obj));
   } catch (_) {}
+}
+
+function hydrateSharedDurations(persistLayout) {
+  if (!hasHydratedSharedDurations) {
+    hasHydratedSharedDurations = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOCAL_DURATION_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        Object.entries(saved).forEach(([vid, dur]) => {
+          const n = Number(dur);
+          if (/^[A-Za-z0-9_-]{11}$/.test(vid) && Number.isFinite(n) && n > 0) {
+            sharedDurationMap.set(vid, Math.round(n));
+          }
+        });
+      }
+    } catch (_) {}
+  }
+  if (persistLayout) {
+    try {
+      const cloudDur = getLayoutPrefs()?.ytDurations;
+      if (cloudDur && typeof cloudDur === 'object') {
+        Object.entries(cloudDur).forEach(([vid, dur]) => {
+          const n = Number(dur);
+          if (/^[A-Za-z0-9_-]{11}$/.test(vid) && Number.isFinite(n) && n > 0) {
+            sharedDurationMap.set(vid, Math.round(n));
+          }
+        });
+      }
+    } catch (_) {}
+  }
+}
+
+function writeLocalDurationSnapshot() {
+  try {
+    const entries = Array.from(sharedDurationMap.entries()).slice(-MAX_STORED_DURATIONS);
+    if (sharedDurationMap.size > MAX_STORED_DURATIONS) {
+      sharedDurationMap.clear();
+      entries.forEach(([k, v]) => sharedDurationMap.set(k, v));
+    }
+    const obj = {};
+    entries.forEach(([k, v]) => {
+      if (v > 0) obj[k] = v;
+    });
+    localStorage.setItem(LOCAL_DURATION_KEY, JSON.stringify(obj));
+  } catch (_) {}
+}
+
+function recordSharedEpisodeDuration(vid, rawDur, { persistLayout = true, flushCloud = false } = {}) {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(String(vid || ''))) return 0;
+  const dur = Math.round(Number(rawDur) || 0);
+  if (dur <= 0 || dur >= 86400) return 0;
+  const prev = sharedDurationMap.get(vid) || 0;
+  if (prev === dur) return dur;
+  sharedDurationMap.set(vid, dur);
+  writeLocalDurationSnapshot();
+  if (flushCloud && persistLayout) {
+    saveLayoutPrefs({ ytDurations: { [vid]: dur } });
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('msd-yt-duration-known', { detail: { videoId: vid, durationSec: dur } }));
+  }
+  return dur;
+}
+
+// Silent offscreen 1x1 YouTube embed probe — resolves total duration in ~0.4s even when no backend PHP proxy is available
+function probeYoutubeDurationViaEmbed(vid) {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !document.body) {
+    return Promise.resolve(0);
+  }
+  const job = () =>
+    new Promise((resolveDur) => {
+      const cached = sharedDurationMap.get(vid) || 0;
+      if (cached > 0) {
+        resolveDur(cached);
+        return;
+      }
+
+      const probeId = `msdYtDurProbe_${vid}_${Math.random().toString(36).slice(2, 7)}`;
+      const originParam =
+        window.location?.origin && window.location.origin !== 'null'
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : '';
+
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.tabIndex = -1;
+      iframe.allow = 'autoplay';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.style.cssText =
+        'position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;border:0;';
+      iframe.src =
+        `https://www.youtube.com/embed/${encodeURIComponent(vid)}` +
+        `?autoplay=0&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1${originParam}`;
+
+      let settled = false;
+      let pollId = null;
+      let nudgeTimer = null;
+      let hardTimeout = null;
+      let didNudgePlay = false;
+
+      const postCmd = (payload) => {
+        try {
+          iframe.contentWindow?.postMessage(JSON.stringify(payload), '*');
+        } catch (_) {}
+      };
+
+      const finish = (durSec) => {
+        if (settled) return;
+        settled = true;
+        if (pollId) clearInterval(pollId);
+        if (nudgeTimer) clearTimeout(nudgeTimer);
+        if (hardTimeout) clearTimeout(hardTimeout);
+        window.removeEventListener('message', onMsg);
+        postCmd({ event: 'command', func: 'pauseVideo', args: [], id: probeId, channel: 'widget' });
+        try {
+          iframe.src = 'about:blank';
+          iframe.remove();
+        } catch (_) {}
+        resolveDur(Math.max(0, Math.round(Number(durSec) || 0)));
+      };
+
+      const onMsg = (e) => {
+        if (settled || !iframe.contentWindow || e.source !== iframe.contentWindow) return;
+        let msg = null;
+        try {
+          msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        } catch (_) {
+          return;
+        }
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.event === 'onError') {
+          finish(0);
+          return;
+        }
+
+        if (msg.event === 'initialDelivery' || msg.event === 'infoDelivery') {
+          const dur = Number(msg.info?.duration) || 0;
+          if (dur > 0) {
+            finish(dur);
+            return;
+          }
+          if (!didNudgePlay) {
+            didNudgePlay = true;
+            nudgeTimer = setTimeout(() => {
+              if (settled) return;
+              postCmd({ event: 'command', func: 'mute', args: [], id: probeId, channel: 'widget' });
+              postCmd({ event: 'command', func: 'playVideo', args: [], id: probeId, channel: 'widget' });
+            }, 320);
+          }
+        }
+      };
+
+      window.addEventListener('message', onMsg);
+
+      const sendListening = () => {
+        if (settled) return;
+        postCmd({ event: 'listening', id: probeId, channel: 'widget' });
+      };
+
+      iframe.addEventListener('load', () => {
+        sendListening();
+        pollId = setInterval(sendListening, 380);
+      });
+
+      hardTimeout = setTimeout(() => finish(0), 7500);
+      document.body.appendChild(iframe);
+    });
+
+  const next = durationProbeChain.then(job, job);
+  durationProbeChain = next.catch(() => 0);
+  return next;
+}
+
+function ensureSharedEpisodeDuration(vid, { proxyUrl = '', persistLayout = true } = {}) {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(String(vid || ''))) return Promise.resolve(0);
+  const hit = sharedDurationMap.get(vid) || 0;
+  if (hit > 0) return Promise.resolve(hit);
+  if (inFlightDurationPromises.has(vid)) return inFlightDurationPromises.get(vid);
+
+  const p = (async () => {
+    try {
+      // 1. Local Vite dev server middleware
+      if (typeof window !== 'undefined') {
+        const host = window.location?.hostname || '';
+        if (host === 'localhost' || host === '127.0.0.1') {
+          try {
+            const r = await fetch(`/__msd_yt_dur?v=${encodeURIComponent(vid)}&_t=${Date.now()}`, {
+              cache: 'no-store'
+            });
+            if (r.ok) {
+              const j = await r.json();
+              if (Number(j?.durationSec) > 0) {
+                return recordSharedEpisodeDuration(vid, j.durationSec, { persistLayout, flushCloud: true });
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      // 2. GoDaddy PHP proxy duration endpoint (when deployed)
+      if (proxyUrl && Date.now() >= goDaddyProxy404UntilMs) {
+        try {
+          const r = await fetch(`${proxyUrl}?duration_id=${encodeURIComponent(vid)}&_t=${Date.now()}`, {
+            cache: 'no-store'
+          });
+          if (r.status === 404) {
+            goDaddyProxy404UntilMs = Date.now() + 30 * 60 * 1000;
+          } else if (r.ok) {
+            const j = await r.json();
+            if (Number(j?.durationSec) > 0) {
+              return recordSharedEpisodeDuration(vid, j.durationSec, { persistLayout, flushCloud: true });
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 3. Universal browser silent 1x1 YouTube embed metadata probe
+      const probed = await probeYoutubeDurationViaEmbed(vid);
+      if (probed > 0) {
+        return recordSharedEpisodeDuration(vid, probed, { persistLayout, flushCloud: true });
+      }
+      return 0;
+    } finally {
+      inFlightDurationPromises.delete(vid);
+    }
+  })();
+
+  inFlightDurationPromises.set(vid, p);
+  return p;
 }
 
 function formatResumeClock(totalSec) {
@@ -242,6 +481,8 @@ export function initYoutubePopupModule({
   resumeEnabled = true,
   resumeRewindSec = 2,
   resumeMinSec = 5,
+  showThumbTime = true,
+  thumbTimeSpanGrowth = 0.28,
   fadeDurationMs = 650,
   persistLayout = true,
   testMode = false,
@@ -255,6 +496,9 @@ export function initYoutubePopupModule({
     cellId: 'msdCellGmm',
     moduleId: 'msdModuleGmm',
     thumbId: 'msdGmmThumb',
+    timeOverlayId: 'msdGmmTimeOverlay',
+    timeValId: 'msdGmmTimeVal',
+    timeSuffixId: 'msdGmmTimeSuffix',
     hoverActionsId: 'msdGmmHoverActions',
     thumbResizeBtnId: 'msdGmmThumbResizeBtn',
     playBtnId: 'msdGmmPlayBtn',
@@ -262,6 +506,7 @@ export function initYoutubePopupModule({
     videoWrapId: 'msdGmmVideoWrap',
     playingActionsId: 'msdGmmPlayingActions',
     resizeBtnId: 'msdGmmResizeBtn',
+    pauseToThumbBtnId: 'msdGmmPauseThumbBtn',
     playingDismissBtnId: 'msdGmmPlayingDismissBtn',
     titleId: 'msdGmmTitle',
     ...domIds
@@ -270,6 +515,9 @@ export function initYoutubePopupModule({
   const cellEl          = document.getElementById(ids.cellId);
   const moduleEl        = document.getElementById(ids.moduleId);
   const thumbImgEl      = document.getElementById(ids.thumbId);
+  const timeOverlayEl   = document.getElementById(ids.timeOverlayId);
+  const timeValEl       = document.getElementById(ids.timeValId);
+  const timeSuffixEl    = document.getElementById(ids.timeSuffixId);
   const hoverActionsEl  = document.getElementById(ids.hoverActionsId);
   const thumbResizeEl   = document.getElementById(ids.thumbResizeBtnId);
   const playBtnEl       = document.getElementById(ids.playBtnId);
@@ -277,6 +525,7 @@ export function initYoutubePopupModule({
   const videoWrapEl     = document.getElementById(ids.videoWrapId);
   const playingBarEl    = document.getElementById(ids.playingActionsId);
   const resizePlayingEl = document.getElementById(ids.resizeBtnId);
+  const pauseThumbEl    = document.getElementById(ids.pauseToThumbBtnId);
   const dismissPlayEl   = document.getElementById(ids.playingDismissBtnId);
   const titleEl         = document.getElementById(ids.titleId);
 
@@ -302,6 +551,7 @@ export function initYoutubePopupModule({
 
   hydrateSharedDismissed(persistLayout);
   hydrateSharedProgress(persistLayout);
+  hydrateSharedDurations(persistLayout);
   const dismissedSet = sharedDismissedSet;
 
   const persistLocalDismissed = () => {
@@ -332,6 +582,48 @@ export function initYoutubePopupModule({
   let lastLiveDurSec    = 0;
   let lastLocalWriteMs  = 0;
   let pendingSeekSec    = 0;
+  let isThumbLoaded     = false;
+
+  const getKnownDurationSec = (vid) => {
+    if (!vid) return 0;
+    const epDur = Number(currentEpisode?.videoId === vid ? currentEpisode?.durationSec : 0) || 0;
+    if (epDur > 0) return Math.round(epDur);
+    return sharedDurationMap.get(vid) || 0;
+  };
+
+  const syncThumbTimeOverlay = () => {
+    if (!timeOverlayEl || !timeValEl || !timeSuffixEl) return;
+    const vid = currentEpisode?.videoId || '';
+    if (!showThumbTime || !vid || isPlaying) {
+      timeOverlayEl.classList.remove('is-ready');
+      return;
+    }
+
+    const durSec = getKnownDurationSec(vid);
+    if (durSec <= 0) {
+      timeOverlayEl.classList.remove('is-ready');
+      ensureSharedEpisodeDuration(vid, { proxyUrl, persistLayout });
+      return;
+    }
+
+    const savedSec = resumeEnabled ? (sharedProgressMap.get(vid) || 0) : 0;
+    const minSec = Math.max(1, Number(resumeMinSec) || 5);
+    if (savedSec >= minSec && savedSec < durSec) {
+      const remSec = Math.max(1, Math.round(durSec - savedSec));
+      timeValEl.textContent = formatResumeClock(remSec);
+      timeSuffixEl.textContent = 'left';
+      timeSuffixEl.style.display = '';
+    } else {
+      timeValEl.textContent = formatResumeClock(durSec);
+      timeSuffixEl.style.display = 'none';
+    }
+
+    if (isThumbLoaded) {
+      timeOverlayEl.classList.add('is-ready');
+    } else {
+      timeOverlayEl.classList.remove('is-ready');
+    }
+  };
 
   const clearYtHandshakeTimers = () => {
     ytHandshakeTimers.forEach((t) => clearTimeout(t));
@@ -346,19 +638,26 @@ export function initYoutubePopupModule({
     if (!playBtnEl) return;
     const vid = currentEpisode?.videoId;
     const savedSec = resumeEnabled && vid ? (sharedProgressMap.get(vid) || 0) : 0;
+    const durSec = getKnownDurationSec(vid);
     if (savedSec >= Math.max(1, Number(resumeMinSec) || 5)) {
-      playBtnEl.title = `Resume episode from ${formatResumeClock(savedSec)}`;
-      playBtnEl.setAttribute('aria-label', `Resume episode from ${formatResumeClock(savedSec)}`);
+      const leftNote =
+        durSec > savedSec ? ` (${formatResumeClock(Math.max(1, Math.round(durSec - savedSec)))} left)` : '';
+      playBtnEl.title = `Resume episode from ${formatResumeClock(savedSec)}${leftNote}`;
+      playBtnEl.setAttribute('aria-label', `Resume episode from ${formatResumeClock(savedSec)}${leftNote}`);
     } else {
       playBtnEl.title = 'Play episode';
       playBtnEl.setAttribute('aria-label', 'Play episode in cell');
     }
+    syncThumbTimeOverlay();
   };
 
   const saveEpisodeProgress = (vid, rawSec, rawDur = 0, { flushCloud = false } = {}) => {
     if (!resumeEnabled || !vid || vid.length !== 11) return;
     const sec = Math.floor(Number(rawSec) || 0);
     const dur = Math.floor(Number(rawDur) || 0);
+    if (dur > 0) {
+      recordSharedEpisodeDuration(vid, dur, { persistLayout, flushCloud });
+    }
     const minSec = Math.max(1, Number(resumeMinSec) || 5);
     if (sec < minSec) return;
     if (dur > 0 && dur - sec <= 4) {
@@ -402,9 +701,12 @@ export function initYoutubePopupModule({
   };
 
   const syncSizeBadges = () => {
-    const label = `${getCellSpan()}×`;
+    const span = getCellSpan();
+    const label = `${span}×`;
     if (resizePlayingEl) resizePlayingEl.textContent = label;
     if (thumbResizeEl) thumbResizeEl.textContent = label;
+    const growth = Math.max(0, Number(thumbTimeSpanGrowth) || 0);
+    moduleEl.style.setProperty('--msd-yt-span-scale', String((1 + (span - 1) * growth).toFixed(3)));
   };
 
   const renderCellTitle = () => {
@@ -498,12 +800,16 @@ export function initYoutubePopupModule({
       `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
     ];
     let idx = 0;
+    isThumbLoaded = false;
     thumbImgEl.classList.remove('is-loaded');
+    if (timeOverlayEl) timeOverlayEl.classList.remove('is-ready');
 
     const tryNext = () => {
       if (!currentEpisode || currentEpisode.videoId !== videoId) return;
       if (idx >= candidates.length) {
+        isThumbLoaded = true;
         thumbImgEl.classList.add('is-loaded');
+        syncThumbTimeOverlay();
         return;
       }
       const src = candidates[idx++];
@@ -517,7 +823,9 @@ export function initYoutubePopupModule({
         }
         thumbImgEl.src = src;
         requestAnimationFrame(() => {
+          isThumbLoaded = true;
           thumbImgEl.classList.add('is-loaded');
+          syncThumbTimeOverlay();
         });
       };
       probe.onerror = tryNext;
@@ -537,11 +845,19 @@ export function initYoutubePopupModule({
     }
     isFadingOut = false;
 
+    if (Number(ep.durationSec) > 0) {
+      recordSharedEpisodeDuration(ep.videoId, ep.durationSec, { persistLayout, flushCloud: false });
+    } else {
+      ensureSharedEpisodeDuration(ep.videoId, { proxyUrl, persistLayout });
+    }
+
     if (isNewVideo) {
       if (isPlaying) stopVideoToThumbnail();
       thumbImgEl.alt = ep.title || titleText || altLabel;
       loadThumbnailWithFallbacks(ep.videoId);
       syncPlayBtnTooltip();
+    } else {
+      syncThumbTimeOverlay();
     }
 
     if (!isVisibleNow) {
@@ -634,6 +950,7 @@ export function initYoutubePopupModule({
     lastLiveDurSec = 0;
     pendingSeekSec = resumeAtSec;
     moduleEl.classList.add('is-playing');
+    if (timeOverlayEl) timeOverlayEl.classList.remove('is-ready');
     if (hoverActionsEl) hoverActionsEl.style.display = 'none';
 
     const originParam =
@@ -700,6 +1017,12 @@ export function initYoutubePopupModule({
       if (msg.event === 'infoDelivery' && msg.info && typeof msg.info === 'object') {
         if (typeof msg.info.duration === 'number' && msg.info.duration > 0) {
           lastLiveDurSec = msg.info.duration;
+          if (currentEpisode?.videoId) {
+            recordSharedEpisodeDuration(currentEpisode.videoId, lastLiveDurSec, {
+              persistLayout,
+              flushCloud: false
+            });
+          }
         }
         if (typeof msg.info.currentTime === 'number' && msg.info.currentTime >= 0) {
           // Belt-and-suspenders seek guarantee if embed started at 0 despite &start=
@@ -758,6 +1081,13 @@ export function initYoutubePopupModule({
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         flushActivePlaybackProgress();
+      }
+    });
+
+    // Refresh centered thumbnail time display immediately once async duration probe finishes
+    window.addEventListener('msd-yt-duration-known', (e) => {
+      if (e.detail?.videoId && currentEpisode?.videoId === e.detail.videoId) {
+        syncPlayBtnTooltip();
       }
     });
 
@@ -1048,6 +1378,20 @@ export function initYoutubePopupModule({
   // Sync cross-device dismissals & resume timestamps via view-prefs.js
   if (persistLayout) {
     onLayoutPrefsSync((cloudLayout) => {
+      if (cloudLayout?.ytDurations && typeof cloudLayout.ytDurations === 'object') {
+        let durUpdated = false;
+        Object.entries(cloudLayout.ytDurations).forEach(([vid, rawDur]) => {
+          const n = Number(rawDur);
+          if (/^[A-Za-z0-9_-]{11}$/.test(vid) && Number.isFinite(n) && n > 0 && sharedDurationMap.get(vid) !== Math.round(n)) {
+            sharedDurationMap.set(vid, Math.round(n));
+            durUpdated = true;
+          }
+        });
+        if (durUpdated) {
+          writeLocalDurationSnapshot();
+          syncPlayBtnTooltip();
+        }
+      }
       if (cloudLayout?.ytProgress && typeof cloudLayout.ytProgress === 'object') {
         let progUpdated = false;
         Object.entries(cloudLayout.ytProgress).forEach(([vid, rawSec]) => {
@@ -1142,6 +1486,12 @@ export function initYoutubePopupModule({
   }
   if (resizePlayingEl) {
     resizePlayingEl.addEventListener('click', handleCycleSizeClick);
+  }
+  if (pauseThumbEl) {
+    pauseThumbEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stopVideoToThumbnail({ flushProgress: true });
+    });
   }
 
   // Clicking the thumbnail card (when not playing and not clicking an action button) steps cell size 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1
@@ -1289,6 +1639,9 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
     cellId: `msdCell${chTag}`,
     moduleId: `msdModule${chTag}`,
     thumbId: `msd${chTag}Thumb`,
+    timeOverlayId: `msd${chTag}TimeOverlay`,
+    timeValId: `msd${chTag}TimeVal`,
+    timeSuffixId: `msd${chTag}TimeSuffix`,
     hoverActionsId: `msd${chTag}HoverActions`,
     thumbResizeBtnId: `msd${chTag}ThumbResizeBtn`,
     playBtnId: `msd${chTag}PlayBtn`,
@@ -1296,6 +1649,7 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
     videoWrapId: `msd${chTag}VideoWrap`,
     playingActionsId: `msd${chTag}PlayingActions`,
     resizeBtnId: `msd${chTag}ResizeBtn`,
+    pauseToThumbBtnId: `msd${chTag}PauseThumbBtn`,
     playingDismissBtnId: `msd${chTag}PlayingDismissBtn`,
     titleId: `msd${chTag}Title`
   };
@@ -1315,6 +1669,12 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
   cell.innerHTML = `
     <section id="${domIds.moduleId}" class="msd-module msd-module-gmm" aria-label="${label} Episode">
       <img id="${domIds.thumbId}" class="msd-gmm-thumb" alt="${label}" draggable="false">
+      <div id="${domIds.timeOverlayId}" class="msd-gmm-time-overlay" aria-hidden="true">
+        <div class="msd-gmm-time-row">
+          <span id="${domIds.timeValId}" class="msd-gmm-time-val"></span>
+          <span id="${domIds.timeSuffixId}" class="msd-gmm-time-suffix" style="display: none;">left</span>
+        </div>
+      </div>
       <div id="${domIds.hoverActionsId}" class="msd-gmm-hover-actions" role="group" aria-label="Episode actions">
         <button
           id="${domIds.thumbResizeBtnId}"
@@ -1352,6 +1712,15 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
           title="Cycle size (1× → 2× → 3× → 4×)"
         >1×</button>
         <button
+          id="${domIds.pauseToThumbBtnId}"
+          class="msd-gmm-action-btn msd-gmm-pause-btn"
+          type="button"
+          aria-label="Pause to thumbnail and save spot"
+          title="Pause to thumbnail (resume later)"
+        >
+          <i class="fa-solid fa-pause" aria-hidden="true"></i>
+        </button>
+        <button
           id="${domIds.playingDismissBtnId}"
           class="msd-gmm-action-btn msd-gmm-dismiss-btn"
           type="button"
@@ -1382,6 +1751,8 @@ export async function initYoutubeChannelsSeries({
   resumeEnabled = true,
   resumeRewindSec = 2,
   resumeMinSec = 5,
+  showThumbTime = true,
+  thumbTimeSpanGrowth = 0.28,
   fadeDurationMs = 650,
   persistLayout = true,
   channelOverrides = {},
@@ -1493,6 +1864,8 @@ export async function initYoutubeChannelsSeries({
       resumeEnabled,
       resumeRewindSec,
       resumeMinSec,
+      showThumbTime,
+      thumbTimeSpanGrowth,
       fadeDurationMs,
       persistLayout,
       testMode: isTestOn,

@@ -173,6 +173,11 @@
   --msd-gmm-btn-inset: var(--mobile-gmm-btn-inset, 1.8vw);
   --msd-gmm-playing-bottom: var(--mobile-gmm-playing-bottom, 8.5vw);
   --msd-gmm-btn-sp: var(--mobile-gmm-btn-sp, 1.15vw);
+  --msd-yt-thumb-time-size: var(--mobile-yt-thumb-time-size, 6.35vw);
+  --msd-yt-thumb-suffix-size: var(--mobile-yt-thumb-suffix-size, 3.68vw);
+  --msd-yt-thumb-time-kerning: var(--mobile-yt-thumb-time-kerning, -0.14vw);
+  --msd-yt-thumb-suffix-kerning: var(--mobile-yt-thumb-suffix-kerning, -0.06vw);
+  --msd-yt-thumb-suffix-sp-left: var(--mobile-yt-thumb-suffix-sp-left, 0.64vw);
 }
 
 @media (min-width: 1024px) {
@@ -347,6 +352,11 @@
     --msd-gmm-btn-inset: var(--desktop-gmm-btn-inset, 0.85vw);
     --msd-gmm-playing-bottom: var(--desktop-gmm-playing-bottom, 2.95vw);
     --msd-gmm-btn-sp: var(--desktop-gmm-btn-sp, 0.52vw);
+    --msd-yt-thumb-time-size: var(--desktop-yt-thumb-time-size, 3.25vw);
+    --msd-yt-thumb-suffix-size: var(--desktop-yt-thumb-suffix-size, 1.88vw);
+    --msd-yt-thumb-time-kerning: var(--desktop-yt-thumb-time-kerning, -0.07vw);
+    --msd-yt-thumb-suffix-kerning: var(--desktop-yt-thumb-suffix-kerning, -0.03vw);
+    --msd-yt-thumb-suffix-sp-left: var(--desktop-yt-thumb-suffix-sp-left, 0.32vw);
   }
 }
 
@@ -4189,6 +4199,82 @@
   opacity: 1;
 }
 
+.msd-gmm-time-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  transition: opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-gmm-time-overlay.is-ready {
+  opacity: var(--msd-yt-thumb-time-opacity, 1);
+}
+
+.msd-module-gmm.is-playing .msd-gmm-time-overlay {
+  opacity: 0;
+}
+
+.msd-gmm-time-row {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  line-height: 1;
+  white-space: nowrap;
+  transform: scale(var(--msd-yt-span-scale, 1));
+  transform-origin: center center;
+}
+
+.msd-gmm-time-row::before {
+  content: "";
+  position: absolute;
+  inset: -0.85vw -1.5vw;
+  border-radius: 999px;
+  background: var(--msd-yt-thumb-scrim-bg, radial-gradient(closest-side, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0.18) 58%, rgba(0, 0, 0, 0) 100%));
+  z-index: -1;
+  pointer-events: none;
+}
+
+.msd-gmm-time-val {
+  font-family: var(--msd-yt-thumb-time-font-style, "bold"), sans-serif;
+  font-size: var(--msd-yt-thumb-time-size, 3.25vw);
+  letter-spacing: var(--msd-yt-thumb-time-kerning, -0.07vw);
+  margin-right: calc(var(--msd-yt-thumb-time-kerning, -0.07vw) * -1);
+  color: var(--msd-yt-thumb-time-color, #ffffff);
+  line-height: 1;
+  text-shadow: var(--msd-yt-thumb-time-shadow, 0 0.14vw 0.55vw rgba(0, 0, 0, 0.92), 0 0 1.35vw rgba(0, 0, 0, 0.78));
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.msd-gmm-time-suffix {
+  margin-left: var(--msd-yt-thumb-suffix-sp-left, 0.32vw);
+  font-family: var(--msd-yt-thumb-suffix-font-style, "medium"), sans-serif;
+  font-size: var(--msd-yt-thumb-suffix-size, 1.88vw);
+  letter-spacing: var(--msd-yt-thumb-suffix-kerning, -0.03vw);
+  margin-right: calc(var(--msd-yt-thumb-suffix-kerning, -0.03vw) * -1);
+  color: var(--msd-yt-thumb-suffix-color, rgba(255, 255, 255, 0.88));
+  line-height: 1;
+  text-transform: lowercase;
+  text-shadow: var(--msd-yt-thumb-time-shadow, 0 0.14vw 0.55vw rgba(0, 0, 0, 0.92), 0 0 1.35vw rgba(0, 0, 0, 0.78));
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+@supports not (text-box-trim: trim-both) {
+  .msd-gmm-time-val,
+  .msd-gmm-time-suffix {
+    line-height: 0.82;
+  }
+}
+
 .msd-gmm-hover-actions {
   position: absolute;
   right: var(--msd-gmm-btn-inset, 0.85vw);
@@ -4339,6 +4425,19 @@
 
 .msd-gmm-playing-actions .msd-gmm-resize-btn:hover {
   background: var(--msd-highlight-color, #0f62fe);
+  border-color: #ffffff;
+}
+
+.msd-gmm-playing-actions .msd-gmm-pause-btn {
+  color: #ffffff;
+  border: var(--msd-gmm-dismiss-stroke-w, 0.13vw) solid rgba(255, 255, 255, 0.62);
+  font-size: calc(var(--msd-gmm-icon-size, 1.08vw) * 0.9);
+  box-shadow: 0 0.22vw 0.75vw rgba(0, 0, 0, 0.9);
+}
+
+.msd-gmm-playing-actions .msd-gmm-pause-btn:hover {
+  transform: scale(1.1);
+  background: rgba(255, 255, 255, 0.22);
   border-color: #ffffff;
 }
 

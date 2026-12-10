@@ -22,6 +22,7 @@ export function getDefaultLayoutState() {
     worldCamId: '',
     gmmDismissed: [],
     ytProgress: {},
+    ytDurations: {},
     cams: {
       msdCellSkycamA: 1,
       msdCellSkycamB: 1,
@@ -122,6 +123,23 @@ function normalizeLayoutState(base, patch) {
       keys.slice(0, keys.length - 40).forEach((k) => delete nextProg[k]);
     }
     out.ytProgress = nextProg;
+  }
+  if (patch.ytDurations && typeof patch.ytDurations === 'object') {
+    const nextDur = { ...((base && base.ytDurations) || {}) };
+    for (const [vid, rawDur] of Object.entries(patch.ytDurations)) {
+      if (!/^[A-Za-z0-9_-]{11}$/.test(vid)) continue;
+      const dur = Number(rawDur);
+      if (rawDur === null || dur <= 0) {
+        delete nextDur[vid];
+      } else if (Number.isFinite(dur) && dur < 86400) {
+        nextDur[vid] = Math.round(dur);
+      }
+    }
+    const keys = Object.keys(nextDur);
+    if (keys.length > 60) {
+      keys.slice(0, keys.length - 60).forEach((k) => delete nextDur[k]);
+    }
+    out.ytDurations = nextDur;
   }
   if (patch.cams && typeof patch.cams === 'object') {
     const staticAllowed = new Set([
@@ -345,6 +363,10 @@ export function getLayoutPrefs() {
     ytProgress:
       prefsState.layout.ytProgress && typeof prefsState.layout.ytProgress === 'object'
         ? { ...prefsState.layout.ytProgress }
+        : {},
+    ytDurations:
+      prefsState.layout.ytDurations && typeof prefsState.layout.ytDurations === 'object'
+        ? { ...prefsState.layout.ytDurations }
         : {},
     cams: { ...prefsState.layout.cams }
   };

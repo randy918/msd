@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25i';
+const VERSION_NUMBER = '25j';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -794,6 +794,29 @@ const MSD_YT_RESUME_ENABLED              = true;                          // EDI
 const MSD_YT_RESUME_REWIND_SEC           = 2;                             // EDITABLE: Gentle rewind buffer (seconds) on resume so speech never cuts in mid-word (0 = exact second)
 const MSD_YT_RESUME_MIN_SEC              = 5;                             // EDITABLE: Minimum watched seconds before saving a resume bookmark (< 5s starts cleanly from 0:00)
 
+// Centered Time-Cell-Style Thumbnail Duration ("7:43") & Remaining Time ("6:59 left") Overlay (JCV)
+const MSD_YT_THUMB_TIME_ENABLED          = true;                          // EDITABLE: Show centered complete length ("7:43") initially & remaining time ("6:59 left") when unfinished
+const MSD_YT_THUMB_TIME_FONT_STYLE       = 'bold';                        // EDITABLE: Primary digits font ('bold' = FiraSans-Black, matching Time cell '9:30')
+const MSD_YT_THUMB_SUFFIX_FONT_STYLE     = 'medium';                      // EDITABLE: 'left' suffix font ('medium' = FiraSans-Regular, matching Time cell suffix)
+const MSD_YT_THUMB_TIME_COLOR            = '#ffffff';                     // EDITABLE: Primary digits text color
+const MSD_YT_THUMB_SUFFIX_COLOR          = 'rgba(255, 255, 255, 0.88)';   // EDITABLE: 'left' suffix text color
+const MSD_YT_THUMB_TIME_OPACITY          = '1';                           // EDITABLE: Centered time overlay resting opacity (o) (0.0 - 1.0)
+const MSD_YT_THUMB_TIME_SHADOW           = '0 0.14vw 0.55vw rgba(0, 0, 0, 0.92), 0 0 1.35vw rgba(0, 0, 0, 0.78)'; // EDITABLE: Crisp text shadow over bright thumbnails
+const MSD_YT_THUMB_SCRIM_BG              = 'radial-gradient(closest-side, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0.18) 58%, rgba(0, 0, 0, 0) 100%)'; // EDITABLE: Soft borderless ambient halo ('none' to disable)
+const MSD_YT_THUMB_SPAN_GROWTH           = 0.28;                          // EDITABLE: Gentle scale step when expanded (1x1 = 1x, 2x2 = 1.28x, 3x3 = 1.56x, 4x4 = 1.84x; 0 = fixed)
+
+const DESKTOP_YT_THUMB_TIME_SIZE         = '3.25vw';                      // EDITABLE (d): Digits ('7:43' / '6:59') font size on desktop
+const DESKTOP_YT_THUMB_SUFFIX_SIZE       = '1.88vw';                      // EDITABLE (d): 'left' suffix font size on desktop
+const DESKTOP_YT_THUMB_TIME_KERNING      = '-0.07vw';                     // EDITABLE (d): Digits letter-spacing on desktop (matches DESKTOP_TIME_HM_KERNING)
+const DESKTOP_YT_THUMB_SUFFIX_KERNING    = '-0.03vw';                     // EDITABLE (d): 'left' suffix letter-spacing on desktop
+const DESKTOP_YT_THUMB_SUFFIX_SP_LEFT    = '0.32vw';                      // EDITABLE (d): +/- margin-left spacing before 'left' on desktop
+
+const MOBILE_YT_THUMB_TIME_SIZE          = '6.35vw';                      // EDITABLE (m): Digits ('7:43' / '6:59') font size on mobile
+const MOBILE_YT_THUMB_SUFFIX_SIZE        = '3.68vw';                      // EDITABLE (m): 'left' suffix font size on mobile
+const MOBILE_YT_THUMB_TIME_KERNING       = '-0.14vw';                     // EDITABLE (m): Digits letter-spacing on mobile (matches MOBILE_TIME_HM_KERNING)
+const MOBILE_YT_THUMB_SUFFIX_KERNING     = '-0.06vw';                     // EDITABLE (m): 'left' suffix letter-spacing on mobile
+const MOBILE_YT_THUMB_SUFFIX_SP_LEFT     = '0.64vw';                      // EDITABLE (m): +/- margin-left spacing before 'left' on mobile
+
 // Channel Y1 — Good Mythical Morning (5:00 AM Central Weekday Schedule) (JCV)
 const MSD_GMM_ENABLED                 = true;                             // EDITABLE: Enable/disable Channel Y1 (Good Mythical Morning)
 const MSD_GMM_CHANNEL_ID              = 'UC4PooiX37Pld1T8J5SYT-SQ';       // EDITABLE: @goodmythicalmorning YouTube channel ID
@@ -1395,6 +1418,24 @@ function applyMsdJcvVariables() {
   root.setProperty('--mobile-gmm-btn-inset',            MOBILE_GMM_BTN_INSET);
   root.setProperty('--mobile-gmm-playing-bottom',       MOBILE_GMM_PLAYING_BOTTOM);
   root.setProperty('--mobile-gmm-btn-sp',               MOBILE_GMM_BTN_SP);
+
+  root.setProperty('--msd-yt-thumb-time-font-style',    MSD_YT_THUMB_TIME_FONT_STYLE);
+  root.setProperty('--msd-yt-thumb-suffix-font-style',  MSD_YT_THUMB_SUFFIX_FONT_STYLE);
+  root.setProperty('--msd-yt-thumb-time-color',         MSD_YT_THUMB_TIME_COLOR);
+  root.setProperty('--msd-yt-thumb-suffix-color',       MSD_YT_THUMB_SUFFIX_COLOR);
+  root.setProperty('--msd-yt-thumb-time-opacity',       MSD_YT_THUMB_TIME_OPACITY);
+  root.setProperty('--msd-yt-thumb-time-shadow',        MSD_YT_THUMB_TIME_SHADOW);
+  root.setProperty('--msd-yt-thumb-scrim-bg',           MSD_YT_THUMB_SCRIM_BG);
+  root.setProperty('--desktop-yt-thumb-time-size',      DESKTOP_YT_THUMB_TIME_SIZE);
+  root.setProperty('--desktop-yt-thumb-suffix-size',    DESKTOP_YT_THUMB_SUFFIX_SIZE);
+  root.setProperty('--desktop-yt-thumb-time-kerning',   DESKTOP_YT_THUMB_TIME_KERNING);
+  root.setProperty('--desktop-yt-thumb-suffix-kerning', DESKTOP_YT_THUMB_SUFFIX_KERNING);
+  root.setProperty('--desktop-yt-thumb-suffix-sp-left', DESKTOP_YT_THUMB_SUFFIX_SP_LEFT);
+  root.setProperty('--mobile-yt-thumb-time-size',       MOBILE_YT_THUMB_TIME_SIZE);
+  root.setProperty('--mobile-yt-thumb-suffix-size',     MOBILE_YT_THUMB_SUFFIX_SIZE);
+  root.setProperty('--mobile-yt-thumb-time-kerning',    MOBILE_YT_THUMB_TIME_KERNING);
+  root.setProperty('--mobile-yt-thumb-suffix-kerning',  MOBILE_YT_THUMB_SUFFIX_KERNING);
+  root.setProperty('--mobile-yt-thumb-suffix-sp-left',  MOBILE_YT_THUMB_SUFFIX_SP_LEFT);
 }
 
 applyMsdJcvVariables();
@@ -4580,6 +4621,8 @@ function initMsdDashboard() {
     resumeEnabled: MSD_YT_RESUME_ENABLED,
     resumeRewindSec: MSD_YT_RESUME_REWIND_SEC,
     resumeMinSec: MSD_YT_RESUME_MIN_SEC,
+    showThumbTime: MSD_YT_THUMB_TIME_ENABLED,
+    thumbTimeSpanGrowth: MSD_YT_THUMB_SPAN_GROWTH,
     fadeDurationMs,
     persistLayout: MSD_SAVE_LAYOUT_STATE,
     channelOverrides: {

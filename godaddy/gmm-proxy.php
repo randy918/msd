@@ -34,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $cacheDir      = __DIR__ . '/cache';
 $rssCacheFile  = $cacheDir . '/msd_gmm_rss.xml';
 $dismissedFile = $cacheDir . '/msd_gmm_dismissed.json';
+$durationsFile = $cacheDir . '/msd_yt_durations.json';
 
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
@@ -65,6 +66,74 @@ function saveDismissedIds(string $file, array $ids): void {
     @file_put_contents($file, json_encode($trimmed, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
 }
 
+function parseYoutubeDurationFromHtml(string $html): int {
+    if (preg_match('/"lengthSeconds"\s*:\s*"(\d+)"/', $html, $m) && (int)$m[1] > 0) {
+        return (int)$m[1];
+    }
+    if (preg_match('/"approxDurationMs"\s*:\s*"(\d+)"/', $html, $m2) && (int)$m2[1] >= 1000) {
+        return (int)round(((int)$m2[1]) / 1000);
+    }
+    if (preg_match('/itemprop="duration"\s+content="PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?"/i', $html, $m3)) {
+        $h = isset($m3[1]) && $m3[1] !== '' ? (int)$m3[1] : 0;
+        $min = isset($m3[2]) && $m3[2] !== '' ? (int)$m3[2] : 0;
+        $sec = isset($m3[3]) && $m3[3] !== '' ? (int)$m3[3] : 0;
+        $tot = $h * 3600 + $min * 60 + $sec;
+        if ($tot > 0) return $tot;
+    }
+    return 0;
+}
+
+function getOrFetchYoutubeDurationSec(string $vid, string $durFile): int {
+    if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $vid)) return 0;
+    $map = [];
+    if (is_file($durFile)) {
+        $raw = @file_get_contents($durFile);
+        $dec = is_string($raw) ? json_decode($raw, true) : null;
+        if (is_array($dec)) $map = $dec;
+    }
+    if (isset($map[$vid]) && is_numeric($map[$vid]) && (int)$map[$vid] > 0) {
+        return (int)$map[$vid];
+    }
+
+    $watchUrl = 'https://www.youtube.com/watch?v=' . rawurlencode($vid) . '&hl=en';
+    $html = '';
+    if (function_exists('curl_init')) {
+        $ch = curl_init($watchUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT        => 6,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_USERAGENT      => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+        ]);
+        $fetched = curl_exec($ch);
+        $code    = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if (is_string($fetched) && $code >= 200 && $code < 300) {
+            $html = $fetched;
+        }
+    } else {
+        $ctx = stream_context_create([
+            'http' => [
+                'timeout' => 6,
+                'header'  => "User-Agent: Mozilla/5.0\r\n"
+            ]
+        ]);
+        $fetched = @file_get_contents($watchUrl, false, $ctx);
+        if (is_string($fetched)) $html = $fetched;
+    }
+
+    $dur = $html !== '' ? parseYoutubeDurationFromHtml($html) : 0;
+    if ($dur > 0) {
+        $map[$vid] = $dur;
+        if (count($map) > 120) {
+            $map = array_slice($map, -120, 120, true);
+        }
+        @file_put_contents($durFile, json_encode($map, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
+    }
+    return $dur;
+}
+
 $dismissedIds = loadDismissedIds($dismissedFile);
 
 if (isset($_GET['dismiss'])) {
@@ -82,6 +151,15 @@ if (isset($_GET['dismiss'])) {
         saveDismissedIds($dismissedFile, $dismissedIds);
     }
     respondGmmJson(200, ['ok' => true, 'dismissedIds' => $dismissedIds]);
+}
+
+if (isset($_GET['duration_id'])) {
+    $vid = preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)$_GET['duration_id']));
+    if (strlen($vid) !== 11) {
+        respondGmmJson(400, ['ok' => false, 'error' => 'Invalid 11-char YouTube videoId']);
+    }
+    $durSec = getOrFetchYoutubeDurationSec($vid, $durationsFile);
+    respondGmmJson(200, ['ok' => $durSec > 0, 'videoId' => $vid, 'durationSec' => $durSec]);
 }
 
 $channelId = isset($_GET['channel_id'])
@@ -183,6 +261,13 @@ if (preg_match_all('/<entry>([\s\S]*?)<\/entry>/i', $xml, $matches)) {
             'link'         => $link !== '' ? $link : ('https://www.youtube.com/watch?v=' . $vid),
             'thumbnailUrl' => 'https://i.ytimg.com/vi/' . $vid . '/maxresdefault.jpg'
         ];
+    }
+}
+
+if (!empty($episodes)) {
+    $latestDur = getOrFetchYoutubeDurationSec($episodes[0]['videoId'], $durationsFile);
+    if ($latestDur > 0) {
+        $episodes[0]['durationSec'] = $latestDur;
     }
 }
 

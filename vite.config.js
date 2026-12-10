@@ -5,8 +5,88 @@
 // =============================================================================
 
 import { defineConfig } from 'vite';
-import { resolve } from 'path';
+import { resolve, relative } from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
+
+// Stamp file storing the normalized SHA-256 fingerprint of project sources at the last version bump.
+// Stored inside node_modules/.cache/ so both sandboxed verification builds and local `npm run build`
+// share the exact same stamp without cluttering the workspace root or dist/.
+function getVersionSourceHashPath() {
+  const cacheDir = resolve(__dirname, 'node_modules', '.cache');
+  try {
+    fs.mkdirSync(cacheDir, { recursive: true });
+    return resolve(cacheDir, 'msd-version-source-hash');
+  } catch (_) {
+    return resolve(__dirname, '.version-source-hash');
+  }
+}
+
+// Compute a deterministic SHA-256 hash of MSD source inputs while normalizing self-mutating version fields
+// so repeated builds or localhost startups without actual code/data/asset edits keep the same version number.
+function computeProjectSourceHash() {
+  const hash = crypto.createHash('sha256');
+
+  const normalizeContent = (relPath, rawText) => {
+    if (relPath === 'js/msd.js') {
+      return rawText
+        .replace(/(const\s+VERSION_NUMBER\s*=\s*['"])([^'"]*)(['"]\s*;)/i, '$1__MSD_VER__$3')
+        .replace(/(const\s+VERSION_DATE\s*=\s*['"])([^'"]*)(['"]\s*;)/, '$1__MSD_DATE__$3');
+    }
+    if (relPath === 'index.html') {
+      return rawText
+        .replace(/(<span id="msdVersionValue" class="msd-version-value"[^>]*>)([^<]*)(<\/span>)/i, '$1__MSD_VER__$3')
+        .replace(/<title>[^<]*MSD[^<]*<\/title>/i, '<title>__MSD_VER__ MSD</title>');
+    }
+    return rawText;
+  };
+
+  const hashSingleTextFile = (absPath) => {
+    if (!fs.existsSync(absPath)) return;
+    const relPath = relative(__dirname, absPath).replace(/\\/g, '/');
+    const content = normalizeContent(relPath, fs.readFileSync(absPath, 'utf8'));
+    hash.update(`FILE:${relPath}\n`);
+    hash.update(content);
+    hash.update('\n');
+  };
+
+  const walkDir = (dirAbs, mode = 'content') => {
+    if (!fs.existsSync(dirAbs)) return;
+    const entries = fs.readdirSync(dirAbs, { withFileTypes: true })
+      .filter((e) => e.name !== '.DS_Store')
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const entry of entries) {
+      const fullPath = resolve(dirAbs, entry.name);
+      if (entry.isDirectory()) {
+        walkDir(fullPath, mode);
+      } else if (entry.isFile()) {
+        const relPath = relative(__dirname, fullPath).replace(/\\/g, '/');
+        if (mode === 'stat') {
+          const st = fs.statSync(fullPath);
+          hash.update(`ASSET:${relPath}:${st.size}:${Math.floor(st.mtimeMs)}\n`);
+        } else {
+          const text = normalizeContent(relPath, fs.readFileSync(fullPath, 'utf8'));
+          hash.update(`FILE:${relPath}\n`);
+          hash.update(text);
+          hash.update('\n');
+        }
+      }
+    }
+  };
+
+  for (const topFile of ['index.html', 'vite.config.js', 'package.json']) {
+    hashSingleTextFile(resolve(__dirname, topFile));
+  }
+  for (const codeDir of ['js', 'css', 'public', 'godaddy']) {
+    walkDir(resolve(__dirname, codeDir), 'content');
+  }
+  for (const assetDir of ['img', 'fonts']) {
+    walkDir(resolve(__dirname, assetDir), 'stat');
+  }
+
+  return hash.digest('hex');
+}
 
 // Helper function to create Version_<number>.txt in dist/
 function updateDistVersionFile(version) {
@@ -57,13 +137,14 @@ function getNextAlphanumericVersion(verStr, isNewDay = false) {
 }
 
 // Helper function to increment version number in js/msd.js and index.html
+// Only increments when actual project source files have changed since the last bump.
 function incrementVersionNumber(context = 'build') {
   const msdJsPath = resolve(__dirname, 'js/msd.js');
   const htmlPath = resolve(__dirname, 'index.html');
 
   if (!fs.existsSync(msdJsPath)) return;
 
-  // 1. Read and update js/msd.js
+  // 1. Read js/msd.js and check normalized source fingerprint against last bump
   let msdContent = fs.readFileSync(msdJsPath, 'utf8');
   const versionRegex = /(const\s+VERSION_NUMBER\s*=\s*['"])(\d+[-.]?[a-z]?)(['"]\s*;)/i;
   const dateRegex = /(const\s+VERSION_DATE\s*=\s*['"])([^'"]*)(['"]\s*;)/;
@@ -71,6 +152,38 @@ function incrementVersionNumber(context = 'build') {
 
   if (match) {
     const currentVersion = match[2];
+    const hashFilePath = getVersionSourceHashPath();
+    const currentSourceHash = computeProjectSourceHash();
+    let lastSourceHash = '';
+    try {
+      if (fs.existsSync(hashFilePath)) {
+        lastSourceHash = fs.readFileSync(hashFilePath, 'utf8').trim();
+      }
+    } catch (_) {
+      lastSourceHash = '';
+    }
+
+    if (lastSourceHash && lastSourceHash === currentSourceHash) {
+      // Ensure index.html static version text and <title> stay aligned with currentVersion
+      if (fs.existsSync(htmlPath)) {
+        const htmlOrig = fs.readFileSync(htmlPath, 'utf8');
+        const htmlSynced = htmlOrig
+          .replace(
+            /(<span id="msdVersionValue" class="msd-version-value"[^>]*>)([^<]*)(<\/span>)/i,
+            `$1${currentVersion}$3`
+          )
+          .replace(
+            /<title>[^<]*MSD[^<]*<\/title>/i,
+            `<title>${currentVersion} MSD</title>`
+          );
+        if (htmlSynced !== htmlOrig) {
+          fs.writeFileSync(htmlPath, htmlSynced, 'utf8');
+        }
+      }
+      console.log(`\n[Passive Versioning - ${context}] Source unchanged since ${currentVersion} — keeping version ${currentVersion}\n`);
+      return currentVersion;
+    }
+
     const todayStr = getLocalTodayString();
     const dateMatch = msdContent.match(dateRegex);
     const lastDateStr = dateMatch ? dateMatch[2] : todayStr;
@@ -99,6 +212,13 @@ function incrementVersionNumber(context = 'build') {
       fs.writeFileSync(htmlPath, htmlContent, 'utf8');
     }
 
+    // 3. Persist post-write normalized source fingerprint so consecutive builds keep nextVersion
+    try {
+      fs.writeFileSync(hashFilePath, `${computeProjectSourceHash()}\n`, 'utf8');
+    } catch (err) {
+      console.warn('[Passive Versioning] Could not save source hash:', err.message);
+    }
+
     console.log(`[Passive Versioning - ${context}] Updated index.html static version module and title to ${nextVersion}\n`);
     return nextVersion;
   }
@@ -115,6 +235,59 @@ const passiveVersioningPlugin = () => {
     },
     configureServer(server) {
       incrementVersionNumber('localhost session');
+      const ytDurationMemCache = new Map();
+
+      server.middlewares.use('/__msd_yt_dur', async (req, res) => {
+        try {
+          const parsed = new URL(req.url || '', 'http://localhost');
+          const vid = String(parsed.searchParams.get('v') || '')
+            .replace(/[^A-Za-z0-9_-]/g, '')
+            .slice(0, 11);
+          if (vid.length !== 11) {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ ok: false, error: 'Invalid videoId' }));
+            return;
+          }
+          if (ytDurationMemCache.has(vid)) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store');
+            res.end(JSON.stringify({ ok: true, videoId: vid, durationSec: ytDurationMemCache.get(vid) }));
+            return;
+          }
+          const r = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(vid)}&hl=en`, {
+            headers: {
+              'User-Agent':
+                'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+            }
+          });
+          let durSec = 0;
+          if (r.ok) {
+            const html = await r.text();
+            const m1 = html.match(/"lengthSeconds"\s*:\s*"(\d+)"/);
+            const m2 = html.match(/"approxDurationMs"\s*:\s*"(\d+)"/);
+            const m3 = html.match(/itemprop="duration"\s+content="PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?"/i);
+            if (m1 && Number(m1[1]) > 0) {
+              durSec = parseInt(m1[1], 10);
+            } else if (m2 && Number(m2[1]) >= 1000) {
+              durSec = Math.round(parseInt(m2[1], 10) / 1000);
+            } else if (m3) {
+              const h = parseInt(m3[1] || '0', 10);
+              const min = parseInt(m3[2] || '0', 10);
+              const sec = parseInt(m3[3] || '0', 10);
+              durSec = h * 3600 + min * 60 + sec;
+            }
+          }
+          if (durSec > 0) ytDurationMemCache.set(vid, durSec);
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.statusCode = 200;
+          res.end(JSON.stringify({ ok: durSec > 0, videoId: vid, durationSec: durSec }));
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ ok: false, error: String(err?.message || err) }));
+        }
+      });
+
       server.middlewares.use('/__msd_yt_rss', async (req, res) => {
         try {
           const parsed = new URL(req.url || '', 'http://localhost');
@@ -179,7 +352,7 @@ const passiveVersioningPlugin = () => {
       if (isBuild) {
         const distDir = resolve(__dirname, 'dist');
         // Safety guard: never allow live server data (cache, PHP proxies, whitelists, blackball) or .DS_Store in dist/
-        const forbidden = ['cache', 'api', 'whitelist.json', 'super-whitelist.json', 'blackball.json', '.DS_Store'];
+        const forbidden = ['cache', 'api', 'whitelist.json', 'super-whitelist.json', 'blackball.json', '.DS_Store', '.version-source-hash'];
         for (const name of forbidden) {
           const target = resolve(distDir, name);
           if (fs.existsSync(target)) {
