@@ -1,21 +1,13 @@
 // =============================================================================
-// 🐓 MYTHICAL-MORNING.JS - Spontaneous 5:00 AM Central Weekday YouTube Popup Cell
+// 📺 MYTHICAL-MORNING.JS - Spontaneous YouTube Channel Popup Cell Engine
 //
-// Behavior:
-//   - Polls Good Mythical Morning (@goodmythicalmorning, UC4PooiX37Pld1T8J5SYT-SQ)
-//     via GoDaddy RSS proxy (with automatic direct RSS-JSON browser fallback).
-//   - Filters out YouTube Shorts (/shorts/) so only full weekday episodes qualify.
-//   - Spontaneously pops up as of 5:00 AM Central Time (America/Chicago) when a
-//     fresh unwatched episode is available (within maxAgeHours).
-//   - Clean full-bleed HD thumbnail (no center play triangle covering artwork):
-//       * Click thumbnail (or cell title) -> cycles cell size 1x1 -> 2x2 -> 3x3 -> 4x4
-//       * Hover cell -> reveals discrete Movies-App-style lower-right circular
-//         Play (▶) and Dismiss (×) buttons (extensible flex container for future buttons).
-//   - Clicking Play (▶) launches the episode in-cell (Movies-App .trailer-video-wrap
-//     style with full YouTube native controls & audio).
-//   - Automatically fades out & disappears when the episode finishes playing
-//     (YouTube postMessage playerState === 0 ENDED), OR immediately in 1 click
-//     via the discrete on-hover Dismiss (×) button!
+// Powers:
+//   1. Good Mythical Morning (@goodmythicalmorning, UC4PooiX37Pld1T8J5SYT-SQ)
+//      - Strict 5:00 AM Central weekday schedule gate.
+//   2. Flaawsome Talk (@flaawsometalk, UCF6-DtXR5feBLW8k2WJpsTw)
+//      - Flexible unscheduled release detection: JCV background polling (e.g. every
+//        5 min) accelerating automatically to JCV peak-window polling (e.g. every
+//        1 min from 3:00 PM - 5:00 PM Central on weekdays).
 // =============================================================================
 
 import { getLayoutPrefs, onLayoutPrefsSync, saveLayoutPrefs } from './view-prefs.js';
@@ -23,15 +15,57 @@ import { getLayoutPrefs, onLayoutPrefsSync, saveLayoutPrefs } from './view-prefs
 const DEFAULT_CHANNEL_ID = 'UC4PooiX37Pld1T8J5SYT-SQ'; // Good Mythical Morning
 const DEFAULT_PROXY_URL  = 'https://randymillerportfolio.com/api/gmm-proxy.php';
 const LOCAL_DISMISSED_KEY = 'msd_gmm_dismissed_ids_v1';
-const LOCAL_EPISODE_CACHE_KEY = 'msd_gmm_latest_ep_v1';
-const MAX_STORED_DISMISSED = 40;
-const DEMO_FALLBACK_EPISODE = {
-  videoId: 'FKgr7HDuHlI',
-  title: 'Who Makes The Best Snack Cake? (Little Debbie vs Hostess)',
-  published: '2026-12-09T11:00:00.000Z',
-  publishedMs: 1796814000000,
-  thumbnailUrl: 'https://i.ytimg.com/vi/FKgr7HDuHlI/maxresdefault.jpg'
+const LOCAL_EPISODE_CACHE_PREFIX = 'msd_yt_latest_ep_v1_';
+const MAX_STORED_DISMISSED = 80;
+const DEMO_FALLBACK_BY_CHANNEL = {
+  'UC4PooiX37Pld1T8J5SYT-SQ': {
+    videoId: 'FKgr7HDuHlI',
+    title: 'Who Makes The Best Snack Cake? (Little Debbie vs Hostess)',
+    published: '2026-12-09T11:00:00.000Z',
+    publishedMs: 1796814000000,
+    thumbnailUrl: 'https://i.ytimg.com/vi/FKgr7HDuHlI/maxresdefault.jpg'
+  },
+  'UCF6-DtXR5feBLW8k2WJpsTw': {
+    videoId: '0CFNc3R_Sgc',
+    title: 'WOW, this Backfired fast - Ryan and Hugh in crisis!',
+    published: '2026-12-09T23:29:54.000Z',
+    publishedMs: 1796858994000,
+    thumbnailUrl: 'https://i.ytimg.com/vi/0CFNc3R_Sgc/maxresdefault.jpg'
+  }
 };
+
+// Shared dismissed ID set across all YouTube popup channel instances (11-char YouTube IDs are globally unique)
+const sharedDismissedSet = new Set();
+let hasHydratedSharedDismissed = false;
+
+function hydrateSharedDismissed(persistLayout) {
+  if (!hasHydratedSharedDismissed) {
+    hasHydratedSharedDismissed = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOCAL_DISMISSED_KEY) || '[]');
+      if (Array.isArray(saved)) {
+        saved.forEach((id) => {
+          if (typeof id === 'string' && id.length === 11) sharedDismissedSet.add(id);
+        });
+      }
+      // Migrate legacy GMM single-episode cache key if present
+      const legacyEp = localStorage.getItem('msd_gmm_latest_ep_v1');
+      if (legacyEp && !localStorage.getItem(`${LOCAL_EPISODE_CACHE_PREFIX}${DEFAULT_CHANNEL_ID}`)) {
+        localStorage.setItem(`${LOCAL_EPISODE_CACHE_PREFIX}${DEFAULT_CHANNEL_ID}`, legacyEp);
+      }
+    } catch (_) {}
+  }
+  if (persistLayout) {
+    try {
+      const initLayout = getLayoutPrefs();
+      if (Array.isArray(initLayout.gmmDismissed)) {
+        initLayout.gmmDismissed.forEach((id) => {
+          if (typeof id === 'string' && id.length === 11) sharedDismissedSet.add(id);
+        });
+      }
+    } catch (_) {}
+  }
+}
 
 function getCentralDateParts(utcMs = Date.now(), tz = 'America/Chicago') {
   try {
@@ -74,40 +108,71 @@ function cleanShortEpisodeSubtitle(rawTitle) {
   return String(rawTitle || '')
     .replace(/\s*\([^)]*\)\s*$/g, '')
     .replace(/\s*\[[^\]]*\]\s*$/g, '')
-    .replace(/\s+\|\s+Good Mythical Morning.*$/i, '')
-    .replace(/\s+-\s+Good Mythical Morning.*$/i, '')
+    .replace(/\s+\|\s+(Good Mythical Morning|Flaawsome Talk).*$/i, '')
+    .replace(/\s+-\s+(Good Mythical Morning|Flaawsome Talk).*$/i, '')
     .trim();
 }
 
-export function initMythicalMorningModule({
+export function normalizeYtChannelTag(rawCh, fallbackIdx = 1) {
+  const s = String(rawCh ?? '').trim().toUpperCase();
+  const m = s.match(/^Y?(\d{1,4})$/);
+  if (m) return `Y${parseInt(m[1], 10)}`;
+  return s || `Y${fallbackIdx}`;
+}
+
+export function initYoutubePopupModule({
+  ch = '',
+  showChInTitle = false,
   enabled = true,
   channelId = DEFAULT_CHANNEL_ID,
   proxyUrl = DEFAULT_PROXY_URL,
   scheduleTz = 'America/Chicago',
-  releaseHourLocal = 5,
+  releaseHourLocal = null,
   maxAgeHours = 24,
   refreshMin = 5,
+  peakRefreshMin = 0,
+  peakStartHourLocal = null,
+  peakEndHourLocal = null,
+  peakWeekdaysOnly = true,
   titleText = 'MYTHICAL MORNING',
+  altLabel = 'YouTube Episode',
   showEpisodeWhenWide = true,
   resetSizeOnDismiss = true,
   fadeDurationMs = 650,
   persistLayout = true,
   testMode = false,
+  demoShortcutKey = '',
+  domIds = {},
   onCycleSize = null,
   onResetSize = null,
   onLayoutChange = null
 } = {}) {
-  const cellEl          = document.getElementById('msdCellGmm');
-  const moduleEl        = document.getElementById('msdModuleGmm');
-  const thumbImgEl      = document.getElementById('msdGmmThumb');
-  const hoverActionsEl  = document.getElementById('msdGmmHoverActions');
-  const playBtnEl       = document.getElementById('msdGmmPlayBtn');
-  const dismissBtnEl    = document.getElementById('msdGmmDismissBtn');
-  const videoWrapEl     = document.getElementById('msdGmmVideoWrap');
-  const playingBarEl    = document.getElementById('msdGmmPlayingActions');
-  const resizePlayingEl = document.getElementById('msdGmmResizeBtn');
-  const dismissPlayEl   = document.getElementById('msdGmmPlayingDismissBtn');
-  const titleEl         = document.getElementById('msdGmmTitle');
+  const ids = {
+    cellId: 'msdCellGmm',
+    moduleId: 'msdModuleGmm',
+    thumbId: 'msdGmmThumb',
+    hoverActionsId: 'msdGmmHoverActions',
+    playBtnId: 'msdGmmPlayBtn',
+    dismissBtnId: 'msdGmmDismissBtn',
+    videoWrapId: 'msdGmmVideoWrap',
+    playingActionsId: 'msdGmmPlayingActions',
+    resizeBtnId: 'msdGmmResizeBtn',
+    playingDismissBtnId: 'msdGmmPlayingDismissBtn',
+    titleId: 'msdGmmTitle',
+    ...domIds
+  };
+
+  const cellEl          = document.getElementById(ids.cellId);
+  const moduleEl        = document.getElementById(ids.moduleId);
+  const thumbImgEl      = document.getElementById(ids.thumbId);
+  const hoverActionsEl  = document.getElementById(ids.hoverActionsId);
+  const playBtnEl       = document.getElementById(ids.playBtnId);
+  const dismissBtnEl    = document.getElementById(ids.dismissBtnId);
+  const videoWrapEl     = document.getElementById(ids.videoWrapId);
+  const playingBarEl    = document.getElementById(ids.playingActionsId);
+  const resizePlayingEl = document.getElementById(ids.resizeBtnId);
+  const dismissPlayEl   = document.getElementById(ids.playingDismissBtnId);
+  const titleEl         = document.getElementById(ids.titleId);
 
   if (!cellEl || !moduleEl || !thumbImgEl || !videoWrapEl) {
     return { refreshNow: () => {} };
@@ -118,23 +183,19 @@ export function initMythicalMorningModule({
     return { refreshNow: () => {} };
   }
 
-  const dismissedSet = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(LOCAL_DISMISSED_KEY) || '[]');
-    if (Array.isArray(saved)) {
-      saved.forEach((id) => {
-        if (typeof id === 'string' && id.length === 11) dismissedSet.add(id);
-      });
-    }
-    if (persistLayout) {
-      const initLayout = getLayoutPrefs();
-      if (Array.isArray(initLayout.gmmDismissed)) {
-        initLayout.gmmDismissed.forEach((id) => {
-          if (typeof id === 'string' && id.length === 11) dismissedSet.add(id);
-        });
-      }
-    }
-  } catch (_) {}
+  const chTag = ch ? normalizeYtChannelTag(ch) : '';
+  if (chTag) {
+    cellEl.dataset.ytCh = chTag;
+  }
+  cellEl.dataset.assocGroup = 'youtube';
+
+  const episodeCacheKey = `${LOCAL_EPISODE_CACHE_PREFIX}${channelId}`;
+  const demoFallbackEp =
+    DEMO_FALLBACK_BY_CHANNEL[channelId] || DEMO_FALLBACK_BY_CHANNEL[DEFAULT_CHANNEL_ID];
+  const ytWidgetId = `msdYt_${ids.cellId}`;
+
+  hydrateSharedDismissed(persistLayout);
+  const dismissedSet = sharedDismissedSet;
 
   const persistLocalDismissed = () => {
     const arr = Array.from(dismissedSet).slice(-MAX_STORED_DISMISSED);
@@ -142,7 +203,7 @@ export function initMythicalMorningModule({
       localStorage.setItem(LOCAL_DISMISSED_KEY, JSON.stringify(arr));
     } catch (_) {}
     if (persistLayout) {
-      saveLayoutPrefs({ gmmDismissed: arr.slice(-20) });
+      saveLayoutPrefs({ gmmDismissed: arr.slice(-40) });
     }
   };
 
@@ -155,7 +216,8 @@ export function initMythicalMorningModule({
   let demoHiddenNow  = false;
   let hideFadeTimer  = null;
   let gateTimerId    = null;
-  let fiveAmTimerId  = null;
+  let releaseTimerId = null;
+  let pollTimerId    = null;
   let ytHandshakeTimers = [];
 
   const clearYtHandshakeTimers = () => {
@@ -172,13 +234,18 @@ export function initMythicalMorningModule({
 
   const renderCellTitle = () => {
     if (!titleEl) return;
-    const baseLabel = titleText || 'MYTHICAL MORNING';
+    const rawBase = titleText || 'MYTHICAL MORNING';
+    const baseLabel = chTag && showChInTitle ? `${chTag} · ${rawBase}` : rawBase;
     const epClean = currentEpisode?.title ? cleanShortEpisodeSubtitle(currentEpisode.title) : '';
     const span = getCellSpan();
     const fullCandidate =
       showEpisodeWhenWide && span >= 2 && epClean
         ? `${baseLabel} · ${epClean}`
         : baseLabel;
+
+    const tooltipPrefix = chTag && !showChInTitle ? `${chTag} · ` : '';
+    const tooltipEp = epClean && !fullCandidate.includes(epClean) ? ` · ${epClean}` : '';
+    titleEl.title = `${tooltipPrefix}${fullCandidate}${tooltipEp} — Click to resize cell`;
 
     if (typeof window !== 'undefined' && typeof window.msdFitCellTitle === 'function') {
       window.msdFitCellTitle(titleEl, {
@@ -227,15 +294,17 @@ export function initMythicalMorningModule({
       const maxAgeMs = Math.max(1, Number(maxAgeHours) || 24) * 3600 * 1000;
       if (ageMs > maxAgeMs) return false;
 
-      // Enforce "as of 5:00 AM Central" gate if an episode ever posts a few minutes early
-      const nowCentral = getCentralDateParts(nowMs, scheduleTz);
-      const pubCentral = getCentralDateParts(pubMs, scheduleTz);
-      const gateHour = Math.max(0, Math.min(23, Number(releaseHourLocal) || 5));
-      if (nowCentral.dateKey === pubCentral.dateKey && nowCentral.hour < gateHour) {
-        const secsUntilGate =
-          (gateHour - nowCentral.hour) * 3600 - nowCentral.minute * 60 - nowCentral.second;
-        scheduleReleaseGateTimer(Math.max(1000, secsUntilGate * 1000));
-        return false;
+      // Optional fixed release-hour gate (e.g. 5:00 AM Central for Mythical Morning; null/disabled for unscheduled channels like Flaawsome Talk)
+      if (releaseHourLocal !== null && releaseHourLocal !== undefined && Number(releaseHourLocal) > 0) {
+        const nowCentral = getCentralDateParts(nowMs, scheduleTz);
+        const pubCentral = getCentralDateParts(pubMs, scheduleTz);
+        const gateHour = Math.max(0, Math.min(23, Number(releaseHourLocal)));
+        if (nowCentral.dateKey === pubCentral.dateKey && nowCentral.hour < gateHour) {
+          const secsUntilGate =
+            (gateHour - nowCentral.hour) * 3600 - nowCentral.minute * 60 - nowCentral.second;
+          scheduleReleaseGateTimer(Math.max(1000, secsUntilGate * 1000));
+          return false;
+        }
       }
     }
     return true;
@@ -289,7 +358,7 @@ export function initMythicalMorningModule({
 
     if (isNewVideo) {
       if (isPlaying) stopVideoToThumbnail();
-      thumbImgEl.alt = ep.title || 'Good Mythical Morning';
+      thumbImgEl.alt = ep.title || titleText || altLabel;
       loadThumbnailWithFallbacks(ep.videoId);
     }
 
@@ -361,6 +430,9 @@ export function initMythicalMorningModule({
 
   const startPlaybackInCell = () => {
     if (!currentEpisode?.videoId || isFadingOut) return;
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('msd-yt-popup-play', { detail: { cellId: ids.cellId } }));
+    }
     stopVideoToThumbnail();
     isPlaying = true;
     moduleEl.classList.add('is-playing');
@@ -375,7 +447,7 @@ export function initMythicalMorningModule({
     iframe.src =
       `https://www.youtube.com/embed/${encodeURIComponent(currentEpisode.videoId)}` +
       `?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1${originParam}`;
-    iframe.title = currentEpisode.title || 'Good Mythical Morning';
+    iframe.title = currentEpisode.title || titleText || altLabel;
     iframe.frameBorder = '0';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
     iframe.allowFullscreen = true;
@@ -383,12 +455,12 @@ export function initMythicalMorningModule({
 
     const registerYtStateListener = () => {
       if (iframe !== activeIframe) return;
-      sendYtMessage(iframe, { event: 'listening', id: 'msdGmmYt', channel: 'widget' });
+      sendYtMessage(iframe, { event: 'listening', id: ytWidgetId, channel: 'widget' });
       sendYtMessage(iframe, {
         event: 'command',
         func: 'addEventListener',
         args: ['onStateChange'],
-        id: 'msdGmmYt',
+        id: ytWidgetId,
         channel: 'widget'
       });
     };
@@ -431,7 +503,15 @@ export function initMythicalMorningModule({
       }
     });
 
+    // Courtesy audio handoff: if another YouTube popup cell starts playing, return this cell to thumbnail
+    window.addEventListener('msd-yt-popup-play', (e) => {
+      if (isPlaying && e.detail?.cellId && e.detail.cellId !== ids.cellId) {
+        stopVideoToThumbnail();
+      }
+    });
+
     // Movies-App Escape shortcut: stops video player back to thumbnail without dismissing the cell
+    const shortcutLower = String(demoShortcutKey || '').toLowerCase();
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isPlaying) {
         stopVideoToThumbnail();
@@ -439,7 +519,8 @@ export function initMythicalMorningModule({
       }
       if (
         testMode &&
-        (e.key === 'g' || e.key === 'G') &&
+        shortcutLower &&
+        String(e.key || '').toLowerCase() === shortcutLower &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey
@@ -453,9 +534,9 @@ export function initMythicalMorningModule({
     });
   }
 
-  let latestFetchedEpisode = demoModeActive ? { ...DEMO_FALLBACK_EPISODE } : null;
+  let latestFetchedEpisode = demoModeActive ? { ...demoFallbackEp } : null;
   try {
-    const cachedEp = JSON.parse(localStorage.getItem(LOCAL_EPISODE_CACHE_KEY) || 'null');
+    const cachedEp = JSON.parse(localStorage.getItem(episodeCacheKey) || 'null');
     if (cachedEp && cachedEp.videoId && cachedEp.publishedMs) {
       latestFetchedEpisode = cachedEp;
     }
@@ -469,9 +550,68 @@ export function initMythicalMorningModule({
     }
   };
 
-  const fetchFromGoDaddyProxy = async () => {
+  // Determine whether we are currently inside the JCV peak polling window (e.g. 3:00 PM - 5:00 PM Central on weekdays)
+  const getActivePollConfig = (nowMs = Date.now()) => {
+    const baseMin = Math.max(0.5, Number(refreshMin) || 5);
+    const peakMin = Number(peakRefreshMin) || 0;
+    const hasPeakWindow =
+      peakMin > 0 &&
+      peakStartHourLocal !== null &&
+      peakStartHourLocal !== undefined &&
+      peakEndHourLocal !== null &&
+      peakEndHourLocal !== undefined &&
+      Number.isFinite(Number(peakStartHourLocal)) &&
+      Number.isFinite(Number(peakEndHourLocal));
+
+    if (!hasPeakWindow) {
+      return {
+        inPeak: false,
+        delayMs: baseMin * 60 * 1000,
+        proxyTtlSec: Math.max(45, Math.min(600, Math.round(baseMin * 60 * 0.6)))
+      };
+    }
+
+    const nowCentral = getCentralDateParts(nowMs, scheduleTz);
+    const isWeekend = nowCentral.weekday === 'Sat' || nowCentral.weekday === 'Sun';
+    const isPeakDay = !peakWeekdaysOnly || !isWeekend;
+    const nowSec = nowCentral.hour * 3600 + nowCentral.minute * 60 + nowCentral.second;
+    const startSec = Math.max(0, Math.min(24, Number(peakStartHourLocal))) * 3600;
+    const endSec = Math.max(0, Math.min(24, Number(peakEndHourLocal))) * 3600;
+
+    const inWindow =
+      isPeakDay &&
+      (startSec < endSec
+        ? nowSec >= startSec && nowSec < endSec
+        : nowSec >= startSec || nowSec < endSec);
+
+    if (inWindow) {
+      const effectivePeakMin = Math.max(0.5, peakMin);
+      return {
+        inPeak: true,
+        delayMs: effectivePeakMin * 60 * 1000,
+        proxyTtlSec: Math.max(45, Math.min(300, Math.floor(effectivePeakMin * 60 * 0.75)))
+      };
+    }
+
+    let nextDelayMs = baseMin * 60 * 1000;
+    // If today is a peak day and the peak window starts sooner than the next normal 5-min poll, wake up right at peak start!
+    if (isPeakDay && nowSec < startSec) {
+      const msUntilPeakStart = (startSec - nowSec) * 1000 + 250;
+      if (msUntilPeakStart > 1000 && msUntilPeakStart < nextDelayMs) {
+        nextDelayMs = msUntilPeakStart;
+      }
+    }
+
+    return {
+      inPeak: false,
+      delayMs: nextDelayMs,
+      proxyTtlSec: Math.max(45, Math.min(600, Math.round(baseMin * 60 * 0.6)))
+    };
+  };
+
+  const fetchFromGoDaddyProxy = async (proxyTtlSec = 180) => {
     if (!proxyUrl) return null;
-    const url = `${proxyUrl}?channel_id=${encodeURIComponent(channelId)}&_t=${Date.now()}`;
+    const url = `${proxyUrl}?channel_id=${encodeURIComponent(channelId)}&ttl=${proxyTtlSec}&_t=${Date.now()}`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json();
@@ -532,9 +672,10 @@ export function initMythicalMorningModule({
     if (isFetchingFeed) return;
     isFetchingFeed = true;
     try {
+      const { proxyTtlSec } = getActivePollConfig();
       let ep = null;
       try {
-        ep = await fetchFromGoDaddyProxy();
+        ep = await fetchFromGoDaddyProxy(proxyTtlSec);
       } catch (_) {
         ep = null;
       }
@@ -548,7 +689,7 @@ export function initMythicalMorningModule({
       if (ep && ep.videoId) {
         latestFetchedEpisode = ep;
         try {
-          localStorage.setItem(LOCAL_EPISODE_CACHE_KEY, JSON.stringify(ep));
+          localStorage.setItem(episodeCacheKey, JSON.stringify(ep));
         } catch (_) {}
       }
       evaluateAndSyncVisibility();
@@ -557,25 +698,44 @@ export function initMythicalMorningModule({
     }
   };
 
-  // Schedule an exact daily wakeup shortly after 5:00 AM Central on weekdays so an always-on wall/desk screen pops up right at 5:00 AM!
-  const scheduleNextFiveAmCheck = () => {
-    if (fiveAmTimerId) {
-      clearTimeout(fiveAmTimerId);
-      fiveAmTimerId = null;
+  // Optional daily scheduled release check (e.g. 05:00:20 Central for Mythical Morning)
+  const scheduleNextDailyReleaseCheck = () => {
+    if (releaseTimerId) {
+      clearTimeout(releaseTimerId);
+      releaseTimerId = null;
+    }
+    if (releaseHourLocal === null || releaseHourLocal === undefined || Number(releaseHourLocal) <= 0) {
+      return;
     }
     const nowCentral = getCentralDateParts(Date.now(), scheduleTz);
-    const gateHour = Math.max(0, Math.min(23, Number(releaseHourLocal) || 5));
+    const gateHour = Math.max(0, Math.min(23, Number(releaseHourLocal)));
     const nowSecOfDay = nowCentral.hour * 3600 + nowCentral.minute * 60 + nowCentral.second;
-    const targetSecOfDay = gateHour * 3600 + 20; // 05:00:20 local
+    const targetSecOfDay = gateHour * 3600 + 20;
     const deltaSec =
       nowSecOfDay < targetSecOfDay
         ? targetSecOfDay - nowSecOfDay
         : 86400 - nowSecOfDay + targetSecOfDay;
 
-    fiveAmTimerId = setTimeout(() => {
+    releaseTimerId = setTimeout(() => {
       refreshEpisodeFeed();
-      scheduleNextFiveAmCheck();
+      scheduleNextDailyReleaseCheck();
     }, Math.max(5000, deltaSec * 1000));
+  };
+
+  // Adaptive polling loop: switches automatically between normal cadence (e.g. 5m) and peak window cadence (e.g. 1m from 3pm-5pm Central)
+  const scheduleNextPoll = () => {
+    if (pollTimerId) {
+      clearTimeout(pollTimerId);
+      pollTimerId = null;
+    }
+    if (Number(refreshMin) <= 0 && Number(peakRefreshMin) <= 0) return;
+    const { delayMs } = getActivePollConfig();
+    pollTimerId = setTimeout(async () => {
+      if (document.visibilityState === 'visible') {
+        await refreshEpisodeFeed();
+      }
+      scheduleNextPoll();
+    }, Math.max(15000, delayMs));
   };
 
   // Sync cross-device dismissals via view-prefs.js
@@ -666,19 +826,13 @@ export function initMythicalMorningModule({
   // Render cached episode immediately if already fresh, then fetch live feed
   evaluateAndSyncVisibility();
   refreshEpisodeFeed();
-  scheduleNextFiveAmCheck();
-
-  if (Number(refreshMin) > 0) {
-    setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        refreshEpisodeFeed();
-      }
-    }, Math.max(1, Number(refreshMin)) * 60 * 1000);
-  }
+  scheduleNextDailyReleaseCheck();
+  scheduleNextPoll();
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       refreshEpisodeFeed();
+      scheduleNextPoll();
     }
   });
 
@@ -687,7 +841,7 @@ export function initMythicalMorningModule({
     if (nextShow) {
       demoModeActive = true;
       demoHiddenNow = false;
-      const ep = latestFetchedEpisode || { ...DEMO_FALLBACK_EPISODE };
+      const ep = latestFetchedEpisode || { ...demoFallbackEp };
       latestFetchedEpisode = ep;
       showCellWithEpisode(ep);
     } else {
@@ -698,8 +852,289 @@ export function initMythicalMorningModule({
   };
 
   return {
+    ch: chTag,
+    cellId: ids.cellId,
+    channelId,
+    title: titleText,
     refreshNow: refreshEpisodeFeed,
     dismissCurrent: dismissCurrentEpisode,
     toggleDemo
+  };
+}
+
+export function initMythicalMorningModule(opts = {}) {
+  return initYoutubePopupModule({
+    ch: 'Y1',
+    releaseHourLocal: 5,
+    titleText: 'MYTHICAL MORNING',
+    altLabel: 'Good Mythical Morning',
+    demoShortcutKey: 'g',
+    ...opts
+  });
+}
+
+const FALLBACK_YOUTUBE_CHANNELS = [
+  {
+    ch: 'Y1',
+    channelId: 'UC4PooiX37Pld1T8J5SYT-SQ',
+    handle: '@goodmythicalmorning',
+    title: 'MYTHICAL MORNING',
+    tz: 'America/Chicago',
+    releaseHourLocal: 5,
+    refreshMin: 5,
+    maxAgeHours: 24,
+    enabled: true
+  },
+  {
+    ch: 'Y2',
+    channelId: 'UCF6-DtXR5feBLW8k2WJpsTw',
+    handle: '@flaawsometalk',
+    title: 'FLAAWSOME TALK',
+    tz: 'America/Chicago',
+    releaseHourLocal: null,
+    refreshMin: 5,
+    peakRefreshMin: 1,
+    peakStartHour: 15,
+    peakEndHour: 17,
+    peakWeekdaysOnly: true,
+    maxAgeHours: 24,
+    enabled: true
+  }
+];
+
+function buildYoutubeChannelCellDom(chTag, titleText) {
+  const domIds = {
+    cellId: `msdCell${chTag}`,
+    moduleId: `msdModule${chTag}`,
+    thumbId: `msd${chTag}Thumb`,
+    hoverActionsId: `msd${chTag}HoverActions`,
+    playBtnId: `msd${chTag}PlayBtn`,
+    dismissBtnId: `msd${chTag}DismissBtn`,
+    videoWrapId: `msd${chTag}VideoWrap`,
+    playingActionsId: `msd${chTag}PlayingActions`,
+    resizeBtnId: `msd${chTag}ResizeBtn`,
+    playingDismissBtnId: `msd${chTag}PlayingDismissBtn`,
+    titleId: `msd${chTag}Title`
+  };
+
+  let cell = document.getElementById(domIds.cellId);
+  if (cell) {
+    return { cell, domIds };
+  }
+
+  const label = titleText || chTag;
+  cell = document.createElement('div');
+  cell.id = domIds.cellId;
+  cell.className = 'msd-cell msd-cell-gmm';
+  cell.dataset.ytCh = chTag;
+  cell.dataset.assocGroup = 'youtube';
+  cell.style.display = 'none';
+  cell.innerHTML = `
+    <section id="${domIds.moduleId}" class="msd-module msd-module-gmm" aria-label="${label} Episode">
+      <img id="${domIds.thumbId}" class="msd-gmm-thumb" alt="${label}" draggable="false">
+      <div id="${domIds.hoverActionsId}" class="msd-gmm-hover-actions" role="group" aria-label="Episode actions">
+        <button
+          id="${domIds.playBtnId}"
+          class="msd-gmm-action-btn msd-gmm-play-btn"
+          type="button"
+          aria-label="Play episode in cell"
+          title="Play episode"
+        >
+          <i class="fa-solid fa-play" aria-hidden="true"></i>
+        </button>
+        <button
+          id="${domIds.dismissBtnId}"
+          class="msd-gmm-action-btn msd-gmm-dismiss-btn"
+          type="button"
+          aria-label="Dismiss episode"
+          title="Dismiss until next episode"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="${domIds.videoWrapId}" class="msd-gmm-video-wrap" style="display: none;"></div>
+      <div id="${domIds.playingActionsId}" class="msd-gmm-playing-actions" role="group" aria-label="Playback cell controls" style="display: none;">
+        <button
+          id="${domIds.resizeBtnId}"
+          class="msd-gmm-action-btn msd-gmm-resize-btn"
+          type="button"
+          aria-label="Resize video cell"
+          title="Resize cell (1x1 / 2x2 / 3x3 / 4x4)"
+        >
+          <i class="fa-solid fa-expand" aria-hidden="true"></i>
+        </button>
+        <button
+          id="${domIds.playingDismissBtnId}"
+          class="msd-gmm-action-btn msd-gmm-dismiss-btn"
+          type="button"
+          aria-label="Stop and dismiss episode for today"
+          title="Stop &amp; dismiss for today"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+    <div id="${domIds.titleId}" class="msd-cell-title"></div>
+  `;
+  const titleNode = cell.querySelector(`#${domIds.titleId}`);
+  if (titleNode) titleNode.textContent = label;
+  return { cell, domIds };
+}
+
+export async function initYoutubeChannelsSeries({
+  enabled = true,
+  jsonUrl = './data/youtube-channels.json',
+  proxyUrl = DEFAULT_PROXY_URL,
+  defaultTz = 'America/Chicago',
+  defaultRefreshMin = 5,
+  defaultMaxAgeHours = 24,
+  showChInTitle = false,
+  showEpisodeWhenWide = true,
+  resetSizeOnDismiss = true,
+  fadeDurationMs = 650,
+  persistLayout = true,
+  channelOverrides = {},
+  testChannels = {},
+  onRegisterExpandableCell = null,
+  onCycleCellSize = null,
+  onResetCellSize = null,
+  onLayoutChange = null
+} = {}) {
+  const byCh = {};
+  const catalog = [];
+
+  if (!enabled) {
+    return { byCh, catalog, toggleDemo: () => false };
+  }
+
+  const gridEl = document.getElementById('msdGrid');
+  if (!gridEl) {
+    return { byCh, catalog, toggleDemo: () => false };
+  }
+
+  let rawEntries = FALLBACK_YOUTUBE_CHANNELS;
+  if (jsonUrl) {
+    try {
+      const res = await fetch(`${jsonUrl}?t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const parsed = await res.json();
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          rawEntries = parsed;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const anchorBeforeEl =
+    document.getElementById('msdCellWatch') ||
+    document.getElementById('msdCellSkycamA') ||
+    null;
+
+  const activeSummary = [];
+  const retiredSummary = [];
+
+  rawEntries.forEach((rawEntry, idx) => {
+    if (!rawEntry || typeof rawEntry !== 'object') return;
+    const chTag = normalizeYtChannelTag(rawEntry.ch, idx + 1);
+    const override =
+      channelOverrides[chTag] ||
+      channelOverrides[rawEntry.channelId] ||
+      {};
+    const isChannelEnabled = rawEntry.enabled !== false && override.enabled !== false;
+    const entry = { ...rawEntry, ...override, ch: chTag, enabled: isChannelEnabled };
+    catalog.push(entry);
+
+    // Like World Channels: when enabled === false, the Y# slot stays permanently reserved (0 DOM, 0 polling)
+    if (entry.enabled === false || !entry.channelId) {
+      retiredSummary.push(`${chTag} (${entry.title || 'OFF'})`);
+      return;
+    }
+
+    const { cell, domIds } = buildYoutubeChannelCellDom(chTag, entry.title);
+    if (!cell.parentElement) {
+      if (anchorBeforeEl && anchorBeforeEl.parentElement === gridEl) {
+        gridEl.insertBefore(cell, anchorBeforeEl);
+      } else {
+        gridEl.appendChild(cell);
+      }
+    }
+
+    if (typeof onRegisterExpandableCell === 'function') {
+      onRegisterExpandableCell(domIds.cellId);
+    }
+
+    const isTestOn = Boolean(
+      testChannels === true ||
+      (testChannels && typeof testChannels === 'object' && testChannels[chTag]) ||
+      entry.testMode
+    );
+
+    const ctrl = initYoutubePopupModule({
+      ch: chTag,
+      showChInTitle,
+      enabled: true,
+      channelId: entry.channelId,
+      proxyUrl: entry.proxyUrl || proxyUrl,
+      scheduleTz: entry.tz || defaultTz,
+      releaseHourLocal:
+        entry.releaseHourLocal !== undefined ? entry.releaseHourLocal : null,
+      maxAgeHours: Number(entry.maxAgeHours) || defaultMaxAgeHours,
+      refreshMin:
+        entry.refreshMin !== undefined ? Number(entry.refreshMin) : defaultRefreshMin,
+      peakRefreshMin:
+        entry.peakRefreshMin !== undefined ? Number(entry.peakRefreshMin) : 0,
+      peakStartHourLocal:
+        entry.peakStartHour !== undefined ? entry.peakStartHour : null,
+      peakEndHourLocal:
+        entry.peakEndHour !== undefined ? entry.peakEndHour : null,
+      peakWeekdaysOnly:
+        entry.peakWeekdaysOnly !== undefined ? Boolean(entry.peakWeekdaysOnly) : true,
+      titleText: entry.title || chTag,
+      altLabel: entry.title || chTag,
+      showEpisodeWhenWide:
+        entry.showEpisodeWhenWide !== undefined
+          ? Boolean(entry.showEpisodeWhenWide)
+          : showEpisodeWhenWide,
+      resetSizeOnDismiss:
+        entry.resetSizeOnDismiss !== undefined
+          ? Boolean(entry.resetSizeOnDismiss)
+          : resetSizeOnDismiss,
+      fadeDurationMs,
+      persistLayout,
+      testMode: isTestOn,
+      demoShortcutKey: entry.demoShortcutKey || '',
+      domIds,
+      onCycleSize: ({ isPlaying = false } = {}) => {
+        if (typeof onCycleCellSize === 'function') {
+          onCycleCellSize(domIds.cellId, { ignoreTimeout: isPlaying });
+        }
+      },
+      onResetSize: () => {
+        if (typeof onResetCellSize === 'function') {
+          onResetCellSize(domIds.cellId);
+        }
+      },
+      onLayoutChange
+    });
+
+    byCh[chTag] = ctrl;
+    activeSummary.push(`${chTag} ${entry.title || entry.channelId}`);
+  });
+
+  console.log(
+    `📺 MSD YouTube Channels: ${activeSummary.length} active (${activeSummary.join(', ') || 'none'})` +
+      (retiredSummary.length > 0 ? ` · ${retiredSummary.length} retired (${retiredSummary.join(', ')})` : '')
+  );
+
+  const toggleDemo = (chInput = 'Y1', forceVisible) => {
+    const key = normalizeYtChannelTag(chInput);
+    return byCh[key]?.toggleDemo?.(forceVisible) ?? false;
+  };
+
+  return {
+    byCh,
+    catalog,
+    toggleDemo,
+    refreshAll: () => Object.values(byCh).forEach((c) => c.refreshNow?.())
   };
 }

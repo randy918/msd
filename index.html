@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>24e MSD</title>
+  <title>24i MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -111,7 +111,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">24e</span>
+            <span id="msdVersionValue" class="msd-version-value">24i</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -411,54 +411,7 @@
         <div id="msdAmc20Title" class="msd-cell-title">AMC 20</div>
       </div>
 
-      <!-- MODULE 15: GOOD MYTHICAL MORNING 5:00 AM WEEKDAY YOUTUBE POPUP CELL -->
-      <div id="msdCellGmm" class="msd-cell msd-cell-gmm" style="display: none;">
-        <section id="msdModuleGmm" class="msd-module msd-module-gmm" aria-label="Good Mythical Morning Episode">
-          <img id="msdGmmThumb" class="msd-gmm-thumb" alt="Good Mythical Morning" draggable="false">
-          <div id="msdGmmHoverActions" class="msd-gmm-hover-actions" role="group" aria-label="Episode actions">
-            <button
-              id="msdGmmPlayBtn"
-              class="msd-gmm-action-btn msd-gmm-play-btn"
-              type="button"
-              aria-label="Play episode in cell"
-              title="Play episode"
-            >
-              <i class="fa-solid fa-play" aria-hidden="true"></i>
-            </button>
-            <button
-              id="msdGmmDismissBtn"
-              class="msd-gmm-action-btn msd-gmm-dismiss-btn"
-              type="button"
-              aria-label="Dismiss episode"
-              title="Dismiss until next episode"
-            >
-              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
-          </div>
-          <div id="msdGmmVideoWrap" class="msd-gmm-video-wrap" style="display: none;"></div>
-          <div id="msdGmmPlayingActions" class="msd-gmm-playing-actions" role="group" aria-label="Playback cell controls" style="display: none;">
-            <button
-              id="msdGmmResizeBtn"
-              class="msd-gmm-action-btn msd-gmm-resize-btn"
-              type="button"
-              aria-label="Resize video cell"
-              title="Resize cell (1x1 / 2x2 / 3x3 / 4x4)"
-            >
-              <i class="fa-solid fa-expand" aria-hidden="true"></i>
-            </button>
-            <button
-              id="msdGmmPlayingDismissBtn"
-              class="msd-gmm-action-btn msd-gmm-dismiss-btn"
-              type="button"
-              aria-label="Stop and dismiss episode for today"
-              title="Stop &amp; dismiss for today"
-            >
-              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
-          </div>
-        </section>
-        <div id="msdGmmTitle" class="msd-cell-title">MYTHICAL MORNING</div>
-      </div>
+      <!-- MODULE 15: YOUTUBE POPUP CHANNEL SERIES (Y1, Y2, ... auto-mounted from public/data/youtube-channels.json) -->
 
       <!-- MODULE 9: AMAZFIT ACTIVE MAX LIVE STORAGE & BATTERY BARS CELL (Dormant — flip MSD_WATCH_ENABLED = true in js/msd.js to restore) -->
       <div id="msdCellWatch" class="msd-cell" style="display: none;">

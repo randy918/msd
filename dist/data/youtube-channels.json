@@ -1,0 +1,28 @@
+[
+  {
+    "ch": "Y1",
+    "channelId": "UC4PooiX37Pld1T8J5SYT-SQ",
+    "handle": "@goodmythicalmorning",
+    "title": "MYTHICAL MORNING",
+    "tz": "America/Chicago",
+    "releaseHourLocal": 5,
+    "refreshMin": 5,
+    "maxAgeHours": 24,
+    "enabled": true
+  },
+  {
+    "ch": "Y2",
+    "channelId": "UCF6-DtXR5feBLW8k2WJpsTw",
+    "handle": "@flaawsometalk",
+    "title": "FLAAWSOME TALK",
+    "tz": "America/Chicago",
+    "releaseHourLocal": null,
+    "refreshMin": 5,
+    "peakRefreshMin": 1,
+    "peakStartHour": 15,
+    "peakEndHour": 17,
+    "peakWeekdaysOnly": true,
+    "maxAgeHours": 24,
+    "enabled": true
+  }
+]

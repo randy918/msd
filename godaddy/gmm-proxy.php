@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-const GMM_CHANNEL_ID    = 'UC4PooiX37Pld1T8J5SYT-SQ'; // @goodmythicalmorning
-const GMM_RSS_CACHE_SEC = 180;                        // 3-minute upstream RSS cache
-const GMM_MAX_DISMISSED = 40;
+const GMM_CHANNEL_ID        = 'UC4PooiX37Pld1T8J5SYT-SQ'; // Default: @goodmythicalmorning
+const GMM_DEFAULT_CACHE_SEC = 180;                        // Default 3-minute upstream RSS cache (overridable via ?ttl=45..600)
+const GMM_MAX_DISMISSED     = 80;
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, OPTIONS');
@@ -87,17 +87,24 @@ if (isset($_GET['dismiss'])) {
 $channelId = isset($_GET['channel_id'])
     ? preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)$_GET['channel_id']))
     : GMM_CHANNEL_ID;
-if ($channelId === '') {
+if ($channelId === '' || strlen($channelId) > 40) {
     $channelId = GMM_CHANNEL_ID;
 }
 
+$cacheTtlSec = isset($_GET['ttl']) && is_numeric($_GET['ttl'])
+    ? max(45, min(600, (int)$_GET['ttl']))
+    : GMM_DEFAULT_CACHE_SEC;
+
+$channelCacheFile = ($channelId === GMM_CHANNEL_ID)
+    ? $rssCacheFile
+    : ($cacheDir . '/msd_yt_rss_' . $channelId . '.xml');
+
 $xml = '';
-$useCache = ($channelId === GMM_CHANNEL_ID)
-    && is_file($rssCacheFile)
-    && (time() - (int)@filemtime($rssCacheFile) < GMM_RSS_CACHE_SEC);
+$useCache = is_file($channelCacheFile)
+    && (time() - (int)@filemtime($channelCacheFile) < $cacheTtlSec);
 
 if ($useCache) {
-    $xml = (string)@file_get_contents($rssCacheFile);
+    $xml = (string)@file_get_contents($channelCacheFile);
 }
 
 if ($xml === '') {
@@ -130,11 +137,11 @@ if ($xml === '') {
         }
     }
 
-    if ($xml !== '' && $channelId === GMM_CHANNEL_ID) {
-        @file_put_contents($rssCacheFile, $xml, LOCK_EX);
-    } elseif ($xml === '' && is_file($rssCacheFile)) {
+    if ($xml !== '') {
+        @file_put_contents($channelCacheFile, $xml, LOCK_EX);
+    } elseif ($xml === '' && is_file($channelCacheFile)) {
         // Stale cache fallback if YouTube momentarily hiccups
-        $xml = (string)@file_get_contents($rssCacheFile);
+        $xml = (string)@file_get_contents($channelCacheFile);
     }
 }
 

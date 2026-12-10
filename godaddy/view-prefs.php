@@ -69,7 +69,8 @@ function defaultLayoutState(): array {
             'msdCellSkycamB' => 1,
             'msdCellTcCam'   => 1,
             'msdCellNature'  => 2,
-            'msdCellGmm'     => 1
+            'msdCellY1'      => 1,
+            'msdCellY2'      => 1
         ],
         'updatedAt'    => 0
     ];
@@ -132,20 +133,22 @@ function sanitizeLayoutPatch(array $existing, array $patch, int $nowMs): array {
                 $existingIds[] = $vidStr;
             }
         }
-        if (count($existingIds) > 20) {
-            $existingIds = array_slice($existingIds, -20);
+        if (count($existingIds) > 40) {
+            $existingIds = array_slice($existingIds, -40);
         }
         $out['gmmDismissed'] = array_values($existingIds);
     }
 
     if (isset($patch['cams']) && is_array($patch['cams'])) {
-        $allowedCams = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature', 'msdCellGmm'];
+        $allowedCams = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature'];
         if (!isset($out['cams']) || !is_array($out['cams'])) {
             $out['cams'] = defaultLayoutState()['cams'];
         }
-        foreach ($allowedCams as $cid) {
-            if (isset($patch['cams'][$cid]) && is_numeric($patch['cams'][$cid])) {
-                $out['cams'][$cid] = max(1, min(4, (int)$patch['cams'][$cid]));
+        foreach ($patch['cams'] as $cid => $rawVal) {
+            $cidStr = (string)$cid;
+            $isYChannel = (bool)preg_match('/^msdCellY\d{1,4}$/', $cidStr);
+            if ((in_array($cidStr, $allowedCams, true) || $isYChannel) && is_numeric($rawVal)) {
+                $out['cams'][$cidStr] = max(1, min(4, (int)$rawVal));
             }
         }
     }

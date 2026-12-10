@@ -26,7 +26,8 @@ export function getDefaultLayoutState() {
       msdCellSkycamB: 1,
       msdCellTcCam: 1,
       msdCellNature: 2,
-      msdCellGmm: 1
+      msdCellY1: 1,
+      msdCellY2: 1
     },
     updatedAt: 0
   };
@@ -102,11 +103,18 @@ function normalizeLayoutState(base, patch) {
         merged.add(rawId);
       }
     }
-    out.gmmDismissed = Array.from(merged).slice(-20);
+    out.gmmDismissed = Array.from(merged).slice(-40);
   }
   if (patch.cams && typeof patch.cams === 'object') {
-    for (const cid of ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature', 'msdCellGmm']) {
-      const n = Number(patch.cams[cid]);
+    const staticAllowed = new Set([
+      'msdCellSkycamA',
+      'msdCellSkycamB',
+      'msdCellTcCam',
+      'msdCellNature'
+    ]);
+    for (const [cid, rawVal] of Object.entries(patch.cams)) {
+      if (!staticAllowed.has(cid) && !/^msdCellY\d{1,4}$/.test(cid)) continue;
+      const n = Number(rawVal);
       if (Number.isFinite(n) && n >= 1 && n <= 4) {
         out.cams[cid] = Math.round(n);
       }

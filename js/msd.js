@@ -18,7 +18,7 @@ import { initTulsaRainModule } from './tulsa-rain.js';
 import { initSunMoonFillersModule } from './sun-moon-fillers.js';
 import { createSubjectFacingTimerDot, syncAllControllerTimerDots } from './ctrl-timer-dot.js';
 import { initAmc20TopModule } from './amc20-top.js';
-import { initMythicalMorningModule } from './mythical-morning.js';
+import { initYoutubeChannelsSeries } from './mythical-morning.js';
 import {
   loadCloudViewPrefs,
   getWorldViewPref,
@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '24e';
+const VERSION_NUMBER = '24i';
 const VERSION_DATE   = '2026-12-09';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -783,8 +783,16 @@ const MOBILE_SUNMOON_MOON_OFFSET_X    = '0vw';                            // EDI
 const MOBILE_SUNMOON_STAR_MIN_SIZE    = '0.14vw';                         // EDITABLE (m): Smallest star diameter on mobile
 const MOBILE_SUNMOON_STAR_MAX_SIZE    = '0.36vw';                         // EDITABLE (m): Largest star diameter on mobile
 
-// 15. Module #15: Good Mythical Morning 5:00 AM Central Weekday YouTube Popup Cell (JCV)
-const MSD_GMM_ENABLED                 = true;                             // EDITABLE: Master enable/disable Good Mythical Morning 5:00 AM popup cell
+// 15. Module #15: YouTube Popup Channel Series (Y1, Y2, ... in public/data/youtube-channels.json) (JCV)
+//     Just like World Video Channels (1..60), YouTube popup shows use permanent Y-prefixed slots
+//     (Y1 = Mythical Morning, Y2 = Flaawsome Talk, Y3 = ...). Canceled channels stay in
+//     public/data/youtube-channels.json with "enabled": false so Y# slot numbers never shift or overlap.
+const MSD_YT_CHANNELS_ENABLED            = true;                          // EDITABLE: Master enable/disable all Y1..YN YouTube popup channels
+const MSD_YT_CHANNELS_JSON_URL           = './data/youtube-channels.json'; // EDITABLE: Numbered Y1, Y2, ... catalog (mirrors world-cams.json)
+const MSD_YT_SHOW_CH_IN_TITLE            = false;                         // EDITABLE: false = clean title ('MYTHICAL MORNING', Y# shown on hover tooltip like World Cams); true = 'Y1 · MYTHICAL MORNING'
+
+// Channel Y1 — Good Mythical Morning (5:00 AM Central Weekday Schedule) (JCV)
+const MSD_GMM_ENABLED                 = true;                             // EDITABLE: Enable/disable Channel Y1 (Good Mythical Morning)
 const MSD_GMM_CHANNEL_ID              = 'UC4PooiX37Pld1T8J5SYT-SQ';       // EDITABLE: @goodmythicalmorning YouTube channel ID
 const MSD_GMM_PROXY_URL               = 'https://randymillerportfolio.com/api/gmm-proxy.php'; // EDITABLE: GoDaddy RSS proxy + cross-device dismiss store (auto-falls back to direct browser RSS if unavailable)
 const MSD_GMM_SCHEDULE_TZ             = 'America/Chicago';                // EDITABLE: Release gate timezone (5:00 AM Central)
@@ -794,7 +802,23 @@ const MSD_GMM_REFRESH_MIN             = 5;                                // EDI
 const MSD_GMM_TITLE_TEXT              = 'MYTHICAL MORNING';               // EDITABLE: Paired referential title underneath cell
 const MSD_GMM_SHOW_EPISODE_WHEN_WIDE  = true;                             // EDITABLE: Promote to 'MYTHICAL MORNING · <EPISODE>' when expanded (2x2..4x4) & fitting cleanly
 const MSD_GMM_RESET_SIZE_ON_DISMISS   = true;                             // EDITABLE: Reset cell back to 1x1 after dismissal / video completion so tomorrow starts fresh at 1x1
-const MSD_GMM_TEST_MODE               = false;                            // EDITABLE: Set true to force-preview latest episode even if >24h old or already dismissed (press 'G' in test mode to toggle on/off)
+const MSD_GMM_TEST_MODE               = false;                            // EDITABLE: Set true to force-preview Channel Y1 anytime (press 'G' in test mode to toggle on/off)
+
+// Channel Y2 — Flaawsome Talk (Flexible Weekday Late-Afternoon Schedule) (JCV)
+const MSD_FLAAWSOME_ENABLED              = true;                          // EDITABLE: Enable/disable Channel Y2 (Flaawsome Talk)
+const MSD_FLAAWSOME_CHANNEL_ID           = 'UCF6-DtXR5feBLW8k2WJpsTw';    // EDITABLE: @flaawsometalk (Kjersti Flaa) YouTube channel ID
+const MSD_FLAAWSOME_PROXY_URL            = MSD_GMM_PROXY_URL;             // EDITABLE: Shared GoDaddy YouTube RSS + dismiss proxy (with automatic direct RSS fallback)
+const MSD_FLAAWSOME_SCHEDULE_TZ          = 'America/Chicago';             // EDITABLE: Timezone for peak-window polling ('America/Chicago' = CST/CDT)
+const MSD_FLAAWSOME_REFRESH_MIN          = 5;                             // EDITABLE: Normal background poll interval in minutes (outside peak window)
+const MSD_FLAAWSOME_PEAK_REFRESH_MIN     = 1;                             // EDITABLE: Accelerated poll interval in minutes during peak window (1 = every minute)
+const MSD_FLAAWSOME_PEAK_START_HOUR      = 15;                            // EDITABLE: Peak 1-min polling start hour in Central Time (15 = 3:00 PM CST/CDT)
+const MSD_FLAAWSOME_PEAK_END_HOUR        = 17;                            // EDITABLE: Peak 1-min polling end hour in Central Time (17 = 5:00 PM CST/CDT; adjust e.g. 18 or 19 anytime)
+const MSD_FLAAWSOME_PEAK_WEEKDAYS_ONLY   = true;                          // EDITABLE: true = 1-min boost Mon-Fri only (normal 5-min check on weekends); false = daily
+const MSD_FLAAWSOME_MAX_AGE_HOURS        = 24;                            // EDITABLE: Max episode age (hours) to qualify as a fresh unwatched popup
+const MSD_FLAAWSOME_TITLE_TEXT           = 'FLAAWSOME TALK';              // EDITABLE: Paired referential title underneath cell
+const MSD_FLAAWSOME_SHOW_EPISODE_WHEN_WIDE = true;                        // EDITABLE: Promote to 'FLAAWSOME TALK · <EPISODE>' when expanded (2x2..4x4) & fitting cleanly
+const MSD_FLAAWSOME_RESET_SIZE_ON_DISMISS  = true;                        // EDITABLE: Reset cell back to 1x1 after dismissal / video completion
+const MSD_FLAAWSOME_TEST_MODE            = false;                         // EDITABLE: Set true to force-preview Channel Y2 anytime (press 'F' in test mode to toggle on/off)
 
 const MSD_GMM_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
 const MSD_GMM_PLAY_COLOR              = '#ff3b3b';                        // EDITABLE: Movies-App circular lower-right Play button ring & triangle color
@@ -2504,6 +2528,7 @@ function initMsdDashboard() {
       const tcFrzEl      = document.getElementById('msdCellTcFreezingRain');
       const natureEl     = document.getElementById('msdCellNature');
       const natureCtrlEl = document.getElementById('msdCellNatureCtrl');
+      const visibleYtEls = cells.filter((el) => Boolean(el.dataset.ytCh) && isVisible(el));
       const getCamSpan = (el) => {
         if (!el) return 1;
         if (el.classList.contains('is-expanded-4x4')) return Math.min(4, COLS);
@@ -2719,13 +2744,12 @@ function initMsdDashboard() {
       // (Cols 1-2) or right half (Cols 3-4) before ever using the middle (Cols 2-3).
       const findUpwardAnchoredFit = (el, span) => {
         const defaultBaseByCam = {
-          msdCellGmm:     { r: 5, c: 1 },
           msdCellTcCam:   { r: 6, c: 1 },
           msdCellSkycamA: { r: 6, c: 3 },
           msdCellSkycamB: { r: 6, c: 4 },
           msdCellNature:  { r: 7, c: 1 }
         };
-        const defBase = defaultBaseByCam[el?.id] || { r: 6, c: 1 };
+        const defBase = defaultBaseByCam[el?.id] || { r: 5, c: 1 };
         const baseRow = parseInt(el.dataset.baseRow || String(defBase.r), 10) || defBase.r;
         const baseCol = parseInt(el.dataset.baseCol || String(defBase.c), 10) || defBase.c;
         const rawIdealRow = Math.max(2, baseRow - (span - 1));
@@ -2973,6 +2997,58 @@ function initMsdDashboard() {
         }
       }
 
+      // 3d. Connected Y-Series YouTube Cluster Around Any Expanded (2x2/3x3/4x4) Y Cell:
+      //     When 1+ Y-series cells are expanded, seed ytClusterCoords from their occupied footprint
+      //     and grow all remaining 1x1 Y-series cells directly adjacent (top-backed orthogonal chain)
+      //     so the entire active Y-series stays visually connected!
+      const ytClusterCoords = [];
+      for (const yEl of visibleYtEls) {
+        if (!placed.has(yEl)) continue;
+        const ySpan = getCamSpan(yEl);
+        const yR = parseInt(String(yEl.style.gridRow).split('/')[0], 10) || 1;
+        const yC = parseInt(String(yEl.style.gridColumn).split('/')[0], 10) || 1;
+        for (let dr = 0; dr < ySpan; dr++) {
+          for (let dc = 0; dc < ySpan; dc++) {
+            ytClusterCoords.push({ r: yR + dr, c: yC + dc });
+          }
+        }
+      }
+      if (ytClusterCoords.length > 0) {
+        const unplacedYtBesideExpanded = visibleYtEls.filter((el) => !placed.has(el));
+        for (const yEl of unplacedYtBesideExpanded) {
+          const adjCands = [];
+          const seen = new Set();
+          for (const { r: sr, c: sc } of ytClusterCoords) {
+            for (const np of [
+              { r: sr,     c: sc + 1 },
+              { r: sr,     c: sc - 1 },
+              { r: sr + 1, c: sc     },
+              { r: sr - 1, c: sc     }
+            ]) {
+              const key = `${np.r},${np.c}`;
+              if (seen.has(key)) continue;
+              seen.add(key);
+              if (
+                np.r >= 2 &&
+                np.c >= 1 &&
+                np.c <= COLS &&
+                isFree(np.r, np.c, 1, 1) &&
+                (np.r <= 2 || occ.has(`${np.r - 1},${np.c}`))
+              ) {
+                adjCands.push(np);
+              }
+            }
+          }
+          if (adjCands.length > 0) {
+            adjCands.sort((a, b) => (a.r - b.r) || (a.c - b.c));
+            const best = adjCands[0];
+            placeCell(yEl, best.r, best.c, 1, 1);
+            placed.add(yEl);
+            ytClusterCoords.push(best);
+          }
+        }
+      }
+
       // 3e. Connected Tulsa Weather Single-Cell Polyomino Cluster & Date+Time Pair:
       //     - Categorically associates all Tulsa weather cells (#msdCellTemp, #msdCellWind,
       //       #msdCellDoppler, #msdCellTulsaRain..4, #msdCellTulsaSnow, and Tulsa .msd-cell-weather-banner popups),
@@ -3184,6 +3260,11 @@ function initMsdDashboard() {
       );
       const tcGroupSet = new Set(visibleTc1x1.length >= 2 ? visibleTc1x1 : []);
 
+      // Y-Series 1x1 Connected Cluster Guarantee: keep all active 1x1 YouTube popup cells
+      // (Y1, Y2, Y3, ...) orthogonally connected to each other with zero trapped top gaps!
+      const visibleYt1x1 = visibleYtEls.filter((x) => !placed.has(x));
+      const ytGroupSet = new Set(visibleYt1x1.length >= 2 ? visibleYt1x1 : []);
+
       const loose1x1Placements = [];
       for (const el of cells) {
         if (placed.has(el) || !isVisible(el)) continue;
@@ -3238,6 +3319,110 @@ function initMsdDashboard() {
               for (let prev = ti - 1; prev >= 0 && !placed.has(extraTc); prev--) {
                 placePartnerAdjacent(visibleTc1x1[prev], extraTc);
               }
+            }
+          }
+          if (placed.has(el)) continue;
+        }
+
+        if (ytGroupSet.has(el)) {
+          if (el === visibleYt1x1[0]) {
+            const neededYt = visibleYt1x1.length;
+            const remainingOther1x1 = cells.filter(
+              (other) =>
+                !placed.has(other) &&
+                isVisible(other) &&
+                !ytGroupSet.has(other) &&
+                !(other === comicEl && isComic1x2)
+            ).length;
+            const maxSkippableHoles = remainingOther1x1 + (MSD_GAP_FILLERS_ENABLED ? fillerCells.length : 0);
+
+            const measureYtConnectedCap = (sr, sc, targetCount) => {
+              const simOcc = new Set(occ.keys());
+              if (!isFree(sr, sc, 1, 1) || !(sr <= 2 || simOcc.has(`${sr - 1},${sc}`))) return 0;
+              const picked = [{ r: sr, c: sc }];
+              simOcc.add(`${sr},${sc}`);
+              while (picked.length < targetCount) {
+                let next = null;
+                for (const { r: pr, c: pc } of picked) {
+                  for (const np of [
+                    { r: pr,     c: pc + 1 },
+                    { r: pr,     c: pc - 1 },
+                    { r: pr + 1, c: pc     },
+                    { r: pr - 1, c: pc     }
+                  ]) {
+                    if (
+                      np.r >= 1 &&
+                      np.c >= 1 &&
+                      np.c <= COLS &&
+                      !simOcc.has(`${np.r},${np.c}`) &&
+                      (np.r <= 2 || simOcc.has(`${np.r - 1},${np.c}`))
+                    ) {
+                      if (!next || np.r < next.r || (np.r === next.r && np.c < next.c)) {
+                        next = np;
+                      }
+                    }
+                  }
+                }
+                if (!next) break;
+                picked.push(next);
+                simOcc.add(`${next.r},${next.c}`);
+              }
+              return picked.length;
+            };
+
+            let ytSeed = null;
+            let skippedHoles = 0;
+            for (let r = 1; r < 55 && !ytSeed; r++) {
+              for (let c = 1; c <= COLS; c++) {
+                if (!isFree(r, c, 1, 1)) continue;
+                if (skippedHoles <= maxSkippableHoles) {
+                  if (measureYtConnectedCap(r, c, neededYt) >= neededYt) {
+                    ytSeed = { r, c };
+                    break;
+                  }
+                }
+                skippedHoles++;
+              }
+            }
+            if (!ytSeed) ytSeed = findFirstFit(1, 1, 1);
+
+            const ytPlacedCoords = [];
+            for (let yi = 0; yi < neededYt; yi++) {
+              const yCell = visibleYt1x1[yi];
+              let pos = null;
+              if (yi === 0) {
+                pos = ytSeed;
+              } else {
+                const cands = [];
+                const seen = new Set();
+                for (const { r: sr, c: sc } of ytPlacedCoords) {
+                  for (const np of [
+                    { r: sr,     c: sc + 1 },
+                    { r: sr,     c: sc - 1 },
+                    { r: sr + 1, c: sc     },
+                    { r: sr - 1, c: sc     }
+                  ]) {
+                    const key = `${np.r},${np.c}`;
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    if (
+                      np.r >= 1 &&
+                      np.c >= 1 &&
+                      np.c <= COLS &&
+                      isFree(np.r, np.c, 1, 1) &&
+                      (np.r <= 2 || occ.has(`${np.r - 1},${np.c}`))
+                    ) {
+                      const sameRowBonus = np.r === sr ? 1 : 0;
+                      cands.push({ r: np.r, c: np.c, sameRowBonus });
+                    }
+                  }
+                }
+                cands.sort((a, b) => (a.r - b.r) || (b.sameRowBonus - a.sameRowBonus) || (a.c - b.c));
+                pos = cands[0] || findFirstFit(1, 1, 1);
+              }
+              placeCell(yCell, pos.r, pos.c, 1, 1);
+              placed.add(yCell);
+              ytPlacedCoords.push({ r: pos.r, c: pos.c });
             }
           }
           if (placed.has(el)) continue;
@@ -4248,7 +4433,25 @@ function initMsdDashboard() {
   // Independent single-click cycle for all expandable video/camera cells:
   //   Desktop (>= 1024px): 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1 (if 2+ min elapsed in 2x2/3x3, click returns directly to 1x1)
   //   Mobile  (<  1024px): 1x1 -> 2x2 -> 1x1 (2x2 max on mobile; no 3x3 or 4x4)
-  const EXPANDABLE_CAM_IDS = ['msdCellSkycamA', 'msdCellSkycamB', 'msdCellTcCam', 'msdCellNature', 'msdCellGmm'];
+  const EXPANDABLE_CAM_IDS = [
+    'msdCellSkycamA',
+    'msdCellSkycamB',
+    'msdCellTcCam',
+    'msdCellNature'
+  ];
+  const registerExpandableCell = (cellId) => {
+    if (!cellId) return;
+    if (!EXPANDABLE_CAM_IDS.includes(cellId)) {
+      EXPANDABLE_CAM_IDS.push(cellId);
+    }
+    if (MSD_SAVE_LAYOUT_STATE) {
+      const savedCams = getLayoutPrefs().cams || {};
+      const savedMode = Number(savedCams[cellId]);
+      if (Number.isFinite(savedMode) && savedMode >= 1 && savedMode <= 4) {
+        setCameraExpandMode(cellId, Math.round(savedMode), { persist: false, repack: false });
+      }
+    }
+  };
   const camExpandedEnteredAt = new Map();
   const getCameraExpandMode = (cellId) => {
     const el = document.getElementById(cellId);
@@ -4340,30 +4543,65 @@ function initMsdDashboard() {
     });
   });
 
-  // Module 15: Good Mythical Morning 5:00 AM Central Weekday YouTube Popup Cell
-  const gmmCtrl = initMythicalMorningModule({
-    enabled: MSD_GMM_ENABLED,
-    channelId: MSD_GMM_CHANNEL_ID,
+  // Module 15: YouTube Popup Channel Series (Y1, Y2, ... in public/data/youtube-channels.json)
+  initYoutubeChannelsSeries({
+    enabled: MSD_YT_CHANNELS_ENABLED,
+    jsonUrl: MSD_YT_CHANNELS_JSON_URL,
     proxyUrl: MSD_GMM_PROXY_URL,
-    scheduleTz: MSD_GMM_SCHEDULE_TZ,
-    releaseHourLocal: MSD_GMM_RELEASE_HOUR_LOCAL,
-    maxAgeHours: MSD_GMM_MAX_AGE_HOURS,
-    refreshMin: MSD_GMM_REFRESH_MIN,
-    titleText: MSD_GMM_TITLE_TEXT,
+    defaultTz: MSD_GMM_SCHEDULE_TZ,
+    defaultRefreshMin: MSD_GMM_REFRESH_MIN,
+    defaultMaxAgeHours: MSD_GMM_MAX_AGE_HOURS,
+    showChInTitle: MSD_YT_SHOW_CH_IN_TITLE,
     showEpisodeWhenWide: MSD_GMM_SHOW_EPISODE_WHEN_WIDE,
     resetSizeOnDismiss: MSD_GMM_RESET_SIZE_ON_DISMISS,
     fadeDurationMs,
     persistLayout: MSD_SAVE_LAYOUT_STATE,
-    testMode: MSD_GMM_TEST_MODE,
-    onCycleSize: ({ isPlaying = false } = {}) =>
-      cycleExpandableCellSize('msdCellGmm', { ignoreTimeout: isPlaying }),
-    onResetSize: () => setCameraExpandMode('msdCellGmm', 1),
+    channelOverrides: {
+      Y1: {
+        enabled: MSD_GMM_ENABLED,
+        channelId: MSD_GMM_CHANNEL_ID,
+        proxyUrl: MSD_GMM_PROXY_URL,
+        tz: MSD_GMM_SCHEDULE_TZ,
+        releaseHourLocal: MSD_GMM_RELEASE_HOUR_LOCAL,
+        maxAgeHours: MSD_GMM_MAX_AGE_HOURS,
+        refreshMin: MSD_GMM_REFRESH_MIN,
+        title: MSD_GMM_TITLE_TEXT,
+        showEpisodeWhenWide: MSD_GMM_SHOW_EPISODE_WHEN_WIDE,
+        resetSizeOnDismiss: MSD_GMM_RESET_SIZE_ON_DISMISS,
+        testMode: MSD_GMM_TEST_MODE,
+        demoShortcutKey: 'g'
+      },
+      Y2: {
+        enabled: MSD_FLAAWSOME_ENABLED,
+        channelId: MSD_FLAAWSOME_CHANNEL_ID,
+        proxyUrl: MSD_FLAAWSOME_PROXY_URL,
+        tz: MSD_FLAAWSOME_SCHEDULE_TZ,
+        releaseHourLocal: null,
+        maxAgeHours: MSD_FLAAWSOME_MAX_AGE_HOURS,
+        refreshMin: MSD_FLAAWSOME_REFRESH_MIN,
+        peakRefreshMin: MSD_FLAAWSOME_PEAK_REFRESH_MIN,
+        peakStartHour: MSD_FLAAWSOME_PEAK_START_HOUR,
+        peakEndHour: MSD_FLAAWSOME_PEAK_END_HOUR,
+        peakWeekdaysOnly: MSD_FLAAWSOME_PEAK_WEEKDAYS_ONLY,
+        title: MSD_FLAAWSOME_TITLE_TEXT,
+        showEpisodeWhenWide: MSD_FLAAWSOME_SHOW_EPISODE_WHEN_WIDE,
+        resetSizeOnDismiss: MSD_FLAAWSOME_RESET_SIZE_ON_DISMISS,
+        testMode: MSD_FLAAWSOME_TEST_MODE,
+        demoShortcutKey: 'f'
+      }
+    },
+    onRegisterExpandableCell: registerExpandableCell,
+    onCycleCellSize: (cellId, opts) => cycleExpandableCellSize(cellId, opts),
+    onResetCellSize: (cellId) => setCameraExpandMode(cellId, 1),
     onLayoutChange: () => requestAnimationFrame(packMsdDesktopGrid)
+  }).then((ytSeries) => {
+    if (typeof window !== 'undefined') {
+      window.msdYtChannels = ytSeries;
+      window.msdGmm = ytSeries.byCh.Y1;
+      window.msdFlaawsome = ytSeries.byCh.Y2;
+      window.toggleYtDemo = (ch = 'Y1', force) => ytSeries?.toggleDemo?.(ch, force);
+    }
   });
-  if (typeof window !== 'undefined') {
-    window.msdGmm = gmmCtrl;
-    window.toggleGmmDemo = (force) => gmmCtrl?.toggleDemo?.(force);
-  }
 
   // Rule #10: Universal 3-Level Line-Minimizing Cell Title Display System
   //   Level 1 (Normal default): ALL CAPS + wide default kerning (--msd-cell-title-kerning)
