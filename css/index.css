@@ -4293,15 +4293,28 @@
   z-index: 25;
   display: flex;
   align-items: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease-in-out;
+  opacity: var(--msd-gmm-playing-idle-opacity, 0.76);
+  pointer-events: auto;
+  transition: opacity 0.22s ease-in-out;
 }
 
-.msd-module-gmm.is-playing:hover .msd-gmm-playing-actions,
-.msd-module-gmm.is-playing:focus-within .msd-gmm-playing-actions {
+.msd-gmm-playing-actions .msd-gmm-dismiss-btn,
+.msd-gmm-playing-actions .msd-gmm-resize-btn {
+  background: var(--msd-gmm-playing-btn-bg, rgba(0, 0, 0, 0.68));
+}
+
+.msd-gmm-playing-actions .msd-gmm-dismiss-btn:hover {
+  background: var(--msd-gmm-dismiss-hover-bg, rgba(255, 0, 0, 0.82));
+}
+
+.msd-gmm-playing-actions .msd-gmm-resize-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.msd-gmm-playing-actions:hover,
+.msd-gmm-playing-actions:focus-within,
+.msd-module-gmm.is-paused .msd-gmm-playing-actions {
   opacity: 1;
-  pointer-events: auto;
 }
 
 @media (hover: none) {

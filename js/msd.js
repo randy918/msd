@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '24b';
+const VERSION_NUMBER = '24e';
 const VERSION_DATE   = '2026-12-09';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -794,12 +794,14 @@ const MSD_GMM_REFRESH_MIN             = 5;                                // EDI
 const MSD_GMM_TITLE_TEXT              = 'MYTHICAL MORNING';               // EDITABLE: Paired referential title underneath cell
 const MSD_GMM_SHOW_EPISODE_WHEN_WIDE  = true;                             // EDITABLE: Promote to 'MYTHICAL MORNING · <EPISODE>' when expanded (2x2..4x4) & fitting cleanly
 const MSD_GMM_RESET_SIZE_ON_DISMISS   = true;                             // EDITABLE: Reset cell back to 1x1 after dismissal / video completion so tomorrow starts fresh at 1x1
-const MSD_GMM_TEST_MODE               = true;                             // EDITABLE: Set true to force-preview latest episode even if >24h old or already dismissed (press 'G' to toggle on/off live)
+const MSD_GMM_TEST_MODE               = false;                            // EDITABLE: Set true to force-preview latest episode even if >24h old or already dismissed (press 'G' in test mode to toggle on/off)
 
 const MSD_GMM_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
 const MSD_GMM_PLAY_COLOR              = '#ff3b3b';                        // EDITABLE: Movies-App circular lower-right Play button ring & triangle color
 const MSD_GMM_PLAY_HOVER_COLOR        = '#ff5252';                        // EDITABLE: Play button hover highlight color
 const MSD_GMM_BTN_BG                  = 'rgba(0, 0, 0, 0.48)';            // EDITABLE: Discrete circular hover button backdrop fill
+const MSD_GMM_PLAYING_BTN_BG          = 'rgba(0, 0, 0, 0.68)';            // EDITABLE: Movies-App upper-right control fill over live YouTube iframe
+const MSD_GMM_PLAYING_IDLE_OPACITY    = '0.76';                           // EDITABLE: Resting opacity of upper-right Resize & Dismiss over cross-origin YouTube iframe (rises to 1 on pause or hover)
 const MSD_GMM_DISMISS_COLOR           = 'rgba(255, 255, 255, 0.85)';      // EDITABLE: Discrete Dismiss (×) & Resize icon color
 const MSD_GMM_DISMISS_STROKE          = 'rgba(255, 255, 255, 0.42)';      // EDITABLE: Discrete Dismiss (×) & Resize resting ring color
 const MSD_GMM_DISMISS_HOVER_BG        = 'rgba(255, 0, 0, 0.82)';          // EDITABLE: Movies-App red fill when hovering Dismiss (×)
@@ -1327,6 +1329,8 @@ function applyMsdJcvVariables() {
   root.setProperty('--msd-gmm-play-color',              MSD_GMM_PLAY_COLOR);
   root.setProperty('--msd-gmm-play-hover-color',        MSD_GMM_PLAY_HOVER_COLOR);
   root.setProperty('--msd-gmm-btn-bg',                  MSD_GMM_BTN_BG);
+  root.setProperty('--msd-gmm-playing-btn-bg',          MSD_GMM_PLAYING_BTN_BG);
+  root.setProperty('--msd-gmm-playing-idle-opacity',    MSD_GMM_PLAYING_IDLE_OPACITY);
   root.setProperty('--msd-gmm-dismiss-color',           MSD_GMM_DISMISS_COLOR);
   root.setProperty('--msd-gmm-dismiss-stroke',          MSD_GMM_DISMISS_STROKE);
   root.setProperty('--msd-gmm-dismiss-hover-bg',        MSD_GMM_DISMISS_HOVER_BG);

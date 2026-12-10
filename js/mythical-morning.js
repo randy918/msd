@@ -195,7 +195,7 @@ export function initMythicalMorningModule({
     clearYtHandshakeTimers();
     isPlaying = false;
     activeIframe = null;
-    moduleEl.classList.remove('is-playing');
+    moduleEl.classList.remove('is-playing', 'is-paused');
     videoWrapEl.replaceChildren();
     videoWrapEl.style.display = 'none';
     if (playingBarEl) playingBarEl.style.display = 'none';
@@ -416,11 +416,18 @@ export function initMythicalMorningModule({
         return;
       }
       if (!msg || typeof msg !== 'object') return;
-      const ended =
-        (msg.event === 'onStateChange' && msg.info === 0) ||
-        (msg.event === 'infoDelivery' && msg.info && msg.info.playerState === 0);
-      if (ended) {
+      const playerState =
+        msg.event === 'onStateChange' && typeof msg.info === 'number'
+          ? msg.info
+          : msg.event === 'infoDelivery' && msg.info && typeof msg.info.playerState === 'number'
+            ? msg.info.playerState
+            : null;
+      if (playerState === 0) {
         dismissCurrentEpisode();
+      } else if (playerState === 2) {
+        moduleEl.classList.add('is-paused');
+      } else if (playerState === 1 || playerState === 3) {
+        moduleEl.classList.remove('is-paused');
       }
     });
 
@@ -431,6 +438,7 @@ export function initMythicalMorningModule({
         return;
       }
       if (
+        testMode &&
         (e.key === 'g' || e.key === 'G') &&
         !e.metaKey &&
         !e.ctrlKey &&
