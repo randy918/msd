@@ -19,6 +19,8 @@ import { initSunMoonFillersModule } from './sun-moon-fillers.js';
 import { createSubjectFacingTimerDot, syncAllControllerTimerDots } from './ctrl-timer-dot.js';
 import { initAmc20TopModule } from './amc20-top.js';
 import { initMarsNowModule } from './mars-now.js';
+import { initApodModule } from './apod.js';
+import { configureKenBurns } from './ken-burns.js';
 import { initYoutubeChannelsSeries } from './mythical-morning.js';
 import {
   loadCloudViewPrefs,
@@ -34,7 +36,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25v';
+const VERSION_NUMBER = '26-g';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -496,7 +498,22 @@ const MSD_MARS_ROTATE_SEC             = 16;                               // EDI
 const MSD_MARS_AUTO_CYCLE_MIN        = 3;                                // EDITABLE: In "1-4" auto mode, minutes before switching to the next channel
 const MSD_MARS_REFRESH_MIN            = 30;                               // EDITABLE: Re-check NASA for newer photos every N minutes
 const MSD_MARS_PHOTOS_PER_CHANNEL     = 20;                               // EDITABLE: Photos sampled per channel from NASA's latest batch
+const MSD_KB_MIN_SCALE                = 1.22;                             // EDITABLE: Ken Burns (Mars + Space photo cells, same math as the Movies app) minimum zoom; high enough to hide tilts
+const MSD_KB_MAX_SCALE                = 1.55;                             // EDITABLE: Ken Burns maximum random zoom
+const MSD_KB_DESIRED_PAN              = 22;                               // EDITABLE: Ken Burns desired pan % (auto-clamped per zoom so no black edges ever show)
+const MSD_KB_TILT_PROBABILITY         = 0.15;                             // EDITABLE: Chance a sweep includes a resolving camera tilt
+const MSD_KB_MAX_TILT                 = 3.0;                              // EDITABLE: Maximum tilt in degrees
 const MSD_MARS_KEN_BURNS_ZOOM         = 1.14;                             // EDITABLE: Slow cinematic push-in scale (1 = off)
+const MSD_APOD_ENABLED                = true;                             // EDITABLE: NASA Astronomy Picture of the Day cell (today + 2 random archive picks; NASA Science APOD REST API, no key needed)
+const MSD_APOD_ROTATE_MIN             = 3;                                // EDITABLE: Minutes between Today -> random -> random -> Today ...
+const MSD_APOD_HOVER_TITLE_COLOR      = '#ffffff';                        // EDITABLE: Hover title text color
+const MSD_APOD_HOVER_TITLE_SHADOW     = '0 0.12vw 0.45vw rgba(0, 0, 0, 0.9), 0 0 0.9vw rgba(0, 0, 0, 0.55)'; // EDITABLE: Hover title shadow (same as the thumbnail time overlays)
+const MSD_APOD_HOVER_TITLE_SCRIM      = 'radial-gradient(closest-side, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.08) 55%, rgba(0, 0, 0, 0) 100%)'; // EDITABLE: Soft dark halo behind the title ('none' to disable)
+const MSD_APOD_HOVER_TITLE_GROWTH     = 1.0;                             // EDITABLE: Extra title size per cell step (1.0 = scales exactly with the cell: 2x2 = 2x, 3x3 = 3x, 4x4 = 4x)
+const DESKTOP_APOD_HOVER_TITLE_SIZE   = '1.55vw';                         // EDITABLE (d): Hover title font size on desktop
+const DESKTOP_APOD_HOVER_SUB_SIZE     = '0.72vw';                         // EDITABLE (d): Hover date line font size on desktop
+const MOBILE_APOD_HOVER_TITLE_SIZE    = '3.40vw';                         // EDITABLE (m): Hover title font size on mobile
+const MOBILE_APOD_HOVER_SUB_SIZE      = '1.60vw';                         // EDITABLE (m): Hover date line font size on mobile
 const MSD_MARS_STROKE_COLOR           = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
 const MSD_MARS_MONO_FILTER            = 'sepia(0.62) saturate(1.7) hue-rotate(-14deg) contrast(1.06) brightness(0.98)'; // EDITABLE: Copper tint for black & white cameras ('none' to disable)
 const MSD_MARS_CAPTION_COLOR          = 'rgba(255, 255, 255, 0.82)';      // EDITABLE: Sol / Mars clock caption color
@@ -765,9 +782,10 @@ const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDI
 
 // 14a. Random Start & Destination ("Destiny") Scale Pass — Easily Tunable via JCV (Flip ENABLED = false to Cancel!)
 const MSD_SUNMOON_DESTINY_SCALE_ENABLED  = true;                          // EDITABLE: true = random start -> random destination scale per pass; false = fixed 100% size
-const MSD_SUNMOON_START_MIN_SCALE        = 0.15;                          // EDITABLE: Minimum random starting scale just out of sight (0.30 = 30%)
+const MSD_SUNMOON_START_MIN_SCALE        = 0.05;                          // EDITABLE: Minimum random starting scale just out of sight (0.30 = 30%)
 const MSD_SUNMOON_START_MAX_SCALE        = 1.00;                          // EDITABLE: Maximum random starting scale just out of sight (1.00 = 100%)
-const MSD_SUNMOON_DESTINY_MIN_SCALE      = 0.30;                          // EDITABLE: Minimum random destination scale on far side just out of sight (0.50 = 50%)
+const MSD_SUNMOON_SMALL_BIAS             = 1.7;                           // EDITABLE: 1 = even spread of sizes; higher = more often tiny (max size unchanged)
+const MSD_SUNMOON_DESTINY_MIN_SCALE      = 0.08;                          // EDITABLE: Minimum random destination scale on far side just out of sight (0.50 = 50%)
 const MSD_SUNMOON_DESTINY_MAX_SCALE      = 1.15;                          // EDITABLE: Maximum random destination scale on far side just out of sight (1.50 = 150%)
 const MSD_SUNMOON_START_STAGGER_SEC      = 1.5;                           // EDITABLE: Off-camera start stagger (seconds) between spares so all begin out of sight without marching in unison (0 = simultaneous)
 
@@ -1256,6 +1274,14 @@ function applyMsdJcvVariables() {
   // Module 10: AMC 20 (#1 Movie Visual Cell)
   root.setProperty('--msd-amc20-stroke-color',              MSD_AMC20_STROKE_COLOR);
   root.setProperty('--msd-mars-stroke-color',               MSD_MARS_STROKE_COLOR);
+  root.setProperty('--msd-apod-ht-color',                   MSD_APOD_HOVER_TITLE_COLOR);
+  root.setProperty('--msd-apod-ht-shadow',                  MSD_APOD_HOVER_TITLE_SHADOW);
+  root.setProperty('--msd-apod-ht-scrim',                   MSD_APOD_HOVER_TITLE_SCRIM);
+  root.setProperty('--msd-apod-ht-growth',                  String(MSD_APOD_HOVER_TITLE_GROWTH));
+  root.setProperty('--desktop-apod-ht-size',                DESKTOP_APOD_HOVER_TITLE_SIZE);
+  root.setProperty('--desktop-apod-ht-sub-size',            DESKTOP_APOD_HOVER_SUB_SIZE);
+  root.setProperty('--mobile-apod-ht-size',                 MOBILE_APOD_HOVER_TITLE_SIZE);
+  root.setProperty('--mobile-apod-ht-sub-size',             MOBILE_APOD_HOVER_SUB_SIZE);
   root.setProperty('--msd-mars-mono-filter',                MSD_MARS_MONO_FILTER);
   root.setProperty('--msd-mars-caption-color',              MSD_MARS_CAPTION_COLOR);
   root.setProperty('--msd-mars-btn-color',                  MSD_MARS_BTN_COLOR);
@@ -1807,6 +1833,7 @@ const MSD_ASSOCIATED_CELL_GROUPS = {
   world:        ['msdCellNature', 'msdCellNatureCtrl'],
   battery:      ['msdCellWatch', 'msdCellIphone'],
   movies:       ['msdCellMovie', 'msdCellAmc20'],
+  space:        ['msdCellSun', 'msdCellMars', 'msdCellApod'],
   skycam:       ['msdCellSkycamA', 'msdCellSkycamB'],
   tc:           ['msdCellTcCam', 'msdCellTcWeather', 'msdCellTcFreezingRain'],
   sunMoon:      ['msdCellFillerSunrise', 'msdCellFillerSunset', 'msdCellFillerMoonrise', 'msdCellFillerMoonset']
@@ -2343,6 +2370,7 @@ function initMsdDashboard() {
     startMaxScale: MSD_SUNMOON_START_MAX_SCALE,
     destinyMinScale: MSD_SUNMOON_DESTINY_MIN_SCALE,
     destinyMaxScale: MSD_SUNMOON_DESTINY_MAX_SCALE,
+    smallBias: MSD_SUNMOON_SMALL_BIAS,
     startStaggerSec: MSD_SUNMOON_START_STAGGER_SEC,
     starsEnabled: MSD_SUNMOON_STARS_ENABLED,
     starDensity: MSD_SUNMOON_STAR_DENSITY,
@@ -2646,6 +2674,8 @@ function initMsdDashboard() {
       const isComic2x4      = comicW === 2 && comicH === COMIC_ROWS;
       const movieEl         = document.getElementById('msdCellMovie');
       const amc20El   = document.getElementById('msdCellAmc20');
+      const sunEl     = document.getElementById('msdCellSun');
+      const marsEl    = document.getElementById('msdCellMars');
       const watchEl   = document.getElementById('msdCellWatch');
       const iphoneEl  = document.getElementById('msdCellIphone');
       const skycamAEl = document.getElementById('msdCellSkycamA');
@@ -3593,6 +3623,17 @@ function initMsdDashboard() {
           continue; // Placed together with watchEl
         }
 
+        // Space pair: Sun (LAST 12 HRS) + Mars Now sit orthogonally adjacent (any of the 4 sides)
+        if (el === sunEl && isVisible(marsEl) && !placed.has(marsEl) && getCamSpan(marsEl) === 1) {
+          placeAdaptivePair(sunEl, 1, 1, marsEl, 1, 1, false);
+          placed.add(sunEl);
+          placed.add(marsEl);
+          continue;
+        }
+        if (el === marsEl && isVisible(sunEl) && !placed.has(sunEl) && getCamSpan(marsEl) === 1) {
+          continue; // Placed together with sunEl
+        }
+
         if (el === skycamAEl && isVisible(skycamBEl) && !placed.has(skycamBEl)) {
           placeAdaptivePair(skycamAEl, 1, 1, skycamBEl, 1, 1, false);
           placed.add(skycamAEl);
@@ -4199,6 +4240,21 @@ function initMsdDashboard() {
     moviesAppUrl: MSD_MOVIES_APP_URL,
     plfWeight: MSD_AMC20_PLF_WEIGHT,
     refreshIntervalMs: MSD_AMC20_REFRESH_MIN * 60 * 1000
+  });
+
+  configureKenBurns({
+    minScale: MSD_KB_MIN_SCALE,
+    maxScale: MSD_KB_MAX_SCALE,
+    desiredPan: MSD_KB_DESIRED_PAN,
+    tiltProbability: MSD_KB_TILT_PROBABILITY,
+    maxTilt: MSD_KB_MAX_TILT
+  });
+
+  // Module 17: APOD (today + 2 random archive picks every 3 min)
+  initApodModule({
+    enabled: MSD_APOD_ENABLED,
+    rotateMin: MSD_APOD_ROTATE_MIN,
+    kenBurnsZoom: MSD_MARS_KEN_BURNS_ZOOM
   });
 
   // Module 16: Mars Now (near-live NASA rover photos)
@@ -4872,7 +4928,8 @@ function initMsdDashboard() {
     'msdCellSkycamB',
     'msdCellTcCam',
     'msdCellNature',
-    'msdCellMars'
+    'msdCellMars',
+    'msdCellApod'
   ];
   const registerExpandableCell = (cellId) => {
     if (!cellId) return;

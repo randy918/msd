@@ -7,6 +7,8 @@
 //   - Caption shows the rover's own sol (Martian day) + local Mars clock for each shot
 // =============================================================================
 
+import { startKenBurns } from './ken-burns.js';
+
 const MARS_FEED = 'https://mars.nasa.gov/rss/api/?feed=raw_images&feedtype=json&page=0&order=sol+desc,date_taken+desc';
 const STORAGE_KEY = 'msdMarsChannel';
 
@@ -47,7 +49,14 @@ async function fetchChannelImages(ch, perChannel) {
     const step = list.length / perChannel;
     list = Array.from({ length: perChannel }, (_, i) => list[Math.floor(i * step)]);
   }
-  return list;
+  // Keep only the fields we use so the cache stays small
+  return list.map((img) => ({
+    image_files: { large: img.image_files?.large || '', medium: img.image_files?.medium || '', full_res: img.image_files?.full_res || '' },
+    sol: img.sol,
+    date_taken_mars: img.date_taken_mars,
+    title: img.title,
+    link: img.link
+  }));
 }
 
 export function initMarsNowModule(config = {}) {
@@ -86,7 +95,23 @@ export function initMarsNowModule(config = {}) {
     }
   } catch (_) {}
 
+  const CACHE_KEY = 'msdMarsCacheV2';
   const cache = new Map(); // channel idx -> { at, list }
+  try {
+    const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+    Object.entries(saved).forEach(([k, v]) => {
+      const idx = Number(k);
+      if (idx >= 0 && idx < channels.length && v?.list?.length && Date.now() - v.at < refreshMin * 60 * 1000) {
+        cache.set(idx, v);
+      }
+    });
+  } catch (_) {}
+  const persistCache = () => {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(cache)));
+    } catch (_) {}
+  };
+  let shownChannel = -1; // channel whose photo is currently on screen
   let list = [];
   let pos = -1;
   let frontIdx = 0;
@@ -119,9 +144,12 @@ export function initMarsNowModule(config = {}) {
 
   const setCaption = (img) => {
     if (!captionEl) return;
+    const ch = channels[channelIdx];
     const { sol, clock } = parseMarsTime(img);
-    captionEl.textContent = sol ? `SOL ${sol}${clock ? ` · ${clock}` : ''}` : '';
-    captionEl.classList.toggle('is-shown', Boolean(sol));
+    const line2 = sol ? `SOL ${sol}${clock ? ` · ${clock}` : ''}` : '';
+    // Two lines so you can always see exactly which rover/camera you're looking at
+    captionEl.textContent = `${ch.camera} · ${ch.rover}${line2 ? `\n${line2}` : ''}`;
+    captionEl.classList.add('is-shown');
   };
 
   const preload = (url) =>
@@ -144,17 +172,24 @@ export function initMarsNowModule(config = {}) {
     const nextIdx = 1 - frontIdx;
     const front = imgEls[frontIdx];
     const back = imgEls[nextIdx];
+    // Channel changes get a longer, more cinematic crossfade. The new photo fades in OVER the old one,
+    // and the old one only disappears once the new one is fully opaque (no dip to black in between).
+    const isChannelSwitch = shownChannel !== channelIdx;
+    const fadeSec = isChannelSwitch ? 2.4 : 1.4;
+    back.style.zIndex = '2';
+    front.style.zIndex = '1';
+    back.style.transition = `opacity ${fadeSec}s ease-in-out 0s`;
+    front.style.transition = `opacity 0.05s linear ${fadeSec}s`;
+    if (isChannelSwitch) setTitle();
+    shownChannel = channelIdx;
 
-    back.classList.remove('is-loaded', 'is-drifting');
+    back.classList.remove('is-loaded');
     back.classList.toggle('is-mono', Boolean(ch.mono));
-    back.style.setProperty('--msd-mars-dx', `${(Math.random() * 6 - 3).toFixed(2)}%`);
-    back.style.setProperty('--msd-mars-dy', `${(Math.random() * 6 - 3).toFixed(2)}%`);
-    back.style.setProperty('--msd-mars-zoom', String(kenBurnsZoom));
-    back.style.setProperty('--msd-mars-drift-sec', `${rotateSec + 3}s`);
     back.src = url;
     back.alt = img.title || `${ch.rover} ${ch.camera}`;
     void back.offsetWidth;
-    back.classList.add('is-loaded', 'is-drifting');
+    back.classList.add('is-loaded');
+    startKenBurns(back, (rotateSec + 3) * 1000); // Movies-app style sweep
     front.classList.remove('is-loaded');
     frontIdx = nextIdx;
     current = img;
@@ -187,8 +222,11 @@ export function initMarsNowModule(config = {}) {
   const loadChannel = async ({ force = false } = {}) => {
     const mySeq = ++loadSeq;
     const ch = channels[channelIdx];
-    setTitle();
     setButton();
+    if (shownChannel === -1) setTitle(); // first load only; afterwards title + caption change together with the photo
+    // Stop the previous channel's rotation; its last photo stays up until the new channel's
+    // first photo crossfades in over it (same feel as the Movies hero)
+    stop();
     moduleEl.classList.add('is-mars-loading');
     let entry = cache.get(channelIdx);
     const stale = !entry || Date.now() - entry.at > refreshMin * 60 * 1000;
@@ -198,6 +236,7 @@ export function initMarsNowModule(config = {}) {
         if (fresh.length) {
           entry = { at: Date.now(), list: fresh };
           cache.set(channelIdx, entry);
+          persistCache();
         }
       } catch (err) {
         console.warn('[MSD Mars Now] feed failed:', err?.message || err);
@@ -219,6 +258,30 @@ export function initMarsNowModule(config = {}) {
     pos = -1;
     await advance();
     start();
+    warmOtherChannels();
+  };
+
+  // Quietly pre-load the other channels so switching (and the 1-4 auto mode) is instant
+  let warming = false;
+  const warmOtherChannels = async () => {
+    if (warming) return;
+    warming = true;
+    try {
+      for (let i = 0; i < channels.length; i++) {
+        const e = cache.get(i);
+        if (e && Date.now() - e.at < refreshMin * 60 * 1000) continue;
+        await new Promise((r) => setTimeout(r, 1500));
+        try {
+          const fresh = await fetchChannelImages(channels[i], perChannel);
+          if (fresh.length) {
+            cache.set(i, { at: Date.now(), list: fresh });
+            persistCache();
+          }
+        } catch (_) {}
+      }
+    } finally {
+      warming = false;
+    }
   };
 
   const stopAuto = () => {

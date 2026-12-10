@@ -316,6 +316,7 @@ export function initSunMoonFillersModule({
   startMaxScale = 1.00,
   destinyMinScale = 0.50,
   destinyMaxScale = 1.50,
+  smallBias = 1.0,
   startStaggerSec = 1.5,
   starsEnabled = true,
   starDensity = '100%',
@@ -515,13 +516,16 @@ export function initSunMoonFillersModule({
   });
 
   const rollScaleInRange = (minVal, maxVal, avoidScale = null) => {
-    const lo = Math.max(0.08, Math.min(4.0, Number(minVal) || 0.30));
+    const lo = Math.max(0.02, Math.min(4.0, Number(minVal) || 0.30));
     const hi = Math.max(lo, Math.min(4.0, Number(maxVal) || 1.00));
     if (hi - lo < 0.01) return lo;
-    let pick = lo + Math.random() * (hi - lo);
+    // smallBias > 1 skews rolls toward the small end (more tiny orbs); the max size stays reachable
+    const bias = Math.max(1, Number(smallBias) || 1);
+    const roll = () => lo + Math.pow(Math.random(), bias) * (hi - lo);
+    let pick = roll();
     if (typeof avoidScale === 'number' && hi - lo >= 0.35) {
       for (let i = 0; i < 6 && Math.abs(pick - avoidScale) < 0.18; i++) {
-        pick = lo + Math.random() * (hi - lo);
+        pick = roll();
       }
     }
     return pick;
