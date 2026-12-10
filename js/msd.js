@@ -32,7 +32,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '23n';
+const VERSION_NUMBER = '23p';
 const VERSION_DATE   = '2026-12-08';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -744,10 +744,10 @@ const MSD_SUNMOON_START_STAGGER_SEC      = 1.5;                           // EDI
 
 // 14b. Contrary-Drifting Starfield & Sun Corona / Sharp Lunar Occultation Masks (JCV)
 const MSD_SUNMOON_STARS_ENABLED            = true;                          // EDITABLE: Enable/disable slow contrary-moving stars in all 4 Sun/Moon spares
-const MSD_SUNMOON_STAR_DENSITY             = '100%';                        // EDITABLE: Inherited default star density ('100%' = 63-star baseline for Sun spares & Full Moon)
+const MSD_SUNMOON_STAR_DENSITY             = '100%';                        // EDITABLE: Inherited default star density ('100%' = 63-star baseline for Sun spares)
 const MSD_SUNMOON_MOON_PHASE_STARS_ENABLED = true;                          // EDITABLE: Continuously slide Moonrise/Moonset star density with lunar appearance (Sun spares stay at 100%)
-const MSD_SUNMOON_MOON_NEW_STAR_DENSITY    = '250%';                        // EDITABLE: Moonrise/Moonset star density at New Moon (0% lit -> '250%' of MSD_SUNMOON_STAR_DENSITY)
-const MSD_SUNMOON_MOON_FULL_STAR_DENSITY   = '100%';                        // EDITABLE: Moonrise/Moonset star density at Full Moon (100% lit -> '100%' of MSD_SUNMOON_STAR_DENSITY)
+const MSD_SUNMOON_MOON_NEW_STAR_DENSITY    = '500%';                        // EDITABLE: Moonrise/Moonset star density at New Moon (0% lit -> '500%' of MSD_SUNMOON_STAR_DENSITY, 2x previous 250%)
+const MSD_SUNMOON_MOON_FULL_STAR_DENSITY   = '200%';                        // EDITABLE: Moonrise/Moonset star density at Full Moon (100% lit -> '200%' of MSD_SUNMOON_STAR_DENSITY, 2x previous 100%)
 const MSD_SUNMOON_STAR_MIN_ALPHA           = 0.16;                          // EDITABLE: Faintest star brightness/opacity (0-1)
 const MSD_SUNMOON_STAR_MAX_ALPHA           = 0.92;                          // EDITABLE: Brightest star brightness/opacity (0-1)
 const MSD_SUNMOON_STAR_SPEED_RATIO         = 1.11;                          // EDITABLE: Independent star drift speed multiplier (decoupled from MSD_SUNMOON_SPEED so tuning orb speed leaves stars untouched)

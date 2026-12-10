@@ -320,8 +320,8 @@ export function initSunMoonFillersModule({
   starsEnabled = true,
   starDensity = '100%',
   moonPhaseStarsEnabled = true,
-  moonNewStarDensity = '250%',
-  moonFullStarDensity = '100%',
+  moonNewStarDensity = '500%',
+  moonFullStarDensity = '200%',
   starMinAlpha = 0.16,
   starMaxAlpha = 0.92,
   starSpeedRatio = 1.65,
@@ -606,11 +606,11 @@ export function initSunMoonFillersModule({
     const moonIllumFrac = needMoon && moonPhaseStarsEnabled
       ? getContinuousMoonIllumination(latestDaily, Date.now())
       : 1;
-    const moonNewMult  = parseDensityPctToMult(moonNewStarDensity, 250);
-    const moonFullMult = parseDensityPctToMult(moonFullStarDensity, 100);
+    const moonNewMult  = parseDensityPctToMult(moonNewStarDensity, 500);
+    const moonFullMult = parseDensityPctToMult(moonFullStarDensity, 200);
     const moonLunarMult = moonPhaseStarsEnabled
       ? (moonNewMult + (moonFullMult - moonNewMult) * moonIllumFrac)
-      : 1;
+      : moonFullMult;
 
     const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2.5);
 
@@ -744,8 +744,8 @@ export function initSunMoonFillersModule({
 
       // 3. Contrary-Drifting Starfield (strictly occulted wherever the Sun or Moon is!)
       //    - Sun spares always use 100% baseline * MSD_SUNMOON_STAR_DENSITY.
-      //    - Moon spares slide continuously between MSD_SUNMOON_MOON_NEW_STAR_DENSITY (250% at New Moon)
-      //      and MSD_SUNMOON_MOON_FULL_STAR_DENSITY (100% at Full Moon) based on live lunar illumination!
+      //    - Moon spares slide continuously between MSD_SUNMOON_MOON_NEW_STAR_DENSITY (500% at New Moon)
+      //      and MSD_SUNMOON_MOON_FULL_STAR_DENSITY (200% at Full Moon) based on live lunar illumination!
       const effectiveMult = kind === 'moon' ? (baseStarMult * moonLunarMult) : baseStarMult;
       const exactStarCount = starsEnabled
         ? Math.max(0, Math.min(1200, BASELINE_100_PCT_STAR_COUNT * effectiveMult))
