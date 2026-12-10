@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25n';
+const VERSION_NUMBER = '25o';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -505,6 +505,9 @@ const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cel
 const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
 const MSD_TC_CAM_YT_ID                = '8-V9uEqFLwE';                    // EDITABLE: 24/7 YouTube Live video ID for Traverse City, MI
 const MSD_TC_CAM_TITLE                = 'TRAVERSE CITY';                  // EDITABLE: Cell title under Traverse City cam (e.g. 'TRAVERSE CITY' or 'TC')
+const MSD_TC_CAM_AUTO_HIDE_DOWN       = true;                             // EDITABLE: Auto-hide Traverse City cam cell like a popup when its YouTube stream is down ("Video unavailable")
+const MSD_TC_CAM_RETRY_MIN            = 5;                                // EDITABLE: Re-test Traverse City live stream every N minutes to bring it back up (or hide if it drops)
+const MSD_TC_CAM_DOWN_CHECK_TIMEOUT_MS = 6500;                            // EDITABLE: Watchdog (ms) if Traverse City YouTube embed stays stuck unplayable without starting playback
 const MSD_TC_TEMP_ENABLED             = true;                             // EDITABLE: Enable/disable shrunken TC Temp odometer in upper-right corner of TC Cam (0 OneCall asks)
 const MSD_TC_TEMP_REFRESH_MIN         = 5;                                // EDITABLE: Refresh interval (minutes) for Traverse City live temp
 const MSD_TC_CORNER_WIDTH             = '27%';                            // EDITABLE: Width of upper-right TC temp corner box (% of TC video frame — covers white ad + corner curve)
@@ -4303,14 +4306,29 @@ function initMsdDashboard() {
     refreshStaggerMs: 12000
   });
 
-  // Module 9c-cam: Dedicated Traverse City Live Cam (YouTube 24/7 stream — TIA-style 1x1/2x2/3x3/4x4 + live Michigan clock + sleep/wake)
-  const mountYoutubeSkycamCell = ({ enabled, cellId, frameId, titleId, youtubeId, titleText, tz = '' }) => {
+  // Module 9c-cam: Dedicated Traverse City Live Cam (YouTube 24/7 stream — auto-popup: hides when down, re-tests every 5 min)
+  const mountYoutubeSkycamCell = ({
+    enabled,
+    cellId,
+    frameId,
+    titleId,
+    youtubeId,
+    titleText,
+    tz = '',
+    autoHideWhenDown = false,
+    retryMin = 5,
+    downCheckTimeoutMs = 6500
+  }) => {
     const cellEl   = document.getElementById(cellId);
     const moduleEl = cellEl?.querySelector('.msd-module');
     const frameEl  = document.getElementById(frameId);
     const titleEl  = document.getElementById(titleId);
     if (!enabled || !youtubeId) {
-      if (cellEl) cellEl.style.display = 'none';
+      if (cellEl) {
+        cellEl.classList.remove('is-visible');
+        cellEl.classList.add('is-hidden');
+        cellEl.style.display = 'none';
+      }
       return;
     }
 
@@ -4348,8 +4366,141 @@ function initMsdDashboard() {
     }
     if (!frameEl) return;
 
-    const reloadStream = () => {
-      if (camsSleeping) return;
+    const retryMs = Math.max(1, Number(retryMin) || 5) * 60 * 1000;
+    const watchdogMs = Math.max(2500, Number(downCheckTimeoutMs) || 6500);
+    let currentLoadSeq = 0;
+    let isStreamUp = !autoHideWhenDown;
+    let hasLoggedDown = false;
+    let lastCheckTs = 0;
+    let receivedYtTelemetry = false;
+    let hasConfirmedPlayable = false;
+    let playWatchdogTimer = null;
+    let revealFallbackTimer = null;
+    let hideFadeTimer = null;
+
+    const clearHealthTimers = () => {
+      if (playWatchdogTimer) {
+        clearTimeout(playWatchdogTimer);
+        playWatchdogTimer = null;
+      }
+      if (revealFallbackTimer) {
+        clearTimeout(revealFallbackTimer);
+        revealFallbackTimer = null;
+      }
+    };
+
+    const showCamCell = () => {
+      if (!cellEl) return;
+      if (hideFadeTimer) {
+        clearTimeout(hideFadeTimer);
+        hideFadeTimer = null;
+      }
+      const wasHidden = cellEl.classList.contains('is-hidden') || cellEl.style.display === 'none';
+      cellEl.style.display = '';
+      cellEl.classList.remove('is-hidden');
+      if (wasHidden) {
+        requestAnimationFrame(() => {
+          cellEl.classList.add('is-visible');
+          updateCamTitle();
+          packMsdDesktopGrid();
+        });
+      } else {
+        cellEl.classList.add('is-visible');
+      }
+    };
+
+    const hideCamCell = ({ immediate = false } = {}) => {
+      if (!cellEl) return;
+      if (hideFadeTimer) {
+        clearTimeout(hideFadeTimer);
+        hideFadeTimer = null;
+      }
+      const alreadyHidden = cellEl.classList.contains('is-hidden') || cellEl.style.display === 'none';
+      cellEl.classList.remove('is-visible');
+      if (immediate || alreadyHidden) {
+        cellEl.classList.add('is-hidden');
+        requestAnimationFrame(packMsdDesktopGrid);
+      } else {
+        hideFadeTimer = setTimeout(() => {
+          hideFadeTimer = null;
+          if (!isStreamUp) {
+            cellEl.classList.add('is-hidden');
+            requestAnimationFrame(packMsdDesktopGrid);
+          }
+        }, 680);
+      }
+    };
+
+    const sendYtCommand = (func, args = []) => {
+      if (!frameEl?.contentWindow) return;
+      try {
+        frameEl.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func, args, id: `${frameId}Yt`, channel: 'widget' }),
+          '*'
+        );
+      } catch (_) {}
+    };
+
+    const registerYtHealthListeners = () => {
+      if (!frameEl?.contentWindow) return;
+      try {
+        frameEl.contentWindow.postMessage(
+          JSON.stringify({ event: 'listening', id: `${frameId}Yt`, channel: 'widget' }),
+          '*'
+        );
+        sendYtCommand('addEventListener', ['onError']);
+        sendYtCommand('addEventListener', ['onStateChange']);
+      } catch (_) {}
+    };
+
+    const revealFrame = (seq) => {
+      if (seq !== currentLoadSeq || camsSleeping || !isStreamUp) return;
+      if (!frameEl.src || frameEl.src.startsWith('about:blank')) return;
+      requestAnimationFrame(() => {
+        if (seq === currentLoadSeq && !camsSleeping && isStreamUp) {
+          frameEl.classList.add('is-loaded');
+        }
+      });
+    };
+
+    const markStreamDown = (reason = 'unavailable', seq = currentLoadSeq, { immediate = false } = {}) => {
+      if (seq !== currentLoadSeq) return;
+      currentLoadSeq++;
+      clearHealthTimers();
+      const wasUp = isStreamUp;
+      isStreamUp = false;
+      frameEl.classList.remove('is-loaded');
+      frameEl.src = 'about:blank';
+      if (autoHideWhenDown) {
+        hideCamCell({ immediate });
+      }
+      if (wasUp || !hasLoggedDown) {
+        hasLoggedDown = true;
+        console.info(`📺 MSD ${titleText} (${youtubeId}) stream down (${reason}) — hiding cell & retrying every ${retryMin}m`);
+      }
+    };
+
+    const probeOembed = async () => {
+      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${youtubeId}`)}&format=json`;
+      try {
+        const res = await fetch(oembedUrl, { mode: 'cors', cache: 'no-store' });
+        if (res.status === 401 || res.status === 403 || res.status === 404) {
+          return { ok: false, reason: `oEmbed HTTP ${res.status}` };
+        }
+        return { ok: true };
+      } catch (_) {
+        // Transient CORS/network hiccup: let iframe telemetry decide
+        return { ok: true, uncertain: true };
+      }
+    };
+
+    const loadIframe = (mySeq) => {
+      if (mySeq !== currentLoadSeq || camsSleeping) return;
+      isStreamUp = true;
+      hasLoggedDown = false;
+      receivedYtTelemetry = false;
+      hasConfirmedPlayable = false;
+      showCamCell();
       moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
       const originParam =
@@ -4359,31 +4510,162 @@ function initMsdDashboard() {
       frameEl.src =
         `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}` +
         `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1${originParam}`;
+
+      if (autoHideWhenDown) {
+        playWatchdogTimer = setTimeout(() => {
+          playWatchdogTimer = null;
+          if (
+            mySeq === currentLoadSeq &&
+            receivedYtTelemetry &&
+            !hasConfirmedPlayable &&
+            document.visibilityState === 'visible' &&
+            !camsSleeping
+          ) {
+            markStreamDown('stuck unplayable', mySeq);
+          }
+        }, watchdogMs);
+      }
+    };
+
+    const checkAndLoadStream = async ({ immediateHide = false } = {}) => {
+      if (camsSleeping) return;
+      const mySeq = ++currentLoadSeq;
+      clearHealthTimers();
+      lastCheckTs = Date.now();
+
+      if (autoHideWhenDown) {
+        const probe = await probeOembed();
+        if (mySeq !== currentLoadSeq || camsSleeping) return;
+        if (!probe.ok) {
+          markStreamDown(probe.reason, mySeq, { immediate: immediateHide });
+          return;
+        }
+      }
+      loadIframe(mySeq);
+    };
+
+    const runPeriodicHealthCheck = async () => {
+      if (!autoHideWhenDown || camsSleeping || document.visibilityState !== 'visible') return;
+      lastCheckTs = Date.now();
+      if (!isStreamUp) {
+        // Stream is currently hidden/down — re-test to bring it back up!
+        await checkAndLoadStream({ immediateHide: true });
+        return;
+      }
+      // Stream is currently up — silent oEmbed health check without flickering the live video
+      const mySeq = currentLoadSeq;
+      const probe = await probeOembed();
+      if (mySeq !== currentLoadSeq || camsSleeping || !isStreamUp) return;
+      if (!probe.ok) {
+        markStreamDown(probe.reason, mySeq);
+      }
     };
 
     const sleepStream = () => {
+      currentLoadSeq++;
+      clearHealthTimers();
       frameEl.classList.remove('is-loaded');
       frameEl.src = 'about:blank';
       moduleEl?.classList.add('is-cam-sleeping');
     };
 
-    camPowerHooks.push({ sleep: sleepStream, wake: reloadStream });
+    const wakeStream = () => {
+      if (autoHideWhenDown && !isStreamUp) {
+        if (!lastCheckTs || Date.now() - lastCheckTs >= retryMs) {
+          checkAndLoadStream({ immediateHide: true });
+        }
+        return;
+      }
+      checkAndLoadStream();
+    };
 
-    frameEl.addEventListener('load', () => {
-      if (!camsSleeping && frameEl.src && !frameEl.src.startsWith('about:blank')) {
-        requestAnimationFrame(() => frameEl.classList.add('is-loaded'));
+    camPowerHooks.push({ sleep: sleepStream, wake: wakeStream });
+
+    window.addEventListener('message', (e) => {
+      if (!autoHideWhenDown) return;
+      if (!frameEl?.contentWindow || e.source !== frameEl.contentWindow) return;
+      if (camsSleeping || !isStreamUp) return;
+      let msg = null;
+      try {
+        msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      } catch (_) {
+        return;
+      }
+      if (!msg || typeof msg !== 'object') return;
+      const seq = currentLoadSeq;
+
+      if (msg.event === 'onError') {
+        markStreamDown(`YouTube onError ${msg.info}`, seq);
+        return;
+      }
+
+      if (msg.event === 'initialDelivery' || msg.event === 'infoDelivery') {
+        receivedYtTelemetry = true;
+        const vd = msg.info?.videoData;
+        if (vd && (vd.isPlayable === false || Boolean(vd.errorCode))) {
+          markStreamDown(vd.errorCode || 'videoData.isPlayable=false', seq);
+          return;
+        }
+        const ps = msg.info?.playerState;
+        if (ps === 1 || ps === 3 || ps === 2) {
+          hasConfirmedPlayable = true;
+          revealFrame(seq);
+        } else if (ps === 0) {
+          markStreamDown('live stream ended (state 0)', seq);
+        }
+        return;
+      }
+
+      if (msg.event === 'onStateChange') {
+        receivedYtTelemetry = true;
+        if (msg.info === 1 || msg.info === 3 || msg.info === 2) {
+          hasConfirmedPlayable = true;
+          revealFrame(seq);
+        } else if (msg.info === 0) {
+          markStreamDown('live stream ended (onStateChange 0)', seq);
+        }
       }
     });
 
+    frameEl.addEventListener('load', () => {
+      if (!camsSleeping && isStreamUp && frameEl.src && !frameEl.src.startsWith('about:blank')) {
+        const loadSeqSnapshot = currentLoadSeq;
+        if (!autoHideWhenDown) {
+          revealFrame(loadSeqSnapshot);
+          return;
+        }
+        registerYtHealthListeners();
+        setTimeout(() => {
+          if (loadSeqSnapshot === currentLoadSeq) registerYtHealthListeners();
+        }, 280);
+        setTimeout(() => {
+          if (loadSeqSnapshot === currentLoadSeq) registerYtHealthListeners();
+        }, 800);
+        // Smooth fallback reveal if postMessage hasn't rejected within 950ms
+        revealFallbackTimer = setTimeout(() => {
+          revealFallbackTimer = null;
+          revealFrame(loadSeqSnapshot);
+        }, 950);
+      }
+    });
+
+    if (autoHideWhenDown) {
+      // Start hidden on initial mount until fast oEmbed check confirms live (zero "Video unavailable" flash)
+      hideCamCell({ immediate: true });
+      setInterval(runPeriodicHealthCheck, retryMs);
+    } else {
+      showCamCell();
+    }
+
     if (document.visibilityState === 'visible') {
-      reloadStream();
+      checkAndLoadStream({ immediateHide: true });
     } else {
       sleepStream();
     }
 
     window.addEventListener('online', () => {
       if (!camsSleeping && document.visibilityState === 'visible') {
-        reloadStream();
+        checkAndLoadStream({ immediateHide: !isStreamUp });
       }
     });
 
@@ -4391,7 +4673,7 @@ function initMsdDashboard() {
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
         wakeAllCameras();
-        reloadStream();
+        checkAndLoadStream();
       });
     }
   };
@@ -4403,7 +4685,10 @@ function initMsdDashboard() {
     titleId: 'msdTcCamTitle',
     youtubeId: MSD_TC_CAM_YT_ID,
     titleText: MSD_TC_CAM_TITLE,
-    tz: 'America/Detroit'
+    tz: 'America/Detroit',
+    autoHideWhenDown: MSD_TC_CAM_AUTO_HIDE_DOWN,
+    retryMin: MSD_TC_CAM_RETRY_MIN,
+    downCheckTimeoutMs: MSD_TC_CAM_DOWN_CHECK_TIMEOUT_MS
   });
 
   // Module 9c-corner: Shrunken Traverse City Temp Odometer in Upper-Right Third of TC Cam (Masks Local Ad — 0 OneCall Asks!)
