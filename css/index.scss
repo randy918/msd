@@ -4140,6 +4140,8 @@
   background: #000000;
   background-clip: padding-box;
   border-color: var(--msd-gmm-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   cursor: zoom-in;
   isolation: isolate;
 }
@@ -4238,8 +4240,7 @@
   box-shadow: 0 0.3vw 0.95vw rgba(255, 0, 0, 0.52), 0 0.22vw 0.7vw rgba(0, 0, 0, 0.85);
 }
 
-.msd-gmm-dismiss-btn,
-.msd-gmm-resize-btn {
+.msd-gmm-dismiss-btn {
   background: var(--msd-gmm-btn-bg, rgba(0, 0, 0, 0.48));
   color: var(--msd-gmm-dismiss-color, rgba(255, 255, 255, 0.85));
   border: var(--msd-gmm-dismiss-stroke-w, 0.13vw) solid var(--msd-gmm-dismiss-stroke, rgba(255, 255, 255, 0.42));
@@ -4247,8 +4248,18 @@
   box-shadow: 0 0.2vw 0.6vw rgba(0, 0, 0, 0.78);
 }
 
-.msd-gmm-dismiss-btn i,
-.msd-gmm-resize-btn i {
+.msd-gmm-resize-btn {
+  background: var(--msd-gmm-btn-bg, rgba(0, 0, 0, 0.48));
+  color: #ffffff;
+  border: var(--msd-gmm-btn-stroke, 0.22vw) solid var(--msd-highlight-color, #0f62fe);
+  font-family: "bold", sans-serif;
+  font-size: calc(var(--msd-gmm-icon-size, 1.08vw) * 0.86);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  box-shadow: 0 0.22vw 0.7vw rgba(0, 0, 0, 0.85);
+}
+
+.msd-gmm-dismiss-btn i {
   filter: drop-shadow(0 0.12vw 0.35vw rgba(0, 0, 0, 0.92));
 }
 
@@ -4262,8 +4273,8 @@
 .msd-gmm-resize-btn:hover {
   transform: scale(1.1);
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.72);
+  background: var(--msd-highlight-color, #0f62fe);
+  border-color: #ffffff;
 }
 
 .msd-gmm-video-wrap {
@@ -4290,25 +4301,36 @@
   position: absolute;
   top: var(--msd-gmm-btn-inset, 0.85vw);
   right: var(--msd-gmm-btn-inset, 0.85vw);
-  z-index: 25;
+  z-index: 40;
+  transform: translateZ(0);
   display: flex;
   align-items: center;
-  opacity: var(--msd-gmm-playing-idle-opacity, 0.76);
+  opacity: var(--msd-gmm-playing-idle-opacity, 0.92);
   pointer-events: auto;
   transition: opacity 0.22s ease-in-out;
 }
 
-.msd-gmm-playing-actions .msd-gmm-dismiss-btn,
-.msd-gmm-playing-actions .msd-gmm-resize-btn {
-  background: var(--msd-gmm-playing-btn-bg, rgba(0, 0, 0, 0.68));
+.msd-gmm-playing-actions .msd-gmm-action-btn {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--msd-gmm-playing-btn-bg, rgba(8, 10, 15, 0.9));
+}
+
+.msd-gmm-playing-actions .msd-gmm-dismiss-btn {
+  color: #ffffff;
+  border: var(--msd-gmm-btn-stroke, 0.22vw) solid var(--msd-gmm-play-color, #ff3b3b);
+  box-shadow: 0 0.22vw 0.75vw rgba(0, 0, 0, 0.9);
 }
 
 .msd-gmm-playing-actions .msd-gmm-dismiss-btn:hover {
-  background: var(--msd-gmm-dismiss-hover-bg, rgba(255, 0, 0, 0.82));
+  background: var(--msd-gmm-play-color, #ff3b3b);
+  border-color: #ffffff;
+  box-shadow: 0 0.3vw 0.95vw rgba(255, 0, 0, 0.55), 0 0.22vw 0.75vw rgba(0, 0, 0, 0.9);
 }
 
 .msd-gmm-playing-actions .msd-gmm-resize-btn:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: var(--msd-highlight-color, #0f62fe);
+  border-color: #ffffff;
 }
 
 .msd-gmm-playing-actions:hover,

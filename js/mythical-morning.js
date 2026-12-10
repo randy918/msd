@@ -195,6 +195,7 @@ export function initYoutubePopupModule({
     moduleId: 'msdModuleGmm',
     thumbId: 'msdGmmThumb',
     hoverActionsId: 'msdGmmHoverActions',
+    thumbResizeBtnId: 'msdGmmThumbResizeBtn',
     playBtnId: 'msdGmmPlayBtn',
     dismissBtnId: 'msdGmmDismissBtn',
     videoWrapId: 'msdGmmVideoWrap',
@@ -209,6 +210,7 @@ export function initYoutubePopupModule({
   const moduleEl        = document.getElementById(ids.moduleId);
   const thumbImgEl      = document.getElementById(ids.thumbId);
   const hoverActionsEl  = document.getElementById(ids.hoverActionsId);
+  const thumbResizeEl   = document.getElementById(ids.thumbResizeBtnId);
   const playBtnEl       = document.getElementById(ids.playBtnId);
   const dismissBtnEl    = document.getElementById(ids.dismissBtnId);
   const videoWrapEl     = document.getElementById(ids.videoWrapId);
@@ -273,6 +275,12 @@ export function initYoutubePopupModule({
     if (cellEl.classList.contains('is-expanded-3x3')) return 3;
     if (cellEl.classList.contains('is-expanded-2x2')) return 2;
     return 1;
+  };
+
+  const syncSizeBadges = () => {
+    const label = `${getCellSpan()}×`;
+    if (resizePlayingEl) resizePlayingEl.textContent = label;
+    if (thumbResizeEl) thumbResizeEl.textContent = label;
   };
 
   const renderCellTitle = () => {
@@ -870,7 +878,28 @@ export function initYoutubePopupModule({
     ro.observe(cellEl);
   }
 
+  if (typeof MutationObserver === 'function') {
+    const classMo = new MutationObserver(() => {
+      syncSizeBadges();
+    });
+    classMo.observe(cellEl, { attributes: true, attributeFilter: ['class'] });
+  }
+  syncSizeBadges();
+
   // Wire buttons & click interactions
+  const handleCycleSizeClick = (e) => {
+    e.stopPropagation();
+    if (typeof onCycleSize === 'function') onCycleSize({ isPlaying });
+    syncSizeBadges();
+    requestAnimationFrame(() => {
+      syncSizeBadges();
+      renderCellTitle();
+    });
+  };
+
+  if (thumbResizeEl) {
+    thumbResizeEl.addEventListener('click', handleCycleSizeClick);
+  }
   if (playBtnEl) {
     playBtnEl.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -890,11 +919,7 @@ export function initYoutubePopupModule({
     });
   }
   if (resizePlayingEl) {
-    resizePlayingEl.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (typeof onCycleSize === 'function') onCycleSize({ isPlaying });
-      requestAnimationFrame(renderCellTitle);
-    });
+    resizePlayingEl.addEventListener('click', handleCycleSizeClick);
   }
 
   // Clicking the thumbnail card (when not playing and not clicking an action button) steps cell size 1x1 -> 2x2 -> 3x3 -> 4x4 -> 1x1
@@ -902,17 +927,17 @@ export function initYoutubePopupModule({
     if (isPlaying) return;
     if (e.target.closest('.msd-gmm-action-btn')) return;
     if (typeof onCycleSize === 'function') onCycleSize({ isPlaying });
-    requestAnimationFrame(renderCellTitle);
+    syncSizeBadges();
+    requestAnimationFrame(() => {
+      syncSizeBadges();
+      renderCellTitle();
+    });
   });
 
   // Clicking the paired title underneath also steps cell size (handy even mid-playback without interrupting the iframe!)
   if (titleEl) {
     titleEl.style.cursor = 'pointer';
-    titleEl.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (typeof onCycleSize === 'function') onCycleSize({ isPlaying });
-      requestAnimationFrame(renderCellTitle);
-    });
+    titleEl.addEventListener('click', handleCycleSizeClick);
   }
 
   // Render cached episode immediately if already fresh, then fetch live feed on startup
@@ -1043,6 +1068,7 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
     moduleId: `msdModule${chTag}`,
     thumbId: `msd${chTag}Thumb`,
     hoverActionsId: `msd${chTag}HoverActions`,
+    thumbResizeBtnId: `msd${chTag}ThumbResizeBtn`,
     playBtnId: `msd${chTag}PlayBtn`,
     dismissBtnId: `msd${chTag}DismissBtn`,
     videoWrapId: `msd${chTag}VideoWrap`,
@@ -1069,6 +1095,13 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
       <img id="${domIds.thumbId}" class="msd-gmm-thumb" alt="${label}" draggable="false">
       <div id="${domIds.hoverActionsId}" class="msd-gmm-hover-actions" role="group" aria-label="Episode actions">
         <button
+          id="${domIds.thumbResizeBtnId}"
+          class="msd-gmm-action-btn msd-gmm-resize-btn"
+          type="button"
+          aria-label="Cycle cell size 1x to 4x"
+          title="Cycle size (1× → 2× → 3× → 4×)"
+        >1×</button>
+        <button
           id="${domIds.playBtnId}"
           class="msd-gmm-action-btn msd-gmm-play-btn"
           type="button"
@@ -1093,11 +1126,9 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
           id="${domIds.resizeBtnId}"
           class="msd-gmm-action-btn msd-gmm-resize-btn"
           type="button"
-          aria-label="Resize video cell"
-          title="Resize cell (1x1 / 2x2 / 3x3 / 4x4)"
-        >
-          <i class="fa-solid fa-expand" aria-hidden="true"></i>
-        </button>
+          aria-label="Cycle video size 1x to 4x"
+          title="Cycle size (1× → 2× → 3× → 4×)"
+        >1×</button>
         <button
           id="${domIds.playingDismissBtnId}"
           class="msd-gmm-action-btn msd-gmm-dismiss-btn"
@@ -1239,9 +1270,9 @@ export async function initYoutubeChannelsSeries({
       testMode: isTestOn,
       demoShortcutKey: entry.demoShortcutKey || '',
       domIds,
-      onCycleSize: ({ isPlaying = false } = {}) => {
+      onCycleSize: () => {
         if (typeof onCycleCellSize === 'function') {
-          onCycleCellSize(domIds.cellId, { ignoreTimeout: isPlaying });
+          onCycleCellSize(domIds.cellId, { ignoreTimeout: true });
         }
       },
       onResetSize: () => {

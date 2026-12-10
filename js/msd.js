@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25a';
+const VERSION_NUMBER = '25e';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -840,8 +840,8 @@ const MSD_GMM_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDI
 const MSD_GMM_PLAY_COLOR              = '#ff3b3b';                        // EDITABLE: Movies-App circular lower-right Play button ring & triangle color
 const MSD_GMM_PLAY_HOVER_COLOR        = '#ff5252';                        // EDITABLE: Play button hover highlight color
 const MSD_GMM_BTN_BG                  = 'rgba(0, 0, 0, 0.48)';            // EDITABLE: Discrete circular hover button backdrop fill
-const MSD_GMM_PLAYING_BTN_BG          = 'rgba(0, 0, 0, 0.68)';            // EDITABLE: Movies-App upper-right control fill over live YouTube iframe
-const MSD_GMM_PLAYING_IDLE_OPACITY    = '0.76';                           // EDITABLE: Resting opacity of upper-right Resize & Dismiss over cross-origin YouTube iframe (rises to 1 on pause or hover)
+const MSD_GMM_PLAYING_BTN_BG          = 'rgba(8, 10, 15, 0.90)';          // EDITABLE: Opaque dark control fill over GPU YouTube iframe
+const MSD_GMM_PLAYING_IDLE_OPACITY    = '0.92';                           // EDITABLE: Resting opacity of upper-right Resize & red-ringed Dismiss over YouTube iframe (rises to 1 on pause or hover)
 const MSD_GMM_DISMISS_COLOR           = 'rgba(255, 255, 255, 0.85)';      // EDITABLE: Discrete Dismiss (×) & Resize icon color
 const MSD_GMM_DISMISS_STROKE          = 'rgba(255, 255, 255, 0.42)';      // EDITABLE: Discrete Dismiss (×) & Resize resting ring color
 const MSD_GMM_DISMISS_HOVER_BG        = 'rgba(255, 0, 0, 0.82)';          // EDITABLE: Movies-App red fill when hovering Dismiss (×)
