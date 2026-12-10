@@ -447,6 +447,10 @@
   text-transform: none !important;
 }
 
+.msd-title-nobr {
+  white-space: nowrap;
+}
+
 .msd-cell-title.is-fit-ellipsis {
   width: 100% !important;
   max-width: 100%;

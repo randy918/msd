@@ -64,6 +64,7 @@ function defaultLayoutState(): array {
         'worldAuto'    => true,
         'worldCamId'   => '',
         'gmmDismissed' => [],
+        'ytProgress'   => [],
         'cams'         => [
             'msdCellSkycamA' => 1,
             'msdCellSkycamB' => 1,
@@ -137,6 +138,23 @@ function sanitizeLayoutPatch(array $existing, array $patch, int $nowMs): array {
             $existingIds = array_slice($existingIds, -40);
         }
         $out['gmmDismissed'] = array_values($existingIds);
+    }
+
+    if (isset($patch['ytProgress']) && is_array($patch['ytProgress'])) {
+        $existingProg = isset($out['ytProgress']) && is_array($out['ytProgress']) ? $out['ytProgress'] : [];
+        foreach ($patch['ytProgress'] as $vid => $rawSec) {
+            $vidStr = trim((string)$vid);
+            if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $vidStr)) continue;
+            if ($rawSec === null || (is_numeric($rawSec) && (float)$rawSec <= 0)) {
+                unset($existingProg[$vidStr]);
+            } elseif (is_numeric($rawSec) && (float)$rawSec < 86400) {
+                $existingProg[$vidStr] = (int)round((float)$rawSec);
+            }
+        }
+        if (count($existingProg) > 40) {
+            $existingProg = array_slice($existingProg, -40, 40, true);
+        }
+        $out['ytProgress'] = $existingProg;
     }
 
     if (isset($patch['cams']) && is_array($patch['cams'])) {

@@ -15,8 +15,10 @@ import { getLayoutPrefs, onLayoutPrefsSync, saveLayoutPrefs } from './view-prefs
 const DEFAULT_CHANNEL_ID = 'UC4PooiX37Pld1T8J5SYT-SQ'; // Good Mythical Morning
 const DEFAULT_PROXY_URL  = 'https://randymillerportfolio.com/api/gmm-proxy.php';
 const LOCAL_DISMISSED_KEY = 'msd_gmm_dismissed_ids_v1';
+const LOCAL_PROGRESS_KEY = 'msd_yt_progress_v1';
 const LOCAL_EPISODE_CACHE_PREFIX = 'msd_yt_latest_ep_v1_';
 const MAX_STORED_DISMISSED = 80;
+const MAX_STORED_PROGRESS = 60;
 const DEMO_FALLBACK_BY_CHANNEL = {
   'UC4PooiX37Pld1T8J5SYT-SQ': {
     videoId: 'FKgr7HDuHlI',
@@ -41,10 +43,66 @@ const DEMO_FALLBACK_BY_CHANNEL = {
   }
 };
 
-// Shared dismissed ID set across all YouTube popup channel instances (11-char YouTube IDs are globally unique)
+// Shared dismissed ID set & playback progress map across all YouTube popup channel instances
 const sharedDismissedSet = new Set();
+const sharedProgressMap = new Map(); // videoId -> integer seconds
 let hasHydratedSharedDismissed = false;
+let hasHydratedSharedProgress = false;
 let goDaddyProxy404UntilMs = 0;
+
+function hydrateSharedProgress(persistLayout) {
+  if (!hasHydratedSharedProgress) {
+    hasHydratedSharedProgress = true;
+    try {
+      const saved = JSON.parse(localStorage.getItem(LOCAL_PROGRESS_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        Object.entries(saved).forEach(([vid, sec]) => {
+          const n = Number(sec);
+          if (/^[A-Za-z0-9_-]{11}$/.test(vid) && Number.isFinite(n) && n > 0) {
+            sharedProgressMap.set(vid, Math.round(n));
+          }
+        });
+      }
+    } catch (_) {}
+  }
+  if (persistLayout) {
+    try {
+      const cloudProg = getLayoutPrefs()?.ytProgress;
+      if (cloudProg && typeof cloudProg === 'object') {
+        Object.entries(cloudProg).forEach(([vid, sec]) => {
+          const n = Number(sec);
+          const localVal = sharedProgressMap.get(vid) || 0;
+          if (/^[A-Za-z0-9_-]{11}$/.test(vid) && Number.isFinite(n) && n > localVal) {
+            sharedProgressMap.set(vid, Math.round(n));
+          }
+        });
+      }
+    } catch (_) {}
+  }
+}
+
+function writeLocalProgressSnapshot() {
+  try {
+    const entries = Array.from(sharedProgressMap.entries()).slice(-MAX_STORED_PROGRESS);
+    if (sharedProgressMap.size > MAX_STORED_PROGRESS) {
+      sharedProgressMap.clear();
+      entries.forEach(([k, v]) => sharedProgressMap.set(k, v));
+    }
+    const obj = {};
+    entries.forEach(([k, v]) => {
+      if (v > 0) obj[k] = v;
+    });
+    localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(obj));
+  } catch (_) {}
+}
+
+function formatResumeClock(totalSec) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = String(s % 60).padStart(2, '0');
+  return hrs > 0 ? `${hrs}:${String(mins).padStart(2, '0')}:${secs}` : `${mins}:${secs}`;
+}
 
 function toUploadsPlaylistId(cid) {
   const s = String(cid || '').trim();
@@ -181,6 +239,9 @@ export function initYoutubePopupModule({
   altLabel = 'YouTube Episode',
   showEpisodeWhenWide = true,
   resetSizeOnDismiss = true,
+  resumeEnabled = true,
+  resumeRewindSec = 2,
+  resumeMinSec = 5,
   fadeDurationMs = 650,
   persistLayout = true,
   testMode = false,
@@ -240,6 +301,7 @@ export function initYoutubePopupModule({
   const ytWidgetId = `msdYt_${ids.cellId}`;
 
   hydrateSharedDismissed(persistLayout);
+  hydrateSharedProgress(persistLayout);
   const dismissedSet = sharedDismissedSet;
 
   const persistLocalDismissed = () => {
@@ -264,10 +326,72 @@ export function initYoutubePopupModule({
   let releaseTimerId = null;
   let pollTimerId    = null;
   let ytHandshakeTimers = [];
+  let ytHandshakePollId = null;
+  let hasReceivedYtAck  = false;
+  let lastLiveTimeSec   = 0;
+  let lastLiveDurSec    = 0;
+  let lastLocalWriteMs  = 0;
+  let pendingSeekSec    = 0;
 
   const clearYtHandshakeTimers = () => {
     ytHandshakeTimers.forEach((t) => clearTimeout(t));
     ytHandshakeTimers = [];
+    if (ytHandshakePollId) {
+      clearInterval(ytHandshakePollId);
+      ytHandshakePollId = null;
+    }
+  };
+
+  const syncPlayBtnTooltip = () => {
+    if (!playBtnEl) return;
+    const vid = currentEpisode?.videoId;
+    const savedSec = resumeEnabled && vid ? (sharedProgressMap.get(vid) || 0) : 0;
+    if (savedSec >= Math.max(1, Number(resumeMinSec) || 5)) {
+      playBtnEl.title = `Resume episode from ${formatResumeClock(savedSec)}`;
+      playBtnEl.setAttribute('aria-label', `Resume episode from ${formatResumeClock(savedSec)}`);
+    } else {
+      playBtnEl.title = 'Play episode';
+      playBtnEl.setAttribute('aria-label', 'Play episode in cell');
+    }
+  };
+
+  const saveEpisodeProgress = (vid, rawSec, rawDur = 0, { flushCloud = false } = {}) => {
+    if (!resumeEnabled || !vid || vid.length !== 11) return;
+    const sec = Math.floor(Number(rawSec) || 0);
+    const dur = Math.floor(Number(rawDur) || 0);
+    const minSec = Math.max(1, Number(resumeMinSec) || 5);
+    if (sec < minSec) return;
+    if (dur > 0 && dur - sec <= 4) {
+      sharedProgressMap.delete(vid);
+      writeLocalProgressSnapshot();
+      if (flushCloud && persistLayout) {
+        saveLayoutPrefs({ ytProgress: { [vid]: 0 } });
+      }
+      syncPlayBtnTooltip();
+      return;
+    }
+    sharedProgressMap.set(vid, sec);
+    const now = Date.now();
+    if (flushCloud || now - lastLocalWriteMs >= 2000) {
+      lastLocalWriteMs = now;
+      writeLocalProgressSnapshot();
+    }
+    if (flushCloud && persistLayout) {
+      saveLayoutPrefs({ ytProgress: { [vid]: sec } });
+    }
+    syncPlayBtnTooltip();
+  };
+
+  const clearEpisodeProgress = (vid) => {
+    if (!vid) return;
+    if (sharedProgressMap.has(vid)) {
+      sharedProgressMap.delete(vid);
+      writeLocalProgressSnapshot();
+    }
+    if (persistLayout) {
+      saveLayoutPrefs({ ytProgress: { [vid]: 0 } });
+    }
+    syncPlayBtnTooltip();
   };
 
   const getCellSpan = () => {
@@ -309,15 +433,21 @@ export function initYoutubePopupModule({
     }
   };
 
-  const stopVideoToThumbnail = () => {
+  const stopVideoToThumbnail = ({ flushProgress = true } = {}) => {
+    if (flushProgress && isPlaying && currentEpisode?.videoId && lastLiveTimeSec > 0) {
+      saveEpisodeProgress(currentEpisode.videoId, lastLiveTimeSec, lastLiveDurSec, { flushCloud: true });
+    }
     clearYtHandshakeTimers();
     isPlaying = false;
     activeIframe = null;
+    hasReceivedYtAck = false;
+    pendingSeekSec = 0;
     moduleEl.classList.remove('is-playing', 'is-paused');
     videoWrapEl.replaceChildren();
     videoWrapEl.style.display = 'none';
     if (playingBarEl) playingBarEl.style.display = 'none';
     if (hoverActionsEl) hoverActionsEl.style.display = '';
+    syncPlayBtnTooltip();
   };
 
   const scheduleReleaseGateTimer = (delayMs) => {
@@ -411,6 +541,7 @@ export function initYoutubePopupModule({
       if (isPlaying) stopVideoToThumbnail();
       thumbImgEl.alt = ep.title || titleText || altLabel;
       loadThumbnailWithFallbacks(ep.videoId);
+      syncPlayBtnTooltip();
     }
 
     if (!isVisibleNow) {
@@ -458,17 +589,22 @@ export function initYoutubePopupModule({
   };
 
   const dismissCurrentEpisode = () => {
+    const vid = currentEpisode?.videoId;
+    lastLiveTimeSec = 0;
     if (demoModeActive) {
       // In demo/test mode, fade out & repack cleanly without permanently burning today's videoId
       demoHiddenNow = true;
+      stopVideoToThumbnail({ flushProgress: false });
       hideCellGradually({ resetSize: true });
       return;
     }
-    if (currentEpisode?.videoId) {
-      dismissedSet.add(currentEpisode.videoId);
+    if (vid) {
+      clearEpisodeProgress(vid);
+      dismissedSet.add(vid);
       persistLocalDismissed();
-      pushServerDismiss(currentEpisode.videoId);
+      pushServerDismiss(vid);
     }
+    stopVideoToThumbnail({ flushProgress: false });
     hideCellGradually({ resetSize: true });
   };
 
@@ -484,8 +620,19 @@ export function initYoutubePopupModule({
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('msd-yt-popup-play', { detail: { cellId: ids.cellId } }));
     }
-    stopVideoToThumbnail();
+    stopVideoToThumbnail({ flushProgress: false });
+
+    const vid = currentEpisode.videoId;
+    const savedSec = resumeEnabled ? (sharedProgressMap.get(vid) || 0) : 0;
+    const minSec = Math.max(1, Number(resumeMinSec) || 5);
+    const rewind = Math.max(0, Number(resumeRewindSec) || 0);
+    const resumeAtSec = savedSec >= minSec ? Math.max(0, Math.floor(savedSec - rewind)) : 0;
+
     isPlaying = true;
+    hasReceivedYtAck = false;
+    lastLiveTimeSec = resumeAtSec;
+    lastLiveDurSec = 0;
+    pendingSeekSec = resumeAtSec;
     moduleEl.classList.add('is-playing');
     if (hoverActionsEl) hoverActionsEl.style.display = 'none';
 
@@ -493,11 +640,12 @@ export function initYoutubePopupModule({
       typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null'
         ? `&origin=${encodeURIComponent(window.location.origin)}`
         : '';
+    const startParam = resumeAtSec > 0 ? `&start=${resumeAtSec}` : '';
 
     const iframe = document.createElement('iframe');
     iframe.src =
-      `https://www.youtube.com/embed/${encodeURIComponent(currentEpisode.videoId)}` +
-      `?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1${originParam}`;
+      `https://www.youtube.com/embed/${encodeURIComponent(vid)}` +
+      `?autoplay=1${startParam}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1${originParam}`;
     iframe.title = currentEpisode.title || titleText || altLabel;
     iframe.frameBorder = '0';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
@@ -505,7 +653,7 @@ export function initYoutubePopupModule({
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 
     const registerYtStateListener = () => {
-      if (iframe !== activeIframe) return;
+      if (iframe !== activeIframe || hasReceivedYtAck) return;
       sendYtMessage(iframe, { event: 'listening', id: ytWidgetId, channel: 'widget' });
       sendYtMessage(iframe, {
         event: 'command',
@@ -518,8 +666,16 @@ export function initYoutubePopupModule({
 
     iframe.addEventListener('load', () => {
       registerYtStateListener();
-      ytHandshakeTimers.push(setTimeout(registerYtStateListener, 350));
-      ytHandshakeTimers.push(setTimeout(registerYtStateListener, 1100));
+      let attempts = 0;
+      if (ytHandshakePollId) clearInterval(ytHandshakePollId);
+      ytHandshakePollId = setInterval(() => {
+        if (hasReceivedYtAck || iframe !== activeIframe || ++attempts > 30) {
+          clearInterval(ytHandshakePollId);
+          ytHandshakePollId = null;
+          return;
+        }
+        registerYtStateListener();
+      }, 500);
     });
 
     activeIframe = iframe;
@@ -528,7 +684,7 @@ export function initYoutubePopupModule({
     if (playingBarEl) playingBarEl.style.display = 'flex';
   };
 
-  // Listen for YouTube embed completion (playerState === 0 -> ENDED) to auto-dismiss cell!
+  // Listen for YouTube embed telemetry (currentTime progress + ENDED === 0 + PAUSED === 2)
   if (typeof window !== 'undefined') {
     window.addEventListener('message', (e) => {
       if (!isPlaying || !activeIframe?.contentWindow || e.source !== activeIframe.contentWindow) return;
@@ -539,6 +695,37 @@ export function initYoutubePopupModule({
         return;
       }
       if (!msg || typeof msg !== 'object') return;
+      hasReceivedYtAck = true;
+
+      if (msg.event === 'infoDelivery' && msg.info && typeof msg.info === 'object') {
+        if (typeof msg.info.duration === 'number' && msg.info.duration > 0) {
+          lastLiveDurSec = msg.info.duration;
+        }
+        if (typeof msg.info.currentTime === 'number' && msg.info.currentTime >= 0) {
+          // Belt-and-suspenders seek guarantee if embed started at 0 despite &start=
+          if (pendingSeekSec > 0) {
+            const target = pendingSeekSec;
+            pendingSeekSec = 0;
+            if (msg.info.currentTime < Math.max(1, target - 4)) {
+              sendYtMessage(activeIframe, {
+                event: 'command',
+                func: 'seekTo',
+                args: [target, true],
+                id: ytWidgetId,
+                channel: 'widget'
+              });
+            }
+          } else if (msg.info.currentTime > 1) {
+            lastLiveTimeSec = msg.info.currentTime;
+            if (currentEpisode?.videoId) {
+              saveEpisodeProgress(currentEpisode.videoId, lastLiveTimeSec, lastLiveDurSec, {
+                flushCloud: false
+              });
+            }
+          }
+        }
+      }
+
       const playerState =
         msg.event === 'onStateChange' && typeof msg.info === 'number'
           ? msg.info
@@ -549,8 +736,28 @@ export function initYoutubePopupModule({
         dismissCurrentEpisode();
       } else if (playerState === 2) {
         moduleEl.classList.add('is-paused');
+        if (currentEpisode?.videoId && lastLiveTimeSec > 0) {
+          saveEpisodeProgress(currentEpisode.videoId, lastLiveTimeSec, lastLiveDurSec, {
+            flushCloud: true
+          });
+        }
       } else if (playerState === 1 || playerState === 3) {
         moduleEl.classList.remove('is-paused');
+      }
+    });
+
+    const flushActivePlaybackProgress = () => {
+      if (isPlaying && currentEpisode?.videoId && lastLiveTimeSec > 0) {
+        saveEpisodeProgress(currentEpisode.videoId, lastLiveTimeSec, lastLiveDurSec, {
+          flushCloud: true
+        });
+      }
+    };
+    window.addEventListener('pagehide', flushActivePlaybackProgress);
+    window.addEventListener('beforeunload', flushActivePlaybackProgress);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushActivePlaybackProgress();
       }
     });
 
@@ -838,9 +1045,24 @@ export function initYoutubePopupModule({
     }, Math.max(15000, delayMs));
   };
 
-  // Sync cross-device dismissals via view-prefs.js
+  // Sync cross-device dismissals & resume timestamps via view-prefs.js
   if (persistLayout) {
     onLayoutPrefsSync((cloudLayout) => {
+      if (cloudLayout?.ytProgress && typeof cloudLayout.ytProgress === 'object') {
+        let progUpdated = false;
+        Object.entries(cloudLayout.ytProgress).forEach(([vid, rawSec]) => {
+          const n = Number(rawSec);
+          const cur = sharedProgressMap.get(vid) || 0;
+          if (/^[A-Za-z0-9_-]{11}$/.test(vid) && Number.isFinite(n) && n > cur) {
+            sharedProgressMap.set(vid, Math.round(n));
+            progUpdated = true;
+          }
+        });
+        if (progUpdated) {
+          writeLocalProgressSnapshot();
+          syncPlayBtnTooltip();
+        }
+      }
       if (!Array.isArray(cloudLayout?.gmmDismissed)) return;
       let changed = false;
       cloudLayout.gmmDismissed.forEach((id) => {
@@ -1157,6 +1379,9 @@ export async function initYoutubeChannelsSeries({
   showChInTitle = false,
   showEpisodeWhenWide = true,
   resetSizeOnDismiss = true,
+  resumeEnabled = true,
+  resumeRewindSec = 2,
+  resumeMinSec = 5,
   fadeDurationMs = 650,
   persistLayout = true,
   channelOverrides = {},
@@ -1265,6 +1490,9 @@ export async function initYoutubeChannelsSeries({
         entry.resetSizeOnDismiss !== undefined
           ? Boolean(entry.resetSizeOnDismiss)
           : resetSizeOnDismiss,
+      resumeEnabled,
+      resumeRewindSec,
+      resumeMinSec,
       fadeDurationMs,
       persistLayout,
       testMode: isTestOn,

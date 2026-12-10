@@ -21,6 +21,7 @@ export function getDefaultLayoutState() {
     worldAuto: true,
     worldCamId: '',
     gmmDismissed: [],
+    ytProgress: {},
     cams: {
       msdCellSkycamA: 1,
       msdCellSkycamB: 1,
@@ -104,6 +105,23 @@ function normalizeLayoutState(base, patch) {
       }
     }
     out.gmmDismissed = Array.from(merged).slice(-40);
+  }
+  if (patch.ytProgress && typeof patch.ytProgress === 'object') {
+    const nextProg = { ...((base && base.ytProgress) || {}) };
+    for (const [vid, rawSec] of Object.entries(patch.ytProgress)) {
+      if (!/^[A-Za-z0-9_-]{11}$/.test(vid)) continue;
+      const sec = Number(rawSec);
+      if (rawSec === null || sec <= 0) {
+        delete nextProg[vid];
+      } else if (Number.isFinite(sec) && sec < 86400) {
+        nextProg[vid] = Math.round(sec);
+      }
+    }
+    const keys = Object.keys(nextProg);
+    if (keys.length > 40) {
+      keys.slice(0, keys.length - 40).forEach((k) => delete nextProg[k]);
+    }
+    out.ytProgress = nextProg;
   }
   if (patch.cams && typeof patch.cams === 'object') {
     const staticAllowed = new Set([
@@ -324,6 +342,10 @@ export function getLayoutPrefs() {
     gmmDismissed: Array.isArray(prefsState.layout.gmmDismissed)
       ? [...prefsState.layout.gmmDismissed]
       : [],
+    ytProgress:
+      prefsState.layout.ytProgress && typeof prefsState.layout.ytProgress === 'object'
+        ? { ...prefsState.layout.ytProgress }
+        : {},
     cams: { ...prefsState.layout.cams }
   };
 }

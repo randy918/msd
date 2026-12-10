@@ -33,7 +33,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '25g';
+const VERSION_NUMBER = '25i';
 const VERSION_DATE   = '2026-12-10';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -790,6 +790,9 @@ const MOBILE_SUNMOON_STAR_MAX_SIZE    = '0.36vw';                         // EDI
 const MSD_YT_CHANNELS_ENABLED            = true;                          // EDITABLE: Master enable/disable all Y1..YN YouTube popup channels
 const MSD_YT_CHANNELS_JSON_URL           = './data/youtube-channels.json'; // EDITABLE: Numbered Y1, Y2, ... catalog (mirrors world-cams.json)
 const MSD_YT_SHOW_CH_IN_TITLE            = false;                         // EDITABLE: false = clean title ('MYTHICAL MORNING', Y# shown on hover tooltip like World Cams); true = 'Y1 · MYTHICAL MORNING'
+const MSD_YT_RESUME_ENABLED              = true;                          // EDITABLE: Remember & resume exact playback spot when reloading, pausing, or returning later
+const MSD_YT_RESUME_REWIND_SEC           = 2;                             // EDITABLE: Gentle rewind buffer (seconds) on resume so speech never cuts in mid-word (0 = exact second)
+const MSD_YT_RESUME_MIN_SEC              = 5;                             // EDITABLE: Minimum watched seconds before saving a resume bookmark (< 5s starts cleanly from 0:00)
 
 // Channel Y1 — Good Mythical Morning (5:00 AM Central Weekday Schedule) (JCV)
 const MSD_GMM_ENABLED                 = true;                             // EDITABLE: Enable/disable Channel Y1 (Good Mythical Morning)
@@ -4574,6 +4577,9 @@ function initMsdDashboard() {
     showChInTitle: MSD_YT_SHOW_CH_IN_TITLE,
     showEpisodeWhenWide: MSD_GMM_SHOW_EPISODE_WHEN_WIDE,
     resetSizeOnDismiss: MSD_GMM_RESET_SIZE_ON_DISMISS,
+    resumeEnabled: MSD_YT_RESUME_ENABLED,
+    resumeRewindSec: MSD_YT_RESUME_REWIND_SEC,
+    resumeMinSec: MSD_YT_RESUME_MIN_SEC,
     fadeDurationMs,
     persistLayout: MSD_SAVE_LAYOUT_STATE,
     channelOverrides: {
@@ -4739,13 +4745,17 @@ function initMsdDashboard() {
           }
           touched.forEach((titleEl) => {
             const freshText = (titleEl.textContent || '').trim();
-            if (!freshText || freshText === titleEl.dataset.lastFittedText) return;
+            const lostNobrSpan =
+              titleEl.dataset.hadNobrSpan === '1' && !titleEl.querySelector('.msd-title-nobr');
+            if (!freshText || (freshText === titleEl.dataset.lastFittedText && !lostNobrSpan)) return;
             const ml = parseInt(titleEl.dataset.fitMaxLines || '1', 10) || 1;
             fitCellTitleEscalation(titleEl, {
               maxLines: ml,
-              rawText: freshText,
-              fullText: '',
-              multiLineText: ''
+              rawText: titleEl.dataset.rawTitle && freshText === titleEl.dataset.lastFittedText
+                ? titleEl.dataset.rawTitle
+                : freshText,
+              fullText: freshText === titleEl.dataset.lastFittedText ? (titleEl.dataset.fullTitle || null) : '',
+              multiLineText: freshText === titleEl.dataset.lastFittedText ? (titleEl.dataset.multiLineTitle || null) : ''
             });
           });
         })
@@ -4798,17 +4808,120 @@ function initMsdDashboard() {
       titleTextMutationObserver.observe(el, { childList: true, characterData: true, subtree: true });
     }
 
+    const getLevelFormattedText = (level, text) =>
+      level === 3 ? toTitleCaseText(text) : text;
+
     const applyDisplayLevel = (level, text) => {
       el.classList.remove('is-fit-s1', 'is-fit-s2', 'is-fit-s3', 'is-fit-ellipsis');
+      el.dataset.hadNobrSpan = '0';
+      const formatted = getLevelFormattedText(level, text);
       if (level === 2) {
         el.classList.add('is-fit-s1');
-        el.textContent = text;
       } else if (level === 3) {
         el.classList.add('is-fit-s1', 'is-fit-s2');
-        el.textContent = toTitleCaseText(text);
-      } else {
-        el.textContent = text;
       }
+      el.textContent = formatted;
+      return formatted;
+    };
+
+    // Parse all word-connecting dashes/hyphens (-, –, —) so we can wrap left+dash+right in
+    // <span class="msd-title-nobr"> whenever doing so does NOT increase the rendered line count.
+    const parseDashStructure = (str) => {
+      const tokens = [];
+      let totalDashes = 0;
+      const unspacedOrder = [];
+      const spacedOrder = [];
+      const lineParts = String(str || '').split(/(\n)/);
+      const compoundRe = /([^\s\-–—]+(?:[ \t]*[-–—][ \t]*[^\s\-–—]+)+)/g;
+      const sepSplitRe = /([ \t]*[-–—][ \t]*)/;
+
+      for (const lp of lineParts) {
+        if (!lp) continue;
+        if (lp === '\n') {
+          tokens.push({ type: 'text', value: '\n' });
+          continue;
+        }
+        let lastIdx = 0;
+        compoundRe.lastIndex = 0;
+        let m;
+        while ((m = compoundRe.exec(lp)) !== null) {
+          if (m.index > lastIdx) {
+            tokens.push({ type: 'text', value: lp.slice(lastIdx, m.index) });
+          }
+          const pieces = m[0].split(sepSplitRe);
+          const words = [];
+          const seps = [];
+          const dashIds = [];
+          for (let i = 0; i < pieces.length; i++) {
+            if (i % 2 === 0) {
+              words.push(pieces[i]);
+            } else {
+              const sep = pieces[i];
+              const dId = totalDashes++;
+              seps.push(sep);
+              dashIds.push(dId);
+              if (/\s/.test(sep)) spacedOrder.push(dId);
+              else unspacedOrder.push(dId);
+            }
+          }
+          tokens.push({ type: 'compound', words, seps, dashIds });
+          lastIdx = m.index + m[0].length;
+        }
+        if (lastIdx < lp.length) {
+          tokens.push({ type: 'text', value: lp.slice(lastIdx) });
+        }
+      }
+
+      return {
+        tokens,
+        totalDashes,
+        dashOrder: [...unspacedOrder, ...spacedOrder]
+      };
+    };
+
+    const renderDashLockedDom = (structure, lockedSet) => {
+      const frag = document.createDocumentFragment();
+      let hasSpan = false;
+
+      for (const tok of structure.tokens) {
+        if (tok.type === 'text') {
+          frag.appendChild(document.createTextNode(tok.value));
+          continue;
+        }
+        let curText = tok.words[0];
+        let curHasLock = false;
+        for (let k = 0; k < tok.seps.length; k++) {
+          if (lockedSet.has(tok.dashIds[k])) {
+            curText += tok.seps[k] + tok.words[k + 1];
+            curHasLock = true;
+          } else {
+            if (curHasLock) {
+              const sp = document.createElement('span');
+              sp.className = 'msd-title-nobr';
+              sp.textContent = curText;
+              frag.appendChild(sp);
+              hasSpan = true;
+            } else {
+              frag.appendChild(document.createTextNode(curText));
+            }
+            frag.appendChild(document.createTextNode(tok.seps[k]));
+            curText = tok.words[k + 1];
+            curHasLock = false;
+          }
+        }
+        if (curHasLock) {
+          const sp = document.createElement('span');
+          sp.className = 'msd-title-nobr';
+          sp.textContent = curText;
+          frag.appendChild(sp);
+          hasSpan = true;
+        } else if (curText) {
+          frag.appendChild(document.createTextNode(curText));
+        }
+      }
+
+      el.replaceChildren(frag);
+      el.dataset.hadNobrSpan = hasSpan ? '1' : '0';
     };
 
     // Exact line-count & line-width probe using DOM Range client rects under natural word wrapping:
@@ -4927,7 +5040,50 @@ function initMsdDashboard() {
         }
       }
 
-      applyDisplayLevel(bestLevel, text);
+      const finalFormatted = applyDisplayLevel(bestLevel, text);
+
+      // No-Break-After-Dash Rule: when a title wraps onto 2+ lines and contains dashes/hyphens,
+      // keep the words on both sides of each hyphen/dash together on the same line whenever doing
+      // so does NOT increase the rendered line count!
+      if (best.measured && best.rawLines > 1 && /[-–—]/.test(finalFormatted)) {
+        const structure = parseDashStructure(finalFormatted);
+        if (structure.totalDashes > 0) {
+          const doesNotIncreaseLineCount = (m) =>
+            m.measured &&
+            m.effectiveLines <= best.effectiveLines &&
+            m.rawLines <= best.rawLines &&
+            m.overflowPx <= Math.max(0, best.overflowPx) + 0.5;
+
+          const allSet = new Set(structure.dashOrder);
+          renderDashLockedDom(structure, allSet);
+          const mAll = measureLineMetrics();
+          if (doesNotIncreaseLineCount(mAll)) {
+            best = mAll;
+          } else if (structure.totalDashes === 1) {
+            applyDisplayLevel(bestLevel, text);
+          } else {
+            const keptSet = new Set();
+            let bestLockedMetrics = best;
+            for (const dId of structure.dashOrder) {
+              const trySet = new Set(keptSet);
+              trySet.add(dId);
+              renderDashLockedDom(structure, trySet);
+              const mTry = measureLineMetrics();
+              if (doesNotIncreaseLineCount(mTry)) {
+                keptSet.add(dId);
+                bestLockedMetrics = mTry;
+              }
+            }
+            if (keptSet.size > 0) {
+              renderDashLockedDom(structure, keptSet);
+              best = bestLockedMetrics;
+            } else {
+              applyDisplayLevel(bestLevel, text);
+            }
+          }
+        }
+      }
+
       return { measured: true, level: bestLevel, ...best };
     };
 
