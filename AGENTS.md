@@ -28,6 +28,7 @@ These rules establish the core architecture and JCV conventions for all cells an
 ## 6. Passive Versioning Rollover Protocol (`-` Instead of `.`) & Version Citation
 - Same-day builds increment `1a` → `1b` → … → `1z`. When rolling past `z` on the same calendar day, use a **hyphen (`-`)** instead of a period (`1z` → `2-a` → `2-b`) so generated files like `Version_2-a.txt` never contain multiple periods.
 - A new calendar day resets to the next number without a hyphen (`1k` → `2a`, or `2-c` → `3a`).
+- **Smart Source-Hash Guard (`vite.config.js`)**: `incrementVersionNumber()` hashes normalized project source inputs (ignoring self-mutating version fields in `js/msd.js` and `index.html`) into `node_modules/.cache/msd-version-source-hash` so back-to-back verification builds and `npm run build` GoDaddy uploads keep the exact same version number until source files actually change.
 - **Lead with Version Number**: Whenever a new build/version number is produced or referenced, state it right at the **beginning** of the reply (e.g., `**Version 14f**`) so past conversations are easy to match to specific builds.
 
 ## 7. Human-Friendly English & Clean Number Formatting Rule
@@ -88,6 +89,10 @@ Whenever a World Video channel (`public/data/world-cams.json`) has its nighttime
 - All YouTube show popup channels live in `public/data/youtube-channels.json` and use **`Y`-prefixed sequential channel numbers** (`"ch": "Y1"` = Good Mythical Morning, `"ch": "Y2"` = Flaawsome Talk, `"ch": "Y3"`, …) to distinguish them cleanly from World Video live cam channels (`1`, `2`, …, `60` in `public/data/world-cams.json`).
 - **Retired / Canceled `Y#` Slots Never Shift or Overlap**: Just like World Video channels, whenever a `Y#` channel is turned off or canceled (e.g., *"cancel channel Y12"*), keep its entry permanently in `public/data/youtube-channels.json` with **`"enabled": false`** so it holds its numerical slot forever (`0` DOM, `0` polling) and future channels always append at the next unused `Y<N>` number.
 - **Connected `Y`-Series Cluster & Shared Hover/Focus Highlight**: All active `Y#` popup cells carry `data-assoc-group="youtube"` (lighting up together as one set on hover/focus) and pack together in `packMsdDesktopGrid()` as one connected orthogonal cluster (both at `1×1` and hugging alongside any expanded `2×2`–`4×4` `Y#` cell).
+- **Centered Heavy Bold Thumbnail Time (`"7:43"` → `"6:59 left"`), Live Resume & Hover-Only Lower-Right Controls**:
+  - Initially on an unstarted `Y#` thumbnail, show the complete video length centered in the heavy `"bold"` (`FiraSans-Black`) white font (e.g., `7:43`). When an episode is unfinished (paused or returned to the dashboard mid-episode), display remaining time + `left` centered in that **same heavy `"bold"` (`FiraSans-Black`) white font** for the entire phrase (e.g., `6:59 left`) so it punches cleanly through busy thumbnails.
+  - Playback bookmarks (`ytProgress`) and video lengths (`ytDurations`) persist in `localStorage` and sync via `view-prefs.js` / `godaddy/view-prefs.php`, automatically resuming from the saved spot (with `MSD_YT_RESUME_REWIND_SEC` buffer).
+  - All controls sit discreetly in the lower-right and appear **only on hover**: `[1×] [▶] [×]` on thumbnails and `[1×] [⏸] [×]` while watching (`⏸` pauses back to the thumbnail saving your spot; `×` dismisses the episode).
 
 
 
