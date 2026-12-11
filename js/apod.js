@@ -12,6 +12,7 @@
 // APOD's new home (the legacy api.nasa.gov/planetary/apod was archived Dec 1, 2026): WordPress REST, CORS-open,
 // ~11,500 entries back to 1995, newest first, random access via per_page=1&page=N.
 import { startKenBurns } from './ken-burns.js';
+import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
 
 const APOD_URL = 'https://science.nasa.gov/wp-json/wp/v2/apod-basic';
 const APOD_FIELDS = 'date,title,media_type,hdurl,permalink,basic_html';
@@ -24,6 +25,10 @@ const FEED_REFRESH_MS = 60 * 60 * 1000;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+// APOD dates follow US Eastern time: "today" is the Eastern calendar date, not the UTC or local one
+const easternToday = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
 const toHttps = (u) => String(u || '').replace(/^http:\/\//i, 'https://');
 
 function formatApodDate(dateStr) {
@@ -31,6 +36,11 @@ function formatApodDate(dateStr) {
   if (!m) return '';
   return `${MONTHS[parseInt(m[2], 10) - 1]} ${parseInt(m[3], 10)}, ${m[1]}`;
 }
+
+const utcDay = (isoDate) => {
+  const m = String(isoDate).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : NaN;
+};
 
 const sizedImage = (hd) =>
   hd.includes('/content/dam/science/')
@@ -112,7 +122,8 @@ export function initApodModule(config = {}) {
     btnEl = document.getElementById('msdApodNextBtn'),
     playEl = document.getElementById('msdApodPlayBtn'),
     titleEl = document.getElementById('msdApodTitle'),
-    hoverTitleEl = document.getElementById('msdApodHoverTitle')
+    hoverTitleEl = document.getElementById('msdApodHoverTitle'),
+    timerDotEl = document.getElementById('msdApodTimerDot')
   } = config;
 
   if (!enabled) {
@@ -120,6 +131,9 @@ export function initApodModule(config = {}) {
     return null;
   }
   if (!moduleEl || !imgEls[0] || !imgEls[1]) return null;
+
+  const timerDot = createSubjectFacingTimerDot({ dotEl: timerDotEl, ctrlCellEl: cellEl, subjectCellEl: cellEl });
+  const slotMs = Math.max(0.5, rotateMin) * 60 * 1000;
 
   let todayItem = null;
   let pool = [];
@@ -133,9 +147,24 @@ export function initApodModule(config = {}) {
   let feedCache = { at: 0, list: [] };
   const shownDates = [];
 
+  // The trimmed title is stored by the dashboard's own refit as raw text, so a later width/font change could
+  // never win words back. Re-run the full-title word-trim from the ORIGINAL title whenever the width changes.
+  let titleFitState = null;
+  const refitTitle = () => {
+    if (!titleFitState || !titleEl) return;
+    const w = Math.round(titleEl.getBoundingClientRect().width);
+    if (w <= 0 || w === titleFitState.w) return;
+    setTitle(titleFitState.item, titleFitState.isToday);
+  };
+  if (typeof ResizeObserver === 'function' && titleEl) new ResizeObserver(refitTitle).observe(titleEl);
+  document.fonts?.ready?.then(() => {
+    if (titleFitState) setTitle(titleFitState.item, titleFitState.isToday);
+  });
+
   // ----- Title: 3-level fit, then word-trim + "..." as a last resort ---------------------------
   const setTitle = (item, isToday) => {
     if (!titleEl) return;
+    titleFitState = { item, isToday, w: Math.round(titleEl.getBoundingClientRect().width) };
     const year = String(item.date).slice(0, 4);
     const m = String(item.date).match(/^\d{4}-(\d{2})-(\d{2})/);
     const monthDay = m ? `${MONTHS[parseInt(m[1], 10) - 1]} ${parseInt(m[2], 10)}` : year;
@@ -164,7 +193,7 @@ export function initApodModule(config = {}) {
     const main = hoverTitleEl.querySelector('.msd-apod-ht-main');
     const sub = hoverTitleEl.querySelector('.msd-apod-ht-sub');
     if (main) main.textContent = item.title;
-    if (sub) sub.textContent = `${isToday ? 'TODAY · ' : ''}${formatApodDate(item.date).toUpperCase()}`;
+    if (sub) sub.textContent = `${isToday ? 'TODAY · ' : item.onThisDay ? 'ON THIS DAY · ' : ''}${formatApodDate(item.date).toUpperCase()}`;
   };
 
   const setCaption = (item) => {
@@ -198,8 +227,12 @@ export function initApodModule(config = {}) {
   };
 
   const loadToday = async () => {
-    if (todayItem && !todayItem.legacy) return todayItem;
-    if (todayItem?.legacy && Date.now() < apiDownUntil) return todayItem;
+    const etToday = easternToday();
+    // Keep the in-memory item only while it really is today's (Eastern) entry; a dashboard left open past
+    // midnight, or NASA publishing late, must re-fetch instead of showing yesterday's picture forever.
+    if (todayItem && !todayItem.legacy && todayItem.date >= etToday) return todayItem;
+    if (todayItem?.legacy && todayItem.date >= etToday && Date.now() < apiDownUntil) return todayItem;
+    const staleItem = todayItem;
     todayItem = null;
     if (Date.now() < apiDownUntil) {
       todayItem = (await getFeed())[0] || null;
@@ -207,9 +240,8 @@ export function initApodModule(config = {}) {
     }
     try {
       const cached = JSON.parse(localStorage.getItem(TODAY_CACHE_KEY) || 'null');
-      const todayStr = new Date().toISOString().slice(0, 10);
-      // APOD dates follow US Eastern time, so accept cache from today or yesterday (UTC)
-      if (cached?.item && cached.fetchedOn === todayStr) {
+      // Only trust a cached entry that is already today's Eastern APOD
+      if (cached?.item && cached.item.date >= etToday) {
         todayItem = cached.item;
         return todayItem;
       }
@@ -218,17 +250,18 @@ export function initApodModule(config = {}) {
       const norm = normalizeApod((await apodFetch('per_page=1')).json[0]);
       if (norm) {
         todayItem = norm;
-        try {
-          localStorage.setItem(
-            TODAY_CACHE_KEY,
-            JSON.stringify({ fetchedOn: new Date().toISOString().slice(0, 10), item: norm })
-          );
-        } catch (_) {}
+        // Cache only once it is today's entry; if NASA hasn't posted yet we re-check next time
+        if (norm.date >= etToday) {
+          try {
+            localStorage.setItem(TODAY_CACHE_KEY, JSON.stringify({ fetchedOn: etToday, item: norm }));
+          } catch (_) {}
+        }
       }
     } catch (err) {
       markApiDown(err);
     }
     if (!todayItem) todayItem = (await getFeed())[0] || null;
+    if (!todayItem) todayItem = staleItem;
     return todayItem;
   };
 
@@ -241,7 +274,57 @@ export function initApodModule(config = {}) {
 
   let archiveTotal = APOD_TOTAL_GUESS;
 
+  // "On this day": find the archive position of a specific calendar date. The archive is ~1 entry per day,
+  // newest first, so position ~= days back from today; a couple of quick corrections land on the exact day.
+  const findPageForDate = async (targetDate, newestDate) => {
+    const target = utcDay(targetDate);
+    const newest = utcDay(newestDate);
+    if (!Number.isFinite(target) || !Number.isFinite(newest) || target > newest) return 0;
+    let idx = Math.round(newest - target);
+    for (let tries = 0; tries < 4; tries++) {
+      const { json } = await apodFetch(`per_page=1&page=${idx + 1}`);
+      const got = utcDay(json[0]?.date);
+      if (!Number.isFinite(got)) return 0;
+      if (got === target) return idx + 1;
+      idx = Math.max(0, idx + Math.round(got - target)); // entries newer than target -> move further back
+    }
+    return 0;
+  };
+
+  const takeOnThisDay = async () => {
+    // Same calendar date as today (Eastern), regardless of which entry is currently the newest
+    const base = easternToday();
+    const newest = todayItem?.date || base;
+    const [yy, mm, dd] = base.split('-').map(Number);
+    const firstDay = utcDay('1995-06-16');
+    const years = [];
+    for (let y = 1995; y < yy; y++) { // (years strictly before today's)
+      const d = new Date(Date.UTC(y, mm - 1, dd));
+      if (d.getUTCMonth() !== mm - 1) continue; // e.g. Feb 29 in a non-leap year
+      if (utcDay(d.toISOString().slice(0, 10)) < firstDay) continue;
+      if (!shownDates.includes(d.toISOString().slice(0, 10))) years.push(d.toISOString().slice(0, 10));
+    }
+    // Try a few random years (a year can occasionally lack an entry for that exact date)
+    for (let attempt = 0; attempt < 3 && years.length; attempt++) {
+      const target = years.splice(Math.floor(Math.random() * years.length), 1)[0];
+      try {
+        const page = await findPageForDate(target, newest);
+        if (!page) continue;
+        const { json } = await apodFetch(`per_page=1&page=${page}`);
+        const item = normalizeApod(json[0]);
+        if (item && item.date === target) return { ...item, onThisDay: true };
+      } catch (err) {
+        markApiDown(err);
+        return null;
+      }
+    }
+    return null;
+  };
+
   const takeRandom = async () => {
+    if (Date.now() < apiDownUntil) return takeRandomLegacy();
+    const sameDay = await takeOnThisDay(); // preferred: this calendar date in a different year
+    if (sameDay) return sameDay;
     if (Date.now() < apiDownUntil) return takeRandomLegacy();
     for (let attempt = 0; attempt < 4; attempt++) {
       const page = 2 + Math.floor(Math.random() * Math.max(1, archiveTotal - 1));
@@ -302,7 +385,7 @@ export function initApodModule(config = {}) {
     back.alt = item.title;
     void back.offsetWidth;
     back.classList.add('is-loaded');
-    startKenBurns(back, (rotateMin * 60 + 3) * 1000); // Movies-app style sweep
+    startKenBurns(back); // Movies-app style sweeps, chained for as long as the photo is up
     front.classList.remove('is-loaded');
     frontIdx = nextIdx;
     current = item;
@@ -345,7 +428,7 @@ export function initApodModule(config = {}) {
     videoFrame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     videoFrame.setAttribute('allowfullscreen', '');
     videoFrame.src = `${current.embed}${sep}autoplay=1&rel=0`;
-    moduleEl.appendChild(videoFrame);
+    (moduleEl.querySelector('.msd-mars-clip') || moduleEl).appendChild(videoFrame);
     moduleEl.classList.add('is-apod-playing');
   };
 
@@ -362,7 +445,9 @@ export function initApodModule(config = {}) {
 
   const start = () => {
     if (timer) clearInterval(timer);
+    timerDot.start(slotMs);
     timer = setInterval(() => {
+      timerDot.start(slotMs);
       // Don't yank away a video the user is watching; hop at the next tick after it's closed
       if (document.visibilityState !== 'visible' || videoFrame) return;
       advance();

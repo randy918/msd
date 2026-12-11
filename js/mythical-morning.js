@@ -478,6 +478,8 @@ export function initYoutubePopupModule({
   altLabel = 'YouTube Episode',
   showEpisodeWhenWide = true,
   resetSizeOnDismiss = true,
+  popupSound = '',
+  popupSoundVolume = 0.7,
   resumeEnabled = true,
   resumeRewindSec = 2,
   resumeMinSec = 5,
@@ -835,6 +837,25 @@ export function initYoutubePopupModule({
     tryNext();
   };
 
+  // Optional system sound when this channel's cell pops up (per-channel "popupSound" in youtube-channels.json).
+  // Skipped during the first seconds after page load so restoring an already-live episode stays quiet, and
+  // silently ignored if the browser hasn't allowed audio yet (needs one click/key on the page first).
+  let popupAudio = null;
+  const playPopupChime = () => {
+    if (!popupSound) return;
+    if (typeof performance !== 'undefined' && performance.now() < 12000) return;
+    try {
+      if (!popupAudio) {
+        popupAudio = new Audio(popupSound);
+        popupAudio.preload = 'auto';
+        popupAudio.volume = Math.max(0, Math.min(1, Number(popupSoundVolume)));
+      }
+      popupAudio.currentTime = 0;
+      const p = popupAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_) {}
+  };
+
   const showCellWithEpisode = (ep) => {
     const isNewVideo = !currentEpisode || currentEpisode.videoId !== ep.videoId;
     currentEpisode = ep;
@@ -862,6 +883,7 @@ export function initYoutubePopupModule({
 
     if (!isVisibleNow) {
       isVisibleNow = true;
+      playPopupChime();
       cellEl.classList.remove('is-fading-out');
       cellEl.style.display = '';
       void cellEl.offsetWidth;
@@ -1487,6 +1509,28 @@ export function initYoutubePopupModule({
   if (resizePlayingEl) {
     resizePlayingEl.addEventListener('click', handleCycleSizeClick);
   }
+  // Skip back / forward 5s (same step as the ← / → keys in the YouTube player)
+  const SKIP_SEC = 5;
+  const wireSkip = (btn, dir) => {
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isPlaying || !activeIframe) return;
+      let target = Math.max(0, lastLiveTimeSec + dir * SKIP_SEC);
+      if (lastLiveDurSec > 0) target = Math.min(target, lastLiveDurSec);
+      lastLiveTimeSec = target;
+      sendYtMessage(activeIframe, {
+        event: 'command',
+        func: 'seekTo',
+        args: [target, true],
+        id: ytWidgetId,
+        channel: 'widget'
+      });
+    });
+  };
+  wireSkip(playingBarEl?.querySelector('.msd-gmm-skip-back-btn'), -1);
+  wireSkip(playingBarEl?.querySelector('.msd-gmm-skip-fwd-btn'), 1);
+
   if (pauseThumbEl) {
     pauseThumbEl.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1705,6 +1749,18 @@ function buildYoutubeChannelCellDom(chTag, titleText) {
       <div id="${domIds.videoWrapId}" class="msd-gmm-video-wrap" style="display: none;"></div>
       <div id="${domIds.playingActionsId}" class="msd-gmm-playing-actions" role="group" aria-label="Playback cell controls" style="display: none;">
         <button
+          class="msd-gmm-action-btn msd-gmm-skip-btn msd-gmm-skip-back-btn"
+          type="button"
+          aria-label="Skip back 5 seconds"
+          title="Back 5 seconds"
+        >&#8592;</button>
+        <button
+          class="msd-gmm-action-btn msd-gmm-skip-btn msd-gmm-skip-fwd-btn"
+          type="button"
+          aria-label="Skip forward 5 seconds"
+          title="Forward 5 seconds"
+        >&#8594;</button>
+        <button
           id="${domIds.resizeBtnId}"
           class="msd-gmm-action-btn msd-gmm-resize-btn"
           type="button"
@@ -1861,6 +1917,8 @@ export async function initYoutubeChannelsSeries({
         entry.resetSizeOnDismiss !== undefined
           ? Boolean(entry.resetSizeOnDismiss)
           : resetSizeOnDismiss,
+      popupSound: entry.popupSound || '',
+      popupSoundVolume: entry.popupSoundVolume !== undefined ? Number(entry.popupSoundVolume) : 0.7,
       resumeEnabled,
       resumeRewindSec,
       resumeMinSec,

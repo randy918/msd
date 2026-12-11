@@ -36,8 +36,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '26-g';
-const VERSION_DATE   = '2026-12-10';
+const VERSION_NUMBER = '27b';
+const VERSION_DATE   = '2026-12-11';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -501,6 +501,7 @@ const MSD_MARS_PHOTOS_PER_CHANNEL     = 20;                               // EDI
 const MSD_KB_MIN_SCALE                = 1.22;                             // EDITABLE: Ken Burns (Mars + Space photo cells, same math as the Movies app) minimum zoom; high enough to hide tilts
 const MSD_KB_MAX_SCALE                = 1.55;                             // EDITABLE: Ken Burns maximum random zoom
 const MSD_KB_DESIRED_PAN              = 22;                               // EDITABLE: Ken Burns desired pan % (auto-clamped per zoom so no black edges ever show)
+const MSD_KB_DURATION_MS              = 25000;                            // EDITABLE: Length of each Ken Burns sweep in ms (Movies app = 25000); a new sweep chains on right after
 const MSD_KB_TILT_PROBABILITY         = 0.15;                             // EDITABLE: Chance a sweep includes a resolving camera tilt
 const MSD_KB_MAX_TILT                 = 3.0;                              // EDITABLE: Maximum tilt in degrees
 const MSD_MARS_KEN_BURNS_ZOOM         = 1.14;                             // EDITABLE: Slow cinematic push-in scale (1 = off)
@@ -525,7 +526,7 @@ const MOBILE_MARS_CAPTION_SIZE        = '1.70vw';                         // EDI
 const MOBILE_MARS_BTN_SIZE            = '1.90vw';                         // EDITABLE (m): Channel button font size on mobile
 const MOBILE_MARS_EDGE_INSET          = '1.20vw';                         // EDITABLE (m): Caption / button inset from the cell edge on mobile
 const MSD_MARS_CHANNELS = [                                               // EDITABLE: Channel list (rover, camera label, NASA mission feed, camera regex, mono = B&W camera)
-  { rover: 'CURIOSITY',    camera: 'MASTCAM', mission: 'msl',      instrument: '^MAST_',    mono: false },
+  { rover: 'CURIOSITY',    camera: 'MASTCAM', mission: 'msl',      instrument: '^MAST_',    mono: false, slideshow: false }, // slideshow:false = starts OUT of the 1-4 auto slideshow (red circle); toggle it back in with the circle button
   { rover: 'PERSEVERANCE', camera: 'NAVCAM',  mission: 'mars2020', instrument: '^NAVCAM_',  mono: true  },
   { rover: 'CURIOSITY',    camera: 'NAVCAM',  mission: 'msl',      instrument: '^NAV_',     mono: true  },
   { rover: 'PERSEVERANCE', camera: 'HAZCAM',  mission: 'mars2020', instrument: 'HAZCAM',    mono: true  }
@@ -770,7 +771,7 @@ const MOBILE_RAIN_SP_BETWEEN          = '2.30vw';                         // EDI
 // 14. Temporary 1x1 Gap-Filler Popup Cells (Sunrise -> Sunset -> Moonrise -> Moonset for 4xN Grid) (JCV)
 const MSD_GAP_FILLERS_ENABLED         = true;                             // EDITABLE: Auto-fill remaining 1x1 gaps to form a solid 4xN (d) / 2xN (m) rectangle
 const MSD_SUNMOON_LOOP_SEC            = 208;                              // EDITABLE: Reference pass time at MSD_SUNMOON_SPEED = 1.0
-const MSD_SUNMOON_SPEED               = 0.95;                             // EDITABLE: Sun/Moon orb speed multiplier (0.95 = 30% shorter duration / +42% quicker than 0.67; tune freely!)
+const MSD_SUNMOON_SPEED               = 1.90;                             // EDITABLE: Sun/Moon orb speed multiplier (0.95 = 30% shorter duration / +42% quicker than 0.67; tune freely!)
 const MSD_SUNMOON_LOOP_PAUSE_SEC      = 3.0;                              // EDITABLE: Exact off-camera pause (seconds) once completely gone before next rise/set starts
 const MSD_SUNMOON_SUN_VISIBLE_R       = 0.67;                             // EDITABLE: Visible solar corona fraction of NOAA SUVI frame (trims outer black space so zero dead gap)
 const MSD_SUNMOON_SUN_USE_MOVIE       = true;                             // EDITABLE: true = live sizzling NOAA Sun movie; false = static latest solar frame
@@ -782,7 +783,7 @@ const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDI
 
 // 14a. Random Start & Destination ("Destiny") Scale Pass — Easily Tunable via JCV (Flip ENABLED = false to Cancel!)
 const MSD_SUNMOON_DESTINY_SCALE_ENABLED  = true;                          // EDITABLE: true = random start -> random destination scale per pass; false = fixed 100% size
-const MSD_SUNMOON_START_MIN_SCALE        = 0.05;                          // EDITABLE: Minimum random starting scale just out of sight (0.30 = 30%)
+const MSD_SUNMOON_START_MIN_SCALE        = 0.02;                          // EDITABLE: Minimum random starting scale just out of sight (0.30 = 30%)
 const MSD_SUNMOON_START_MAX_SCALE        = 1.00;                          // EDITABLE: Maximum random starting scale just out of sight (1.00 = 100%)
 const MSD_SUNMOON_SMALL_BIAS             = 1.7;                           // EDITABLE: 1 = even spread of sizes; higher = more often tiny (max size unchanged)
 const MSD_SUNMOON_DESTINY_MIN_SCALE      = 0.08;                          // EDITABLE: Minimum random destination scale on far side just out of sight (0.50 = 50%)
@@ -2467,7 +2468,9 @@ function initMsdDashboard() {
         document.getElementById('msdCellFillerSunset'),
         document.getElementById('msdCellFillerMoonrise'),
         document.getElementById('msdCellFillerMoonset')
-      ].filter(Boolean);
+      ].filter(Boolean)
+        // Nearest upcoming event first (rank stamped by sun-moon-fillers.js); default order until ranked
+        .sort((x, y) => Number(x.dataset.fillRank ?? 99) - Number(y.dataset.fillRank ?? 99));
       const cells = allGridCells.filter((el) => !el.classList.contains('msd-cell-gap-filler'));
       const isVisible = (el) =>
         el && !el.classList.contains('is-hidden') && el.style.display !== 'none';
@@ -4246,6 +4249,7 @@ function initMsdDashboard() {
     minScale: MSD_KB_MIN_SCALE,
     maxScale: MSD_KB_MAX_SCALE,
     desiredPan: MSD_KB_DESIRED_PAN,
+    durationMs: MSD_KB_DURATION_MS,
     tiltProbability: MSD_KB_TILT_PROBABILITY,
     maxTilt: MSD_KB_MAX_TILT
   });
@@ -4256,6 +4260,8 @@ function initMsdDashboard() {
     rotateMin: MSD_APOD_ROTATE_MIN,
     kenBurnsZoom: MSD_MARS_KEN_BURNS_ZOOM
   });
+
+  window.addEventListener('msd:sunmoon-order', () => requestAnimationFrame(packMsdDesktopGrid));
 
   // Module 16: Mars Now (near-live NASA rover photos)
   initMarsNowModule({

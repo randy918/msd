@@ -23,7 +23,9 @@
     "peakEndHour": 17,
     "peakWeekdaysOnly": true,
     "maxAgeHours": 24,
-    "enabled": true
+    "enabled": true,
+    "popupSound": "audio/popup.mp3",
+    "popupSoundVolume": 0.7
   },
   {
     "ch": "Y3",
@@ -38,6 +40,8 @@
     "peakEndHour": 11,
     "peakWeekdaysOnly": false,
     "maxAgeHours": 24,
-    "enabled": true
+    "enabled": true,
+    "popupSound": "audio/popup.mp3",
+    "popupSoundVolume": 0.7
   }
 ]

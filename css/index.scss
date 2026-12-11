@@ -4438,6 +4438,31 @@
   border-color: #ffffff;
 }
 
+.msd-gmm-playing-actions .msd-gmm-skip-btn {
+  color: rgba(255, 255, 255, 0.92);
+  background: #000000;
+  border: var(--msd-gmm-dismiss-stroke-w, 0.13vw) solid rgba(255, 255, 255, 0.28);
+  font-family: "medium", sans-serif;
+  font-size: calc(var(--msd-gmm-btn-size, 2.45vw) * 0.5);
+  line-height: 1;
+  box-shadow: 0 0.22vw 0.75vw rgba(0, 0, 0, 0.9);
+}
+
+.msd-gmm-playing-actions .msd-gmm-skip-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--msd-highlight-color, #0f62fe);
+  color: #ffffff;
+}
+
+.msd-gmm-playing-actions .msd-gmm-skip-btn:active {
+  transform: scale(0.92);
+}
+
+/* One-button gap between the skip pair and the size/pause/dismiss trio */
+.msd-gmm-playing-actions .msd-gmm-skip-fwd-btn {
+  margin-right: calc(var(--msd-gmm-btn-size, 2.45vw) + var(--msd-gmm-btn-sp, 0.52vw));
+}
+
 .msd-gmm-playing-actions .msd-gmm-pause-btn {
   color: #ffffff;
   border: var(--msd-gmm-dismiss-stroke-w, 0.13vw) solid rgba(255, 255, 255, 0.62);
@@ -4705,4 +4730,64 @@
 
 .msd-module-apod.is-apod-playing .msd-apod-hover-title {
   display: none;
+}
+
+/* Mars button in "1-4" auto mode: dashed ring (the number still shows the channel it is on) */
+.msd-mars-btn.is-auto {
+  border-style: dashed;
+  color: #ffffff;
+}
+
+/* Mars + Space cells: inner layer clips the photos; module stays overflow-visible so the countdown triangle can ride the bottom border */
+.msd-module-mars {
+  overflow: visible;
+}
+
+.msd-mars-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: max(0vw, calc(var(--msd-module-radius, 1.25vw) - var(--msd-module-stroke-width, 0.7vw)));
+}
+
+/* Mars: red/green slideshow circle sits left of the channel button */
+.msd-mars-btnrow {
+  position: absolute;
+  right: var(--msd-mars-edge-inset, 1.2vw);
+  bottom: var(--msd-mars-edge-inset, 1.2vw);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--msd-mars-btn-size, 1.9vw) * 0.6);
+}
+
+.msd-mars-btnrow .msd-mars-btn {
+  position: static;
+}
+
+.msd-mars-toggle {
+  width: calc(var(--msd-mars-btn-size, 1.9vw) * 1.55);
+  height: calc(var(--msd-mars-btn-size, 1.9vw) * 1.55);
+  margin: 0;
+  padding: 0;
+  border: 0.08vw solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0.8;
+  box-shadow: 0 0.1vw 0.35vw rgba(0, 0, 0, 0.6);
+  transition: background-color var(--msd-fade-duration, 0.65s) ease-in-out, opacity var(--msd-fade-duration, 0.65s) ease-in-out;
+}
+
+.msd-mars-toggle.is-on {
+  background: #22c55e;
+}
+
+.msd-mars-toggle.is-off {
+  background: #ef4444;
+}
+
+.msd-mars-toggle:hover,
+.msd-mars-toggle:focus-visible {
+  opacity: 1;
+  outline: none;
 }

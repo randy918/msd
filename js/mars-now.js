@@ -8,6 +8,7 @@
 // =============================================================================
 
 import { startKenBurns } from './ken-burns.js';
+import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
 
 const MARS_FEED = 'https://mars.nasa.gov/rss/api/?feed=raw_images&feedtype=json&page=0&order=sol+desc,date_taken+desc';
 const STORAGE_KEY = 'msdMarsChannel';
@@ -73,7 +74,9 @@ export function initMarsNowModule(config = {}) {
     imgEls = [document.getElementById('msdMarsImgA'), document.getElementById('msdMarsImgB')],
     captionEl = document.getElementById('msdMarsCaption'),
     btnEl = document.getElementById('msdMarsChannelBtn'),
-    titleEl = document.getElementById('msdMarsTitle')
+    toggleEl = document.getElementById('msdMarsSlideshowBtn'),
+    titleEl = document.getElementById('msdMarsTitle'),
+    timerDotEl = document.getElementById('msdMarsTimerDot')
   } = config;
 
   if (!enabled || channels.length === 0) {
@@ -96,6 +99,34 @@ export function initMarsNowModule(config = {}) {
   } catch (_) {}
 
   const CACHE_KEY = 'msdMarsCacheV2';
+  // Countdown triangle along the bottom edge: next channel (auto 1-4 mode) or next photo (single channel)
+  const timerDot = createSubjectFacingTimerDot({ dotEl: timerDotEl, ctrlCellEl: cellEl, subjectCellEl: cellEl });
+  const kickPhotoTimer = () => {
+    if (!autoMode) timerDot.start(Math.max(4, rotateSec) * 1000);
+  };
+
+  // Slideshow membership (the red/green circle): which channels the "1-4" auto mode visits.
+  // This only affects 1-4 mode; the button always lets you flip to any channel by hand.
+  const SHOW_KEY = 'msdMarsSlideshow';
+  let inShowSet = new Set(channels.map((c, i) => (c.slideshow === false ? -1 : i)).filter((i) => i >= 0));
+  try {
+    const savedShow = JSON.parse(localStorage.getItem(SHOW_KEY) || 'null');
+    if (Array.isArray(savedShow)) {
+      const valid = savedShow.filter((i) => Number.isInteger(i) && i >= 0 && i < channels.length);
+      if (valid.length) inShowSet = new Set(valid);
+    }
+  } catch (_) {}
+  const inShow = (i) => inShowSet.has(i);
+  const nextInShow = (from) => {
+    for (let k = 1; k <= channels.length; k++) {
+      const i = (from + k) % channels.length;
+      if (inShow(i)) return i;
+    }
+    return (from + 1) % channels.length;
+  };
+  const firstInShow = () => (inShow(0) ? 0 : nextInShow(0));
+  if (autoMode && !inShow(channelIdx)) channelIdx = firstInShow();
+
   const cache = new Map(); // channel idx -> { at, list }
   try {
     const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
@@ -135,9 +166,19 @@ export function initMarsNowModule(config = {}) {
   const setButton = () => {
     if (!btnEl) return;
     const ch = channels[channelIdx];
-    btnEl.textContent = autoMode ? `1-${channels.length}` : `${channelIdx + 1}/${channels.length}`;
+    btnEl.textContent = `${channelIdx + 1}/${channels.length}`;
+    btnEl.classList.toggle('is-auto', autoMode);
+    if (toggleEl) {
+      const on = inShow(channelIdx);
+      toggleEl.classList.toggle('is-on', on);
+      toggleEl.classList.toggle('is-off', !on);
+      toggleEl.title = on
+        ? `Green: channel ${channelIdx + 1} is IN the 1-${channels.length} slideshow — click to take it out (you can still flip to it by hand)`
+        : `Red: channel ${channelIdx + 1} is OUT of the 1-${channels.length} slideshow — click to put it back in`;
+      toggleEl.setAttribute('aria-label', toggleEl.title);
+    }
     btnEl.title = autoMode
-      ? `Auto: cycling all ${channels.length} channels every ${autoCycleMin} min (now ${ch.rover} · ${ch.camera}) — click for channel 1`
+      ? `AUTO 1-${channels.length}: switching channel every ${autoCycleMin} min (now ${ch.rover} · ${ch.camera}) — click to stop at channel 1`
       : `${ch.rover} · ${ch.camera} — click for next Mars channel`;
     btnEl.setAttribute('aria-label', btnEl.title);
   };
@@ -189,7 +230,7 @@ export function initMarsNowModule(config = {}) {
     back.alt = img.title || `${ch.rover} ${ch.camera}`;
     void back.offsetWidth;
     back.classList.add('is-loaded');
-    startKenBurns(back, (rotateSec + 3) * 1000); // Movies-app style sweep
+    startKenBurns(back); // Movies-app style sweeps, chained for as long as the photo is up
     front.classList.remove('is-loaded');
     frontIdx = nextIdx;
     current = img;
@@ -213,8 +254,12 @@ export function initMarsNowModule(config = {}) {
   };
   const start = () => {
     stop();
+    kickPhotoTimer();
     timer = setInterval(() => {
-      if (document.visibilityState === 'visible') advance();
+      if (document.visibilityState === 'visible') {
+        advance();
+        kickPhotoTimer();
+      }
     }, Math.max(4, rotateSec) * 1000);
   };
 
@@ -291,12 +336,27 @@ export function initMarsNowModule(config = {}) {
   const startAuto = () => {
     stopAuto();
     if (!autoMode || autoCycleMin <= 0) return;
+    timerDot.start(autoCycleMin * 60 * 1000);
     autoTimer = setInterval(() => {
       if (!autoMode || document.visibilityState !== 'visible') return;
-      channelIdx = (channelIdx + 1) % channels.length;
+      channelIdx = nextInShow(channelIdx);
+      timerDot.start(autoCycleMin * 60 * 1000);
       loadChannel();
     }, autoCycleMin * 60 * 1000);
   };
+
+  // Red/green circle: add or remove the channel on screen from the 1-4 slideshow
+  toggleEl?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (inShow(channelIdx)) {
+      if (inShowSet.size <= 1) return; // keep at least one channel in the slideshow
+      inShowSet.delete(channelIdx);
+    } else {
+      inShowSet.add(channelIdx);
+    }
+    try { localStorage.setItem(SHOW_KEY, JSON.stringify([...inShowSet])); } catch (_) {}
+    setButton();
+  });
 
   // Button cycle: 1/4 -> 2/4 -> 3/4 -> 4/4 -> 1-4 (auto) -> 1/4 ...
   btnEl?.addEventListener('click', (e) => {
@@ -306,9 +366,9 @@ export function initMarsNowModule(config = {}) {
       channelIdx = 0;
     } else if (channelIdx >= channels.length - 1) {
       autoMode = true;
-      channelIdx = 0;
+      channelIdx = firstInShow();
     } else {
-      channelIdx += 1;
+      channelIdx += 1; // manual flipping always reaches every channel
     }
     try { localStorage.setItem(STORAGE_KEY, autoMode ? 'auto' : String(channelIdx)); } catch (_) {}
     startAuto();

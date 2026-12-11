@@ -878,6 +878,27 @@ export function initSunMoonFillersModule({
     const nowSec = Math.floor(Date.now() / 1000);
     const windowSec = Math.max(1, Number(imminentWindowMin) || 30) * 60;
     const nextEvents = findNextSunMoonEvents(latestDaily, nowSec);
+
+    // Fill-in priority = nearest upcoming event first (soonest sunrise / sunset / moonrise / moonset).
+    // Rank is stamped on each cell (data-fill-rank) for the grid packer; repack only when the order changes.
+    const ranked = specs
+      .map((s, i) => {
+        const t = nextEvents[s.key];
+        return { s, i, t: typeof t === 'number' && t > nowSec ? t : Infinity };
+      })
+      .sort((a, b) => a.t - b.t || a.i - b.i);
+    let orderChanged = false;
+    ranked.forEach(({ s }, rank) => {
+      const cell = document.getElementById(s.cellId);
+      if (cell && cell.dataset.fillRank !== String(rank)) {
+        cell.dataset.fillRank = String(rank);
+        orderChanged = true;
+      }
+    });
+    if (orderChanged && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('msd:sunmoon-order'));
+    }
+
     specs.forEach((s) => {
       const modEl       = document.getElementById(s.moduleId);
       const ghostAmpmEl = document.getElementById(s.ghostAmpmId);
