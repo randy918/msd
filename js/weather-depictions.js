@@ -141,44 +141,195 @@ function applyScrollingImage(el, imgUrl) {
   }
 }
 
+// ─── Canvas Rain / Snow Animation Loop (Immune to prefers-reduced-motion) ────
+const _activeCanvasControllers = new Set();
+let _precipRafId = null;
+let _precipLastTs = 0;
+
+function _tickPrecipCanvases(ts) {
+  if (_activeCanvasControllers.size === 0) {
+    _precipRafId = null;
+    _precipLastTs = 0;
+    return;
+  }
+  const dt = _precipLastTs ? Math.min(0.05, (ts - _precipLastTs) / 1000) : 0.016;
+  _precipLastTs = ts;
+
+  for (const ctrl of Array.from(_activeCanvasControllers)) {
+    if (!ctrl.canvas.isConnected) {
+      _activeCanvasControllers.delete(ctrl);
+      continue;
+    }
+    ctrl.stepAndDraw(dt);
+  }
+  _precipRafId = requestAnimationFrame(_tickPrecipCanvases);
+}
+
+function _ensurePrecipLoop() {
+  if (!_precipRafId && _activeCanvasControllers.size > 0) {
+    _precipRafId = requestAnimationFrame(_tickPrecipCanvases);
+  }
+}
+
 function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
   // Match Weather App: NO scrolling photo behind animated snow/rain cells
   el.style.backgroundImage = 'none';
   el.style.animation = 'none';
   el.style.removeProperty('animation-delay');
-
-  const countBase = kind === 'snow'
-    ? (intensity === 'heavy' ? 22 : intensity === 'medium' ? 14 : 9)
-    : (intensity === 'extreme' ? 18 : intensity === 'heavy' ? 13 : intensity === 'medium' ? 8 : 5);
-  const count = Math.max(3, Math.round(countBase * span * (isHourly ? 0.5 : 1)));
-
   el.classList.add(kind === 'snow' ? 'is-snow-cell' : 'is-rain-cell');
   el.classList.add(`is-intensity-${intensity}`);
 
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('span');
-    p.className = kind === 'snow' ? 'msd-depict-flake' : 'msd-depict-drop';
-    p.style.left = `${(Math.random() * 100).toFixed(2)}%`;
-    p.style.animationDelay = `${(-Math.random() * (kind === 'snow' ? 6 : 2.5)).toFixed(2)}s`;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'msd-depict-precip-canvas';
+  el.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let particles = [];
+  let splashes = [];
+
+  const countBase = kind === 'snow'
+    ? (intensity === 'heavy' ? 28 : intensity === 'medium' ? 18 : 11)
+    : (intensity === 'extreme' ? 24 : intensity === 'heavy' ? 16 : intensity === 'medium' ? 10 : 6);
+  const count = Math.max(4, Math.round(countBase * span * (isHourly ? 0.55 : 1)));
+
+  function makeParticle(randomY) {
     if (kind === 'snow') {
-      p.style.animationDuration = `${(3.6 + Math.random() * 3.0).toFixed(2)}s`;
-      const size = (isHourly ? 0.14 : 0.22) + Math.random() * (isHourly ? 0.10 : 0.22);
-      p.style.width = `${size.toFixed(2)}vw`;
-      p.style.height = `${size.toFixed(2)}vw`;
-      p.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
-    } else {
-      p.style.animationDuration = `${(0.75 + Math.random() * 0.65).toFixed(2)}s`;
-      p.style.opacity = (0.28 + Math.random() * 0.35).toFixed(2);
+      return {
+        x: Math.random(),
+        y: randomY ? Math.random() : -0.05 - Math.random() * 0.15,
+        r: (isHourly ? 0.85 : 1.1) + Math.random() * (isHourly ? 0.9 : 1.8),
+        vy: 0.11 + Math.random() * 0.14,
+        vx: (Math.random() - 0.5) * 0.04,
+        phase: Math.random() * Math.PI * 2,
+        wobble: 0.012 + Math.random() * 0.02,
+        alpha: 0.55 + Math.random() * 0.42
+      };
     }
-    el.appendChild(p);
+    const speedScale = intensity === 'extreme' ? 1.5 : intensity === 'heavy' ? 1.25 : intensity === 'medium' ? 1.0 : 0.82;
+    return {
+      x: Math.random(),
+      y: randomY ? Math.random() : -0.1 - Math.random() * 0.25,
+      len: (isHourly ? 0.14 : 0.075) + Math.random() * (isHourly ? 0.08 : 0.055),
+      vy: (0.95 + Math.random() * 0.55) * speedScale,
+      alpha: (intensity === 'extreme' ? 0.42 : intensity === 'heavy' ? 0.34 : 0.24) + Math.random() * 0.22
+    };
   }
 
-  // Subtle accumulated snow ridge along the bottom edge (matching Weather App)
-  if (kind === 'snow') {
-    const bank = document.createElement('span');
-    bank.className = 'msd-depict-snow-bank';
-    el.appendChild(bank);
+  for (let i = 0; i < count; i++) {
+    particles.push(makeParticle(true));
   }
+
+  function resize() {
+    const rect = el.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (w === width && h === height) return;
+    width = w;
+    height = h;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+  }
+
+  function drawSnowBank() {
+    const baseH = Math.max(2, height * 0.04);
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    const bumps = Math.max(6, Math.round(width / 12));
+    for (let i = 0; i <= bumps; i++) {
+      const px = (i / bumps) * width;
+      const py = height - baseH - Math.abs(Math.sin(i * 1.7 + span)) * baseH * 1.15;
+      if (i === 0) ctx.lineTo(px, py);
+      else {
+        const prevX = ((i - 0.5) / bumps) * width;
+        const midY = py - baseH * 0.35;
+        ctx.quadraticCurveTo(prevX, midY, px, py);
+      }
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function stepAndDraw(dt) {
+    if (width <= 0 || height <= 0) resize();
+    if (width <= 0 || height <= 0) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    if (kind === 'snow') {
+      for (const p of particles) {
+        p.phase += dt * 1.8;
+        p.y += p.vy * dt;
+        p.x += (p.vx + Math.sin(p.phase) * p.wobble) * dt;
+        if (p.x < -0.04) p.x = 1.04;
+        if (p.x > 1.04) p.x = -0.04;
+        if (p.y > 1.02) {
+          Object.assign(p, makeParticle(false));
+        }
+        const px = p.x * width;
+        const py = p.y * height;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha.toFixed(2)})`;
+        ctx.fill();
+      }
+      drawSnowBank();
+    } else {
+      ctx.lineWidth = isHourly ? 0.75 : 1.0;
+      ctx.lineCap = 'round';
+      for (const p of particles) {
+        p.y += p.vy * dt;
+        p.x -= 0.08 * p.vy * dt;
+        if (p.y > 1.05) {
+          splashes.push({ x: p.x, life: 0, maxLife: 0.28 + Math.random() * 0.16 });
+          Object.assign(p, makeParticle(false));
+        }
+        const x1 = p.x * width;
+        const y1 = p.y * height;
+        const x2 = x1 + p.len * height * 0.08;
+        const y2 = y1 - p.len * height;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = `rgba(220, 238, 255, ${p.alpha.toFixed(2)})`;
+        ctx.stroke();
+      }
+
+      // Subtle bottom splash ripples
+      for (let i = splashes.length - 1; i >= 0; i--) {
+        const s = splashes[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          splashes.splice(i, 1);
+          continue;
+        }
+        const t = s.life / s.maxLife;
+        const rx = (2 + t * 5.5) * (isHourly ? 0.5 : 1);
+        const ry = rx * 0.32;
+        ctx.beginPath();
+        ctx.ellipse(s.x * width, height - 1.5, rx, ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(210, 232, 255, ${(0.35 * (1 - t)).toFixed(2)})`;
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(resize);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  if (ro) ro.observe(el);
+
+  _activeCanvasControllers.add({ canvas, stepAndDraw, ro });
+  _ensurePrecipLoop();
 }
 
 function applyGradientCellColors(gradCell, colors, { top, mid, bot }, varPrefix) {
