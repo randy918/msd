@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>28j MSD</title>
+  <title>28m MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -114,7 +114,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">28j</span>
+            <span id="msdVersionValue" class="msd-version-value">28m</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -503,6 +503,11 @@
               </div>
             </div>
             <div class="msd-cam-click-shield"></div>
+            <div id="msdTcFocusControls" class="msd-sun-controls msd-tc-focus-controls" aria-label="Traverse City zoom and copy controls" hidden>
+              <button id="msdTcCopyBtn" class="msd-sun-btn msd-tc-btn-copy" type="button" aria-label="Copy current camera image" title="Copy current camera image">C</button>
+              <button id="msdTcZoomOut" class="msd-sun-btn msd-sun-btn-minus" type="button" aria-label="Zoom out camera" disabled>−</button>
+              <button id="msdTcZoomIn" class="msd-sun-btn msd-sun-btn-plus" type="button" aria-label="Zoom in camera">+</button>
+            </div>
           </div>
           <div class="msd-ctrl-timer-track" data-side="bottom" aria-hidden="true">
             <span id="msdTcCamTimerDot" class="msd-ctrl-timer-dot"></span>
@@ -675,6 +680,16 @@
             </div>
 
             <div class="msd-ctrl-row msd-ctrl-spacer-row msd-ctrl-col1" aria-hidden="true"></div>
+
+            <div class="msd-ctrl-row3-right msd-ctrl-col2">
+              <button
+                id="msdNatureSnooze24Btn"
+                class="msd-ctrl-snooze24-btn"
+                type="button"
+                aria-label="Turn off this World Channel for 24 hours"
+                title="Turn off this channel for 24 hours"
+              >24</button>
+            </div>
 
             <div class="msd-ctrl-bottom-row" aria-label="World Channel navigation and magnification">
               <div class="msd-ctrl-arrows" aria-label="Browse World Channel history and next random channel">

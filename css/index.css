@@ -1777,7 +1777,7 @@
   background: var(--msd-highlight-color, #0f62fe);
   color: #ffffff;
   font-family: "bold", sans-serif;
-  font-size: calc(var(--msd-ctrl-btn-size, 1.95vw) * 0.54);
+  font-size: calc(var(--msd-ctrl-btn-size, 1.95vw) * 0.756);
   line-height: 1;
   padding: 0;
   cursor: pointer;
@@ -5147,4 +5147,98 @@
   .msd-depict-tooltip.tooltip-below {
     transform: translate(-50%, 1.5vw);
   }
+}
+
+
+/* ── Temporary Traverse City Downtown Focus Mode (Zoom / Pan / Corner "C" Copy) ── */
+.msd-module-tc-cam.is-tc-focus-mode .msd-tc-cam-frame {
+  transition: transform 0.18s ease-out;
+}
+
+.msd-module-tc-cam.is-tc-dragging .msd-tc-cam-frame {
+  transition: none;
+}
+
+.msd-module-tc-cam.is-tc-zoomed .msd-cam-click-shield {
+  cursor: grab;
+  touch-action: none;
+}
+
+.msd-module-tc-cam.is-tc-dragging .msd-cam-click-shield {
+  cursor: grabbing;
+}
+
+.msd-tc-focus-controls {
+  z-index: 18;
+  opacity: 0.92;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.msd-tc-focus-controls[hidden] {
+  display: none !important;
+}
+
+.msd-tc-btn-copy {
+  font-family: 'FiraSans-Black', 'Fira Sans', sans-serif;
+  font-weight: 900;
+  font-size: calc(var(--msd-sun-btn-font-size, 1.3vw) * 0.85);
+}
+
+.msd-tc-btn-copy.is-copy-ok {
+  background: rgba(34, 197, 94, 0.92) !important;
+  color: #ffffff !important;
+}
+
+.msd-tc-btn-copy.is-copy-err {
+  background: rgba(239, 68, 68, 0.92) !important;
+  color: #ffffff !important;
+}
+
+
+/* ── World Video Controller: Red "24" Circle Button (24-Hour Channel Snooze) ── */
+.msd-ctrl-row3-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.msd-ctrl-snooze24-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--msd-ctrl-btn-size, 1.95vw);
+  height: var(--msd-ctrl-btn-size, 1.95vw);
+  border-radius: 50%;
+  border: 0.08vw solid rgba(255, 255, 255, 0.28);
+  background: #dc2626;
+  color: #ffffff;
+  font-family: "bold", sans-serif;
+  font-size: calc(var(--msd-ctrl-btn-size, 1.95vw) * 0.616);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.msd-ctrl-snooze24-btn.is-snoozed {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+.msd-ctrl-snooze24-btn:hover:not(:disabled) {
+  background: #ef4444;
+  border-color: #ffffff;
+  transform: scale(1.08);
+}
+
+.msd-ctrl-snooze24-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.msd-ctrl-snooze24-btn:disabled {
+  opacity: 0.24;
+  cursor: default;
 }

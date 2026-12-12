@@ -37,7 +37,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '28j';
+const VERSION_NUMBER = '28m';
 const VERSION_DATE   = '2026-12-12';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -547,6 +547,7 @@ const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // E
 const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cell title under SkyCam B
 const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
 const MSD_TC_CAM_YT_ID                = 'fxxrpMphW8c';                    // EDITABLE: Primary 24/7 YouTube Live video ID for Traverse City, MI (Radio Centre West Bay Cam)
+const MSD_TC_DOWNTOWN_FOCUS_MODE      = true;                             // TEMPORARY TOGGLE: true = Downtown-only, click/zoom/pan + corner "C" copy button; false = normal West Bay + Downtown cycle
 const MSD_TC_CAM_YT_IDS               = [
   { id: 'fxxrpMphW8c', label: 'TC WEST BAY' },
   { id: 'mbRCkg-G_vU', label: 'TC DOWNTOWN' }
@@ -4911,21 +4912,228 @@ function initMsdDashboard() {
     }
   };
 
+  const tcActiveYoutubeIds = MSD_TC_DOWNTOWN_FOCUS_MODE
+    ? MSD_TC_CAM_YT_IDS.filter((c) => c.id === 'mbRCkg-G_vU')
+    : MSD_TC_CAM_YT_IDS;
+  const tcActiveYoutubeId = tcActiveYoutubeIds[0]?.id || MSD_TC_CAM_YT_ID;
+
   mountYoutubeSkycamCell({
     enabled: MSD_TC_CAM_ENABLED,
     cellId: 'msdCellTcCam',
     frameId: 'msdTcCamFrame',
     titleId: 'msdTcCamTitle',
-    youtubeId: MSD_TC_CAM_YT_ID,
-    youtubeIds: MSD_TC_CAM_YT_IDS,
-    cycleMin: MSD_TC_CAM_CYCLE_MIN,
+    youtubeId: tcActiveYoutubeId,
+    youtubeIds: tcActiveYoutubeIds,
+    cycleMin: MSD_TC_DOWNTOWN_FOCUS_MODE ? 0 : MSD_TC_CAM_CYCLE_MIN,
     timerDotId: 'msdTcCamTimerDot',
-    titleText: MSD_TC_CAM_TITLE,
+    titleText: MSD_TC_DOWNTOWN_FOCUS_MODE ? 'TC DOWNTOWN' : MSD_TC_CAM_TITLE,
     tz: 'America/Detroit',
-    autoHideWhenDown: MSD_TC_CAM_AUTO_HIDE_DOWN,
+    autoHideWhenDown: MSD_TC_DOWNTOWN_FOCUS_MODE ? false : MSD_TC_CAM_AUTO_HIDE_DOWN,
     retryMin: MSD_TC_CAM_RETRY_MIN,
     downCheckTimeoutMs: MSD_TC_CAM_DOWN_CHECK_TIMEOUT_MS
   });
+
+  // Temporary Traverse City Downtown Focus Mode: zoom/pan + corner "C" copy button
+  if (MSD_TC_DOWNTOWN_FOCUS_MODE) {
+    const tcModuleEl = document.getElementById('msdModuleTcCam');
+    const tcFrameEl  = document.getElementById('msdTcCamFrame');
+    const tcShieldEl = tcModuleEl?.querySelector('.msd-cam-click-shield');
+    const tcCtrlsEl  = document.getElementById('msdTcFocusControls');
+    const tcZoomIn   = document.getElementById('msdTcZoomIn');
+    const tcZoomOut  = document.getElementById('msdTcZoomOut');
+    const tcCopyBtn  = document.getElementById('msdTcCopyBtn');
+
+    if (tcModuleEl && tcFrameEl && tcCtrlsEl) {
+      tcCtrlsEl.hidden = false;
+      tcModuleEl.classList.add('is-tc-focus-mode');
+
+      const ZOOM_STEP_PCT = 25;
+      const ZOOM_MAX_STEPS = 12; // Up to 4x magnification
+      let zoomStep = 0;
+      let panXPct = 0; // Percent of frame width
+      let panYPct = 0; // Percent of frame height
+      let isDragging = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragStartPanX = 0;
+      let dragStartPanY = 0;
+
+      const getScale = () => 1 + zoomStep * (ZOOM_STEP_PCT / 100);
+
+      const clampPan = () => {
+        const s = getScale();
+        const maxPan = Math.max(0, ((s - 1) / 2) * 100);
+        panXPct = Math.max(-maxPan, Math.min(maxPan, panXPct));
+        panYPct = Math.max(-maxPan, Math.min(maxPan, panYPct));
+      };
+
+      const applyTransform = () => {
+        clampPan();
+        const s = getScale();
+        tcFrameEl.style.transformOrigin = 'center center';
+        tcFrameEl.style.transform = zoomStep > 0
+          ? `translate(${panXPct.toFixed(2)}%, ${panYPct.toFixed(2)}%) scale(${s.toFixed(3)})`
+          : '';
+        tcModuleEl.classList.toggle('is-tc-zoomed', zoomStep > 0);
+        if (tcZoomOut) tcZoomOut.disabled = zoomStep <= 0;
+        if (tcZoomIn) tcZoomIn.disabled = zoomStep >= ZOOM_MAX_STEPS;
+      };
+
+      tcZoomIn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (zoomStep < ZOOM_MAX_STEPS) {
+          zoomStep += 1;
+          applyTransform();
+        }
+      });
+
+      tcZoomOut?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (zoomStep > 0) {
+          zoomStep -= 1;
+          if (zoomStep === 0) {
+            panXPct = 0;
+            panYPct = 0;
+          }
+          applyTransform();
+        }
+      });
+
+      // Drag to pan across the camera image while zoomed in
+      if (tcShieldEl) {
+        tcShieldEl.addEventListener('pointerdown', (e) => {
+          if (zoomStep <= 0 || e.button !== 0) return;
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          dragStartPanX = panXPct;
+          dragStartPanY = panYPct;
+          tcShieldEl.setPointerCapture?.(e.pointerId);
+          tcModuleEl.classList.add('is-tc-dragging');
+        });
+
+        tcShieldEl.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const rect = tcModuleEl.getBoundingClientRect();
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+          if (rect.width > 0 && rect.height > 0) {
+            panXPct = dragStartPanX + (dx / rect.width) * 100;
+            panYPct = dragStartPanY + (dy / rect.height) * 100;
+            applyTransform();
+          }
+        });
+
+        const endDrag = (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          tcModuleEl.classList.remove('is-tc-dragging');
+          tcShieldEl.releasePointerCapture?.(e.pointerId);
+        };
+        tcShieldEl.addEventListener('pointerup', endDrag);
+        tcShieldEl.addEventListener('pointercancel', endDrag);
+
+        // Suppress normal cell expand/shrink right after panning so dragging stays effortless
+        tcShieldEl.addEventListener('click', (e) => {
+          if (dragMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragMoved = false;
+          }
+        }, true);
+      }
+
+      // Corner "C" button: capture & copy the live TC camera area to clipboard
+      // (Uses getDisplayMedia because YouTube iframes are cross-origin.)
+      const flashCopyState = (label, ok = true) => {
+        if (!tcCopyBtn) return;
+        tcCopyBtn.textContent = label;
+        tcCopyBtn.classList.toggle('is-copy-ok', ok);
+        tcCopyBtn.classList.toggle('is-copy-err', !ok);
+        setTimeout(() => {
+          tcCopyBtn.textContent = 'C';
+          tcCopyBtn.classList.remove('is-copy-ok', 'is-copy-err');
+        }, 1600);
+      };
+
+      tcCopyBtn?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          flashCopyState('!', false);
+          return;
+        }
+        let stream = null;
+        try {
+          // Temporarily hide the buttons so they don't appear in the snapshot
+          tcCtrlsEl.style.visibility = 'hidden';
+          stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { preferCurrentTab: true },
+            audio: false
+          });
+          const track = stream.getVideoTracks()[0];
+          const video = document.createElement('video');
+          video.srcObject = stream;
+          video.muted = true;
+          await video.play();
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+          const rect = tcModuleEl.getBoundingClientRect();
+          const vw = video.videoWidth;
+          const vh = video.videoHeight;
+          const scaleX = vw / window.innerWidth;
+          const scaleY = vh / window.innerHeight;
+          const sx = Math.max(0, Math.round(rect.left * scaleX));
+          const sy = Math.max(0, Math.round(rect.top * scaleY));
+          const sw = Math.max(1, Math.min(vw - sx, Math.round(rect.width * scaleX)));
+          const sh = Math.max(1, Math.min(vh - sy, Math.round(rect.height * scaleY)));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = sw;
+          canvas.height = sh;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
+
+          track?.stop();
+          stream = null;
+          tcCtrlsEl.style.visibility = '';
+
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('Failed to encode PNG');
+
+          if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            flashCopyState('✓', true);
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tc-downtown-${Date.now()}.png`;
+            a.click();
+            URL.revokeObjectURL(url);
+            flashCopyState('↓', true);
+          }
+        } catch {
+          if (stream) stream.getTracks().forEach((t) => t.stop());
+          tcCtrlsEl.style.visibility = '';
+          flashCopyState('!', false);
+        }
+      });
+
+      // Expose quick runtime helper for inspecting or resetting zoom/pan
+      window.msdTcFocusReset = () => {
+        zoomStep = 0;
+        panXPct = 0;
+        panYPct = 0;
+        applyTransform();
+      };
+    }
+  }
 
   // Module 9c-corner: Shrunken Traverse City Temp Odometer in Upper-Right Third of TC Cam (Masks Local Ad — 0 OneCall Asks!)
   const initTcCornerTempOverlay = () => {
@@ -5783,6 +5991,7 @@ function initMsdDashboard() {
     const autoLabelEl  = document.getElementById('msdNatureAutoLabel');
     const soundBtn     = document.getElementById('msdNatureSoundBtn');
     const copyBtn      = document.getElementById('msdNatureCopyBtn');
+    const snooze24Btn  = document.getElementById('msdNatureSnooze24Btn');
     const prevBtn      = document.getElementById('msdNaturePrevBtn');
     const nextBtn      = document.getElementById('msdNatureNextBtn');
     const timerDotEl   = document.getElementById('msdNatureTimerDot');
@@ -5806,6 +6015,8 @@ function initMsdDashboard() {
     const VISIBLE_KEY   = 'msd_world_cam_visible_v1';
     const AUTO_KEY      = 'msd_world_cam_auto_v1';
     const TEMP_DOWN_KEY = 'msd_world_cam_temp_down_v1';
+    const SNOOZE_24_KEY = 'msd_world_cam_snooze24_v1';
+    const SNOOZE_24_MS  = 24 * 60 * 60 * 1000;
 
     let isWorldVisible = true;
     let isAutoHopOn    = MSD_NATURE_CAM_CYCLE_MIN > 0;
@@ -5877,6 +6088,56 @@ function initMsdDashboard() {
       persistTempDownMap();
     };
 
+    // Persistent 24-hour manual channel snooze ("24" red circle button)
+    let snooze24Map = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(SNOOZE_24_KEY) || '{}');
+      if (saved && typeof saved === 'object') snooze24Map = saved;
+    } catch (_) {}
+
+    const persistSnooze24Map = () => {
+      try {
+        localStorage.setItem(SNOOZE_24_KEY, JSON.stringify(snooze24Map));
+      } catch (_) {}
+    };
+
+    const isCamSnoozed24 = (camId, nowMs = Date.now()) => {
+      if (!camId) return false;
+      const rec = snooze24Map[String(camId)];
+      if (!rec || !Number.isFinite(rec.until)) return false;
+      return rec.until > nowMs;
+    };
+
+    const snoozeCam24 = (cam) => {
+      if (!cam || !cam.id) return null;
+      const id = String(cam.id);
+      const prevCount = Number(snooze24Map[id]?.count) || 0;
+      const nextCount = prevCount + 1;
+      const until = Date.now() + SNOOZE_24_MS;
+      snooze24Map[id] = {
+        until,
+        count: nextCount,
+        ch: cam.ch ?? null,
+        title: cam.title || id
+      };
+      persistSnooze24Map();
+      console.log(
+        `🚫 MSD World Cam Ch ${cam.ch || '?'} (${cam.title} · ${id}) snoozed for 24h (snoozed ${nextCount} time${nextCount === 1 ? '' : 's'} total)`
+      );
+      return snooze24Map[id];
+    };
+
+    // Handy DevTools readout to spot repeat offenders you may want to turn off permanently
+    window.msdWorldSnoozed24 = () =>
+      Object.entries(snooze24Map).map(([id, rec]) => ({
+        id,
+        ch: rec.ch,
+        title: rec.title,
+        snoozeCount: rec.count,
+        active: rec.until > Date.now(),
+        returnsAt: new Date(rec.until).toLocaleString()
+      }));
+
     let recentIds = [];
     try {
       const saved = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
@@ -5936,6 +6197,13 @@ function initMsdDashboard() {
         copyBtn.title = !canCopy
           ? 'Live frame grab available on YouTube World Channels'
           : `Copy live ${currentCam.title} frame to clipboard (auto-trims black/white bars)`;
+      }
+      if (snooze24Btn) {
+        const canSnooze = Boolean(isWorldVisible && currentCam && currentCam.id);
+        snooze24Btn.disabled = !canSnooze;
+        snooze24Btn.title = !canSnooze
+          ? 'Turn off current channel for 24 hours'
+          : `Turn off Ch ${currentCam.ch || '?'} (${currentCam.title}) for 24 hours`;
       }
       if (prevBtn) prevBtn.disabled = !isWorldVisible || historyIdx <= 0;
       if (nextBtn) nextBtn.disabled = !isWorldVisible;
@@ -6001,6 +6269,7 @@ function initMsdDashboard() {
     const isWorldCamChoosableNow = (cam, nowMs = Date.now()) => {
       if (!cam) return false;
       if (isCamTempDown(cam.id, nowMs)) return false;
+      if (isCamSnoozed24(cam.id, nowMs)) return false;
       if (!cam.dayOnly) return true;
       const lat = Number(cam.lat);
       const lon = Number(cam.lon);
@@ -6741,6 +7010,21 @@ function initMsdDashboard() {
       copyBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         copyCurrentWorldFrame();
+      });
+    }
+    if (snooze24Btn) {
+      snooze24Btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!currentCam || !currentCam.id) return;
+        snoozeCam24(currentCam);
+        snooze24Btn.classList.add('is-snoozed');
+        snooze24Btn.textContent = '✓';
+        setTimeout(() => {
+          snooze24Btn.classList.remove('is-snoozed');
+          snooze24Btn.textContent = '24';
+        }, 700);
+        wakeAllCameras();
+        goNextRandomCam();
       });
     }
     if (prevBtn) {
