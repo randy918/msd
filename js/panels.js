@@ -8,6 +8,8 @@
 // Supports 1x1 -> 2x2 -> 3x3 -> 4x4 click-to-expand via EXPANDABLE_CAM_IDS.
 // =============================================================================
 
+import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
+
 const DEFAULT_CATALOG_URL  = './data/panels.json';
 const RECENT_STORAGE_KEY   = 'msd_panels_recent_v1';
 
@@ -185,9 +187,16 @@ export function initPanelsModule({
   const moduleEl = document.getElementById(moduleId);
   const imgA     = document.getElementById(imgAId);
   const imgB     = document.getElementById(imgBId);
-  const titleEl  = document.getElementById(titleId);
+  const titleEl    = document.getElementById(titleId);
+  const timerDotEl = document.getElementById('msdPanelsTimerDot');
 
   if (!cellEl || !moduleEl || !imgA || !imgB) return null;
+
+  const timerDot = createSubjectFacingTimerDot({
+    dotEl: timerDotEl,
+    ctrlCellEl: cellEl,
+    subjectCellEl: cellEl
+  });
 
   if (!enabled) {
     cellEl.style.display = 'none';
@@ -290,13 +299,17 @@ export function initPanelsModule({
   const scheduleNext = () => {
     clearTimeout(cycleTimer);
     if (cycleSec > 0 && catalog.length > 1) {
+      const waitMs = cycleSec * 1000;
+      timerDot.start(waitMs);
       cycleTimer = setTimeout(() => {
         if (document.visibilityState === 'visible') {
           showNextPanel();
         } else {
           scheduleNext();
         }
-      }, cycleSec * 1000);
+      }, waitMs);
+    } else {
+      timerDot.stop();
     }
   };
 
