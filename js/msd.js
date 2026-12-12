@@ -21,6 +21,7 @@ import { createSubjectFacingTimerDot, syncAllControllerTimerDots } from './ctrl-
 import { initAmc20TopModule } from './amc20-top.js';
 import { initMarsNowModule } from './mars-now.js';
 import { initApodModule } from './apod.js';
+import { initPanelsModule } from './panels.js';
 import { configureKenBurns } from './ken-burns.js';
 import { initYoutubeChannelsSeries } from './mythical-morning.js';
 import {
@@ -37,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '28n';
+const VERSION_NUMBER = '28q';
 const VERSION_DATE   = '2026-12-12';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -494,6 +495,12 @@ const MSD_AMC20_PROXY_URL             = 'https://randymillerportfolio.com/movies
 const MSD_AMC20_PLF_WEIGHT            = 2.0;                              // EDITABLE: 2x bias multiplier for PLF showings (matches Movies app)
 const MSD_AMC20_REFRESH_MIN           = 15;                               // EDITABLE: Auto-refresh interval (minutes; matches amc20.php 15-min cache)
 // 10b. Module #16: MARS NOW (near-live NASA rover photos, switchable channels) (JCV)
+const MSD_PANELS_ENABLED              = true;                             // EDITABLE: Enable/disable local Comic Panels cell (img/panels/)
+const MSD_PANELS_TITLE                = 'PANELS';                         // EDITABLE: Cell title under Panels gallery (rename anytime)
+const MSD_PANELS_KB_INTENSITY         = 1.35;                             // EDITABLE: Heavy orientation-aware Ken Burns dial (higher = bolder zoom/pan/tilt)
+const MSD_PANELS_SWEEP_MS             = 22000;                            // EDITABLE: Base Ken Burns sweep duration (ms)
+const MSD_PANELS_CYCLE_SEC            = 26;                               // EDITABLE: Seconds per panel before crossfading to next random panel
+
 const MSD_MARS_ENABLED                = true;                             // EDITABLE: Mars Now cell (steady on; popup behavior can come later)
 const MSD_MARS_ROTATE_SEC             = 16;                               // EDITABLE: Seconds each photo stays up before the next crossfades in
 const MSD_MARS_AUTO_CYCLE_MIN        = 3;                                // EDITABLE: In "1-4" auto mode, minutes before switching to the next channel
@@ -547,7 +554,7 @@ const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // E
 const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cell title under SkyCam B
 const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
 const MSD_TC_CAM_YT_ID                = 'fxxrpMphW8c';                    // EDITABLE: Primary 24/7 YouTube Live video ID for Traverse City, MI (Radio Centre West Bay Cam)
-const MSD_TC_DOWNTOWN_FOCUS_MODE      = true;                             // TEMPORARY TOGGLE: true = Downtown-only, click/zoom/pan + corner "C" copy button; false = normal West Bay + Downtown cycle
+const MSD_TC_DOWNTOWN_FOCUS_MODE      = false;                            // TEMPORARY TOGGLE: true = Downtown-only, click/zoom/pan + corner "C" copy button; false = normal West Bay + Downtown cycle
 const MSD_TC_CAM_YT_IDS               = [
   { id: 'fxxrpMphW8c', label: 'TC WEST BAY' },
   { id: 'mbRCkg-G_vU', label: 'TC DOWNTOWN' }
@@ -4276,6 +4283,15 @@ function initMsdDashboard() {
   });
 
   // Module 17: APOD (today + 2 random archive picks every 3 min)
+  initPanelsModule({
+    enabled: MSD_PANELS_ENABLED,
+    titleText: MSD_PANELS_TITLE,
+    intensity: MSD_PANELS_KB_INTENSITY,
+    sweepDurationMs: MSD_PANELS_SWEEP_MS,
+    cycleSec: MSD_PANELS_CYCLE_SEC,
+    registerExpandableCell: (id) => registerExpandableCell(id)
+  });
+
   initApodModule({
     enabled: MSD_APOD_ENABLED,
     rotateMin: MSD_APOD_ROTATE_MIN,
@@ -5232,7 +5248,8 @@ function initMsdDashboard() {
     'msdCellTcCam',
     'msdCellNature',
     'msdCellMars',
-    'msdCellApod'
+    'msdCellApod',
+    'msdCellPanels'
   ];
   const registerExpandableCell = (cellId) => {
     if (!cellId) return;

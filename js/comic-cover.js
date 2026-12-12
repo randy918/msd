@@ -1327,7 +1327,12 @@ export function initComicCoverModule(config = {}) {
       }
     }
     if (blackballBtn) {
-      blackballBtn.disabled = !isHeroVisible || !current;
+      const status = current ? getCoverStatus(current.key) : 'all';
+      const isProtected = status === 'liked' || status === 'loved';
+      blackballBtn.disabled = !isHeroVisible || !current || isProtected;
+      blackballBtn.title = isProtected
+        ? `Protected (${status === 'loved' ? 'Loved' : 'Liked'} — clear whitelist first to blacklist)`
+        : 'Blacklist this cover';
     }
     const curSlug = current?.key ? makeCustomSlugFromKey(current.key) : '';
     const isRemastered = Boolean(
@@ -2038,6 +2043,11 @@ export function initComicCoverModule(config = {}) {
   function blackballCurrentCover() {
     if (!isHeroVisible || historyIndex < 0 || !displayHistory[historyIndex]) return;
     const current = displayHistory[historyIndex];
+    const status = getCoverStatus(current.key);
+    if (status === 'liked' || status === 'loved') {
+      console.log(`🛡️ Ignored blacklist click on ${status} comic cover: ${current.label} (${current.key})`);
+      return;
+    }
     blackballSet.add(current.key);
     whitelistMap.delete(current.key);
     superWhitelistMap.delete(current.key);
