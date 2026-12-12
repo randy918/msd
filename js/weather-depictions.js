@@ -385,6 +385,15 @@ function getUpcomingHourly(oneCallData) {
 export function initWeatherDepictionsModule({ rootEl } = {}) {
   if (!rootEl) return null;
 
+  // Prevent browser from restoring old scroll position a second after refresh
+  if (typeof window !== 'undefined' && window.history && 'scrollRestoration' in window.history) {
+    try {
+      window.history.scrollRestoration = 'manual';
+    } catch {
+      // Ignore if restricted
+    }
+  }
+
   let userHasScrolledManually = false;
   let defaultScrollApplied    = false;
   let lastData                = null;
@@ -435,12 +444,35 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
     }, 120);
   }
 
-  window.addEventListener('scroll', () => {
-    if (isApplyingAutoScroll) return;
-    if (defaultScrollApplied) {
-      userHasScrolledManually = true;
+  const markManualScroll = () => {
+    userHasScrolledManually = true;
+  };
+  window.addEventListener('wheel', markManualScroll, { passive: true });
+  window.addEventListener('touchstart', markManualScroll, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+      markManualScroll();
     }
   }, { passive: true });
+  window.addEventListener('pointerdown', (e) => {
+    // Detect dragging the browser scrollbar itself
+    if (e.clientX >= document.documentElement.clientWidth - 20) {
+      markManualScroll();
+    }
+  }, { passive: true });
+
+  window.addEventListener('load', () => {
+    if (!userHasScrolledManually) {
+      requestAnimationFrame(() => applyDefaultScrollPosition());
+      setTimeout(() => applyDefaultScrollPosition(), 250);
+    }
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted && !userHasScrolledManually) {
+      requestAnimationFrame(() => applyDefaultScrollPosition());
+    }
+  });
 
   window.addEventListener('resize', () => {
     if (!userHasScrolledManually) {
@@ -564,6 +596,8 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
     requestAnimationFrame(() => {
       applyDefaultScrollPosition();
       setTimeout(() => applyDefaultScrollPosition(), 80);
+      setTimeout(() => applyDefaultScrollPosition(), 350);
+      setTimeout(() => applyDefaultScrollPosition(), 900);
     });
   }
 
