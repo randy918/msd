@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '28q';
+const VERSION_NUMBER = '28r';
 const VERSION_DATE   = '2026-12-12';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -4282,15 +4282,17 @@ function initMsdDashboard() {
     maxTilt: MSD_KB_MAX_TILT
   });
 
-  // Module 17: APOD (today + 2 random archive picks every 3 min)
+  // Module 17b: Local Comic Panels Gallery (img/panels/ with orientation-aware heavy Ken Burns)
+  // Already registered statically in EXPANDABLE_CAM_IDS below (avoid TDZ call before const declaration)
   initPanelsModule({
     enabled: MSD_PANELS_ENABLED,
     titleText: MSD_PANELS_TITLE,
     intensity: MSD_PANELS_KB_INTENSITY,
     sweepDurationMs: MSD_PANELS_SWEEP_MS,
-    cycleSec: MSD_PANELS_CYCLE_SEC,
-    registerExpandableCell: (id) => registerExpandableCell(id)
+    cycleSec: MSD_PANELS_CYCLE_SEC
   });
+
+  // Module 17: APOD (today + 2 random archive picks every 3 min)
 
   initApodModule({
     enabled: MSD_APOD_ENABLED,
