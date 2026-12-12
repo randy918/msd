@@ -4803,17 +4803,18 @@
 }
 
 @keyframes msd-depict-rain-fall {
-  0%   { transform: translateY(-120%) rotate(10deg); opacity: 0; }
-  15%  { opacity: 0.75; }
-  85%  { opacity: 0.75; }
-  100% { transform: translateY(320%) rotate(10deg); opacity: 0; }
+  0%   { top: -22%; opacity: 0; }
+  12%  { opacity: 0.7; }
+  85%  { opacity: 0.6; }
+  100% { top: 108%; opacity: 0; }
 }
 
 @keyframes msd-depict-snow-fall {
-  0%   { transform: translateY(-120%) translateX(0); opacity: 0; }
-  15%  { opacity: 0.9; }
-  50%  { transform: translateY(110%) translateX(0.35vw); opacity: 0.9; }
-  100% { transform: translateY(340%) translateX(-0.25vw); opacity: 0; }
+  0%   { top: -10%; transform: translateX(0); opacity: 0; }
+  12%  { opacity: 0.95; }
+  50%  { transform: translateX(0.35vw); opacity: 0.95; }
+  88%  { opacity: 0.85; }
+  100% { top: 102%; transform: translateX(-0.25vw); opacity: 0; }
 }
 
 .msd-weather-depictions {
@@ -5077,23 +5078,55 @@
   color: var(--msd-depict-night-blue);
 }
 
-/* ── Rain / Snow Particle Overlays ── */
+/* ── Rain / Snow Particle Overlays (Exact Dark Weather App Look) ── */
+.msd-depict-daily-cell.is-snow-cell,
+.msd-depict-daily-cell.is-rain-cell,
+.msd-depict-hourly-cell.is-snow-cell,
+.msd-depict-hourly-cell.is-rain-cell {
+  background: rgba(0, 0, 0, 0.38);
+  background-image: none !important;
+  animation: none !important;
+}
+
 .msd-depict-drop {
   position: absolute;
-  top: 0;
-  width: 0.14vw;
-  height: 1.6vw;
-  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.72));
+  top: -22%;
+  width: 0.10vw;
+  height: 1.4vw;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.65));
   border-radius: 999px;
   pointer-events: none;
+  transform: rotate(8deg);
   animation: msd-depict-rain-fall linear infinite;
 }
 
 .msd-depict-flake {
   position: absolute;
-  top: 0;
-  background: rgba(255, 255, 255, 0.92);
+  top: -10%;
+  background: rgba(255, 255, 255, 0.94);
   border-radius: 50%;
   pointer-events: none;
+  box-shadow: 0 0 0.25vw rgba(255, 255, 255, 0.55);
   animation: msd-depict-snow-fall ease-in-out infinite;
+}
+
+.msd-depict-snow-bank {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  bottom: -0.15vw;
+  height: 0.55vw;
+  background:
+    radial-gradient(circle at 8% 100%, rgba(255, 255, 255, 0.95) 0.42vw, transparent 0.46vw),
+    radial-gradient(circle at 21% 100%, rgba(255, 255, 255, 0.92) 0.38vw, transparent 0.42vw),
+    radial-gradient(circle at 36% 100%, rgba(255, 255, 255, 0.96) 0.45vw, transparent 0.49vw),
+    radial-gradient(circle at 52% 100%, rgba(255, 255, 255, 0.90) 0.36vw, transparent 0.40vw),
+    radial-gradient(circle at 67% 100%, rgba(255, 255, 255, 0.95) 0.43vw, transparent 0.47vw),
+    radial-gradient(circle at 82% 100%, rgba(255, 255, 255, 0.92) 0.38vw, transparent 0.42vw),
+    radial-gradient(circle at 95% 100%, rgba(255, 255, 255, 0.94) 0.40vw, transparent 0.44vw),
+    linear-gradient(to top, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 3;
 }

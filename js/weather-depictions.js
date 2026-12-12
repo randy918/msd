@@ -42,38 +42,58 @@ function formatConditionTitle(desc) {
 }
 
 function getSnowState(desc, weatherId) {
-  const d = String(desc || '').toLowerCase();
-  const id = Number(weatherId) || 0;
-  const isSnow = d.includes('snow') || d.includes('sleet') || (id >= 600 && id < 700);
-  if (!isSnow) return null;
-  if (d.includes('heavy') || d.includes('blizzard') || id === 602 || id === 622) {
-    return { intensity: 'heavy', key: 'snow:heavy', bg: 'desc-heavy-snow.jpg' };
+  const d = String(desc || '').toLowerCase().trim();
+  const id = typeof weatherId === 'number' ? weatherId : Number(weatherId) || null;
+  const isSnowId = id !== null && id >= 600 && id < 700;
+  const isSnowDesc = d.includes('snow') || d.includes('sleet') || d.includes('flurr');
+  if (!isSnowId && !isSnowDesc) return null;
+
+  let intensity = 'medium';
+  if (
+    id === 600 || id === 612 || id === 615 || id === 620 ||
+    d.includes('light') || d.includes('flurr')
+  ) {
+    intensity = 'light';
+  } else if (
+    id === 602 || id === 622 ||
+    d.includes('heavy') || d.includes('blizzard')
+  ) {
+    intensity = 'heavy';
   }
-  if (d.includes('light') || d.includes('flurr') || id === 600 || id === 615 || id === 620) {
-    return { intensity: 'light', key: 'snow:light', bg: 'desc-light-snow.jpg' };
-  }
-  return { intensity: 'medium', key: 'snow:medium', bg: 'desc-snow.jpg' };
+  return { intensity, key: `snow:${intensity}` };
 }
 
 function getRainState(desc, weatherId) {
-  const d = String(desc || '').toLowerCase();
-  const id = Number(weatherId) || 0;
-  const isRain =
-    d.includes('rain') ||
-    d.includes('drizzle') ||
-    d.includes('shower') ||
-    (id >= 200 && id < 600);
-  if (!isRain) return null;
-  if (d.includes('extreme') || d.includes('very heavy') || id === 503 || id === 504) {
-    return { intensity: 'extreme', key: 'rain:extreme', bg: 'desc-heavy-intensity-rain.jpg' };
+  const d = String(desc || '').toLowerCase().trim();
+  const id = typeof weatherId === 'number' ? weatherId : Number(weatherId) || null;
+  const isRainId = id !== null && (
+    (id >= 300 && id < 400) ||
+    (id >= 500 && id < 600) ||
+    id === 200 || id === 201 || id === 202 || id === 230 || id === 231 || id === 232
+  );
+  const isRainDesc = d.includes('rain') || d.includes('drizzle') || d.includes('sprinkle');
+  if (!isRainId && !isRainDesc) return null;
+  if (d.includes('snow') && !d.includes('rain')) return null;
+
+  let intensity = 'medium';
+  if (
+    id === 503 || id === 504 ||
+    d.includes('very heavy') || d.includes('extreme')
+  ) {
+    intensity = 'extreme';
+  } else if (
+    id === 302 || id === 312 || id === 314 || id === 502 || id === 522 || id === 202 || id === 232 ||
+    d.includes('heavy intensity') || d.includes('heavy rain') || d.includes('heavy drizzle')
+  ) {
+    intensity = 'heavy';
+  } else if (
+    id === 300 || id === 301 || id === 310 || id === 311 || id === 313 || id === 321 ||
+    id === 500 || id === 520 || id === 200 || id === 230 ||
+    d.includes('light') || d.includes('drizzle') || d.includes('sprinkle')
+  ) {
+    intensity = 'light';
   }
-  if (d.includes('heavy') || id === 502 || id === 522 || (id >= 200 && id < 233)) {
-    return { intensity: 'heavy', key: 'rain:heavy', bg: 'desc-heavy-intensity-rain.jpg' };
-  }
-  if (d.includes('moderate') || id === 501 || id === 521) {
-    return { intensity: 'medium', key: 'rain:medium', bg: 'desc-moderate-rain.jpg' };
-  }
-  return { intensity: 'light', key: 'rain:light', bg: 'desc-light-rain.jpg' };
+  return { intensity, key: `rain:${intensity}` };
 }
 
 function groupAdjacentEntries(list) {
@@ -122,10 +142,15 @@ function applyScrollingImage(el, imgUrl) {
 }
 
 function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
+  // Match Weather App: NO scrolling photo behind animated snow/rain cells
+  el.style.backgroundImage = 'none';
+  el.style.animation = 'none';
+  el.style.removeProperty('animation-delay');
+
   const countBase = kind === 'snow'
-    ? (intensity === 'heavy' ? 18 : intensity === 'medium' ? 11 : 6)
-    : (intensity === 'extreme' ? 16 : intensity === 'heavy' ? 12 : intensity === 'medium' ? 8 : 5);
-  const count = Math.max(3, Math.round(countBase * span * (isHourly ? 0.45 : 1)));
+    ? (intensity === 'heavy' ? 22 : intensity === 'medium' ? 14 : 9)
+    : (intensity === 'extreme' ? 18 : intensity === 'heavy' ? 13 : intensity === 'medium' ? 8 : 5);
+  const count = Math.max(3, Math.round(countBase * span * (isHourly ? 0.5 : 1)));
 
   el.classList.add(kind === 'snow' ? 'is-snow-cell' : 'is-rain-cell');
   el.classList.add(`is-intensity-${intensity}`);
@@ -134,16 +159,25 @@ function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
     const p = document.createElement('span');
     p.className = kind === 'snow' ? 'msd-depict-flake' : 'msd-depict-drop';
     p.style.left = `${(Math.random() * 100).toFixed(2)}%`;
-    p.style.animationDelay = `${(-Math.random() * 2.5).toFixed(2)}s`;
+    p.style.animationDelay = `${(-Math.random() * (kind === 'snow' ? 6 : 2.5)).toFixed(2)}s`;
     if (kind === 'snow') {
-      p.style.animationDuration = `${(2.8 + Math.random() * 2.4).toFixed(2)}s`;
-      const size = (intensity === 'heavy' ? 0.24 : 0.18) + Math.random() * 0.14;
+      p.style.animationDuration = `${(3.6 + Math.random() * 3.0).toFixed(2)}s`;
+      const size = (isHourly ? 0.14 : 0.22) + Math.random() * (isHourly ? 0.10 : 0.22);
       p.style.width = `${size.toFixed(2)}vw`;
       p.style.height = `${size.toFixed(2)}vw`;
+      p.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
     } else {
-      p.style.animationDuration = `${(0.75 + Math.random() * 0.55).toFixed(2)}s`;
+      p.style.animationDuration = `${(0.75 + Math.random() * 0.65).toFixed(2)}s`;
+      p.style.opacity = (0.28 + Math.random() * 0.35).toFixed(2);
     }
     el.appendChild(p);
+  }
+
+  // Subtle accumulated snow ridge along the bottom edge (matching Weather App)
+  if (kind === 'snow') {
+    const bank = document.createElement('span');
+    bank.className = 'msd-depict-snow-bank';
+    el.appendChild(bank);
   }
 }
 
@@ -281,10 +315,8 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       if (title) cell.title = title;
 
       if (group.snowState) {
-        applyScrollingImage(cell, WEATHER_IMG_BASE_URL + group.snowState.bg);
         applyPrecipitationOverlay(cell, 'snow', group.snowState.intensity, group.span, false);
       } else if (group.rainState) {
-        applyScrollingImage(cell, WEATHER_IMG_BASE_URL + group.rainState.bg);
         applyPrecipitationOverlay(cell, 'rain', group.rainState.intensity, group.span, false);
       } else {
         applyScrollingImage(cell, group.imgUrl);
@@ -334,10 +366,8 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       if (title) cell.title = title;
 
       if (group.snowState) {
-        applyScrollingImage(cell, WEATHER_IMG_BASE_URL + group.snowState.bg);
         applyPrecipitationOverlay(cell, 'snow', group.snowState.intensity, group.span, true);
       } else if (group.rainState) {
-        applyScrollingImage(cell, WEATHER_IMG_BASE_URL + group.rainState.bg);
         applyPrecipitationOverlay(cell, 'rain', group.rainState.intensity, group.span, true);
       } else {
         applyScrollingImage(cell, group.imgUrl);
