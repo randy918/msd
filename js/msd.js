@@ -37,7 +37,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '28f';
+const VERSION_NUMBER = '28h';
 const VERSION_DATE   = '2026-12-12';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -115,7 +115,7 @@ const MSD_SAVE_LAYOUT_STATE          = true;                             // EDIT
 const DESKTOP_GRID_COLS              = '4';                              // EDITABLE (d): 4 modules across on desktop
 const MOBILE_GRID_COLS               = '2';                              // EDITABLE (m): 2 modules wide on mobile
 
-const DESKTOP_PAGE_PAD_TOP           = '3.5vw';                          // EDITABLE (d): sp above grid on desktop
+const DESKTOP_PAGE_PAD_TOP           = '4.0vw';                          // EDITABLE (d): sp above grid on desktop (matches side margin at default scroll)
 const DESKTOP_PAGE_PAD_SIDE          = '4.0vw';                          // EDITABLE (d): Left/right outer margin sp on desktop
 const DESKTOP_PAGE_PAD_BOTTOM        = '4.0vw';                          // EDITABLE (d): sp below grid on desktop
 const DESKTOP_GRID_COL_GAP           = '3.0vw';                          // EDITABLE (d): Horizontal sp between modules on desktop

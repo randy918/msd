@@ -394,11 +394,35 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
     }
   }
 
+  const SCROLL_STORE_KEY = 'msd_last_scroll_y';
   let userHasScrolledManually = false;
   let defaultScrollApplied    = false;
   let lastData                = null;
   let isApplyingAutoScroll    = false;
   let autoScrollTimer         = null;
+
+  // Read saved scroll position from the previous view (captured before any auto-scroll)
+  let initialSavedScrollY = null;
+  try {
+    const raw = sessionStorage.getItem(SCROLL_STORE_KEY);
+    if (raw !== null) {
+      const parsed = parseFloat(raw);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        initialSavedScrollY = parsed;
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  function saveCurrentScrollY() {
+    if (isApplyingAutoScroll || !defaultScrollApplied) return;
+    try {
+      sessionStorage.setItem(SCROLL_STORE_KEY, String(Math.round(window.scrollY || 0)));
+    } catch {
+      // Ignore storage errors
+    }
+  }
 
   // Build skeleton structure once
   rootEl.innerHTML = `
@@ -432,8 +456,13 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
 
   function applyDefaultScrollPosition({ force = false } = {}) {
     if (userHasScrolledManually && !force) return;
-    const targetTop = getOffCameraScrollTop();
-    if (targetTop <= 0) return;
+    const minTop = getOffCameraScrollTop();
+    if (minTop <= 0) return;
+
+    // Remember previous scroll position, but clamp so none of the 8/24 rows are exposed
+    const targetTop = (!force && initialSavedScrollY !== null)
+      ? Math.max(minTop, Math.round(initialSavedScrollY))
+      : minTop;
 
     isApplyingAutoScroll = true;
     clearTimeout(autoScrollTimer);
@@ -443,6 +472,65 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       isApplyingAutoScroll = false;
     }, 120);
   }
+
+  let snapTimer               = null;
+  let isSnapScrolling         = false;
+  let lastScrollY             = window.scrollY || 0;
+  let lastScrollDir           = 0; // 1 = down, -1 = up
+
+  function scheduleSnapGlide() {
+    clearTimeout(snapTimer);
+    if (isApplyingAutoScroll || isSnapScrolling || !defaultScrollApplied) return;
+    const minTop = getOffCameraScrollTop();
+    if (minTop <= 0) return;
+
+    snapTimer = setTimeout(() => {
+      if (isApplyingAutoScroll || isSnapScrolling) return;
+      const y = window.scrollY || 0;
+      const distToMin = Math.abs(y - minTop);
+      if (distToMin <= 2) return;
+
+      // In the zone around the 8/24 band boundary: glide cleanly to either `minTop` (VERSION top) or `0` (full 8/24)
+      let target = null;
+      if (y > 0 && y < minTop) {
+        // Respect direction slightly so nudging down from 0 glides to VERSION, nudging up glides to 0
+        if (lastScrollDir > 0 && y >= minTop * 0.12) {
+          target = minTop;
+        } else if (lastScrollDir < 0 && y <= minTop * 0.88) {
+          target = 0;
+        } else {
+          target = y >= minTop * 0.45 ? minTop : 0;
+        }
+      } else if (y > minTop && y <= minTop + Math.min(80, minTop * 0.35) && lastScrollDir < 0) {
+        // Coming up gently from just below VERSION settles squarely on VERSION
+        target = minTop;
+      }
+
+      if (target !== null && Math.abs(y - target) > 2) {
+        isSnapScrolling = true;
+        window.scrollTo({ top: target, left: 0, behavior: 'smooth' });
+        setTimeout(() => {
+          isSnapScrolling = false;
+          saveCurrentScrollY();
+        }, 420);
+      }
+    }, 150);
+  }
+
+  window.addEventListener('scroll', () => {
+    const currY = window.scrollY || 0;
+    if (currY !== lastScrollY) {
+      lastScrollDir = currY > lastScrollY ? 1 : -1;
+      lastScrollY = currY;
+    }
+    if (isApplyingAutoScroll || !defaultScrollApplied) return;
+    saveCurrentScrollY();
+    if (!isSnapScrolling) {
+      scheduleSnapGlide();
+    }
+  }, { passive: true });
+  window.addEventListener('pagehide', saveCurrentScrollY);
+  window.addEventListener('beforeunload', saveCurrentScrollY);
 
   const markManualScroll = () => {
     userHasScrolledManually = true;
