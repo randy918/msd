@@ -5060,8 +5060,40 @@
   column-gap: var(--msd-depict-hourly-gap);
   width: 100%;
   margin-top: 0.55vw;
+  margin-bottom: 0.45vw;
+  padding: 0;
+}
+
+.msd-depict-hourly-temp-labels {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  column-gap: var(--msd-depict-hourly-gap);
+  width: 100%;
+  margin-top: 0;
   margin-bottom: 0.9vw;
   padding: 0;
+}
+
+.msd-depict-hourly-temp-labels[hidden] {
+  display: none !important;
+}
+
+.msd-depict-hourly-temp-label {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  font-family: 'FiraSans-Black', 'Fira Sans', sans-serif;
+  font-weight: 900;
+  font-size: calc(var(--msd-depict-hourly-label-size) * 0.82);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+
+.msd-depict-deg-ghost {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
 }
 
 .msd-depict-hourly-label {

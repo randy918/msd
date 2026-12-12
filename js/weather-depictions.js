@@ -530,6 +530,7 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
         <div class="msd-depict-hourly-gradients" id="msdDepictHourlyGradients"></div>
       </div>
       <div class="msd-depict-hourly-labels" id="msdDepictHourlyLabels"></div>
+      <div class="msd-depict-hourly-temp-labels" id="msdDepictHourlyTempLabels" hidden></div>
     </div>
   `;
 
@@ -538,7 +539,8 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
   const dailyLabelsEl     = rootEl.querySelector('#msdDepictDailyLabels');
   const hourlyImagesEl    = rootEl.querySelector('#msdDepictHourlyImages');
   const hourlyGradientsEl = rootEl.querySelector('#msdDepictHourlyGradients');
-  const hourlyLabelsEl    = rootEl.querySelector('#msdDepictHourlyLabels');
+  const hourlyLabelsEl     = rootEl.querySelector('#msdDepictHourlyLabels');
+  const hourlyTempLabelsEl = rootEl.querySelector('#msdDepictHourlyTempLabels');
 
   function getOffCameraScrollTop() {
     if (rootEl.hidden || rootEl.offsetHeight <= 0) return 0;
@@ -756,6 +758,10 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
     hourlyImagesEl.innerHTML = '';
     hourlyGradientsEl.innerHTML = '';
     hourlyLabelsEl.innerHTML = '';
+    if (hourlyTempLabelsEl) {
+      hourlyTempLabelsEl.innerHTML = '';
+      hourlyTempLabelsEl.hidden = true;
+    }
 
     const hours = getUpcomingHourly(oneCallData);
     if (hours.length === 0) return;
@@ -792,7 +798,11 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       hourlyGradientsEl.appendChild(gradCell);
     });
 
-    hours.forEach((h) => {
+    const hasCurrentTemp = typeof oneCallData?.current?.temp === 'number' && !Number.isNaN(oneCallData.current.temp);
+    let prevBucket = hasCurrentTemp ? Math.floor(Math.round(oneCallData.current.temp) / 10) * 10 : null;
+    let anyMilestone = false;
+
+    hours.forEach((h, idx) => {
       const lbl = document.createElement('div');
       const isNight = Boolean(h?.weather?.[0]?.icon && String(h.weather[0].icon).includes('n'));
       lbl.className = 'msd-depict-hourly-label' + (isNight ? ' is-night' : '');
@@ -800,7 +810,28 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       const hr12 = (dt.getHours() % 12) || 12;
       lbl.textContent = String(hr12);
       hourlyLabelsEl.appendChild(lbl);
+
+      if (hourlyTempLabelsEl) {
+        const tLbl = document.createElement('div');
+        tLbl.className = 'msd-depict-hourly-temp-label';
+        const tempF = typeof h?.temp === 'number' && !Number.isNaN(h.temp) ? Math.round(h.temp) : null;
+        if (tempF !== null) {
+          const bucket = Math.floor(tempF / 10) * 10;
+          if (prevBucket !== null && bucket !== prevBucket && idx >= 0) {
+            const color = tempToColor(bucket) || '#ffffff';
+            tLbl.style.color = color;
+            tLbl.innerHTML = `<span class="msd-depict-deg-ghost" aria-hidden="true">°</span>${bucket}°`;
+            anyMilestone = true;
+          }
+          prevBucket = bucket;
+        }
+        hourlyTempLabelsEl.appendChild(tLbl);
+      }
     });
+
+    if (hourlyTempLabelsEl) {
+      hourlyTempLabelsEl.hidden = !anyMilestone;
+    }
   }
 
   function updateFromOneCall(oneCallData) {
