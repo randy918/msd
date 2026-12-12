@@ -16,6 +16,7 @@ import { initTcFreezingRainModule } from './tc-freezing-rain.js';
 import { initTulsaDopplerModule } from './tulsa-doppler.js';
 import { initTulsaRainModule } from './tulsa-rain.js';
 import { initSunMoonFillersModule } from './sun-moon-fillers.js';
+import { initWeatherDepictionsModule } from './weather-depictions.js';
 import { createSubjectFacingTimerDot, syncAllControllerTimerDots } from './ctrl-timer-dot.js';
 import { initAmc20TopModule } from './amc20-top.js';
 import { initMarsNowModule } from './mars-now.js';
@@ -36,7 +37,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '28b';
+const VERSION_NUMBER = '28c';
 const VERSION_DATE   = '2026-12-12';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -2287,6 +2288,7 @@ let latestTulsaRawData = null;
 let weatherBannersController = null;
 let tulsaRainController = null;
 let sunMoonFillersController = null;
+let weatherDepictionsController = null;
 
 function handleTulsaWeatherUpdate(weather) {
   if (!weather) return;
@@ -2299,6 +2301,11 @@ function handleTulsaWeatherUpdate(weather) {
     moonset: weather.moonset
   };
   updateDateMoonPhase(new Date());
+
+  // Update edge-to-edge 8-day & 24-hour Weather Depictions strip (parked just off-camera at top)
+  if (weather?.rawData && weatherDepictionsController?.updateFromOneCall) {
+    weatherDepictionsController.updateFromOneCall(weather.rawData);
+  }
 
   // Update temporary 1x1 Sun/Moon gap-filler popups (Sunrise -> Sunset -> Moonrise -> Moonset)
   if (weather?.rawData && sunMoonFillersController?.updateFromOneCall) {
@@ -4175,6 +4182,14 @@ function initMsdDashboard() {
     onVisibilityChange: () => requestAnimationFrame(packMsdDesktopGrid)
   });
   window.setMsdDopplerAlwaysShow = (val) => dopplerCtrl?.setAlwaysShow(val);
+
+  // Edge-to-edge 8-Day & 24-Hour Weather Depictions (parked just off-camera at top of page)
+  weatherDepictionsController = initWeatherDepictionsModule({
+    rootEl: document.getElementById('msdWeatherDepictions')
+  });
+  if (latestTulsaRawData && weatherDepictionsController?.updateFromOneCall) {
+    weatherDepictionsController.updateFromOneCall(latestTulsaRawData);
+  }
 
   // Module 9g: Spontaneous Tulsa Imminent Rain Popup Cell (Next 8 Hours — Weather 4.0 Side-Scroller BGs)
   const parsedFadeSec = parseFloat(MSD_FADE_DURATION);

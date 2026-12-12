@@ -4792,3 +4792,308 @@
   opacity: 1;
   outline: none;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   EDGE-TO-EDGE 8-DAY & 24-HOUR WEATHER DEPICTIONS (PARKED JUST OFF-CAMERA)
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes msd-depict-scroll {
+  from { background-position: 0 center; }
+  to   { background-position: -1000px center; }
+}
+
+@keyframes msd-depict-rain-fall {
+  0%   { transform: translateY(-120%) rotate(10deg); opacity: 0; }
+  15%  { opacity: 0.75; }
+  85%  { opacity: 0.75; }
+  100% { transform: translateY(320%) rotate(10deg); opacity: 0; }
+}
+
+@keyframes msd-depict-snow-fall {
+  0%   { transform: translateY(-120%) translateX(0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  50%  { transform: translateY(110%) translateX(0.35vw); opacity: 0.9; }
+  100% { transform: translateY(340%) translateX(-0.25vw); opacity: 0; }
+}
+
+.msd-weather-depictions {
+  --msd-depict-daily-gap: 1vw;
+  --msd-depict-daily-radius: 1vw;
+  --msd-depict-hourly-gap: 0.5vw;
+  --msd-depict-hourly-radius: 0.5vw;
+  --msd-depict-grad-height: 45%;
+  --msd-depict-grad-mid: 50%;
+  --msd-depict-grad-opacity: 0.6;
+  --msd-depict-night-blue: hsl(195, 90%, 45%);
+  --msd-depict-daily-label-size: 3.1vw;
+  --msd-depict-hourly-label-size: 2.25vw;
+
+  width: 100%;
+  max-width: 100vw;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity var(--msd-dashboard-fade-in, 800ms) ease-in-out;
+}
+
+.msd-weather-depictions[hidden] {
+  display: none !important;
+}
+
+.msd-weather-depictions.is-ready {
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .msd-weather-depictions {
+    --msd-depict-grad-opacity: 0.8;
+    --msd-depict-daily-label-size: 3.6vw;
+    --msd-depict-hourly-label-size: 2.75vw;
+  }
+}
+
+/* ── 8-Day Depiction Strip ── */
+.msd-depict-daily-block {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.msd-depict-daily-wrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  position: relative;
+  width: 100%;
+}
+
+.msd-depict-daily-images,
+.msd-depict-daily-gradients {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: calc((100vw - 7 * var(--msd-depict-daily-gap)) / 8);
+  column-gap: var(--msd-depict-daily-gap);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.msd-depict-daily-gradients {
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--msd-depict-grad-opacity);
+}
+
+.msd-depict-daily-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--msd-depict-daily-radius);
+  background-color: rgba(100, 100, 100, 0.3);
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.msd-depict-daily-grad {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--msd-depict-daily-radius);
+  overflow: hidden;
+  pointer-events: none;
+  background-image: linear-gradient(
+    to bottom,
+    var(--msd-depict-daily-gradient-top, transparent) 0%,
+    var(--msd-depict-daily-gradient-mid, transparent) var(--msd-depict-grad-mid),
+    var(--msd-depict-daily-gradient-bottom, transparent) 100%
+  );
+  background-size: 100% var(--msd-depict-grad-height);
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+
+.msd-depict-daily-grad.multi-color-gradient {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--msd-depict-daily-mask-top, rgba(0, 0, 0, 1)) 0%,
+    var(--msd-depict-daily-mask-mid, rgba(0, 0, 0, 0.5)) var(--msd-depict-grad-mid),
+    var(--msd-depict-daily-mask-bottom, rgba(0, 0, 0, 0)) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--msd-depict-daily-mask-top, rgba(0, 0, 0, 1)) 0%,
+    var(--msd-depict-daily-mask-mid, rgba(0, 0, 0, 0.5)) var(--msd-depict-grad-mid),
+    var(--msd-depict-daily-mask-bottom, rgba(0, 0, 0, 0)) 100%
+  );
+  -webkit-mask-size: 100% var(--msd-depict-grad-height);
+  mask-size: 100% var(--msd-depict-grad-height);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: top left;
+  mask-position: top left;
+}
+
+.msd-depict-daily-labels {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: var(--msd-depict-daily-gap);
+  width: 100%;
+  margin-top: 0.9vw;
+  margin-bottom: 0.7vw;
+  padding: 0;
+}
+
+.msd-depict-daily-label {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  color: #ffffff;
+  font-size: var(--msd-depict-daily-label-size);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.msd-depict-day-letter {
+  font-family: 'FiraSans-Light', 'Fira Sans', sans-serif;
+  font-weight: 300;
+  margin-right: 0.45vw;
+}
+
+.msd-depict-day-num {
+  font-family: 'FiraSans-Black', 'Fira Sans', sans-serif;
+  font-weight: 900;
+}
+
+/* ── 24-Hour Depiction Strip (Directly Adjacent Underneath 8-Day) ── */
+.msd-depict-hourly-block {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.msd-depict-hourly-wrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  position: relative;
+  width: 100%;
+}
+
+.msd-depict-hourly-images,
+.msd-depict-hourly-gradients {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  grid-template-rows: calc((100vw - 23 * var(--msd-depict-hourly-gap)) / 24);
+  column-gap: var(--msd-depict-hourly-gap);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.msd-depict-hourly-gradients {
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--msd-depict-grad-opacity);
+}
+
+.msd-depict-hourly-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--msd-depict-hourly-radius);
+  background-color: rgba(100, 100, 100, 0.3);
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.msd-depict-hourly-grad {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--msd-depict-hourly-radius);
+  overflow: hidden;
+  pointer-events: none;
+  background-image: linear-gradient(
+    to bottom,
+    var(--msd-depict-hourly-gradient-top, transparent) 0%,
+    var(--msd-depict-hourly-gradient-mid, transparent) var(--msd-depict-grad-mid),
+    var(--msd-depict-hourly-gradient-bottom, transparent) 100%
+  );
+  background-size: 100% var(--msd-depict-grad-height);
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+
+.msd-depict-hourly-grad.multi-color-gradient {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--msd-depict-hourly-mask-top, rgba(0, 0, 0, 1)) 0%,
+    var(--msd-depict-hourly-mask-mid, rgba(0, 0, 0, 0.5)) var(--msd-depict-grad-mid),
+    var(--msd-depict-hourly-mask-bottom, rgba(0, 0, 0, 0)) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--msd-depict-hourly-mask-top, rgba(0, 0, 0, 1)) 0%,
+    var(--msd-depict-hourly-mask-mid, rgba(0, 0, 0, 0.5)) var(--msd-depict-grad-mid),
+    var(--msd-depict-hourly-mask-bottom, rgba(0, 0, 0, 0)) 100%
+  );
+  -webkit-mask-size: 100% var(--msd-depict-grad-height);
+  mask-size: 100% var(--msd-depict-grad-height);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: top left;
+  mask-position: top left;
+}
+
+.msd-depict-hourly-labels {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  column-gap: var(--msd-depict-hourly-gap);
+  width: 100%;
+  margin-top: 0.55vw;
+  margin-bottom: 0.9vw;
+  padding: 0;
+}
+
+.msd-depict-hourly-label {
+  text-align: center;
+  color: #ffffff;
+  font-family: 'FiraSans-Black', 'Fira Sans', sans-serif;
+  font-weight: 900;
+  font-size: var(--msd-depict-hourly-label-size);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.msd-depict-hourly-label.is-night {
+  color: var(--msd-depict-night-blue);
+}
+
+/* ── Rain / Snow Particle Overlays ── */
+.msd-depict-drop {
+  position: absolute;
+  top: 0;
+  width: 0.14vw;
+  height: 1.6vw;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.72));
+  border-radius: 999px;
+  pointer-events: none;
+  animation: msd-depict-rain-fall linear infinite;
+}
+
+.msd-depict-flake {
+  position: absolute;
+  top: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: msd-depict-snow-fall ease-in-out infinite;
+}
