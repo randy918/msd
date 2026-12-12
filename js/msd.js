@@ -36,8 +36,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '27b';
-const VERSION_DATE   = '2026-12-11';
+const VERSION_NUMBER = '28b';
+const VERSION_DATE   = '2026-12-12';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -545,8 +545,13 @@ const MSD_SKYCAM_B_ENABLED            = true;                             // EDI
 const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // EDITABLE: WetMet UID for SkyCam B (Tulsa Intl. Airport)
 const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cell title under SkyCam B
 const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
-const MSD_TC_CAM_YT_ID                = '8-V9uEqFLwE';                    // EDITABLE: 24/7 YouTube Live video ID for Traverse City, MI
-const MSD_TC_CAM_TITLE                = 'TRAVERSE CITY';                  // EDITABLE: Cell title under Traverse City cam (e.g. 'TRAVERSE CITY' or 'TC')
+const MSD_TC_CAM_YT_ID                = 'fxxrpMphW8c';                    // EDITABLE: Primary 24/7 YouTube Live video ID for Traverse City, MI (Radio Centre West Bay Cam)
+const MSD_TC_CAM_YT_IDS               = [
+  { id: 'fxxrpMphW8c', label: 'TC WEST BAY' },
+  { id: 'mbRCkg-G_vU', label: 'TC DOWNTOWN' }
+];                                                                        // EDITABLE: Traverse City live cameras to cycle through (add/remove/reorder freely)
+const MSD_TC_CAM_CYCLE_MIN            = 2;                                // EDITABLE: Minutes on each Traverse City camera before switching (0 = stay on first)
+const MSD_TC_CAM_TITLE                = 'TRAVERSE CITY';                  // EDITABLE: Fallback cell title under Traverse City cam
 const MSD_TC_CAM_AUTO_HIDE_DOWN       = true;                             // EDITABLE: Auto-hide Traverse City cam cell like a popup when its YouTube stream is down ("Video unavailable")
 const MSD_TC_CAM_RETRY_MIN            = 5;                                // EDITABLE: Re-test Traverse City live stream every N minutes to bring it back up (or hide if it drops)
 const MSD_TC_CAM_DOWN_CHECK_TIMEOUT_MS = 6500;                            // EDITABLE: Watchdog (ms) if Traverse City YouTube embed stays stuck unplayable without starting playback
@@ -558,7 +563,7 @@ const MSD_TC_CORNER_TOP               = '0%';                             // EDI
 const MSD_TC_CORNER_RIGHT             = '0%';                             // EDITABLE: Right inset of TC temp corner box ('0%' = flush to right edge)
 const MSD_TC_CORNER_BG                = '#060810';                        // EDITABLE: Opaque dark card fill so the local stream ad behind it is 100% masked
 const MSD_TC_CORNER_RADIUS            = 'calc(var(--msd-module-radius) * 0.75)'; // EDITABLE: Matches the frame's own corner rounding (no viewport-wide cqmin!)
-const MSD_TC_CORNER_STROKE_WIDTH      = '0.12vw';                         // EDITABLE: Subtle inner divider stroke on left & bottom edges ('0vw' = borderless)
+const MSD_TC_CORNER_STROKE_WIDTH      = '0vw';                            // EDITABLE: Subtle inner divider stroke on left & bottom edges ('0vw' = borderless)
 const MSD_TC_CORNER_STROKE_COLOR      = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Inner divider stroke color
 const MSD_TC_CORNER_FONT_SIZE         = 'min(78cqh, 46cqw)';              // EDITABLE: Odometer font size inside corner box (keeps digits crisp with tight 4-side margins)
 const MSD_SKYCAM_STROKE_COLOR         = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
@@ -4464,13 +4469,28 @@ function initMsdDashboard() {
     tz = '',
     autoHideWhenDown = false,
     retryMin = 5,
-    downCheckTimeoutMs = 6500
+    downCheckTimeoutMs = 6500,
+    youtubeIds = null,
+    cycleMin = 0,
+    timerDotId = ''
   }) => {
-    const cellEl   = document.getElementById(cellId);
-    const moduleEl = cellEl?.querySelector('.msd-module');
-    const frameEl  = document.getElementById(frameId);
-    const titleEl  = document.getElementById(titleId);
-    if (!enabled || !youtubeId) {
+    const cellEl     = document.getElementById(cellId);
+    const moduleEl   = cellEl?.querySelector('.msd-module');
+    const frameEl    = document.getElementById(frameId);
+    const titleEl    = document.getElementById(titleId);
+    const timerDotEl = timerDotId ? document.getElementById(timerDotId) : null;
+    const camTimerDot = timerDotEl
+      ? createSubjectFacingTimerDot({ dotEl: timerDotEl, ctrlCellEl: cellEl, subjectCellEl: cellEl, defaultSide: 'bottom' })
+      : null;
+    const streams = (Array.isArray(youtubeIds) && youtubeIds.length > 0 ? youtubeIds : (youtubeId ? [youtubeId] : []))
+      .map((entry) =>
+        typeof entry === 'string'
+          ? { id: entry, label: titleText }
+          : { id: entry?.id || '', label: entry?.label || titleText }
+      )
+      .filter((entry) => Boolean(entry.id));
+
+    if (!enabled || streams.length === 0) {
       if (cellEl) {
         cellEl.classList.remove('is-visible');
         cellEl.classList.add('is-hidden');
@@ -4479,10 +4499,15 @@ function initMsdDashboard() {
       return;
     }
 
+    let currentIdx = 0;
+    const getActiveStream = () => streams[currentIdx % streams.length];
+
     const updateCamTitle = () => {
-      if (!titleEl || !titleText) return;
-      let fullLabel = titleText;
-      let compactLabel = titleText;
+      const active = getActiveStream();
+      const label = active?.label || titleText;
+      if (!titleEl || !label) return;
+      let fullLabel = label;
+      let compactLabel = label;
       if (tz) {
         try {
           const clock = new Intl.DateTimeFormat('en-US', {
@@ -4493,12 +4518,14 @@ function initMsdDashboard() {
           })
             .format(new Date())
             .toUpperCase();
-          fullLabel = `${titleText} · ${clock}`;
-          compactLabel = `${titleText} · ${clock.replace(/\s+(AM|PM)$/i, '$1')}`;
+          fullLabel = `${label} · ${clock}`;
+          compactLabel = `${label} · ${clock.replace(/\s+(AM|PM)$/i, '$1')}`;
         } catch (_) {}
       }
       titleEl.style.cursor = 'pointer';
-      titleEl.title = `${fullLabel} — Click to refresh live stream`;
+      titleEl.title = streams.length > 1
+        ? `${fullLabel} — Click to switch camera`
+        : `${fullLabel} — Click to refresh live stream`;
       if (typeof window.msdFitCellTitle === 'function') {
         window.msdFitCellTitle(titleEl, { maxLines: 1, rawText: compactLabel, fullText: fullLabel });
       } else {
@@ -4514,6 +4541,7 @@ function initMsdDashboard() {
     if (!frameEl) return;
 
     const retryMs = Math.max(1, Number(retryMin) || 5) * 60 * 1000;
+    const cycleMs = streams.length > 1 && Number(cycleMin) > 0 ? Number(cycleMin) * 60 * 1000 : 0;
     const watchdogMs = Math.max(2500, Number(downCheckTimeoutMs) || 6500);
     let currentLoadSeq = 0;
     let isStreamUp = !autoHideWhenDown;
@@ -4524,6 +4552,30 @@ function initMsdDashboard() {
     let playWatchdogTimer = null;
     let revealFallbackTimer = null;
     let hideFadeTimer = null;
+    let cycleTimer = null;
+    const failedIndicesThisPass = new Set();
+
+    const clearCycleTimer = () => {
+      if (cycleTimer) {
+        clearTimeout(cycleTimer);
+        cycleTimer = null;
+      }
+      camTimerDot?.stop();
+    };
+
+    const scheduleNextCycle = () => {
+      clearCycleTimer();
+      if (!cycleMs || streams.length <= 1 || camsSleeping) return;
+      camTimerDot?.start(cycleMs);
+      cycleTimer = setTimeout(() => {
+        cycleTimer = null;
+        if (camsSleeping || document.visibilityState !== 'visible') return;
+        failedIndicesThisPass.clear();
+        currentIdx = (currentIdx + 1) % streams.length;
+        updateCamTitle();
+        checkAndLoadStream({ immediateHide: !isStreamUp });
+      }, cycleMs);
+    };
 
     const clearHealthTimers = () => {
       if (playWatchdogTimer) {
@@ -4612,8 +4664,18 @@ function initMsdDashboard() {
 
     const markStreamDown = (reason = 'unavailable', seq = currentLoadSeq, { immediate = false } = {}) => {
       if (seq !== currentLoadSeq) return;
+      const active = getActiveStream();
+      failedIndicesThisPass.add(currentIdx);
+      if (streams.length > 1 && failedIndicesThisPass.size < streams.length) {
+        console.info(`📺 MSD ${active.label} (${active.id}) stream down (${reason}) — failing over to next TC camera`);
+        currentIdx = (currentIdx + 1) % streams.length;
+        updateCamTitle();
+        checkAndLoadStream({ immediateHide: immediate });
+        return;
+      }
       currentLoadSeq++;
       clearHealthTimers();
+      clearCycleTimer();
       const wasUp = isStreamUp;
       isStreamUp = false;
       frameEl.classList.remove('is-loaded');
@@ -4623,12 +4685,12 @@ function initMsdDashboard() {
       }
       if (wasUp || !hasLoggedDown) {
         hasLoggedDown = true;
-        console.info(`📺 MSD ${titleText} (${youtubeId}) stream down (${reason}) — hiding cell & retrying every ${retryMin}m`);
+        console.info(`📺 MSD ${active.label} (${active.id}) stream down (${reason}) — hiding cell & retrying every ${retryMin}m`);
       }
     };
 
-    const probeOembed = async () => {
-      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${youtubeId}`)}&format=json`;
+    const probeOembed = async (id = getActiveStream().id) => {
+      const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`;
       try {
         const res = await fetch(oembedUrl, { mode: 'cors', cache: 'no-store' });
         if (res.status === 401 || res.status === 403 || res.status === 404) {
@@ -4643,6 +4705,8 @@ function initMsdDashboard() {
 
     const loadIframe = (mySeq) => {
       if (mySeq !== currentLoadSeq || camsSleeping) return;
+      const active = getActiveStream();
+      failedIndicesThisPass.delete(currentIdx);
       isStreamUp = true;
       hasLoggedDown = false;
       receivedYtTelemetry = false;
@@ -4655,8 +4719,9 @@ function initMsdDashboard() {
           ? `&origin=${encodeURIComponent(window.location.origin)}`
           : '';
       frameEl.src =
-        `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}` +
+        `https://www.youtube-nocookie.com/embed/${encodeURIComponent(active.id)}` +
         `?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&enablejsapi=1${originParam}`;
+      scheduleNextCycle();
 
       if (autoHideWhenDown) {
         playWatchdogTimer = setTimeout(() => {
@@ -4711,6 +4776,7 @@ function initMsdDashboard() {
     const sleepStream = () => {
       currentLoadSeq++;
       clearHealthTimers();
+      clearCycleTimer();
       frameEl.classList.remove('is-loaded');
       frameEl.src = 'about:blank';
       moduleEl?.classList.add('is-cam-sleeping');
@@ -4820,6 +4886,11 @@ function initMsdDashboard() {
       titleEl.addEventListener('click', (e) => {
         e.stopPropagation();
         wakeAllCameras();
+        if (streams.length > 1) {
+          failedIndicesThisPass.clear();
+          currentIdx = (currentIdx + 1) % streams.length;
+          updateCamTitle();
+        }
         checkAndLoadStream();
       });
     }
@@ -4831,6 +4902,9 @@ function initMsdDashboard() {
     frameId: 'msdTcCamFrame',
     titleId: 'msdTcCamTitle',
     youtubeId: MSD_TC_CAM_YT_ID,
+    youtubeIds: MSD_TC_CAM_YT_IDS,
+    cycleMin: MSD_TC_CAM_CYCLE_MIN,
+    timerDotId: 'msdTcCamTimerDot',
     titleText: MSD_TC_CAM_TITLE,
     tz: 'America/Detroit',
     autoHideWhenDown: MSD_TC_CAM_AUTO_HIDE_DOWN,

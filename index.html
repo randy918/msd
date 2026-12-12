@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>27b MSD</title>
+  <title>28b MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -111,7 +111,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">27b</span>
+            <span id="msdVersionValue" class="msd-version-value">28b</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -481,24 +481,29 @@
       <!-- MODULE 9c-cam: TRAVERSE CITY LIVE CAM CELL + UPPER-RIGHT SHRUNKEN TEMP ODOMETER (Auto-Popup: hides when stream is down, re-tests every 5 min) -->
       <div id="msdCellTcCam" class="msd-cell msd-cell-popup is-hidden">
         <section id="msdModuleTcCam" class="msd-module msd-module-skycam msd-module-tc-cam" aria-label="Traverse City Live Cam and Temperature">
-          <iframe
-            id="msdTcCamFrame"
-            class="msd-skycam-frame msd-tc-cam-frame"
-            title="Traverse City Live Cam"
-            frameborder="0"
-            scrolling="no"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowfullscreen
-            referrerpolicy="strict-origin-when-cross-origin"
-          ></iframe>
-          <div id="msdTcCornerTemp" class="msd-tc-corner-temp" aria-label="Traverse City Temperature">
-            <div id="msdTcTempDisplay" class="msd-temp-display msd-tc-corner-display">
-              <span class="msd-temp-deg msd-temp-deg-ghost" aria-hidden="true">°</span>
-              <span id="msdTcTempOdometer" class="msd-temp-odometer">--</span>
-              <span class="msd-temp-deg" aria-hidden="true">°</span>
+          <div class="msd-mars-clip">
+            <iframe
+              id="msdTcCamFrame"
+              class="msd-skycam-frame msd-tc-cam-frame"
+              title="Traverse City Live Cam"
+              frameborder="0"
+              scrolling="no"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+            <div id="msdTcCornerTemp" class="msd-tc-corner-temp" aria-label="Traverse City Temperature">
+              <div id="msdTcTempDisplay" class="msd-temp-display msd-tc-corner-display">
+                <span class="msd-temp-deg msd-temp-deg-ghost" aria-hidden="true">°</span>
+                <span id="msdTcTempOdometer" class="msd-temp-odometer">--</span>
+                <span class="msd-temp-deg" aria-hidden="true">°</span>
+              </div>
             </div>
+            <div class="msd-cam-click-shield"></div>
           </div>
-          <div class="msd-cam-click-shield"></div>
+          <div class="msd-ctrl-timer-track" data-side="bottom" aria-hidden="true">
+            <span id="msdTcCamTimerDot" class="msd-ctrl-timer-dot"></span>
+          </div>
         </section>
         <div id="msdTcCamTitle" class="msd-cell-title">TRAVERSE CITY</div>
       </div>

@@ -4738,8 +4738,9 @@
   color: #ffffff;
 }
 
-/* Mars + Space cells: inner layer clips the photos; module stays overflow-visible so the countdown triangle can ride the bottom border */
-.msd-module-mars {
+/* Mars + Space + TC Cam cells: inner layer clips media; module stays overflow-visible so the countdown triangle can ride the bottom border */
+.msd-module-mars,
+.msd-module-tc-cam {
   overflow: visible;
 }
 
