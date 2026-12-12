@@ -566,8 +566,47 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
 
   let snapTimer               = null;
   let isSnapScrolling         = false;
+  let snapRafId               = null;
   let lastScrollY             = window.scrollY || 0;
   let lastScrollDir           = 0; // 1 = down, -1 = up
+
+  function cancelSnapGlide() {
+    clearTimeout(snapTimer);
+    if (snapRafId !== null) {
+      cancelAnimationFrame(snapRafId);
+      snapRafId = null;
+    }
+    isSnapScrolling = false;
+  }
+
+  function animateScrollTo(targetY, durationMs = 460) {
+    cancelSnapGlide();
+    const startY = window.scrollY || 0;
+    const deltaY = targetY - startY;
+    if (Math.abs(deltaY) <= 1) return;
+
+    isSnapScrolling = true;
+    const startTs = performance.now();
+
+    function step(now) {
+      const elapsed = now - startTs;
+      const t = Math.min(1, elapsed / durationMs);
+      // Smooth ease-out quint/cubic hybrid — silky glide, zero sudden snap
+      const eased = 1 - Math.pow(1 - t, 3);
+      const nextY = startY + deltaY * eased;
+      window.scrollTo({ top: nextY, left: 0, behavior: 'instant' });
+      lastScrollY = nextY;
+
+      if (t < 1 && isSnapScrolling) {
+        snapRafId = requestAnimationFrame(step);
+      } else {
+        snapRafId = null;
+        isSnapScrolling = false;
+        saveCurrentScrollY();
+      }
+    }
+    snapRafId = requestAnimationFrame(step);
+  }
 
   function scheduleSnapGlide() {
     clearTimeout(snapTimer);
@@ -581,10 +620,8 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       const distToMin = Math.abs(y - minTop);
       if (distToMin <= 2) return;
 
-      // In the zone around the 8/24 band boundary: glide cleanly to either `minTop` (VERSION top) or `0` (full 8/24)
       let target = null;
       if (y > 0 && y < minTop) {
-        // Respect direction slightly so nudging down from 0 glides to VERSION, nudging up glides to 0
         if (lastScrollDir > 0 && y >= minTop * 0.12) {
           target = minTop;
         } else if (lastScrollDir < 0 && y <= minTop * 0.88) {
@@ -593,19 +630,15 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
           target = y >= minTop * 0.45 ? minTop : 0;
         }
       } else if (y > minTop && y <= minTop + Math.min(80, minTop * 0.35) && lastScrollDir < 0) {
-        // Coming up gently from just below VERSION settles squarely on VERSION
         target = minTop;
       }
 
       if (target !== null && Math.abs(y - target) > 2) {
-        isSnapScrolling = true;
-        window.scrollTo({ top: target, left: 0, behavior: 'smooth' });
-        setTimeout(() => {
-          isSnapScrolling = false;
-          saveCurrentScrollY();
-        }, 420);
+        const distRatio = Math.min(1, Math.abs(y - target) / Math.max(1, minTop));
+        const duration = Math.round(280 + distRatio * 240);
+        animateScrollTo(target, duration);
       }
-    }, 150);
+    }, 180);
   }
 
   window.addEventListener('scroll', () => {
@@ -633,6 +666,7 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
 
   const markManualScroll = () => {
     userHasScrolledManually = true;
+    cancelSnapGlide();
   };
   window.addEventListener('wheel', markManualScroll, { passive: true });
   window.addEventListener('touchstart', markManualScroll, { passive: true });
@@ -791,7 +825,7 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
   // Expose helper for quick manual testing/jumping
   window.msdScrollToDepictions = () => {
     userHasScrolledManually = true;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    animateScrollTo(0, 480);
   };
   window.msdScrollPastDepictions = () => {
     applyDefaultScrollPosition({ force: true });
