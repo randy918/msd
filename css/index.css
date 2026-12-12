@@ -5097,3 +5097,54 @@
   pointer-events: none;
   z-index: 1;
 }
+
+
+/* ── Weather Condition Tooltip (Exact Weather App Look) ── */
+.msd-depict-tooltip {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'FiraSans-Regular', 'Fira Sans', sans-serif;
+  font-weight: 500;
+  font-size: 1.3vw;
+  color: #ffffff;
+  background: rgba(18, 18, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0.5vw;
+  padding: 0.35vw 0.8vw;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translate(-50%, calc(-100% - 0.6vw));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out, visibility 0.15s;
+}
+
+.msd-depict-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.msd-depict-tooltip.tooltip-below {
+  transform: translate(-50%, 0.6vw);
+}
+
+@media (max-width: 767px) {
+  .msd-depict-tooltip {
+    font-size: 3.5vw;
+    background: rgba(18, 18, 24, 0.95);
+    border-color: rgba(255, 255, 255, 0.28);
+    border-radius: 1.5vw;
+    padding: 1.2vw 2.6vw;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+    transform: translate(-50%, calc(-100% - 1.5vw));
+  }
+
+  .msd-depict-tooltip.tooltip-below {
+    transform: translate(-50%, 1.5vw);
+  }
+}

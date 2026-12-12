@@ -380,6 +380,97 @@ function getUpcomingHourly(oneCallData) {
   return raw.slice(0, 24);
 }
 
+// ─── Weather Condition Tooltip (Exact Weather App Look) ─────────────────────
+let _tooltipTimer = null;
+let _lastTooltipTouchTime = 0;
+
+function getTooltipEl() {
+  let el = document.getElementById('msdDepictTooltip');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'msdDepictTooltip';
+    el.className = 'msd-depict-tooltip';
+    el.setAttribute('role', 'tooltip');
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+function hideConditionTooltip() {
+  if (_tooltipTimer) {
+    clearTimeout(_tooltipTimer);
+    _tooltipTimer = null;
+  }
+  const el = document.getElementById('msdDepictTooltip');
+  if (el) el.classList.remove('visible');
+}
+
+function showConditionTooltip(targetEl, text, autoHideMs = 3000) {
+  if (!targetEl || !text) return;
+  const tip = getTooltipEl();
+  tip.textContent = text;
+  tip.style.left = '0px';
+  tip.style.top = '0px';
+  tip.classList.add('visible');
+
+  if (_tooltipTimer) {
+    clearTimeout(_tooltipTimer);
+    _tooltipTimer = null;
+  }
+
+  const rect = targetEl.getBoundingClientRect();
+  const tipW = tip.offsetWidth || 100;
+  const tipH = tip.offsetHeight || 30;
+  const halfW = tipW / 2;
+  const margin = 8;
+  let targetX = rect.left + rect.width / 2;
+
+  if (targetX - halfW < margin) {
+    targetX = margin + halfW;
+  } else if (targetX + halfW > window.innerWidth - margin) {
+    targetX = window.innerWidth - margin - halfW;
+  }
+  tip.style.left = `${targetX}px`;
+
+  if (rect.top - tipH < 10) {
+    tip.style.top = `${rect.bottom}px`;
+    tip.classList.add('tooltip-below');
+  } else {
+    tip.style.top = `${rect.top}px`;
+    tip.classList.remove('tooltip-below');
+  }
+
+  if (autoHideMs > 0) {
+    _tooltipTimer = setTimeout(hideConditionTooltip, autoHideMs);
+  }
+}
+
+function attachConditionTooltipEvents(el, formattedDesc) {
+  if (!el || !formattedDesc) return;
+  el.dataset.weatherDesc = formattedDesc;
+  el.style.cursor = 'pointer';
+  el.addEventListener('touchstart', () => {
+    _lastTooltipTouchTime = Date.now();
+    showConditionTooltip(el, formattedDesc, 3000);
+  }, { passive: true });
+  el.addEventListener('mouseenter', () => {
+    if (Date.now() - _lastTooltipTouchTime < 1000) return;
+    showConditionTooltip(el, formattedDesc, 0);
+  });
+  el.addEventListener('mouseleave', () => {
+    if (Date.now() - _lastTooltipTouchTime < 1000) return;
+    hideConditionTooltip();
+  });
+  el.addEventListener('click', (e) => {
+    if (Date.now() - _lastTooltipTouchTime < 800) {
+      e.stopPropagation();
+      return;
+    }
+    showConditionTooltip(el, formattedDesc, 3000);
+    e.stopPropagation();
+  });
+}
+
 // ─── Module Controller ───────────────────────────────────────────────────────
 
 export function initWeatherDepictionsModule({ rootEl } = {}) {
@@ -523,10 +614,18 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       lastScrollDir = currY > lastScrollY ? 1 : -1;
       lastScrollY = currY;
     }
+    if (Date.now() - _lastTooltipTouchTime >= 150) {
+      hideConditionTooltip();
+    }
     if (isApplyingAutoScroll || !defaultScrollApplied) return;
     saveCurrentScrollY();
     if (!isSnapScrolling) {
       scheduleSnapGlide();
+    }
+  }, { passive: true });
+  document.addEventListener('touchstart', (e) => {
+    if (!e.target.closest('.msd-depict-daily-cell') && !e.target.closest('.msd-depict-hourly-cell')) {
+      hideConditionTooltip();
     }
   }, { passive: true });
   window.addEventListener('pagehide', saveCurrentScrollY);
@@ -582,8 +681,8 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       const cell = document.createElement('div');
       cell.className = 'msd-depict-daily-cell';
       cell.style.gridColumn = `${group.startIndex + 1} / span ${group.span}`;
-      const title = formatConditionTitle(group.description);
-      if (title) cell.title = title;
+      const descTitle = formatConditionTitle(group.description);
+      if (descTitle) attachConditionTooltipEvents(cell, descTitle);
 
       if (group.snowState) {
         applyPrecipitationOverlay(cell, 'snow', group.snowState.intensity, group.span, false);
@@ -633,8 +732,8 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       const cell = document.createElement('div');
       cell.className = 'msd-depict-hourly-cell';
       cell.style.gridColumn = `${group.startIndex + 1} / span ${group.span}`;
-      const title = formatConditionTitle(group.description);
-      if (title) cell.title = title;
+      const descTitle = formatConditionTitle(group.description);
+      if (descTitle) attachConditionTooltipEvents(cell, descTitle);
 
       if (group.snowState) {
         applyPrecipitationOverlay(cell, 'snow', group.snowState.intensity, group.span, true);
