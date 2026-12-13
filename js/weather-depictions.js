@@ -77,13 +77,8 @@ function getRainState(desc, weatherId) {
 
   let intensity = 'medium';
   if (
-    id === 503 || id === 504 ||
-    d.includes('very heavy') || d.includes('extreme')
-  ) {
-    intensity = 'extreme';
-  } else if (
-    id === 302 || id === 312 || id === 314 || id === 502 || id === 522 || id === 202 || id === 232 ||
-    d.includes('heavy intensity') || d.includes('heavy rain') || d.includes('heavy drizzle')
+    id === 302 || id === 312 || id === 314 || id === 502 || id === 503 || id === 504 || id === 522 || id === 202 || id === 232 ||
+    d.includes('heavy') || d.includes('extreme')
   ) {
     intensity = 'heavy';
   } else if (
@@ -196,9 +191,17 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
   let particles = [];
   let splashes = [];
 
+  // 3 distinct rain levels for instant at-a-glance recognition:
+  //   light  -> 0°  straight down, gentle pace, sparse
+  //   medium -> +12° right slant, steady pace, moderate density
+  //   heavy  -> +24° right slant, fast wind-driven sheets, dense
+  const level = intensity === 'extreme' ? 'heavy' : intensity;
+  const rainTiltDeg = level === 'heavy' ? 24 : level === 'medium' ? 12 : 0;
+  const rainSlope   = Math.tan((rainTiltDeg * Math.PI) / 180);
+
   const countBase = kind === 'snow'
-    ? (intensity === 'heavy' ? 28 : intensity === 'medium' ? 18 : 11)
-    : (intensity === 'extreme' ? 24 : intensity === 'heavy' ? 16 : intensity === 'medium' ? 10 : 6);
+    ? (level === 'heavy' ? 28 : level === 'medium' ? 18 : 11)
+    : (level === 'heavy' ? 20 : level === 'medium' ? 11 : 6);
   const count = Math.max(4, Math.round(countBase * span * (isHourly ? 0.55 : 1)));
 
   function makeParticle(randomY) {
@@ -214,13 +217,15 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
         alpha: 0.55 + Math.random() * 0.42
       };
     }
-    const speedScale = intensity === 'extreme' ? 1.5 : intensity === 'heavy' ? 1.25 : intensity === 'medium' ? 1.0 : 0.82;
+    const speedScale = level === 'heavy' ? 1.42 : level === 'medium' ? 1.05 : 0.78;
+    const lenBase    = level === 'heavy' ? (isHourly ? 0.22 : 0.125) : level === 'medium' ? (isHourly ? 0.17 : 0.095) : (isHourly ? 0.13 : 0.072);
+    const alphaBase  = level === 'heavy' ? 0.78 : level === 'medium' ? 0.74 : 0.62;
     return {
-      x: Math.random(),
+      x: Math.random() * (1 + rainSlope * 0.4) - rainSlope * 0.35,
       y: randomY ? Math.random() : -0.1 - Math.random() * 0.25,
-      len: (isHourly ? 0.14 : 0.075) + Math.random() * (isHourly ? 0.08 : 0.055),
-      vy: (0.95 + Math.random() * 0.55) * speedScale,
-      alpha: (intensity === 'extreme' ? 0.42 : intensity === 'heavy' ? 0.34 : intensity === 'medium' ? 0.24 : 0.62) + Math.random() * (intensity === 'light' ? 0.24 : 0.22)
+      len: lenBase + Math.random() * (isHourly ? 0.06 : 0.045),
+      vy: (0.95 + Math.random() * 0.45) * speedScale,
+      alpha: alphaBase + Math.random() * 0.24
     };
   }
 
@@ -289,19 +294,28 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
       }
       drawSnowBank();
     } else {
-      ctx.lineWidth = intensity === 'light' ? (isHourly ? 1.15 : 1.5) : (isHourly ? 0.75 : 1.0);
+      ctx.lineWidth = level === 'heavy'
+        ? (isHourly ? 1.35 : 1.95)
+        : level === 'medium'
+          ? (isHourly ? 1.25 : 1.75)
+          : (isHourly ? 1.0 : 1.35);
       ctx.lineCap = 'round';
+      const aspect = height / Math.max(1, width);
       for (const p of particles) {
-        p.y += p.vy * dt;
-        p.x -= 0.08 * p.vy * dt;
-        if (p.y > 1.05) {
-          splashes.push({ x: p.x, life: 0, maxLife: 0.28 + Math.random() * 0.16 });
+        const dyFrac = p.vy * dt;
+        p.y += dyFrac;
+        p.x += rainSlope * dyFrac * aspect;
+        if (p.y > 1.05 || p.x > 1.15) {
+          if (p.y > 1.05 && p.x >= 0 && p.x <= 1) {
+            splashes.push({ x: p.x, life: 0, maxLife: 0.28 + Math.random() * 0.16 });
+          }
           Object.assign(p, makeParticle(false));
         }
         const x1 = p.x * width;
         const y1 = p.y * height;
-        const x2 = x1 + p.len * height * 0.08;
-        const y2 = y1 - p.len * height;
+        const dyPx = p.len * height;
+        const x2 = x1 - dyPx * rainSlope;
+        const y2 = y1 - dyPx;
         ctx.beginPath();
         ctx.moveTo(x2, y2);
         ctx.lineTo(x1, y1);
@@ -322,7 +336,7 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
         const ry = rx * 0.32;
         ctx.beginPath();
         ctx.ellipse(s.x * width, height - 1.5, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(210, 232, 255, ${((intensity === 'light' ? 0.52 : 0.35) * (1 - t)).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(210, 232, 255, ${(0.52 * (1 - t)).toFixed(2)})`;
         ctx.stroke();
       }
     }
