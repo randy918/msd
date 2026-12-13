@@ -219,7 +219,7 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
     }
     const speedScale = level === 'heavy' ? 1.42 : level === 'medium' ? 1.05 : 0.78;
     const lenBase    = level === 'heavy' ? (isHourly ? 0.22 : 0.125) : level === 'medium' ? (isHourly ? 0.17 : 0.095) : (isHourly ? 0.13 : 0.072);
-    const alphaBase  = level === 'heavy' ? 0.78 : level === 'medium' ? 0.74 : 0.62;
+    const alphaBase  = level === 'heavy' ? 0.73 : level === 'medium' ? 0.68 : 0.62;
     return {
       x: Math.random() * (1 + rainSlope * 0.4) - rainSlope * 0.35,
       y: randomY ? Math.random() : -0.1 - Math.random() * 0.25,
@@ -295,9 +295,9 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
       drawSnowBank();
     } else {
       ctx.lineWidth = level === 'heavy'
-        ? (isHourly ? 1.35 : 1.95)
+        ? (isHourly ? 1.30 : 1.82)
         : level === 'medium'
-          ? (isHourly ? 1.25 : 1.75)
+          ? (isHourly ? 1.20 : 1.62)
           : (isHourly ? 1.0 : 1.35);
       ctx.lineCap = 'round';
       const aspect = height / Math.max(1, width);
