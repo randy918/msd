@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '28t';
+const VERSION_NUMBER = '28v';
 const VERSION_DATE   = '2026-12-12';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -3103,11 +3103,13 @@ function initMsdDashboard() {
           spanCols.reverse();
         }
 
-        // 1) Top-backed Left / Right
-        if (lrCandidates.length > 0 && lrCandidates[0].backed) {
+        // 1) X-First: Left / Right (prefer top-backed first, then top row of the expanded World Cam
+        //    so #msdCellNatureCtrl hugs beside the video instead of dropping into an orphan bottom row
+        //    just because loose cells above Column 3/4 haven't packed yet).
+        if (lrCandidates.length > 0) {
           worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
         }
-        // 2) Y-Down (directly below #msdCellNature — guaranteed top-backed by #msdCellNature itself!)
+        // 2) Y-Down fallback (directly below #msdCellNature)
         if (!worldCtrlPos) {
           const belowR = natR + natSpan;
           for (const sc of spanCols) {
@@ -3117,11 +3119,7 @@ function initMsdDashboard() {
             }
           }
         }
-        // 3) Remaining Left / Right
-        if (!worldCtrlPos && lrCandidates.length > 0) {
-          worldCtrlPos = { r: lrCandidates[0].r, c: lrCandidates[0].c };
-        }
-        // 4) Y-Up (directly above #msdCellNature — strictly Row >= 2 so Row 1 mainstays are never displaced)
+        // 3) Y-Up fallback (directly above #msdCellNature — strictly Row >= 2 so Row 1 mainstays are never displaced)
         if (!worldCtrlPos && natR > 2) {
           const aboveR = natR - 1;
           for (const sc of spanCols) {
