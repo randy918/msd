@@ -257,11 +257,22 @@ export function initPanelsModule({
     return chosen;
   };
 
+  // Crossfade + comic-cover color-hue transition driven by Web Animations API
+  // (completely immune to prefers-reduced-motion: reduce CSS overrides!)
+  const CROSSFADE_MS = 2400;
+
   const stopSweep = (el) => {
     el._msdPanelToken = (el._msdPanelToken || 0) + 1;
     if (el._msdPanelAnim) {
       try { el._msdPanelAnim.cancel(); } catch (_) {}
       el._msdPanelAnim = null;
+    }
+  };
+
+  const stopFade = (el) => {
+    if (el._msdFadeAnim) {
+      try { el._msdFadeAnim.cancel(); } catch (_) {}
+      el._msdFadeAnim = null;
     }
   };
 
@@ -338,16 +349,67 @@ export function initPanelsModule({
       currentUrl = nextUrl;
       nextEl.src = nextUrl;
       const kick = () => {
+        const isFirstPanel = !prevEl.classList.contains('is-active');
         startPanelSweep(nextEl, null);
-        nextEl.classList.add('is-active');
-        prevEl.classList.remove('is-active');
+        stopFade(nextEl);
+        stopFade(prevEl);
+
+        if (isFirstPanel || typeof nextEl.animate !== 'function') {
+          nextEl.style.opacity = '1';
+          nextEl.style.filter = 'hue-rotate(0deg)';
+          prevEl.style.opacity = '0';
+          nextEl.classList.add('is-active');
+          prevEl.classList.remove('is-active');
+        } else {
+          // Ensure incoming sits cleanly above outgoing during the dissolve
+          nextEl.style.zIndex = '2';
+          prevEl.style.zIndex = '1';
+          nextEl.classList.add('is-active');
+          prevEl.classList.remove('is-active');
+
+          // Smooth opacity crossfade + signature Comic Cover color-hue transition
+          const fadeIn = nextEl.animate(
+            [
+              { opacity: 0, filter: 'hue-rotate(0deg)' },
+              { opacity: 0.5, filter: 'hue-rotate(180deg)', offset: 0.5 },
+              { opacity: 1, filter: 'hue-rotate(360deg)' }
+            ],
+            { duration: CROSSFADE_MS, easing: 'ease-in-out', fill: 'forwards' }
+          );
+          nextEl._msdFadeAnim = fadeIn;
+          fadeIn.finished.then(() => {
+            if (nextEl._msdFadeAnim === fadeIn) {
+              nextEl.style.opacity = '1';
+              nextEl.style.filter = 'hue-rotate(0deg)';
+              fadeIn.cancel();
+              nextEl._msdFadeAnim = null;
+            }
+          }).catch(() => {});
+
+          const fadeOut = prevEl.animate(
+            [
+              { opacity: 1, filter: 'hue-rotate(0deg)' },
+              { opacity: 0.5, filter: 'hue-rotate(180deg)', offset: 0.5 },
+              { opacity: 0, filter: 'hue-rotate(360deg)' }
+            ],
+            { duration: CROSSFADE_MS, easing: 'ease-in-out', fill: 'forwards' }
+          );
+          prevEl._msdFadeAnim = fadeOut;
+          fadeOut.finished.then(() => {
+            if (prevEl._msdFadeAnim === fadeOut) {
+              prevEl.style.opacity = '0';
+              prevEl.style.filter = 'hue-rotate(0deg)';
+              fadeOut.cancel();
+              prevEl._msdFadeAnim = null;
+            }
+            if (prevEl !== getLayerEl(activeLayer)) {
+              stopSweep(prevEl);
+            }
+          }).catch(() => {});
+        }
+
         activeLayer = nextIdx;
         moduleEl.classList.remove('is-panels-loading');
-        setTimeout(() => {
-          if (prevEl !== getLayerEl(activeLayer)) {
-            stopSweep(prevEl);
-          }
-        }, 2600);
         scheduleNext();
       };
       if (nextEl.complete && nextEl.naturalWidth > 0) {

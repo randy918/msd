@@ -5280,7 +5280,7 @@
 .msd-module-panels {
   position: relative;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   background: #060810;
   cursor: pointer;
 }
@@ -5304,8 +5304,7 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform, opacity;
-  transition: opacity var(--msd-panels-crossfade-duration, 2.4s) ease-in-out;
+  will-change: transform, opacity, filter;
 }
 
 .msd-panels-img.is-active {

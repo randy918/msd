@@ -28,6 +28,9 @@ export function getDefaultLayoutState() {
       msdCellSkycamB: 1,
       msdCellTcCam: 1,
       msdCellNature: 2,
+      msdCellMars: 1,
+      msdCellApod: 1,
+      msdCellPanels: 1,
       msdCellY1: 1,
       msdCellY2: 1
     },
