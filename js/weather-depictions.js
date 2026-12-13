@@ -216,7 +216,7 @@ function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
       y: randomY ? Math.random() : -0.1 - Math.random() * 0.25,
       len: (isHourly ? 0.14 : 0.075) + Math.random() * (isHourly ? 0.08 : 0.055),
       vy: (0.95 + Math.random() * 0.55) * speedScale,
-      alpha: (intensity === 'extreme' ? 0.42 : intensity === 'heavy' ? 0.34 : 0.24) + Math.random() * 0.22
+      alpha: (intensity === 'extreme' ? 0.42 : intensity === 'heavy' ? 0.34 : intensity === 'medium' ? 0.24 : 0.38) + Math.random() * (intensity === 'light' ? 0.24 : 0.22)
     };
   }
 
@@ -285,7 +285,7 @@ function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
       }
       drawSnowBank();
     } else {
-      ctx.lineWidth = isHourly ? 0.75 : 1.0;
+      ctx.lineWidth = intensity === 'light' ? (isHourly ? 0.9 : 1.2) : (isHourly ? 0.75 : 1.0);
       ctx.lineCap = 'round';
       for (const p of particles) {
         p.y += p.vy * dt;
