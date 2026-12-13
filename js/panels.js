@@ -347,7 +347,7 @@ export function initPanelsModule({
           if (prevEl !== getLayerEl(activeLayer)) {
             stopSweep(prevEl);
           }
-        }, 900);
+        }, 2600);
         scheduleNext();
       };
       if (nextEl.complete && nextEl.naturalWidth > 0) {

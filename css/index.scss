@@ -5305,7 +5305,7 @@
   user-select: none;
   -webkit-user-select: none;
   will-change: transform, opacity;
-  transition: opacity var(--msd-fade-duration, 0.8s) ease-in-out;
+  transition: opacity var(--msd-panels-crossfade-duration, 2.4s) ease-in-out;
 }
 
 .msd-panels-img.is-active {
