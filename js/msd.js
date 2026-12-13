@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '30d';
+const VERSION_NUMBER = '30f';
 const VERSION_DATE   = '2026-12-13';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -500,6 +500,7 @@ const MSD_PANELS_TITLE                = 'PANELS';                         // EDI
 const MSD_PANELS_KB_INTENSITY         = 1.35;                             // EDITABLE: Heavy orientation-aware Ken Burns dial (higher = bolder zoom/pan/tilt)
 const MSD_PANELS_SWEEP_MS             = 22000;                            // EDITABLE: Base Ken Burns sweep duration (ms)
 const MSD_PANELS_CYCLE_SEC            = 52;                               // EDITABLE: Seconds per panel before crossfading to next random panel
+const MSD_PANELS_DRAMATIC_CHANCE      = 0.10;                             // EDITABLE: Hawaii 5-0 dramatic speed zoom chance (0.10 = 10%, 0 = completely off)
 
 const MSD_MARS_ENABLED                = true;                             // EDITABLE: Mars Now cell (steady on; popup behavior can come later)
 const MSD_MARS_ROTATE_SEC             = 16;                               // EDITABLE: Seconds each photo stays up before the next crossfades in
@@ -4287,7 +4288,8 @@ function initMsdDashboard() {
     titleText: MSD_PANELS_TITLE,
     intensity: MSD_PANELS_KB_INTENSITY,
     sweepDurationMs: MSD_PANELS_SWEEP_MS,
-    cycleSec: MSD_PANELS_CYCLE_SEC
+    cycleSec: MSD_PANELS_CYCLE_SEC,
+    dramaticChance: MSD_PANELS_DRAMATIC_CHANCE
   });
 
   // Module 17: APOD (today + 2 random archive picks every 3 min)

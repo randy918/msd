@@ -192,7 +192,8 @@ export function initPanelsModule({
   titleText = 'PANELS',
   intensity = 1.35,        // Single dial: raise for heavier Ken Burns, lower for subtler sweeps
   sweepDurationMs = 22000, // Base sweep duration (auto-stretches on super-wide/tall panels)
-  cycleSec = 26,           // Auto-rotate to next random panel every N seconds
+  cycleSec = 52,           // Auto-rotate to next random panel every N seconds
+  dramaticChance = 0.10,   // Hawaii 5-0 dramatic fast zoom chance (0 = off, 0.10 = 10%)
   registerExpandableCell = null
 } = {}) {
   const cellEl   = document.getElementById(cellId);
@@ -234,6 +235,7 @@ export function initPanelsModule({
   let currentUrl = null;
   let cycleTimer = null;
   let currentIntensity = Number(intensity) || 1.35;
+  let currentDramaticChance = Math.max(0, Math.min(1, Number(dramaticChance) ?? 0.10));
 
   const getLayerEl = (idx) => (idx === 0 ? imgA : imgB);
 
@@ -258,8 +260,8 @@ export function initPanelsModule({
   };
 
   // Crossfade + comic-cover color-hue transition driven by Web Animations API
-  // (completely immune to prefers-reduced-motion: reduce CSS overrides!)
-  const CROSSFADE_MS = 2400;
+  // AFTER full GPU image decode() so 5-7 MB panels never stall & skip the fade!
+  const CROSSFADE_MS = 2600;
 
   const stopSweep = (el) => {
     el._msdPanelToken = (el._msdPanelToken || 0) + 1;
@@ -289,13 +291,14 @@ export function initPanelsModule({
         return;
       }
 
+      const isDramatic = !state && currentDramaticChance > 0 && Math.random() < currentDramaticChance;
       const sweep = buildPanelSweepKeyframes({
         imgW: el.naturalWidth,
         imgH: el.naturalHeight,
         boxW: rect.width,
         boxH: rect.height,
-        intensity: currentIntensity,
-        durationMs: sweepDurationMs,
+        intensity: isDramatic ? Math.min(2.4, currentIntensity * 1.45) : currentIntensity,
+        durationMs: isDramatic ? 3800 : sweepDurationMs,
         prevState: state
       });
 
@@ -305,7 +308,7 @@ export function initPanelsModule({
       const oldAnim = el._msdPanelAnim;
       const anim = el.animate(sweep.keyframes, {
         duration: sweep.durationMs,
-        easing: 'ease-in-out',
+        easing: isDramatic ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-in-out',
         fill: 'forwards'
       });
       el._msdPanelAnim = anim;
@@ -348,11 +351,12 @@ export function initPanelsModule({
     loader.onload = () => {
       currentUrl = nextUrl;
       nextEl.src = nextUrl;
+
       const kick = () => {
         const isFirstPanel = !prevEl.classList.contains('is-active');
-        startPanelSweep(nextEl, null);
         stopFade(nextEl);
         stopFade(prevEl);
+        startPanelSweep(nextEl, null);
 
         if (isFirstPanel || typeof nextEl.animate !== 'function') {
           nextEl.style.opacity = '1';
@@ -361,13 +365,18 @@ export function initPanelsModule({
           nextEl.classList.add('is-active');
           prevEl.classList.remove('is-active');
         } else {
-          // Ensure incoming sits cleanly above outgoing during the dissolve
+          // Keep BOTH panels explicitly visible during the dissolve so they genuinely overlap!
           nextEl.style.zIndex = '2';
           prevEl.style.zIndex = '1';
+          nextEl.style.opacity = '0';
+          prevEl.style.opacity = '1';
           nextEl.classList.add('is-active');
           prevEl.classList.remove('is-active');
 
-          // Smooth opacity crossfade + signature Comic Cover color-hue transition
+          // Force layout flush right before starting the synchronized dual-layer dissolve
+          void nextEl.offsetWidth;
+
+          // Incoming: smooth opacity fade-in + Comic Cover color-hue twist
           const fadeIn = nextEl.animate(
             [
               { opacity: 0, filter: 'hue-rotate(0deg)' },
@@ -386,10 +395,11 @@ export function initPanelsModule({
             }
           }).catch(() => {});
 
+          // Outgoing: hold solid momentarily while incoming ghosts in, then dissolve out with hue twist
           const fadeOut = prevEl.animate(
             [
               { opacity: 1, filter: 'hue-rotate(0deg)' },
-              { opacity: 0.5, filter: 'hue-rotate(180deg)', offset: 0.5 },
+              { opacity: 0.65, filter: 'hue-rotate(180deg)', offset: 0.45 },
               { opacity: 0, filter: 'hue-rotate(360deg)' }
             ],
             { duration: CROSSFADE_MS, easing: 'ease-in-out', fill: 'forwards' }
@@ -412,10 +422,21 @@ export function initPanelsModule({
         moduleEl.classList.remove('is-panels-loading');
         scheduleNext();
       };
+
+      // Pre-decode the high-res JPEG into GPU memory BEFORE kicking off the 2.6s dissolve
+      // so the main thread never stalls and skips right past the crossfade!
+      const runAfterDecode = () => {
+        if (typeof nextEl.decode === 'function') {
+          nextEl.decode().then(() => requestAnimationFrame(kick)).catch(() => requestAnimationFrame(kick));
+        } else {
+          requestAnimationFrame(kick);
+        }
+      };
+
       if (nextEl.complete && nextEl.naturalWidth > 0) {
-        requestAnimationFrame(kick);
+        runAfterDecode();
       } else {
-        nextEl.onload = () => requestAnimationFrame(kick);
+        nextEl.onload = runAfterDecode;
       }
     };
     loader.onerror = () => {
@@ -474,6 +495,14 @@ export function initPanelsModule({
       console.log(`🎬 Panels Ken Burns intensity set to ${currentIntensity}`);
     }
     return currentIntensity;
+  };
+  window.msdPanelsDramatic = (chance) => {
+    const val = Number(chance);
+    if (Number.isFinite(val)) {
+      currentDramaticChance = Math.max(0, Math.min(1, val));
+      console.log(`🎬 Panels dramatic Hawaii 5-0 chance set to ${(currentDramaticChance * 100).toFixed(0)}%`);
+    }
+    return currentDramaticChance;
   };
   window.msdPanelsNext = () => showNextPanel();
 

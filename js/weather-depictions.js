@@ -220,7 +220,7 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
       y: randomY ? Math.random() : -0.1 - Math.random() * 0.25,
       len: (isHourly ? 0.14 : 0.075) + Math.random() * (isHourly ? 0.08 : 0.055),
       vy: (0.95 + Math.random() * 0.55) * speedScale,
-      alpha: (intensity === 'extreme' ? 0.42 : intensity === 'heavy' ? 0.34 : intensity === 'medium' ? 0.24 : 0.38) + Math.random() * (intensity === 'light' ? 0.24 : 0.22)
+      alpha: (intensity === 'extreme' ? 0.42 : intensity === 'heavy' ? 0.34 : intensity === 'medium' ? 0.24 : 0.62) + Math.random() * (intensity === 'light' ? 0.24 : 0.22)
     };
   }
 
@@ -289,7 +289,7 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
       }
       drawSnowBank();
     } else {
-      ctx.lineWidth = intensity === 'light' ? (isHourly ? 0.9 : 1.2) : (isHourly ? 0.75 : 1.0);
+      ctx.lineWidth = intensity === 'light' ? (isHourly ? 1.15 : 1.5) : (isHourly ? 0.75 : 1.0);
       ctx.lineCap = 'round';
       for (const p of particles) {
         p.y += p.vy * dt;
@@ -322,7 +322,7 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
         const ry = rx * 0.32;
         ctx.beginPath();
         ctx.ellipse(s.x * width, height - 1.5, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(210, 232, 255, ${(0.35 * (1 - t)).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(210, 232, 255, ${((intensity === 'light' ? 0.52 : 0.35) * (1 - t)).toFixed(2)})`;
         ctx.stroke();
       }
     }
