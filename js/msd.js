@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '30j';
+const VERSION_NUMBER = '30l';
 const VERSION_DATE   = '2026-12-13';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -795,6 +795,7 @@ const MSD_SUNMOON_SUN_OPACITY         = 0.88;                             // EDI
 const MSD_SUNMOON_MOON_OPACITY        = 0.82;                             // EDITABLE: Rising/setting current Moon Phase photo opacity behind time digits (0-1)
 const MSD_SUNMOON_MOON_DISC_MATCH     = 0.72;                             // EDITABLE: Scales 2moonXX.png (96% disc fill) to match NOAA SUVI solar disc size (1.0 = raw square)
 const MSD_SUNMOON_MOON_COLOR          = '#ffffff';                        // EDITABLE: Moon Phase tint ('#ffffff' = crisp photographic silver-white craters)
+const MSD_SUNMOON_ORB_OVER_TIME_CHANCE  = 0.15;                             // EDITABLE: Chance per pass that the Sun/Moon orb passes OVER the time digits (0.15 = 15%, 0 = always behind)
 
 // 14a. Random Start & Destination ("Destiny") Scale Pass — Easily Tunable via JCV (Flip ENABLED = false to Cancel!)
 const MSD_SUNMOON_DESTINY_SCALE_ENABLED  = true;                          // EDITABLE: true = random start -> random destination scale per pass; false = fixed 100% size
@@ -2375,6 +2376,7 @@ function initMsdDashboard() {
     sunVisibleRadiusFrac: MSD_SUNMOON_SUN_VISIBLE_R,
     sunUseMovie: MSD_SUNMOON_SUN_USE_MOVIE,
     staggerPasses: MSD_SUNMOON_STAGGER_PASSES,
+    orbOverTimeChance: MSD_SUNMOON_ORB_OVER_TIME_CHANCE,
     desktopOrbHeight: DESKTOP_SUNMOON_ORB_HEIGHT,
     mobileOrbHeight: MOBILE_SUNMOON_ORB_HEIGHT,
     desktopSunOffsetX: DESKTOP_SUNMOON_SUN_OFFSET_X,

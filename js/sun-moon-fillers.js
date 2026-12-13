@@ -335,7 +335,8 @@ export function initSunMoonFillersModule({
   mobileStarMaxSize = '0.36vw',
   imminentRedEnabled = true,
   imminentWindowMin = 30,
-  moduleBgTint = 'rgba(255, 255, 255, 0.04)'
+  moduleBgTint = 'rgba(255, 255, 255, 0.04)',
+  orbOverTimeChance = 0.15
 } = {}) {
   const specs = [
     {
@@ -487,11 +488,22 @@ export function initSunMoonFillersModule({
     return moonTintCanvas;
   };
 
+  const safeOrbOverChance = Math.max(0, Math.min(1, Number(orbOverTimeChance) ?? 0.15));
+
   const uiEntries = specs.map((s, idx) => {
     const cellEl   = typeof document !== 'undefined' ? document.getElementById(s.cellId) : null;
     const modEl    = typeof document !== 'undefined' ? document.getElementById(s.moduleId) : null;
     const canvasEl = typeof document !== 'undefined' ? document.getElementById(s.canvasId) : null;
     const ctx      = canvasEl ? canvasEl.getContext('2d', { alpha: false }) : null;
+    let orbCanvasEl = null;
+    let orbCtx      = null;
+    if (modEl && typeof document !== 'undefined') {
+      orbCanvasEl = document.createElement('canvas');
+      orbCanvasEl.className = 'msd-sunmoon-orb-canvas';
+      orbCanvasEl.setAttribute('aria-hidden', 'true');
+      modEl.appendChild(orbCanvasEl);
+      orbCtx = orbCanvasEl.getContext('2d', { alpha: true });
+    }
     if (modEl && weatherAppUrl) {
       modEl.title = `${s.fullTitle} — Open Weather App`;
       modEl.addEventListener('click', () => {
@@ -511,7 +523,9 @@ export function initSunMoonFillersModule({
       cellEl,
       modEl,
       canvasEl,
-      ctx
+      ctx,
+      orbCanvasEl,
+      orbCtx
     };
   });
 
@@ -619,7 +633,7 @@ export function initSunMoonFillersModule({
     const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2.5);
 
     for (const entry of visibleEntries) {
-      const { canvasEl, ctx, kind, direction, phaseShift } = entry;
+      const { canvasEl, ctx, orbCanvasEl, orbCtx, kind, direction, phaseShift } = entry;
       const cRect = canvasEl.getBoundingClientRect();
       const cssW  = cRect.width;
       const cssH  = cRect.height;
@@ -630,6 +644,10 @@ export function initSunMoonFillersModule({
       if (canvasEl.width !== pxW || canvasEl.height !== pxH) {
         canvasEl.width  = pxW;
         canvasEl.height = pxH;
+      }
+      if (orbCanvasEl && (orbCanvasEl.width !== pxW || orbCanvasEl.height !== pxH)) {
+        orbCanvasEl.width  = pxW;
+        orbCanvasEl.height = pxH;
       }
 
       ctx.save();
@@ -696,8 +714,8 @@ export function initSunMoonFillersModule({
         if (entry.passStartMs === null) {
           const staggerDelayMs = staggerPasses ? Math.max(0, Number(startStaggerSec) || 0) * 1000 * entry.idx : 0;
           entry.passIndex   = 0;
-          entry.orbOverTime = Math.random() < 0.4;
-          entry.moduleEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
+          entry.orbOverTime = Math.random() < safeOrbOverChance;
+          entry.modEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
           entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
           entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
           entry.passStartMs = nowMs + staggerDelayMs;
@@ -719,8 +737,8 @@ export function initSunMoonFillersModule({
         if (elapsed >= bounds.activeMs + safePauseMs) {
           const overshoot = elapsed - (bounds.activeMs + safePauseMs);
           entry.passIndex += 1;
-          entry.orbOverTime = Math.random() < 0.4;
-          entry.moduleEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
+          entry.orbOverTime = Math.random() < safeOrbOverChance;
+          entry.modEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
           entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
           entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
           entry.passStartMs = nowMs - (overshoot < 2000 ? overshoot : 0);
@@ -831,23 +849,39 @@ export function initSunMoonFillersModule({
       }
 
       // 4. Composite rising/setting Sun Sizzle movie or Moon Phase photo in front of the occulted starfield
+      //    (40% of passes draw the orb on orbCanvasEl at z-index: 3 so it eclipses the time numbers as it passes!)
+      if (orbCtx && orbCanvasEl) {
+        orbCtx.clearRect(0, 0, orbCanvasEl.width, orbCanvasEl.height);
+      }
+
       if (isOrbInPass) {
+        const drawOnTop = Boolean(entry.orbOverTime && orbCtx);
+        const targetCtx = drawOnTop ? orbCtx : ctx;
+        if (drawOnTop) {
+          targetCtx.save();
+          targetCtx.scale(dpr, dpr);
+        }
+
         if (kind === 'sun' && sunDrawable) {
           const clipRadius = orbDia * 0.5;
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(orbCx, orbCy, clipRadius, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.globalCompositeOperation = 'lighten';
-          ctx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 0.88)) * edgeFeather;
-          ctx.drawImage(sunDrawable, orbCx - imgSize * 0.5, orbCy - imgSize * 0.5, imgSize, imgSize);
-          ctx.restore();
+          targetCtx.save();
+          targetCtx.beginPath();
+          targetCtx.arc(orbCx, orbCy, clipRadius, 0, Math.PI * 2);
+          targetCtx.clip();
+          targetCtx.globalCompositeOperation = drawOnTop ? 'source-over' : 'lighten';
+          targetCtx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 0.88)) * edgeFeather;
+          targetCtx.drawImage(sunDrawable, orbCx - imgSize * 0.5, orbCy - imgSize * 0.5, imgSize, imgSize);
+          targetCtx.restore();
         } else if (kind === 'moon' && moonDrawable) {
-          ctx.save();
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = Math.max(0, Math.min(1, Number(moonOpacity) || 0.82)) * edgeFeather;
-          ctx.drawImage(moonDrawable, orbCx - moonSize * 0.5, orbCy - moonSize * 0.5, moonSize, moonSize);
-          ctx.restore();
+          targetCtx.save();
+          targetCtx.globalCompositeOperation = 'source-over';
+          targetCtx.globalAlpha = Math.max(0, Math.min(1, Number(moonOpacity) || 0.82)) * edgeFeather;
+          targetCtx.drawImage(moonDrawable, orbCx - moonSize * 0.5, orbCy - moonSize * 0.5, moonSize, moonSize);
+          targetCtx.restore();
+        }
+
+        if (drawOnTop) {
+          targetCtx.restore();
         }
       }
 
