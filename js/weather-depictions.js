@@ -817,7 +817,7 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
         const tempF = typeof h?.temp === 'number' && !Number.isNaN(h.temp) ? Math.round(h.temp) : null;
         if (tempF !== null) {
           const bucket = Math.floor(tempF / 10) * 10;
-          if (prevBucket !== null && bucket !== prevBucket && idx >= 0) {
+          if (idx === 0 || (prevBucket !== null && bucket !== prevBucket)) {
             const color = tempToColor(bucket) || '#ffffff';
             tLbl.style.color = color;
             tLbl.innerHTML = `<span class="msd-depict-deg-ghost" aria-hidden="true">°</span>${bucket}°`;

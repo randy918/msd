@@ -30,10 +30,6 @@ function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, du
 
   const k = Math.max(0.4, Math.min(2.4, Number(intensity) || 1.35));
 
-  // Scale range scales cleanly with intensity ("give me more or less burns")
-  const baseMinScale = 1.0 + 0.08 * k;
-  const baseMaxScale = 1.0 + 0.36 * k;
-
   // Determine orientation mode
   const isHorizontal = ratio >= 1.25;
   const isVertical   = ratio <= (1 / 1.25);
@@ -56,6 +52,22 @@ function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, du
     coverW = safeBoxW;
     coverH = safeBoxW / imgAR;
   }
+
+  // Resolution-aware zoom headroom:
+  // High-res panels (tons of native pixel detail) earn much closer close-ups to savor ink & linework;
+  // lower-res panels automatically clamp so they never over-zoom into soft/blurry pixels.
+  const dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
+  const crispFactor = 1.0 + 0.12 * (dpr - 1);
+  const nativeHeadroom = Math.min(safeImgW / Math.max(1, coverW), safeImgH / Math.max(1, coverH)) * crispFactor;
+
+  const defaultMax = 1.0 + 0.36 * k;
+  const hardHighResCap = Math.min(2.65, 1.0 + 0.95 * k);
+  const softLowResMin  = 1.06;
+
+  const baseMaxScale = nativeHeadroom >= defaultMax
+    ? Math.min(hardHighResCap, Math.max(defaultMax, nativeHeadroom * 0.92))
+    : Math.max(softLowResMin, Math.min(defaultMax, nativeHeadroom));
+  const baseMinScale = Math.min(1.0 + 0.08 * k, Math.max(1.0, baseMaxScale - 0.14));
 
   // Max safe pixel translation at a given scale (reserves slight margin for tilt)
   const getSafeLimits = (scale, tiltDeg = 0) => {
