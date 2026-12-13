@@ -696,6 +696,8 @@ export function initSunMoonFillersModule({
         if (entry.passStartMs === null) {
           const staggerDelayMs = staggerPasses ? Math.max(0, Number(startStaggerSec) || 0) * 1000 * entry.idx : 0;
           entry.passIndex   = 0;
+          entry.orbOverTime = Math.random() < 0.4;
+          entry.moduleEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
           entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
           entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
           entry.passStartMs = nowMs + staggerDelayMs;
@@ -717,6 +719,8 @@ export function initSunMoonFillersModule({
         if (elapsed >= bounds.activeMs + safePauseMs) {
           const overshoot = elapsed - (bounds.activeMs + safePauseMs);
           entry.passIndex += 1;
+          entry.orbOverTime = Math.random() < 0.4;
+          entry.moduleEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
           entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
           entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
           entry.passStartMs = nowMs - (overshoot < 2000 ? overshoot : 0);

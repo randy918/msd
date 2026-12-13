@@ -9,6 +9,7 @@
 // =============================================================================
 
 import { tempToColor } from './tulsa-temp.js';
+import { mountPrecipCanvas } from './weather-depictions.js';
 
 const ONECALL_PROXY_URL   = 'https://randymillerportfolio.com/api/onecall-proxy.php';
 const OPEN_METEO_BASE_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -162,6 +163,15 @@ export function initSnowWeatherCell({
     }
 
     applyVisibility(rateIn, depthIn);
+    if (typeof rateIn === 'number' && rateIn >= MIN_POPUP_RATE_IN) {
+      const snowIntensity = rateIn >= 1.0 ? 'heavy' : rateIn >= 0.35 ? 'medium' : 'light';
+      mountPrecipCanvas(moduleEl, 'snow', snowIntensity, { span: 1.8, isHourly: false });
+    } else if (typeof depthIn === 'number' && depthIn >= MIN_POPUP_DEPTH_IN) {
+      mountPrecipCanvas(moduleEl, 'snow', 'light', { span: 1.4, isHourly: false });
+    } else {
+      const oldCanvas = moduleEl.querySelector(':scope > .msd-depict-precip-canvas');
+      if (oldCanvas) oldCanvas.remove();
+    }
     moduleEl.classList.add('is-loaded');
   };
 

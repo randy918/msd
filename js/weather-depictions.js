@@ -171,16 +171,20 @@ function _ensurePrecipLoop() {
   }
 }
 
-function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
-  // Match Weather App: NO scrolling photo behind animated snow/rain cells
-  el.style.backgroundImage = 'none';
-  el.style.animation = 'none';
-  el.style.removeProperty('animation-delay');
-  el.classList.add(kind === 'snow' ? 'is-snow-cell' : 'is-rain-cell');
-  el.classList.add(`is-intensity-${intensity}`);
+export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, isHourly = false } = {}) {
+  if (!el || (kind !== 'snow' && kind !== 'rain')) return;
+  const key = `${kind}:${intensity}:${span}:${isHourly ? 'h' : 'd'}`;
+  const existing = el.querySelector(':scope > .msd-depict-precip-canvas');
+  if (existing && existing.dataset.precipKey === key) {
+    return;
+  }
+  if (existing) {
+    existing.remove();
+  }
 
   const canvas = document.createElement('canvas');
   canvas.className = 'msd-depict-precip-canvas';
+  canvas.dataset.precipKey = key;
   el.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
@@ -330,6 +334,16 @@ function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
 
   _activeCanvasControllers.add({ canvas, stepAndDraw, ro });
   _ensurePrecipLoop();
+}
+
+function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
+  // Match Weather App: NO scrolling photo behind animated snow/rain cells
+  el.style.backgroundImage = 'none';
+  el.style.animation = 'none';
+  el.style.removeProperty('animation-delay');
+  el.classList.add(kind === 'snow' ? 'is-snow-cell' : 'is-rain-cell');
+  el.classList.add(`is-intensity-${intensity}`);
+  mountPrecipCanvas(el, kind, intensity, { span, isHourly });
 }
 
 function applyGradientCellColors(gradCell, colors, { top, mid, bot }, varPrefix) {

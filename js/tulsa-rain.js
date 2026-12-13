@@ -10,6 +10,8 @@
 //     hides all 4 cells completely when dry over the next 8 hours.
 // =============================================================================
 
+import { mountPrecipCanvas } from './weather-depictions.js';
+
 const TULSA_LAT = 36.10336;
 const TULSA_LON = -95.92734;
 const ONECALL_PROXY_URL = 'https://randymillerportfolio.com/api/onecall-proxy.php';
@@ -365,10 +367,13 @@ export function initTulsaRainModule({
 
       ui.slotDt = Number(slot.dt || 0);
       ui.slotIsCurrent = Boolean(slot.isCurrentHour);
+      const intensity = slot.intensity || 'light';
       moduleEl.classList.remove('is-rain-light', 'is-rain-moderate', 'is-rain-heavy');
-      moduleEl.classList.add(`is-rain-${slot.intensity || 'light'}`);
+      moduleEl.classList.add(`is-rain-${intensity}`);
       moduleEl.classList.toggle('is-rain-now', Boolean(slot.isCurrentHour));
-      moduleEl.title = `${slot.rainDisplay} of ${slot.intensity || 'light'} rain ${slot.isCurrentHour ? 'now' : `at ${slot.whenText}`} — Open Weather App`;
+      const canvasIntensity = intensity === 'moderate' ? 'medium' : intensity === 'heavy' ? 'heavy' : 'light';
+      mountPrecipCanvas(moduleEl, 'rain', canvasIntensity, { span: 1.8, isHourly: false });
+      moduleEl.title = `${slot.rainDisplay} of ${intensity} rain ${slot.isCurrentHour ? 'now' : `at ${slot.whenText}`} — Open Weather App`;
 
       const wasHidden = cellEl.classList.contains('is-hidden');
       if (wasHidden) {
