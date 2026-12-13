@@ -319,7 +319,7 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
         ctx.beginPath();
         ctx.moveTo(x2, y2);
         ctx.lineTo(x1, y1);
-        ctx.strokeStyle = `rgba(220, 238, 255, ${p.alpha.toFixed(2)})`;
+        ctx.strokeStyle = `rgba(0, 152, 255, ${p.alpha.toFixed(2)})`;
         ctx.stroke();
       }
 
@@ -336,7 +336,7 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
         const ry = rx * 0.32;
         ctx.beginPath();
         ctx.ellipse(s.x * width, height - 1.5, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(210, 232, 255, ${(0.52 * (1 - t)).toFixed(2)})`;
+        ctx.strokeStyle = `rgba(40, 175, 255, ${((intensity === 'light' ? 0.55 : 0.42) * (1 - t)).toFixed(2)})`;
         ctx.stroke();
       }
     }
