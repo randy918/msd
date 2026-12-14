@@ -130,16 +130,6 @@ function getFallbackMoonPhaseSrc(imageOffset = 0) {
 
 function formatTulsaHmAmpm(epochSec) {
   if (typeof epochSec !== 'number' || !Number.isFinite(epochSec) || epochSec <= 0) {
-    window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
 
   return { hm: '--:--', ampm: '' };
   }
@@ -154,16 +144,6 @@ function formatTulsaHmAmpm(epochSec) {
     const hour = parts.find((p) => p.type === 'hour')?.value || '12';
     const minute = parts.find((p) => p.type === 'minute')?.value || '00';
     const dayPeriod = (parts.find((p) => p.type === 'dayPeriod')?.value || 'am').toLowerCase();
-    window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
 
   return {
       hm: `${hour}:${minute}`,
@@ -175,16 +155,6 @@ function formatTulsaHmAmpm(epochSec) {
     const m = String(d.getMinutes()).padStart(2, '0');
     const ampm = h >= 12 ? 'pm' : 'am';
     h = h % 12 || 12;
-    window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
 
   return { hm: `${h}:${m}`, ampm };
   }
@@ -223,16 +193,6 @@ function computeSolarRiseSetFallback(dateObj, lat = TULSA_LAT, lon = TULSA_LON) 
   const sunriseUtcMin = 720 - 4 * (lon + haDeg) - eqTime;
   const sunsetUtcMin  = 720 - 4 * (lon - haDeg) - eqTime;
 
-  window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
 
   return {
     sunrise: Math.round(dayStartUtcMs / 1000 + sunriseUtcMin * 60),
@@ -326,16 +286,6 @@ export function findNextSunMoonEvents(dailyList, nowSec = Math.floor(Date.now() 
     }
   }
 
-  window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
 
   return {
     sunrise:  nextSunrise,
@@ -543,7 +493,8 @@ export function initSunMoonFillersModule({
     return moonTintCanvas;
   };
 
-  const safeOrbOverChance = Math.max(0, Math.min(1, Number(orbOverTimeChance) ?? 0.15));
+  const parsedOrbChance = Number(orbOverTimeChance);
+  const safeOrbOverChance = Math.max(0, Math.min(1, Number.isFinite(parsedOrbChance) ? parsedOrbChance : 0.15));
   let forceMoonOverTest = null; // null = random 15%, true/false = test override
 
   const rollOrbOverTime = (kind) => {
@@ -567,7 +518,7 @@ export function initSunMoonFillersModule({
       orbCanvasEl.style.inset = '0';
       orbCanvasEl.style.width = '100%';
       orbCanvasEl.style.height = '100%';
-      orbCanvasEl.style.zIndex = '3';
+      orbCanvasEl.style.zIndex = '10';
       orbCanvasEl.style.pointerEvents = 'none';
       modEl.appendChild(orbCanvasEl);
       orbCtx = orbCanvasEl.getContext('2d', { alpha: true });
@@ -586,6 +537,7 @@ export function initSunMoonFillersModule({
       starsCount: -1,
       passStartMs: null,
       passIndex: 0,
+      orbOverTime: rollOrbOverTime(s.kind),
       startScale: 1.0,
       endScale: 1.0,
       cellEl,
@@ -919,6 +871,7 @@ export function initSunMoonFillersModule({
       // 4. Composite rising/setting Sun Sizzle movie or Moon Phase photo in front of the occulted starfield
       //    (40% of passes draw the orb on orbCanvasEl at z-index: 3 so it eclipses the time numbers as it passes!)
       if (orbCtx && orbCanvasEl) {
+        orbCtx.setTransform(1, 0, 0, 1, 0, 0);
         orbCtx.clearRect(0, 0, orbCanvasEl.width, orbCanvasEl.height);
       }
 
@@ -936,6 +889,9 @@ export function initSunMoonFillersModule({
           ctx.restore();
         } else if (kind === 'moon' && moonDrawable) {
           const drawOnTop = Boolean(entry.orbOverTime && orbCtx);
+          if (orbCanvasEl) {
+            orbCanvasEl.style.zIndex = drawOnTop ? '10' : '1';
+          }
           const targetCtx = drawOnTop ? orbCtx : ctx;
           if (drawOnTop) {
             targetCtx.save();
@@ -989,16 +945,6 @@ export function initSunMoonFillersModule({
     const ranked = specs
       .map((s, i) => {
         const t = nextEvents[s.key];
-        window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
 
   return { s, i, t: typeof t === 'number' && t > nowSec ? t : Infinity };
       })
@@ -1079,6 +1025,7 @@ export function initSunMoonFillersModule({
     fetchSharedOneCallIfNeeded();
     setInterval(renderAll, 15 * 1000);
   }
+
 
   window.msdMoonOverTimeTest = (force) => {
     forceMoonOverTest = typeof force === 'boolean' ? force : null;
