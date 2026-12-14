@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>31b MSD</title>
+  <title>31c MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -85,7 +85,7 @@
       opacity: 1;
     }
   </style>
-  <script type="module" crossorigin src="./assets/main-xVxvnO3H.js"></script>
+  <script type="module" crossorigin src="./assets/main-D6Cqrflj.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/main-DtJxcqrC.css">
 </head>
 
@@ -113,7 +113,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">31b</span>
+            <span id="msdVersionValue" class="msd-version-value">31c</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -587,23 +587,28 @@
       <!-- MODULES 11 & 12: TULSA SKYCAM A + B (PAIRED BY ADAPTIVE GRID PACKER — CLICK TO EXPAND 2x2) -->
       <div id="msdCellSkycamA" class="msd-cell">
         <section id="msdModuleSkycamA" class="msd-module msd-module-skycam" aria-label="Downtown Tulsa SkyCam A">
-          <iframe
-            id="msdSkycamAFrame"
-            class="msd-skycam-frame"
-            title="Downtown Tulsa SkyCam A"
-            frameborder="0"
-            scrolling="no"
-            allow="autoplay; fullscreen"
-            allowfullscreen
-          ></iframe>
-          <div class="msd-cam-click-shield"></div>
-          <button
-            id="msdSkycamASwitchBtn"
-            class="msd-mars-btn msd-skycam-switch-btn"
-            type="button"
-            aria-label="Switch between Downtown and TIA SkyCam"
-            title="Switch to TIA"
-          >1/2</button>
+          <div class="msd-mars-clip">
+            <iframe
+              id="msdSkycamAFrame"
+              class="msd-skycam-frame"
+              title="Downtown Tulsa SkyCam A"
+              frameborder="0"
+              scrolling="no"
+              allow="autoplay; fullscreen"
+              allowfullscreen
+            ></iframe>
+            <div class="msd-cam-click-shield"></div>
+            <button
+              id="msdSkycamASwitchBtn"
+              class="msd-mars-btn msd-skycam-switch-btn"
+              type="button"
+              aria-label="Switch between Downtown and TIA SkyCam"
+              title="Switch to TIA"
+            >1/2</button>
+          </div>
+          <div class="msd-ctrl-timer-track" data-side="bottom" aria-hidden="true">
+            <span id="msdSkycamATimerDot" class="msd-ctrl-timer-dot"></span>
+          </div>
         </section>
         <div id="msdSkycamATitle" class="msd-cell-title">DOWNTOWN</div>
       </div>
