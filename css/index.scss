@@ -2962,6 +2962,7 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-module-skycam {
   padding: 0;
+  overflow: visible;
   background: #000000;
   background-clip: padding-box;
   border-color: var(--msd-skycam-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
