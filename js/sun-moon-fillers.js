@@ -130,7 +130,18 @@ function getFallbackMoonPhaseSrc(imageOffset = 0) {
 
 function formatTulsaHmAmpm(epochSec) {
   if (typeof epochSec !== 'number' || !Number.isFinite(epochSec) || epochSec <= 0) {
-    return { hm: '--:--', ampm: '' };
+    window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
+
+  return { hm: '--:--', ampm: '' };
   }
   try {
     const d = new Date(epochSec * 1000);
@@ -143,7 +154,18 @@ function formatTulsaHmAmpm(epochSec) {
     const hour = parts.find((p) => p.type === 'hour')?.value || '12';
     const minute = parts.find((p) => p.type === 'minute')?.value || '00';
     const dayPeriod = (parts.find((p) => p.type === 'dayPeriod')?.value || 'am').toLowerCase();
-    return {
+    window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
+
+  return {
       hm: `${hour}:${minute}`,
       ampm: dayPeriod.startsWith('p') ? 'pm' : 'am'
     };
@@ -153,7 +175,18 @@ function formatTulsaHmAmpm(epochSec) {
     const m = String(d.getMinutes()).padStart(2, '0');
     const ampm = h >= 12 ? 'pm' : 'am';
     h = h % 12 || 12;
-    return { hm: `${h}:${m}`, ampm };
+    window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
+
+  return { hm: `${h}:${m}`, ampm };
   }
 }
 
@@ -189,6 +222,17 @@ function computeSolarRiseSetFallback(dateObj, lat = TULSA_LAT, lon = TULSA_LON) 
 
   const sunriseUtcMin = 720 - 4 * (lon + haDeg) - eqTime;
   const sunsetUtcMin  = 720 - 4 * (lon - haDeg) - eqTime;
+
+  window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
 
   return {
     sunrise: Math.round(dayStartUtcMs / 1000 + sunriseUtcMin * 60),
@@ -281,6 +325,17 @@ export function findNextSunMoonEvents(dailyList, nowSec = Math.floor(Date.now() 
       nextSunset = fb.map((d) => d.sunset).filter((ts) => ts > nowSec).sort((a, b) => a - b)[0] || null;
     }
   }
+
+  window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
 
   return {
     sunrise:  nextSunrise,
@@ -489,6 +544,13 @@ export function initSunMoonFillersModule({
   };
 
   const safeOrbOverChance = Math.max(0, Math.min(1, Number(orbOverTimeChance) ?? 0.15));
+  let forceMoonOverTest = null; // null = random 15%, true/false = test override
+
+  const rollOrbOverTime = (kind) => {
+    if (kind !== 'moon') return false; // Sun always stays under time digits in 'lighten' mode
+    if (typeof forceMoonOverTest === 'boolean') return forceMoonOverTest;
+    return Math.random() < safeOrbOverChance;
+  };
 
   const uiEntries = specs.map((s, idx) => {
     const cellEl   = typeof document !== 'undefined' ? document.getElementById(s.cellId) : null;
@@ -510,7 +572,18 @@ export function initSunMoonFillersModule({
         window.location.href = weatherAppUrl;
       });
     }
-    return {
+    window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
+
+  return {
       ...s,
       idx,
       seed: (idx + 1) * 9973 + 137,
@@ -714,7 +787,7 @@ export function initSunMoonFillersModule({
         if (entry.passStartMs === null) {
           const staggerDelayMs = staggerPasses ? Math.max(0, Number(startStaggerSec) || 0) * 1000 * entry.idx : 0;
           entry.passIndex   = 0;
-          entry.orbOverTime = Math.random() < safeOrbOverChance;
+          entry.orbOverTime = rollOrbOverTime(kind);
           entry.modEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
           entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
           entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
@@ -729,7 +802,18 @@ export function initSunMoonFillersModule({
           const yEnd   = direction === 'rise' ? -baseVisRadiusPx * s1 : cssH + baseVisRadiusPx * s1;
           const distPx = Math.max(1, Math.abs(yEnd - yStart));
           const activeMs = ((distPx / Math.max(1, cssH)) / cellHeightsPerSec) * 1000;
-          return { yStart, yEnd, activeMs };
+          window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
+
+  return { yStart, yEnd, activeMs };
         };
 
         let bounds = computePassBounds();
@@ -737,7 +821,7 @@ export function initSunMoonFillersModule({
         if (elapsed >= bounds.activeMs + safePauseMs) {
           const overshoot = elapsed - (bounds.activeMs + safePauseMs);
           entry.passIndex += 1;
-          entry.orbOverTime = Math.random() < safeOrbOverChance;
+          entry.orbOverTime = rollOrbOverTime(kind);
           entry.modEl?.classList.toggle('is-orb-over-time', entry.orbOverTime);
           entry.startScale  = rollScaleInRange(startMinScale, startMaxScale);
           entry.endScale    = rollScaleInRange(destinyMinScale, destinyMaxScale, entry.startScale);
@@ -855,33 +939,32 @@ export function initSunMoonFillersModule({
       }
 
       if (isOrbInPass) {
-        const drawOnTop = Boolean(entry.orbOverTime && orbCtx);
-        const targetCtx = drawOnTop ? orbCtx : ctx;
-        if (drawOnTop) {
-          targetCtx.save();
-          targetCtx.scale(dpr, dpr);
-        }
-
         if (kind === 'sun' && sunDrawable) {
+          // Sun always stays under time digits in crisp 'lighten' blend
           const clipRadius = orbDia * 0.5;
-          targetCtx.save();
-          targetCtx.beginPath();
-          targetCtx.arc(orbCx, orbCy, clipRadius, 0, Math.PI * 2);
-          targetCtx.clip();
-          targetCtx.globalCompositeOperation = drawOnTop ? 'source-over' : 'lighten';
-          targetCtx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 0.88)) * edgeFeather;
-          targetCtx.drawImage(sunDrawable, orbCx - imgSize * 0.5, orbCy - imgSize * 0.5, imgSize, imgSize);
-          targetCtx.restore();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(orbCx, orbCy, clipRadius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.globalCompositeOperation = 'lighten';
+          ctx.globalAlpha = Math.max(0, Math.min(1, Number(sunOpacity) || 0.88)) * edgeFeather;
+          ctx.drawImage(sunDrawable, orbCx - imgSize * 0.5, orbCy - imgSize * 0.5, imgSize, imgSize);
+          ctx.restore();
         } else if (kind === 'moon' && moonDrawable) {
+          const drawOnTop = Boolean(entry.orbOverTime && orbCtx);
+          const targetCtx = drawOnTop ? orbCtx : ctx;
+          if (drawOnTop) {
+            targetCtx.save();
+            targetCtx.scale(dpr, dpr);
+          }
           targetCtx.save();
           targetCtx.globalCompositeOperation = 'source-over';
           targetCtx.globalAlpha = Math.max(0, Math.min(1, Number(moonOpacity) || 0.82)) * edgeFeather;
           targetCtx.drawImage(moonDrawable, orbCx - moonSize * 0.5, orbCy - moonSize * 0.5, moonSize, moonSize);
           targetCtx.restore();
-        }
-
-        if (drawOnTop) {
-          targetCtx.restore();
+          if (drawOnTop) {
+            targetCtx.restore();
+          }
         }
       }
 
@@ -922,7 +1005,18 @@ export function initSunMoonFillersModule({
     const ranked = specs
       .map((s, i) => {
         const t = nextEvents[s.key];
-        return { s, i, t: typeof t === 'number' && t > nowSec ? t : Infinity };
+        window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
+
+  return { s, i, t: typeof t === 'number' && t > nowSec ? t : Infinity };
       })
       .sort((a, b) => a.t - b.t || a.i - b.i);
     let orderChanged = false;
@@ -1001,6 +1095,17 @@ export function initSunMoonFillersModule({
     fetchSharedOneCallIfNeeded();
     setInterval(renderAll, 15 * 1000);
   }
+
+  window.msdMoonOverTimeTest = (force) => {
+    forceMoonOverTest = typeof force === 'boolean' ? force : null;
+    uiEntries.forEach((e) => {
+      if (e.kind === 'moon') {
+        e.orbOverTime = rollOrbOverTime(e.kind);
+        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
+      }
+    });
+    return forceMoonOverTest;
+  };
 
   return {
     updateFromOneCall,

@@ -38,8 +38,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '30l';
-const VERSION_DATE   = '2026-12-13';
+const VERSION_NUMBER = '31b';
+const VERSION_DATE   = '2026-12-14';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -550,7 +550,7 @@ const MSD_AMC20_STROKE_COLOR          = 'rgba(255, 255, 255, 0.22)';      // EDI
 const MSD_SKYCAM_A_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam A (Osage Casino -> Downtown Tulsa)
 const MSD_SKYCAM_A_UID                = '4889bd6bde9a9c81b8a2afef04535311'; // EDITABLE: WetMet UID for SkyCam A--
 const MSD_SKYCAM_A_TITLE              = 'DOWNTOWN';                       // EDITABLE: Cell title under SkyCam A
-const MSD_SKYCAM_B_ENABLED            = true;                             // EDITABLE: Enable/disable SkyCam B (Tulsa International Airport)
+const MSD_SKYCAM_B_ENABLED            = false;                            // EDITABLE: Combined into SkyCam A (hover lower-right button switches DOWNTOWN <-> TIA)
 const MSD_SKYCAM_B_UID                = 'eaa6c0b21213445a24b6a100380a10ee'; // EDITABLE: WetMet UID for SkyCam B (Tulsa Intl. Airport)
 const MSD_SKYCAM_B_TITLE              = 'TIA';                  // EDITABLE: Cell title under SkyCam B
 const MSD_TC_CAM_ENABLED              = true;                             // EDITABLE: Enable/disable dedicated Traverse City live cam cell (upgraded from World Ch 3)
@@ -4394,37 +4394,89 @@ function initMsdDashboard() {
   // Modules 11 & 12: Live Downtown Tulsa SkyCams (NewsOn6 / WetMet HD Streams)
   // WetMet signs each HLS stream token for 30 minutes (validminutes=30), so we proactively
   // refresh every 20 min while awake and unload completely when unfocused/idle.
-  const mountSkycamCell = ({ enabled, cellId, frameId, titleId, uid, titleText, refreshStaggerMs = 0 }) => {
+  const mountSkycamCell = ({ enabled, cellId, frameId, titleId, uid, titleText, channels = null, switchBtnId = '', refreshStaggerMs = 0 }) => {
     const cellEl = document.getElementById(cellId);
     const moduleEl = cellEl?.querySelector('.msd-module');
     const frameEl = document.getElementById(frameId);
     const titleEl = document.getElementById(titleId);
-    if (!enabled || !uid) {
+    const switchBtn = switchBtnId ? document.getElementById(switchBtnId) : null;
+
+    const channelList = Array.isArray(channels) && channels.length > 0
+      ? channels.filter((c) => c && c.uid)
+      : (uid ? [{ uid, title: titleText || 'SKYCAM', freezeImg: `img/${uid === MSD_SKYCAM_A_UID ? 'skycam-a' : 'skycam-b'}.jpg` }] : []);
+
+    if (!enabled || channelList.length === 0) {
       if (cellEl) cellEl.style.display = 'none';
       return;
     }
-    if (titleEl && titleText) {
-      titleEl.textContent = titleText;
-      titleEl.style.cursor = 'pointer';
-      titleEl.title = `Click to refresh ${titleText} live stream`;
+
+    const CH_STORAGE_KEY = `msd_skycam_ch_${cellId}`;
+    let chIdx = 0;
+    if (channelList.length > 1) {
+      try {
+        const savedIdx = parseInt(localStorage.getItem(CH_STORAGE_KEY) || '0', 10);
+        if (Number.isFinite(savedIdx) && savedIdx >= 0 && savedIdx < channelList.length) {
+          chIdx = savedIdx;
+        }
+      } catch (_) {}
     }
+
+    const getActiveChannel = () => channelList[chIdx] || channelList[0];
+
+    const syncChannelUI = () => {
+      const ch = getActiveChannel();
+      if (titleEl && ch.title) {
+        if (typeof window.msdFitCellTitle === 'function') {
+          window.msdFitCellTitle(titleEl, { maxLines: 1, fullText: ch.title, rawText: ch.title });
+        } else {
+          titleEl.textContent = ch.title;
+        }
+        titleEl.style.cursor = 'pointer';
+        titleEl.title = `Click to refresh ${ch.title} live stream`;
+      }
+      if (switchBtn) {
+        if (channelList.length > 1) {
+          const nextCh = channelList[(chIdx + 1) % channelList.length];
+          switchBtn.hidden = false;
+          switchBtn.textContent = `${chIdx + 1}/${channelList.length}`;
+          switchBtn.title = `Switch to ${nextCh.title}`;
+        } else {
+          switchBtn.hidden = true;
+        }
+      }
+    };
+    syncChannelUI();
     if (!frameEl) return;
 
     let lastLoadedAt = 0;
     const reloadStream = () => {
       if (camsSleeping) return;
+      const ch = getActiveChannel();
       lastLoadedAt = Date.now();
       moduleEl?.classList.remove('is-cam-sleeping');
       frameEl.classList.remove('is-loaded');
-      frameEl.src = `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(uid)}&_t=${lastLoadedAt}`;
+      frameEl.src = `https://api.wetmet.net/widgets/stream/frame.php?uid=${encodeURIComponent(ch.uid)}&_t=${lastLoadedAt}`;
     };
 
     const sleepStream = () => {
+      const ch = getActiveChannel();
       frameEl.classList.remove('is-loaded');
       frameEl.src = 'about:blank';
       moduleEl?.classList.add('is-cam-sleeping');
-      moduleEl?.style.setProperty('--msd-freeze-img', `url("img/${uid === MSD_SKYCAM_A_UID ? 'skycam-a' : 'skycam-b'}.jpg")`);
+      moduleEl?.style.setProperty('--msd-freeze-img', `url("${ch.freezeImg || 'img/skycam-a.jpg'}")`);
     };
+
+    if (switchBtn && channelList.length > 1) {
+      switchBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        chIdx = (chIdx + 1) % channelList.length;
+        try { localStorage.setItem(CH_STORAGE_KEY, String(chIdx)); } catch (_) {}
+        syncChannelUI();
+        wakeAllCameras();
+        reloadStream();
+      });
+    }
 
     camPowerHooks.push({ sleep: sleepStream, wake: reloadStream });
 
@@ -4481,8 +4533,11 @@ function initMsdDashboard() {
     cellId: 'msdCellSkycamA',
     frameId: 'msdSkycamAFrame',
     titleId: 'msdSkycamATitle',
-    uid: MSD_SKYCAM_A_UID,
-    titleText: MSD_SKYCAM_A_TITLE
+    switchBtnId: 'msdSkycamASwitchBtn',
+    channels: [
+      { uid: MSD_SKYCAM_A_UID, title: MSD_SKYCAM_A_TITLE, freezeImg: 'img/skycam-a.jpg' },
+      { uid: MSD_SKYCAM_B_UID, title: MSD_SKYCAM_B_TITLE, freezeImg: 'img/skycam-b.jpg' }
+    ]
   });
   mountSkycamCell({
     enabled: MSD_SKYCAM_B_ENABLED,

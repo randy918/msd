@@ -5323,3 +5323,25 @@
 .msd-panels-img.is-active {
   opacity: 1;
 }
+
+
+/* ── Combined SkyCam (DOWNTOWN <-> TIA) Lower-Right Hover-Only Switch Button ── */
+.msd-skycam-switch-btn {
+  z-index: 12;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--msd-fade-duration, 0.45s) ease-in-out, color 0.25s ease, background 0.25s ease;
+}
+
+.msd-module-skycam:hover .msd-skycam-switch-btn,
+.msd-module-skycam:focus-within .msd-skycam-switch-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .msd-skycam-switch-btn {
+    opacity: 0.72;
+    pointer-events: auto;
+  }
+}
