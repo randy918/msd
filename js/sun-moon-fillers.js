@@ -563,6 +563,12 @@ export function initSunMoonFillersModule({
       orbCanvasEl = document.createElement('canvas');
       orbCanvasEl.className = 'msd-sunmoon-orb-canvas';
       orbCanvasEl.setAttribute('aria-hidden', 'true');
+      orbCanvasEl.style.position = 'absolute';
+      orbCanvasEl.style.inset = '0';
+      orbCanvasEl.style.width = '100%';
+      orbCanvasEl.style.height = '100%';
+      orbCanvasEl.style.zIndex = '3';
+      orbCanvasEl.style.pointerEvents = 'none';
       modEl.appendChild(orbCanvasEl);
       orbCtx = orbCanvasEl.getContext('2d', { alpha: true });
     }
@@ -572,18 +578,7 @@ export function initSunMoonFillersModule({
         window.location.href = weatherAppUrl;
       });
     }
-    window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
-
-  return {
+    return {
       ...s,
       idx,
       seed: (idx + 1) * 9973 + 137,
@@ -802,18 +797,7 @@ export function initSunMoonFillersModule({
           const yEnd   = direction === 'rise' ? -baseVisRadiusPx * s1 : cssH + baseVisRadiusPx * s1;
           const distPx = Math.max(1, Math.abs(yEnd - yStart));
           const activeMs = ((distPx / Math.max(1, cssH)) / cellHeightsPerSec) * 1000;
-          window.msdMoonOverTimeTest = (force) => {
-    forceMoonOverTest = typeof force === 'boolean' ? force : null;
-    uiEntries.forEach((e) => {
-      if (e.kind === 'moon') {
-        e.orbOverTime = rollOrbOverTime(e.kind);
-        e.modEl?.classList.toggle('is-orb-over-time', e.orbOverTime);
-      }
-    });
-    return forceMoonOverTest;
-  };
-
-  return { yStart, yEnd, activeMs };
+          return { yStart, yEnd, activeMs };
         };
 
         let bounds = computePassBounds();
