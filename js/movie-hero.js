@@ -8,6 +8,8 @@
 //     Movies-app streamer badges, and deep-links to movie.html?id=&type=
 // =============================================================================
 
+import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
+
 const TMDB_API_KEY                    = 'ca1f26ba6eb2ba4fb641257b39d3bea7';
 const TMDB_IMG_BASE                   = 'https://image.tmdb.org/t/p/w1280';
 const MOVIES_BLACKBALL                = 'https://randymillerportfolio.com/movies/blackball.json';
@@ -167,6 +169,12 @@ export function initMovieHeroModule(config = {}) {
   } = config;
 
   if (!enabled || !moduleEl || !imgEl) return;
+
+  const movieCellEl = document.getElementById('msdCellMovie');
+  const movieTimerDotEl = document.getElementById('msdMovieTimerDot');
+  const movieTimerDot = movieTimerDotEl
+    ? createSubjectFacingTimerDot({ dotEl: movieTimerDotEl, ctrlCellEl: movieCellEl, subjectCellEl: movieCellEl })
+    : null;
 
   const moviesBase = moviesAppUrl.endsWith('/') ? moviesAppUrl : `${moviesAppUrl}/`;
 
@@ -600,8 +608,12 @@ export function initMovieHeroModule(config = {}) {
     await loadHeroPools();
     await showNextHeroMovie();
     if (cycleIntervalMs > 0) {
+      movieTimerDot?.start(cycleIntervalMs);
       setInterval(() => {
-        if (!document.hidden) showNextHeroMovie();
+        if (!document.hidden) {
+          showNextHeroMovie();
+          movieTimerDot?.start(cycleIntervalMs);
+        }
       }, cycleIntervalMs);
     }
   })();

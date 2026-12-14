@@ -9,6 +9,8 @@
 //   - Displays the #1 ranked movie's English 16:9 TMDB backdrop inside the AMC 20 cell
 // =============================================================================
 
+import { createSubjectFacingTimerDot } from './ctrl-timer-dot.js';
+
 const TMDB_API_KEY       = 'ca1f26ba6eb2ba4fb641257b39d3bea7';
 const TMDB_IMG_BASE      = 'https://image.tmdb.org/t/p/w1280';
 const MOVIES_BLACKBALL   = 'https://randymillerportfolio.com/movies/blackball.json';
@@ -256,6 +258,11 @@ export function initAmc20TopModule(config = {}) {
   }
   if (!moduleEl || !imgEl) return;
 
+  const amcTimerDotEl = document.getElementById('msdAmc20TimerDot');
+  const amcTimerDot = amcTimerDotEl
+    ? createSubjectFacingTimerDot({ dotEl: amcTimerDotEl, ctrlCellEl: cellEl, subjectCellEl: cellEl })
+    : null;
+
   if (titleEl) titleEl.textContent = 'AMC 20';
 
   moduleEl.title = 'AMC 20 — Open Movies App';
@@ -350,6 +357,10 @@ export function initAmc20TopModule(config = {}) {
 
   refreshAmc20Top();
   if (refreshIntervalMs > 0) {
-    setInterval(refreshAmc20Top, refreshIntervalMs);
+    amcTimerDot?.start(refreshIntervalMs);
+    setInterval(() => {
+      refreshAmc20Top();
+      amcTimerDot?.start(refreshIntervalMs);
+    }, refreshIntervalMs);
   }
 }
