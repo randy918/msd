@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '32c';
+const VERSION_NUMBER = '32d';
 const VERSION_DATE   = '2026-12-15';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -6159,6 +6159,7 @@ function initMsdDashboard() {
     const prevBtn      = document.getElementById('msdNaturePrevBtn');
     const nextBtn      = document.getElementById('msdNatureNextBtn');
     const timerDotEl   = document.getElementById('msdNatureTimerDot');
+    const viewTimerDotEl = document.getElementById('msdWorldViewTimerDot');
     const zoomInBtn    = document.getElementById('msdNatureZoomIn');
     const zoomOutBtn   = document.getElementById('msdNatureZoomOut');
     const resetZoomBtn = document.getElementById('msdNatureResetBtn');
@@ -6451,16 +6452,29 @@ function initMsdDashboard() {
       subjectCellEl: cellEl
     });
 
+    const worldViewTimerDot = viewTimerDotEl
+      ? createSubjectFacingTimerDot({
+          dotEl: viewTimerDotEl,
+          ctrlCellEl: cellEl,
+          subjectCellEl: cellEl,
+          defaultSide: 'bottom'
+        })
+      : null;
+
     const stopNatureTimerDot = () => {
       worldTimerDot.stop();
+      worldViewTimerDot?.stop();
     };
 
     const resetTimerDot = () => {
       if (!isWorldVisible || !isAutoHopOn || MSD_NATURE_CAM_CYCLE_MIN <= 0 || camsSleeping) {
         worldTimerDot.stop();
+        worldViewTimerDot?.stop();
         return;
       }
-      worldTimerDot.start(MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000);
+      const waitMs = MSD_NATURE_CAM_CYCLE_MIN * 60 * 1000;
+      worldTimerDot.start(waitMs);
+      worldViewTimerDot?.start(waitMs);
     };
 
     const scheduleAutoHop = () => {

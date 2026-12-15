@@ -3082,10 +3082,18 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 .msd-module-nature {
   padding: 0;
+  overflow: visible;
   background: #000000;
   background-clip: padding-box;
   border-color: var(--msd-nature-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
   isolation: isolate;
+}
+
+.msd-nature-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 .msd-nature-frame {

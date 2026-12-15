@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-title" content="MSD">
-  <title>32c MSD</title>
+  <title>32d MSD</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png">
   <link rel="shortcut icon" href="./favicon.ico">
@@ -114,7 +114,7 @@
         <section id="msdModuleVersion" class="msd-module msd-module-version" aria-label="Current Version">
           <div class="msd-version-stack">
             <span id="msdVersionLabel" class="msd-version-label">MSD VERSION</span>
-            <span id="msdVersionValue" class="msd-version-value">32c</span>
+            <span id="msdVersionValue" class="msd-version-value">32d</span>
           </div>
         </section>
         <div id="msdVersionTitle" class="msd-cell-title">TODAY</div>
@@ -665,24 +665,29 @@
       <!-- MODULE 13: LIVE WORLDWIDE STREET CAM (DEFAULT 2x2 — CYCLES 2x2 -> 3x3 -> 4x4 -> 1x1 ON d, 2x2 <-> 1x1 ON m) -->
       <div id="msdCellNature" class="msd-cell is-expanded-2x2">
         <section id="msdModuleNature" class="msd-module msd-module-nature" aria-label="Live Worldwide Street Cam">
-          <iframe
-            id="msdNatureFrame"
-            class="msd-nature-frame"
-            title="Live Worldwide Street Cam"
-            frameborder="0"
-            scrolling="no"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowfullscreen
-            referrerpolicy="strict-origin-when-cross-origin"
-          ></iframe>
-          <div class="msd-cam-click-shield"></div>
-          <button
-            id="msdSkycamASwitchBtn"
-            class="msd-mars-btn msd-skycam-switch-btn"
-            type="button"
-            aria-label="Switch between Downtown and TIA SkyCam"
-            title="Switch to TIA"
-          >1/2</button>
+          <div class="msd-nature-clip">
+            <iframe
+              id="msdNatureFrame"
+              class="msd-nature-frame"
+              title="Live Worldwide Street Cam"
+              frameborder="0"
+              scrolling="no"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+            <div class="msd-cam-click-shield"></div>
+            <button
+              id="msdSkycamASwitchBtn"
+              class="msd-mars-btn msd-skycam-switch-btn"
+              type="button"
+              aria-label="Switch between Downtown and TIA SkyCam"
+              title="Switch to TIA"
+            >1/2</button>
+          </div>
+          <div class="msd-ctrl-timer-track" data-side="bottom" aria-hidden="true">
+            <span id="msdWorldViewTimerDot" class="msd-ctrl-timer-dot"></span>
+          </div>
         </section>
         <div id="msdNatureTitle" class="msd-cell-title">WORLD CAM</div>
       </div>
