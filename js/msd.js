@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '32d';
+const VERSION_NUMBER = '32e';
 const VERSION_DATE   = '2026-12-15';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -4295,15 +4295,10 @@ function initMsdDashboard() {
   });
 
   // Module 17c: Local Pictures Gallery (img/pictures/ duplicate of PANELS with passive catalog refresh)
-  const PICTURES_VISIBLE_KEY = 'msd_pictures_visible_v1';
-  let isPicturesVisible = true;
-  try {
-    if (localStorage.getItem(PICTURES_VISIBLE_KEY) === '0') isPicturesVisible = false;
-  } catch (_) {}
-
+  // Always starts OFF on load/reset; only clicking the PANELS title toggles it on/off.
   const picturesCtrl = initPanelsModule({
     enabled: MSD_PICTURES_ENABLED,
-    initialVisible: isPicturesVisible,
+    initialVisible: false,
     catalogUrl: './data/pictures.json',
     catalogKey: 'pictures',
     cellId: 'msdCellPictures',
@@ -4333,9 +4328,7 @@ function initMsdDashboard() {
     titleTooltip: 'Click to toggle PICTURES cell on/off',
     onTitleClick: () => {
       if (!picturesCtrl) return;
-      const nextVis = !picturesCtrl.isVisible();
-      picturesCtrl.setVisible(nextVis);
-      try { localStorage.setItem(PICTURES_VISIBLE_KEY, nextVis ? '1' : '0'); } catch (_) {}
+      picturesCtrl.setVisible(!picturesCtrl.isVisible());
       requestAnimationFrame(packMsdDesktopGrid);
     },
     intensity: MSD_PANELS_KB_INTENSITY,
@@ -5525,6 +5518,9 @@ function initMsdDashboard() {
   };
   const applyHomeArrangement = () => {
     const home = readHomeArrangement();
+    if (picturesCtrl && picturesCtrl.isVisible()) {
+      picturesCtrl.setVisible(false);
+    }
     EXPANDABLE_CAM_IDS.forEach((id) => {
       if (isPopupCell(id)) return;
       const m = Number(home.cams?.[id]);
