@@ -18,7 +18,7 @@ const RECENT_STORAGE_KEY   = 'msd_panels_recent_v1';
  * so extreme horizontal panels sweep across their full width and extreme vertical
  * panels sweep across their full height without ever revealing black edges.
  */
-function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, durationMs = 24000, prevState = null }) {
+function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, maxScaleCap = 2.65, durationMs = 24000, prevState = null }) {
   const safeBoxW = Math.max(1, boxW);
   const safeBoxH = Math.max(1, boxH);
   const safeImgW = Math.max(1, imgW);
@@ -28,7 +28,7 @@ function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, du
   const boxAR = safeBoxW / safeBoxH;
   const ratio = imgAR / boxAR; // > 1 = wider than cell; < 1 = taller than cell
 
-  const k = Math.max(0.4, Math.min(2.4, Number(intensity) || 1.35));
+  const k = Math.max(0.4, Math.min(3.6, Number(intensity) || 1.35));
 
   // Determine orientation mode
   const isHorizontal = ratio >= 1.25;
@@ -60,8 +60,9 @@ function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, du
   const crispFactor = 1.0 + 0.12 * (dpr - 1);
   const nativeHeadroom = Math.min(safeImgW / Math.max(1, coverW), safeImgH / Math.max(1, coverH)) * crispFactor;
 
+  const cap = Math.max(1.2, Number(maxScaleCap) || 2.65);
   const defaultMax = 1.0 + 0.36 * k;
-  const hardHighResCap = Math.min(2.65, 1.0 + 0.95 * k);
+  const hardHighResCap = Math.min(cap, 1.0 + 0.95 * k);
   const softLowResMin  = 1.06;
 
   const baseMaxScale = nativeHeadroom >= defaultMax
@@ -183,6 +184,7 @@ function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, du
 
 export function initPanelsModule({
   enabled = true,
+  initialVisible = true,
   catalogUrl = DEFAULT_CATALOG_URL,
   catalogKey = 'panels',
   cellId = 'msdCellPanels',
@@ -192,11 +194,14 @@ export function initPanelsModule({
   titleId = 'msdPanelsTitle',
   timerDotId = 'msdPanelsTimerDot',
   titleText = 'PANELS',
+  titleTooltip = null,
+  onTitleClick = null,
   itemLabel = 'panel',
   recentStorageKey = RECENT_STORAGE_KEY,
   globalPrefix = 'msdPanels',
   catalogRefreshMs = 60000, // Passively re-check catalog JSON so added/removed files appear without reload
   intensity = 1.35,         // Single dial: raise for heavier Ken Burns, lower for subtler sweeps
+  maxScaleCap = 2.65,       // High-res close-up zoom ceiling (raised for PICTURES)
   sweepDurationMs = 22000,  // Base sweep duration (auto-stretches on super-wide/tall panels)
   cycleSec = 52,            // Auto-rotate to next random item every N seconds
   dramaticChance = 0.10,    // Hawaii 5-0 dramatic fast zoom chance (0 = off, 0.10 = 10%)
@@ -242,8 +247,13 @@ export function initPanelsModule({
   let activeLayer = 0; // 0 = imgA, 1 = imgB
   let currentUrl = null;
   let cycleTimer = null;
+  let isVisible = Boolean(initialVisible);
   let currentIntensity = Number(intensity) || 1.35;
   let currentDramaticChance = Math.max(0, Math.min(1, Number(dramaticChance) ?? 0.10));
+
+  if (!isVisible) {
+    cellEl.style.display = 'none';
+  }
 
   const getLayerEl = (idx) => (idx === 0 ? imgA : imgB);
 
@@ -305,7 +315,8 @@ export function initPanelsModule({
         imgH: el.naturalHeight,
         boxW: rect.width,
         boxH: rect.height,
-        intensity: isDramatic ? Math.min(2.4, currentIntensity * 1.45) : currentIntensity,
+        intensity: isDramatic ? Math.min(3.6, currentIntensity * 1.45) : currentIntensity,
+        maxScaleCap,
         durationMs: isDramatic ? 3800 : sweepDurationMs,
         prevState: state
       });
@@ -332,7 +343,7 @@ export function initPanelsModule({
 
   const scheduleNext = () => {
     clearTimeout(cycleTimer);
-    if (cycleSec > 0 && catalog.length > 1) {
+    if (isVisible && cycleSec > 0 && catalog.length > 1) {
       const waitMs = cycleSec * 1000;
       timerDot.start(waitMs);
       cycleTimer = setTimeout(() => {
@@ -515,25 +526,56 @@ export function initPanelsModule({
 
   if (titleEl) {
     titleEl.style.cursor = 'pointer';
-    titleEl.title = `Click for next random ${itemLabel}`;
+    titleEl.title = titleTooltip || `Click for next random ${itemLabel}`;
     titleEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      showNextPanel();
+      if (typeof onTitleClick === 'function') {
+        onTitleClick(e);
+      } else {
+        showNextPanel();
+      }
     });
   }
 
-  // Load catalog and start!
-  refreshCatalog().then(() => {
-    if (catalog.length > 0) {
-      showNextPanel();
+  const setVisible = (nextVisible) => {
+    const want = Boolean(nextVisible);
+    if (want === isVisible) return isVisible;
+    isVisible = want;
+    if (!isVisible) {
+      cellEl.style.display = 'none';
+      clearTimeout(cycleTimer);
+      timerDot.stop();
+      stopSweep(imgA);
+      stopSweep(imgB);
+    } else {
+      cellEl.style.display = '';
+      const activeEl = getLayerEl(activeLayer);
+      if (activeEl && activeEl.classList.contains('is-active') && activeEl.naturalWidth > 0) {
+        startPanelSweep(activeEl, null);
+        scheduleNext();
+      } else {
+        refreshCatalog().then(() => {
+          if (catalog.length > 0) showNextPanel();
+        });
+      }
     }
-  });
+    return isVisible;
+  };
+
+  // Load catalog and start when visible!
+  if (isVisible) {
+    refreshCatalog().then(() => {
+      if (catalog.length > 0) {
+        showNextPanel();
+      }
+    });
+  }
 
   // Handy live tweak helpers: window.msdPanelsBurns(2.0) / window.msdPicturesBurns(2.0) / etc.
   const setIntensity = (newIntensity) => {
     const val = Number(newIntensity);
     if (Number.isFinite(val) && val > 0) {
-      currentIntensity = Math.max(0.4, Math.min(2.4, val));
+      currentIntensity = Math.max(0.4, Math.min(3.6, val));
       const el = getLayerEl(activeLayer);
       if (el && el.classList.contains('is-active')) startPanelSweep(el, null);
       console.log(`🎬 ${titleText || 'Gallery'} Ken Burns intensity set to ${currentIntensity}`);
@@ -558,6 +600,8 @@ export function initPanelsModule({
   return {
     next: nextFn,
     refreshCatalog,
+    setVisible,
+    isVisible: () => isVisible,
     setIntensity,
     getCatalog: () => catalog.slice()
   };

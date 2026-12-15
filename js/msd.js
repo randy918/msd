@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '32b';
+const VERSION_NUMBER = '32c';
 const VERSION_DATE   = '2026-12-15';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -504,7 +504,8 @@ const MSD_PANELS_DRAMATIC_CHANCE      = 0.10;                             // EDI
 
 const MSD_PICTURES_ENABLED            = true;                             // EDITABLE: Enable/disable local Pictures cell (img/pictures/)
 const MSD_PICTURES_TITLE              = 'PICTURES';                       // EDITABLE: Cell title under Pictures gallery (rename anytime)
-const MSD_PICTURES_KB_INTENSITY       = 1.35;                             // EDITABLE: Heavy orientation-aware Ken Burns dial (higher = bolder zoom/pan/tilt)
+const MSD_PICTURES_KB_INTENSITY       = 2.7;                              // EDITABLE: Heavy orientation-aware Ken Burns dial (200% deeper close-up for high-res photos)
+const MSD_PICTURES_MAX_SCALE_CAP      = 4.2;                              // EDITABLE: High-res close-up zoom ceiling (clamped to native resolution)
 const MSD_PICTURES_SWEEP_MS           = 22000;                            // EDITABLE: Base Ken Burns sweep duration (ms)
 const MSD_PICTURES_CYCLE_SEC          = 52;                               // EDITABLE: Seconds per picture before crossfading to next random picture
 const MSD_PICTURES_DRAMATIC_CHANCE    = 0.10;                             // EDITABLE: Hawaii 5-0 dramatic speed zoom chance (0.10 = 10%, 0 = completely off)
@@ -4293,20 +4294,16 @@ function initMsdDashboard() {
     maxTilt: MSD_KB_MAX_TILT
   });
 
-  // Module 17b: Local Comic Panels Gallery (img/panels/ with orientation-aware heavy Ken Burns)
-  // Already registered statically in EXPANDABLE_CAM_IDS below (avoid TDZ call before const declaration)
-  initPanelsModule({
-    enabled: MSD_PANELS_ENABLED,
-    titleText: MSD_PANELS_TITLE,
-    intensity: MSD_PANELS_KB_INTENSITY,
-    sweepDurationMs: MSD_PANELS_SWEEP_MS,
-    cycleSec: MSD_PANELS_CYCLE_SEC,
-    dramaticChance: MSD_PANELS_DRAMATIC_CHANCE
-  });
-
   // Module 17c: Local Pictures Gallery (img/pictures/ duplicate of PANELS with passive catalog refresh)
-  initPanelsModule({
+  const PICTURES_VISIBLE_KEY = 'msd_pictures_visible_v1';
+  let isPicturesVisible = true;
+  try {
+    if (localStorage.getItem(PICTURES_VISIBLE_KEY) === '0') isPicturesVisible = false;
+  } catch (_) {}
+
+  const picturesCtrl = initPanelsModule({
     enabled: MSD_PICTURES_ENABLED,
+    initialVisible: isPicturesVisible,
     catalogUrl: './data/pictures.json',
     catalogKey: 'pictures',
     cellId: 'msdCellPictures',
@@ -4321,9 +4318,30 @@ function initMsdDashboard() {
     globalPrefix: 'msdPictures',
     catalogRefreshMs: MSD_PICTURES_CATALOG_REFRESH_MS,
     intensity: MSD_PICTURES_KB_INTENSITY,
+    maxScaleCap: MSD_PICTURES_MAX_SCALE_CAP,
     sweepDurationMs: MSD_PICTURES_SWEEP_MS,
     cycleSec: MSD_PICTURES_CYCLE_SEC,
     dramaticChance: MSD_PICTURES_DRAMATIC_CHANCE
+  });
+
+  // Module 17b: Local Comic Panels Gallery (img/panels/ with orientation-aware heavy Ken Burns)
+  // Already registered statically in EXPANDABLE_CAM_IDS below (avoid TDZ call before const declaration)
+  // Clicking the PANELS title toggles the PICTURES cell on/off.
+  initPanelsModule({
+    enabled: MSD_PANELS_ENABLED,
+    titleText: MSD_PANELS_TITLE,
+    titleTooltip: 'Click to toggle PICTURES cell on/off',
+    onTitleClick: () => {
+      if (!picturesCtrl) return;
+      const nextVis = !picturesCtrl.isVisible();
+      picturesCtrl.setVisible(nextVis);
+      try { localStorage.setItem(PICTURES_VISIBLE_KEY, nextVis ? '1' : '0'); } catch (_) {}
+      requestAnimationFrame(packMsdDesktopGrid);
+    },
+    intensity: MSD_PANELS_KB_INTENSITY,
+    sweepDurationMs: MSD_PANELS_SWEEP_MS,
+    cycleSec: MSD_PANELS_CYCLE_SEC,
+    dramaticChance: MSD_PANELS_DRAMATIC_CHANCE
   });
 
   // Module 17: APOD (today + 2 random archive picks every 3 min)
