@@ -38,8 +38,8 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '31k';
-const VERSION_DATE   = '2026-12-14';
+const VERSION_NUMBER = '32b';
+const VERSION_DATE   = '2026-12-15';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
 
@@ -502,6 +502,14 @@ const MSD_PANELS_SWEEP_MS             = 22000;                            // EDI
 const MSD_PANELS_CYCLE_SEC            = 52;                               // EDITABLE: Seconds per panel before crossfading to next random panel
 const MSD_PANELS_DRAMATIC_CHANCE      = 0.10;                             // EDITABLE: Hawaii 5-0 dramatic speed zoom chance (0.10 = 10%, 0 = completely off)
 
+const MSD_PICTURES_ENABLED            = true;                             // EDITABLE: Enable/disable local Pictures cell (img/pictures/)
+const MSD_PICTURES_TITLE              = 'PICTURES';                       // EDITABLE: Cell title under Pictures gallery (rename anytime)
+const MSD_PICTURES_KB_INTENSITY       = 1.35;                             // EDITABLE: Heavy orientation-aware Ken Burns dial (higher = bolder zoom/pan/tilt)
+const MSD_PICTURES_SWEEP_MS           = 22000;                            // EDITABLE: Base Ken Burns sweep duration (ms)
+const MSD_PICTURES_CYCLE_SEC          = 52;                               // EDITABLE: Seconds per picture before crossfading to next random picture
+const MSD_PICTURES_DRAMATIC_CHANCE    = 0.10;                             // EDITABLE: Hawaii 5-0 dramatic speed zoom chance (0.10 = 10%, 0 = completely off)
+const MSD_PICTURES_CATALOG_REFRESH_MS = 60000;                            // EDITABLE: Passively re-check data/pictures.json (ms) so folder changes appear automatically
+
 const MSD_MARS_ENABLED                = true;                             // EDITABLE: Mars Now cell (steady on; popup behavior can come later)
 const MSD_MARS_ROTATE_SEC             = 16;                               // EDITABLE: Seconds each photo stays up before the next crossfades in
 const MSD_MARS_AUTO_CYCLE_MIN        = 3;                                // EDITABLE: In "1-4" auto mode, minutes before switching to the next channel
@@ -592,6 +600,7 @@ const MSD_WORLD_TEMP_ENABLED          = true;                             // EDI
 const MSD_WORLD_TEMP_CACHE_MIN        = 15;                               // EDITABLE: Cache duration (minutes) per city for live World Video temperature (Open-Meteo, 0 OW quota)
 const MSD_WORLD_TEMP_SEP              = ' · ';                            // EDITABLE: Separator before degrees at end of World Video title (' · ' matches clock dot, or ' • ')
 const MSD_WORLD_DOWN_COOLDOWN_MIN     = 30;                               // EDITABLE: Minutes to temporarily skip ("for the nonce") any YouTube World Cam reporting 'Video unavailable'
+const MSD_WORLD_BLUE_SCREEN_CHECK_MIN = 5;                                // EDITABLE: Re-check flagged cams (e.g. BONDI BAR) every N minutes for technical-difficulties blue screen
 const MSD_WORLD_DOWN_CHECK_TIMEOUT_MS = 6500;                             // EDITABLE: Watchdog (ms) if a YouTube embed stays stuck unplayable without starting playback
 const MSD_NATURE_CAM_STROKE_COLOR     = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color (highlights in Tulsa temp color on hover/click)
 const MSD_NATURE_CAM_ZOOM_SCALE       = '1.14';                           // EDITABLE: Base overscan so 16:9 YouTube stream fills 16:10 cell
@@ -4295,6 +4304,28 @@ function initMsdDashboard() {
     dramaticChance: MSD_PANELS_DRAMATIC_CHANCE
   });
 
+  // Module 17c: Local Pictures Gallery (img/pictures/ duplicate of PANELS with passive catalog refresh)
+  initPanelsModule({
+    enabled: MSD_PICTURES_ENABLED,
+    catalogUrl: './data/pictures.json',
+    catalogKey: 'pictures',
+    cellId: 'msdCellPictures',
+    moduleId: 'msdModulePictures',
+    imgAId: 'msdPicturesImgA',
+    imgBId: 'msdPicturesImgB',
+    titleId: 'msdPicturesTitle',
+    timerDotId: 'msdPicturesTimerDot',
+    titleText: MSD_PICTURES_TITLE,
+    itemLabel: 'picture',
+    recentStorageKey: 'msd_pictures_recent_v1',
+    globalPrefix: 'msdPictures',
+    catalogRefreshMs: MSD_PICTURES_CATALOG_REFRESH_MS,
+    intensity: MSD_PICTURES_KB_INTENSITY,
+    sweepDurationMs: MSD_PICTURES_SWEEP_MS,
+    cycleSec: MSD_PICTURES_CYCLE_SEC,
+    dramaticChance: MSD_PICTURES_DRAMATIC_CHANCE
+  });
+
   // Module 17: APOD (today + 2 random archive picks every 3 min)
 
   initApodModule({
@@ -5346,7 +5377,8 @@ function initMsdDashboard() {
     'msdCellNature',
     'msdCellMars',
     'msdCellApod',
-    'msdCellPanels'
+    'msdCellPanels',
+    'msdCellPictures'
   ];
   const registerExpandableCell = (cellId) => {
     if (!cellId) return;
@@ -6128,8 +6160,9 @@ function initMsdDashboard() {
     const RECENT_KEY    = 'msd_world_cam_recent_v1';
     const VISIBLE_KEY   = 'msd_world_cam_visible_v1';
     const AUTO_KEY      = 'msd_world_cam_auto_v1';
-    const TEMP_DOWN_KEY = 'msd_world_cam_temp_down_v1';
-    const SNOOZE_24_KEY = 'msd_world_cam_snooze24_v1';
+    const TEMP_DOWN_KEY   = 'msd_world_cam_temp_down_v1';
+    const BLUE_SCREEN_KEY = 'msd_world_cam_bluescreen_v1';
+    const SNOOZE_24_KEY   = 'msd_world_cam_snooze24_v1';
     const SNOOZE_24_MS  = 24 * 60 * 60 * 1000;
 
     let isWorldVisible = true;
@@ -6200,6 +6233,77 @@ function initMsdDashboard() {
       const cooldownMs = Math.max(1, Number(MSD_WORLD_DOWN_COOLDOWN_MIN) || 30) * 60 * 1000;
       tempDownUntilMap.set(String(camId), Date.now() + cooldownMs);
       persistTempDownMap();
+    };
+
+    // Periodic 5-minute blue-screen ("We are experiencing technical difficulties") detector
+    // for flagged live cams (e.g. BONDI BAR) via proxied YouTube live thumbnail pixel analysis.
+    const blueScreenStateMap = new Map();
+    const blueScreenInFlight = new Map();
+    try {
+      const savedBlue = JSON.parse(sessionStorage.getItem(BLUE_SCREEN_KEY) || '{}');
+      if (savedBlue && typeof savedBlue === 'object') {
+        Object.entries(savedBlue).forEach(([id, rec]) => {
+          if (rec && typeof rec === 'object') {
+            blueScreenStateMap.set(String(id), {
+              down: Boolean(rec.down),
+              checkedAt: Number(rec.checkedAt) || 0,
+              blueRatio: Number(rec.blueRatio) || 0
+            });
+          }
+        });
+      }
+    } catch (_) {}
+
+    const persistBlueScreenMap = () => {
+      try {
+        const obj = {};
+        blueScreenStateMap.forEach((rec, id) => {
+          obj[id] = rec;
+        });
+        sessionStorage.setItem(BLUE_SCREEN_KEY, JSON.stringify(obj));
+      } catch (_) {}
+    };
+
+    const isCamBlueScreenDown = (camId) => {
+      if (!camId) return false;
+      return Boolean(blueScreenStateMap.get(String(camId))?.down);
+    };
+
+    const analyzeImageForBlueScreen = (img) => {
+      try {
+        const sw = 48;
+        const sh = 36;
+        const canvas = document.createElement('canvas');
+        canvas.width = sw;
+        canvas.height = sh;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return { isBlue: false, blueRatio: 0 };
+        ctx.drawImage(img, 0, 0, sw, sh);
+        const { data } = ctx.getImageData(0, 0, sw, sh);
+        // Sample center area (x: 5%..95%, y: 15%..85%) to avoid YouTube 4:3 letterbox bars
+        const x0 = Math.floor(sw * 0.05);
+        const x1 = Math.ceil(sw * 0.95);
+        const y0 = Math.floor(sh * 0.15);
+        const y1 = Math.ceil(sh * 0.85);
+        let total = 0;
+        let blueCount = 0;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const idx = (y * sw + x) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+            total++;
+            if (b >= 100 && b > r * 1.65 && b > g * 1.30) {
+              blueCount++;
+            }
+          }
+        }
+        const blueRatio = total > 0 ? blueCount / total : 0;
+        return { isBlue: blueRatio >= 0.60, blueRatio };
+      } catch (_) {
+        return { isBlue: false, blueRatio: 0 };
+      }
     };
 
     // Persistent 24-hour manual channel snooze ("24" red circle button)
@@ -6383,6 +6487,7 @@ function initMsdDashboard() {
     const isWorldCamChoosableNow = (cam, nowMs = Date.now()) => {
       if (!cam) return false;
       if (isCamTempDown(cam.id, nowMs)) return false;
+      if (isCamBlueScreenDown(cam.id)) return false;
       if (isCamSnoozed24(cam.id, nowMs)) return false;
       if (!cam.dayOnly) return true;
       const lat = Number(cam.lat);
@@ -6731,6 +6836,9 @@ function initMsdDashboard() {
 
       // Fast pre-flight oEmbed check for deleted / private / 403 / 404 YouTube IDs
       if (cam.type !== 'wetmet') {
+        if (cam.blueScreenCheck) {
+          checkCamBlueScreen(cam);
+        }
         const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${cam.id}`)}&format=json`;
         fetch(oembedUrl, { mode: 'cors' })
           .then((res) => {
@@ -7071,6 +7179,66 @@ function initMsdDashboard() {
         img.src = `${MSD_COMIC_PROXY_URL}?imageProxy=${encodeURIComponent(ytUrl)}&_t=${Date.now()}`;
       });
 
+    const checkCamBlueScreen = async (cam, { force = false } = {}) => {
+      if (!cam || !cam.blueScreenCheck || cam.type === 'wetmet' || !cam.id) return false;
+      const id = String(cam.id);
+      const checkIntervalMs = Math.max(1, Number(MSD_WORLD_BLUE_SCREEN_CHECK_MIN) || 5) * 60 * 1000;
+      const prevRec = blueScreenStateMap.get(id);
+      const nowMs = Date.now();
+      if (!force && prevRec && nowMs - prevRec.checkedAt < checkIntervalMs) {
+        return prevRec.down;
+      }
+      if (blueScreenInFlight.has(id)) {
+        return blueScreenInFlight.get(id);
+      }
+      const p = (async () => {
+        const vid = encodeURIComponent(id);
+        const candidates = [
+          `https://i.ytimg.com/vi/${vid}/hqdefault_live.jpg`,
+          `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`
+        ];
+        let loadedImg = null;
+        for (const url of candidates) {
+          try {
+            loadedImg = await loadProxiedLiveImage(url);
+            break;
+          } catch (_) {}
+        }
+        if (!loadedImg) {
+          return Boolean(prevRec?.down);
+        }
+        const { isBlue, blueRatio } = analyzeImageForBlueScreen(loadedImg);
+        const wasDown = Boolean(prevRec?.down);
+        blueScreenStateMap.set(id, { down: isBlue, checkedAt: Date.now(), blueRatio });
+        persistBlueScreenMap();
+
+        if (isBlue && !wasDown) {
+          console.warn(
+            `🟦 MSD World Cam Ch ${cam.ch || '?'} (${cam.title} · ${id}) showing technical-difficulties blue screen (${Math.round(blueRatio * 100)}% blue) — temporarily excluded (re-checking every ${MSD_WORLD_BLUE_SCREEN_CHECK_MIN}m)`
+          );
+        } else if (!isBlue && wasDown) {
+          console.info(
+            `✅ MSD World Cam Ch ${cam.ch || '?'} (${cam.title} · ${id}) cleared blue screen — restored to random pool`
+          );
+        }
+
+        if (isBlue && currentCam?.id === id && isWorldVisible && !camsSleeping) {
+          goNextRandomCam();
+        }
+        return isBlue;
+      })().finally(() => {
+        blueScreenInFlight.delete(id);
+      });
+      blueScreenInFlight.set(id, p);
+      return p;
+    };
+
+    const checkAllBlueScreenCams = ({ force = false } = {}) => {
+      const flagged = pool.filter((c) => c && c.blueScreenCheck && c.type !== 'wetmet');
+      if (flagged.length === 0) return Promise.resolve();
+      return Promise.all(flagged.map((c) => checkCamBlueScreen(c, { force })));
+    };
+
     const copyCurrentWorldFrame = async () => {
       if (!currentCam || currentCam.type === 'wetmet' || !copyBtn) return;
       const vid = encodeURIComponent(currentCam.id);
@@ -7293,6 +7461,19 @@ function initMsdDashboard() {
         renderCurrentCamTitle();
       }
     }, 30000);
+
+    // Check flagged live cams (e.g. BONDI BAR) on startup and every 5 minutes for technical-difficulties blue screen
+    checkAllBlueScreenCams();
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        checkAllBlueScreenCams();
+      }
+    }, Math.max(1, Number(MSD_WORLD_BLUE_SCREEN_CHECK_MIN) || 5) * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkAllBlueScreenCams();
+      }
+    });
 
     let resumedCam = null;
     if (MSD_SAVE_LAYOUT_STATE) {

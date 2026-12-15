@@ -380,32 +380,66 @@ const passiveVersioningPlugin = () => {
   };
 };
 
-// Automatically sync public/data/panels.json from img/panels/ on every build & dev start
-// so dropping new images into img/panels/ passively adds them to the PANELS cell.
-function syncPanelsCatalog() {
-  const panelsDir = resolve(__dirname, 'img', 'panels');
-  const outPath = resolve(__dirname, 'public', 'data', 'panels.json');
-  if (!fs.existsSync(panelsDir)) return;
+// Automatically sync public/data/<name>.json from img/<name>/ on every build, dev start,
+// and dev-server request/fs change so dropping/removing images in img/panels/ or img/pictures/
+// passively updates the PANELS and PICTURES cells.
+const GALLERY_CATALOGS = [
+  { dirName: 'panels', jsonKey: 'panels', label: 'Panels' },
+  { dirName: 'pictures', jsonKey: 'pictures', label: 'Pictures' }
+];
+
+function syncGalleryCatalog({ dirName, jsonKey, label }) {
+  const galleryDir = resolve(__dirname, 'img', dirName);
+  const outPath = resolve(__dirname, 'public', 'data', `${dirName}.json`);
+  if (!fs.existsSync(galleryDir)) return;
   const files = fs
-    .readdirSync(panelsDir)
+    .readdirSync(galleryDir)
     .filter((f) => /\.(jpe?g|png|webp|gif)$/i.test(f) && !f.startsWith('.'))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-  const nextJson = JSON.stringify({ panels: files.map((f) => `./img/panels/${f}`) }, null, 2);
+  const nextJson = JSON.stringify({ [jsonKey]: files.map((f) => `./img/${dirName}/${f}`) }, null, 2);
   const prevJson = fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : '';
   if (prevJson.trim() !== nextJson.trim()) {
     fs.mkdirSync(resolve(__dirname, 'public', 'data'), { recursive: true });
     fs.writeFileSync(outPath, nextJson + '\n', 'utf8');
-    console.log(`[Panels Catalog] Synced ${files.length} panel image(s) -> public/data/panels.json`);
+    console.log(`[${label} Catalog] Synced ${files.length} image(s) -> public/data/${dirName}.json`);
+  }
+}
+
+function syncAllGalleryCatalogs() {
+  for (const cfg of GALLERY_CATALOGS) {
+    syncGalleryCatalog(cfg);
   }
 }
 
 const syncPanelsCatalogPlugin = () => ({
   name: 'msd-sync-panels-catalog',
   buildStart() {
-    syncPanelsCatalog();
+    syncAllGalleryCatalogs();
   },
-  configureServer() {
-    syncPanelsCatalog();
+  configureServer(server) {
+    syncAllGalleryCatalogs();
+    for (const cfg of GALLERY_CATALOGS) {
+      const galleryDir = resolve(__dirname, 'img', cfg.dirName);
+      if (fs.existsSync(galleryDir)) {
+        let debounceTimer = null;
+        try {
+          fs.watch(galleryDir, () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => syncGalleryCatalog(cfg), 150);
+          });
+        } catch (_) {}
+      }
+    }
+    server.middlewares.use((req, _res, next) => {
+      const reqUrl = (req.url || '').split('?')[0];
+      for (const cfg of GALLERY_CATALOGS) {
+        if (reqUrl.endsWith(`/data/${cfg.dirName}.json`)) {
+          syncGalleryCatalog(cfg);
+          break;
+        }
+      }
+      next();
+    });
   }
 });
 

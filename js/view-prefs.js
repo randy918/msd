@@ -31,6 +31,7 @@ export function getDefaultLayoutState() {
       msdCellMars: 1,
       msdCellApod: 1,
       msdCellPanels: 1,
+      msdCellPictures: 1,
       msdCellY1: 1,
       msdCellY2: 1
     },

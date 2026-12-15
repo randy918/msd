@@ -184,16 +184,22 @@ function buildPanelSweepKeyframes({ imgW, imgH, boxW, boxH, intensity = 1.35, du
 export function initPanelsModule({
   enabled = true,
   catalogUrl = DEFAULT_CATALOG_URL,
+  catalogKey = 'panels',
   cellId = 'msdCellPanels',
   moduleId = 'msdModulePanels',
   imgAId = 'msdPanelsImgA',
   imgBId = 'msdPanelsImgB',
   titleId = 'msdPanelsTitle',
+  timerDotId = 'msdPanelsTimerDot',
   titleText = 'PANELS',
-  intensity = 1.35,        // Single dial: raise for heavier Ken Burns, lower for subtler sweeps
-  sweepDurationMs = 22000, // Base sweep duration (auto-stretches on super-wide/tall panels)
-  cycleSec = 52,           // Auto-rotate to next random panel every N seconds
-  dramaticChance = 0.10,   // Hawaii 5-0 dramatic fast zoom chance (0 = off, 0.10 = 10%)
+  itemLabel = 'panel',
+  recentStorageKey = RECENT_STORAGE_KEY,
+  globalPrefix = 'msdPanels',
+  catalogRefreshMs = 60000, // Passively re-check catalog JSON so added/removed files appear without reload
+  intensity = 1.35,         // Single dial: raise for heavier Ken Burns, lower for subtler sweeps
+  sweepDurationMs = 22000,  // Base sweep duration (auto-stretches on super-wide/tall panels)
+  cycleSec = 52,            // Auto-rotate to next random item every N seconds
+  dramaticChance = 0.10,    // Hawaii 5-0 dramatic fast zoom chance (0 = off, 0.10 = 10%)
   registerExpandableCell = null
 } = {}) {
   const cellEl   = document.getElementById(cellId);
@@ -201,7 +207,7 @@ export function initPanelsModule({
   const imgA     = document.getElementById(imgAId);
   const imgB     = document.getElementById(imgBId);
   const titleEl    = document.getElementById(titleId);
-  const timerDotEl = document.getElementById('msdPanelsTimerDot');
+  const timerDotEl = document.getElementById(timerDotId);
 
   if (!cellEl || !moduleEl || !imgA || !imgB) return null;
 
@@ -226,8 +232,10 @@ export function initPanelsModule({
 
   let catalog = [];
   let recent = [];
+  let lastCatalogFetchMs = 0;
+  let catalogFetchPromise = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(RECENT_STORAGE_KEY) || '[]');
+    const saved = JSON.parse(localStorage.getItem(recentStorageKey) || '[]');
     if (Array.isArray(saved)) recent = saved.map(String);
   } catch (_) {}
 
@@ -254,7 +262,7 @@ export function initPanelsModule({
     recent.push(chosen);
     if (recent.length > catalog.length) recent = recent.slice(-catalog.length);
     try {
-      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(recent));
+      localStorage.setItem(recentStorageKey, JSON.stringify(recent));
     } catch (_) {}
     return chosen;
   };
@@ -339,112 +347,155 @@ export function initPanelsModule({
     }
   };
 
+  const refreshCatalog = () => {
+    if (catalogFetchPromise) return catalogFetchPromise;
+    lastCatalogFetchMs = Date.now();
+    catalogFetchPromise = fetch(`${catalogUrl}?_t=${lastCatalogFetchMs}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return catalog;
+        const rawList = Array.isArray(data?.[catalogKey])
+          ? data[catalogKey]
+          : Array.isArray(data?.panels)
+            ? data.panels
+            : Array.isArray(data?.pictures)
+              ? data.pictures
+              : (Array.isArray(data) ? data : []);
+        const nextList = rawList.filter((u) => typeof u === 'string' && u.trim().length > 0);
+        if (nextList.length > 0) {
+          catalog = nextList;
+          const validSet = new Set(catalog);
+          recent = recent.filter((u) => validSet.has(u));
+        }
+        return catalog;
+      })
+      .catch(() => catalog)
+      .finally(() => {
+        catalogFetchPromise = null;
+      });
+    return catalogFetchPromise;
+  };
+
   const showNextPanel = (forcedUrl = null) => {
-    const nextUrl = forcedUrl || pickNextUrl();
-    if (!nextUrl) return;
+    const proceed = () => {
+      const nextUrl = forcedUrl || pickNextUrl();
+      if (!nextUrl) return;
 
-    const nextIdx = activeLayer === 0 ? 1 : 0;
-    const nextEl = getLayerEl(nextIdx);
-    const prevEl = getLayerEl(activeLayer);
+      const nextIdx = activeLayer === 0 ? 1 : 0;
+      const nextEl = getLayerEl(nextIdx);
+      const prevEl = getLayerEl(activeLayer);
 
-    const loader = new Image();
-    loader.onload = () => {
-      currentUrl = nextUrl;
-      nextEl.src = nextUrl;
+      const loader = new Image();
+      loader.onload = () => {
+        currentUrl = nextUrl;
+        nextEl.src = nextUrl;
 
-      const kick = () => {
-        const isFirstPanel = !prevEl.classList.contains('is-active');
-        stopFade(nextEl);
-        stopFade(prevEl);
-        startPanelSweep(nextEl, null);
+        const kick = () => {
+          const isFirstPanel = !prevEl.classList.contains('is-active');
+          stopFade(nextEl);
+          stopFade(prevEl);
+          startPanelSweep(nextEl, null);
 
-        if (isFirstPanel || typeof nextEl.animate !== 'function') {
-          nextEl.style.opacity = '1';
-          nextEl.style.filter = 'hue-rotate(0deg)';
-          prevEl.style.opacity = '0';
-          nextEl.classList.add('is-active');
-          prevEl.classList.remove('is-active');
+          if (isFirstPanel || typeof nextEl.animate !== 'function') {
+            nextEl.style.opacity = '1';
+            nextEl.style.filter = 'hue-rotate(0deg)';
+            prevEl.style.opacity = '0';
+            nextEl.classList.add('is-active');
+            prevEl.classList.remove('is-active');
+          } else {
+            // Keep BOTH panels explicitly visible during the dissolve so they genuinely overlap!
+            nextEl.style.zIndex = '2';
+            prevEl.style.zIndex = '1';
+            nextEl.style.opacity = '0';
+            prevEl.style.opacity = '1';
+            nextEl.classList.add('is-active');
+            prevEl.classList.remove('is-active');
+
+            // Force layout flush right before starting the synchronized dual-layer dissolve
+            void nextEl.offsetWidth;
+
+            // Incoming: smooth opacity fade-in + Comic Cover color-hue twist
+            const fadeIn = nextEl.animate(
+              [
+                { opacity: 0, filter: 'hue-rotate(0deg)' },
+                { opacity: 0.5, filter: 'hue-rotate(180deg)', offset: 0.5 },
+                { opacity: 1, filter: 'hue-rotate(360deg)' }
+              ],
+              { duration: CROSSFADE_MS, easing: 'ease-in-out', fill: 'forwards' }
+            );
+            nextEl._msdFadeAnim = fadeIn;
+            fadeIn.finished.then(() => {
+              if (nextEl._msdFadeAnim === fadeIn) {
+                nextEl.style.opacity = '1';
+                nextEl.style.filter = 'hue-rotate(0deg)';
+                fadeIn.cancel();
+                nextEl._msdFadeAnim = null;
+              }
+            }).catch(() => {});
+
+            // Outgoing: hold solid momentarily while incoming ghosts in, then dissolve out with hue twist
+            const fadeOut = prevEl.animate(
+              [
+                { opacity: 1, filter: 'hue-rotate(0deg)' },
+                { opacity: 0.65, filter: 'hue-rotate(180deg)', offset: 0.45 },
+                { opacity: 0, filter: 'hue-rotate(360deg)' }
+              ],
+              { duration: CROSSFADE_MS, easing: 'ease-in-out', fill: 'forwards' }
+            );
+            prevEl._msdFadeAnim = fadeOut;
+            fadeOut.finished.then(() => {
+              if (prevEl._msdFadeAnim === fadeOut) {
+                prevEl.style.opacity = '0';
+                prevEl.style.filter = 'hue-rotate(0deg)';
+                fadeOut.cancel();
+                prevEl._msdFadeAnim = null;
+              }
+              if (prevEl !== getLayerEl(activeLayer)) {
+                stopSweep(prevEl);
+              }
+            }).catch(() => {});
+          }
+
+          activeLayer = nextIdx;
+          moduleEl.classList.remove('is-panels-loading');
+          scheduleNext();
+        };
+
+        // Pre-decode the high-res JPEG into GPU memory BEFORE kicking off the 2.6s dissolve
+        // so the main thread never stalls and skips right past the crossfade!
+        const runAfterDecode = () => {
+          if (typeof nextEl.decode === 'function') {
+            nextEl.decode().then(() => requestAnimationFrame(kick)).catch(() => requestAnimationFrame(kick));
+          } else {
+            requestAnimationFrame(kick);
+          }
+        };
+
+        if (nextEl.complete && nextEl.naturalWidth > 0) {
+          runAfterDecode();
         } else {
-          // Keep BOTH panels explicitly visible during the dissolve so they genuinely overlap!
-          nextEl.style.zIndex = '2';
-          prevEl.style.zIndex = '1';
-          nextEl.style.opacity = '0';
-          prevEl.style.opacity = '1';
-          nextEl.classList.add('is-active');
-          prevEl.classList.remove('is-active');
-
-          // Force layout flush right before starting the synchronized dual-layer dissolve
-          void nextEl.offsetWidth;
-
-          // Incoming: smooth opacity fade-in + Comic Cover color-hue twist
-          const fadeIn = nextEl.animate(
-            [
-              { opacity: 0, filter: 'hue-rotate(0deg)' },
-              { opacity: 0.5, filter: 'hue-rotate(180deg)', offset: 0.5 },
-              { opacity: 1, filter: 'hue-rotate(360deg)' }
-            ],
-            { duration: CROSSFADE_MS, easing: 'ease-in-out', fill: 'forwards' }
-          );
-          nextEl._msdFadeAnim = fadeIn;
-          fadeIn.finished.then(() => {
-            if (nextEl._msdFadeAnim === fadeIn) {
-              nextEl.style.opacity = '1';
-              nextEl.style.filter = 'hue-rotate(0deg)';
-              fadeIn.cancel();
-              nextEl._msdFadeAnim = null;
-            }
-          }).catch(() => {});
-
-          // Outgoing: hold solid momentarily while incoming ghosts in, then dissolve out with hue twist
-          const fadeOut = prevEl.animate(
-            [
-              { opacity: 1, filter: 'hue-rotate(0deg)' },
-              { opacity: 0.65, filter: 'hue-rotate(180deg)', offset: 0.45 },
-              { opacity: 0, filter: 'hue-rotate(360deg)' }
-            ],
-            { duration: CROSSFADE_MS, easing: 'ease-in-out', fill: 'forwards' }
-          );
-          prevEl._msdFadeAnim = fadeOut;
-          fadeOut.finished.then(() => {
-            if (prevEl._msdFadeAnim === fadeOut) {
-              prevEl.style.opacity = '0';
-              prevEl.style.filter = 'hue-rotate(0deg)';
-              fadeOut.cancel();
-              prevEl._msdFadeAnim = null;
-            }
-            if (prevEl !== getLayerEl(activeLayer)) {
-              stopSweep(prevEl);
-            }
-          }).catch(() => {});
+          nextEl.onload = runAfterDecode;
         }
-
-        activeLayer = nextIdx;
-        moduleEl.classList.remove('is-panels-loading');
-        scheduleNext();
       };
-
-      // Pre-decode the high-res JPEG into GPU memory BEFORE kicking off the 2.6s dissolve
-      // so the main thread never stalls and skips right past the crossfade!
-      const runAfterDecode = () => {
-        if (typeof nextEl.decode === 'function') {
-          nextEl.decode().then(() => requestAnimationFrame(kick)).catch(() => requestAnimationFrame(kick));
+      loader.onerror = () => {
+        // Skip broken/removed entry silently and keep cycling
+        catalog = catalog.filter((u) => u !== nextUrl);
+        if (catalog.length > 0) {
+          showNextPanel();
         } else {
-          requestAnimationFrame(kick);
+          refreshCatalog().then(() => {
+            if (catalog.length > 0) showNextPanel();
+          });
         }
       };
+      loader.src = nextUrl;
+    };
 
-      if (nextEl.complete && nextEl.naturalWidth > 0) {
-        runAfterDecode();
-      } else {
-        nextEl.onload = runAfterDecode;
-      }
-    };
-    loader.onerror = () => {
-      // Skip broken entry silently and keep cycling
-      catalog = catalog.filter((u) => u !== nextUrl);
-      if (catalog.length > 0) showNextPanel();
-    };
-    loader.src = nextUrl;
+    if (!forcedUrl && catalogRefreshMs > 0 && Date.now() - lastCatalogFetchMs >= catalogRefreshMs) {
+      refreshCatalog().finally(proceed);
+    } else {
+      proceed();
+    }
   };
 
   // Re-fit Ken Burns cleanly when expanding/shrinking (1x -> 2x -> 3x -> 4x) or resizing
@@ -464,7 +515,7 @@ export function initPanelsModule({
 
   if (titleEl) {
     titleEl.style.cursor = 'pointer';
-    titleEl.title = 'Click for next random panel';
+    titleEl.title = `Click for next random ${itemLabel}`;
     titleEl.addEventListener('click', (e) => {
       e.stopPropagation();
       showNextPanel();
@@ -472,43 +523,42 @@ export function initPanelsModule({
   }
 
   // Load catalog and start!
-  fetch(`${catalogUrl}?_t=${Date.now()}`, { cache: 'no-store' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      const list = Array.isArray(data?.panels) ? data.panels : (Array.isArray(data) ? data : []);
-      catalog = list.filter((u) => typeof u === 'string' && u.trim().length > 0);
-      if (catalog.length > 0) {
-        showNextPanel();
-      }
-    })
-    .catch(() => {
-      // Quietly fail if catalog unreachable
-    });
+  refreshCatalog().then(() => {
+    if (catalog.length > 0) {
+      showNextPanel();
+    }
+  });
 
-  // Handy live tweak helper: window.msdPanelsBurns(2.0) / (0.8) / etc.
-  window.msdPanelsBurns = (newIntensity) => {
+  // Handy live tweak helpers: window.msdPanelsBurns(2.0) / window.msdPicturesBurns(2.0) / etc.
+  const setIntensity = (newIntensity) => {
     const val = Number(newIntensity);
     if (Number.isFinite(val) && val > 0) {
       currentIntensity = Math.max(0.4, Math.min(2.4, val));
       const el = getLayerEl(activeLayer);
       if (el && el.classList.contains('is-active')) startPanelSweep(el, null);
-      console.log(`🎬 Panels Ken Burns intensity set to ${currentIntensity}`);
+      console.log(`🎬 ${titleText || 'Gallery'} Ken Burns intensity set to ${currentIntensity}`);
     }
     return currentIntensity;
   };
-  window.msdPanelsDramatic = (chance) => {
+  const setDramatic = (chance) => {
     const val = Number(chance);
     if (Number.isFinite(val)) {
       currentDramaticChance = Math.max(0, Math.min(1, val));
-      console.log(`🎬 Panels dramatic Hawaii 5-0 chance set to ${(currentDramaticChance * 100).toFixed(0)}%`);
+      console.log(`🎬 ${titleText || 'Gallery'} dramatic Hawaii 5-0 chance set to ${(currentDramaticChance * 100).toFixed(0)}%`);
     }
     return currentDramaticChance;
   };
-  window.msdPanelsNext = () => showNextPanel();
+  const nextFn = () => showNextPanel();
+  if (globalPrefix) {
+    window[`${globalPrefix}Burns`] = setIntensity;
+    window[`${globalPrefix}Dramatic`] = setDramatic;
+    window[`${globalPrefix}Next`] = nextFn;
+  }
 
   return {
-    next: () => showNextPanel(),
-    setIntensity: window.msdPanelsBurns,
+    next: nextFn,
+    refreshCatalog,
+    setIntensity,
     getCatalog: () => catalog.slice()
   };
 }
