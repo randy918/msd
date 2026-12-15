@@ -896,6 +896,20 @@ export function initSunMoonFillersModule({
           if (drawOnTop) {
             targetCtx.save();
             targetCtx.scale(dpr, dpr);
+            // Opaque lunar disc (matching the sky gradient) so BOTH the dark unlit side and lit crescent cleanly eclipse the time digits
+            targetCtx.save();
+            targetCtx.beginPath();
+            targetCtx.arc(orbCx, orbCy, moonMaskRadius, 0, Math.PI * 2);
+            targetCtx.clip();
+            targetCtx.globalCompositeOperation = 'source-over';
+            targetCtx.globalAlpha = edgeFeather;
+            targetCtx.fillStyle = grad;
+            targetCtx.fillRect(0, 0, cssW, cssH);
+            if (moduleBgTint) {
+              targetCtx.fillStyle = moduleBgTint;
+              targetCtx.fillRect(0, 0, cssW, cssH);
+            }
+            targetCtx.restore();
           }
           targetCtx.save();
           targetCtx.globalCompositeOperation = 'source-over';
