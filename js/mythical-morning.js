@@ -1675,6 +1675,17 @@ const FALLBACK_YOUTUBE_CHANNELS = [
     peakWeekdaysOnly: false,
     maxAgeHours: 24,
     enabled: true
+  },
+  {
+    ch: 'Y4',
+    channelId: 'UCDVb4m_5QHhZElT47E1oODg',
+    handle: '@TheDaveCullenShow',
+    title: 'THE DAVE CULLEN SHOW',
+    tz: 'America/Chicago',
+    releaseHourLocal: null,
+    refreshMin: 5,
+    maxAgeHours: 24,
+    enabled: true
   }
 ];
 

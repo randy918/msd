@@ -935,6 +935,18 @@ const MSD_SABINE_SHOW_EPISODE_WHEN_WIDE  = true;                          // EDI
 const MSD_SABINE_RESET_SIZE_ON_DISMISS   = true;                          // EDITABLE: Reset cell back to 1x1 after dismissal / video completion
 const MSD_SABINE_TEST_MODE               = false;                         // EDITABLE: Set true to force-preview Channel Y3 anytime (press 'S' in test mode to toggle on/off)
 
+// Channel Y4 — The Dave Cullen Show (Daily / Semi-Daily Flexible Schedule) (JCV)
+const MSD_DAVE_CULLEN_ENABLED            = true;                          // EDITABLE: Enable/disable Channel Y4 (The Dave Cullen Show)
+const MSD_DAVE_CULLEN_CHANNEL_ID         = 'UCDVb4m_5QHhZElT47E1oODg';    // EDITABLE: @TheDaveCullenShow YouTube channel ID
+const MSD_DAVE_CULLEN_PROXY_URL          = MSD_GMM_PROXY_URL;             // EDITABLE: Shared GoDaddy YouTube RSS + dismiss proxy
+const MSD_DAVE_CULLEN_SCHEDULE_TZ        = 'America/Chicago';             // EDITABLE: Timezone for schedule/polling ('America/Chicago' = CST/CDT)
+const MSD_DAVE_CULLEN_REFRESH_MIN        = 5;                             // EDITABLE: Background poll interval in minutes
+const MSD_DAVE_CULLEN_MAX_AGE_HOURS      = 24;                            // EDITABLE: Max episode age (hours) to qualify as a fresh unwatched popup
+const MSD_DAVE_CULLEN_TITLE_TEXT         = 'THE DAVE CULLEN SHOW';        // EDITABLE: Paired referential title underneath cell
+const MSD_DAVE_CULLEN_SHOW_EPISODE_WHEN_WIDE = true;                      // EDITABLE: Promote to 'THE DAVE CULLEN SHOW · <EPISODE>' when expanded (2x2..4x4) & fitting cleanly
+const MSD_DAVE_CULLEN_RESET_SIZE_ON_DISMISS  = true;                      // EDITABLE: Reset cell back to 1x1 after dismissal / video completion
+const MSD_DAVE_CULLEN_TEST_MODE          = false;                         // EDITABLE: Set true to force-preview Channel Y4 anytime (press 'D' in test mode to toggle on/off)
+
 const MSD_GMM_STROKE_COLOR            = 'rgba(255, 255, 255, 0.22)';      // EDITABLE: Resting border color
 const MSD_GMM_PLAY_COLOR              = '#ff3b3b';                        // EDITABLE: Movies-App circular lower-right Play button ring & triangle color
 const MSD_GMM_PLAY_HOVER_COLOR        = '#ff5252';                        // EDITABLE: Play button hover highlight color
@@ -5616,6 +5628,20 @@ function initMsdDashboard() {
         resetSizeOnDismiss: MSD_SABINE_RESET_SIZE_ON_DISMISS,
         testMode: MSD_SABINE_TEST_MODE,
         demoShortcutKey: 's'
+      },
+      Y4: {
+        enabled: MSD_DAVE_CULLEN_ENABLED,
+        channelId: MSD_DAVE_CULLEN_CHANNEL_ID,
+        proxyUrl: MSD_DAVE_CULLEN_PROXY_URL,
+        tz: MSD_DAVE_CULLEN_SCHEDULE_TZ,
+        releaseHourLocal: null,
+        maxAgeHours: MSD_DAVE_CULLEN_MAX_AGE_HOURS,
+        refreshMin: MSD_DAVE_CULLEN_REFRESH_MIN,
+        title: MSD_DAVE_CULLEN_TITLE_TEXT,
+        showEpisodeWhenWide: MSD_DAVE_CULLEN_SHOW_EPISODE_WHEN_WIDE,
+        resetSizeOnDismiss: MSD_DAVE_CULLEN_RESET_SIZE_ON_DISMISS,
+        testMode: MSD_DAVE_CULLEN_TEST_MODE,
+        demoShortcutKey: 'd'
       }
     },
     onRegisterExpandableCell: registerExpandableCell,
@@ -5628,6 +5654,7 @@ function initMsdDashboard() {
       window.msdGmm = ytSeries.byCh.Y1;
       window.msdFlaawsome = ytSeries.byCh.Y2;
       window.msdSabine = ytSeries.byCh.Y3;
+      window.msdDaveCullen = ytSeries.byCh.Y4;
       window.toggleYtDemo = (ch = 'Y1', force) => ytSeries?.toggleDemo?.(ch, force);
     }
   });
