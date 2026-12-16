@@ -85,11 +85,13 @@ export function initSunSizzleModule(config = {}) {
     desktop = {},
     mobile = {},
     moduleEl = document.getElementById('msdModuleSun'),
+    cellEl = document.getElementById('msdCellSun'),
     frameEl = document.getElementById('msdSunFrame'),
     canvasEl = document.getElementById('msdSunCanvas'),
     zoomInBtn = document.getElementById('msdSunZoomIn'),
     zoomOutBtn = document.getElementById('msdSunZoomOut'),
-    titleEl = document.getElementById('msdSunTitle')
+    titleEl = document.getElementById('msdSunTitle'),
+    onAvailabilityChange = null
   } = config;
 
   if (!enabled || !moduleEl || !frameEl || !canvasEl) {
@@ -127,7 +129,35 @@ export function initSunSizzleModule(config = {}) {
   let stepTimerId = null;
   let hasRevealed = false;
   let isFetching = false;
+  let isSunAvailable = false;
+  let consecutiveFetchFailures = 0;
   let lastSpanTitle = titleEl?.textContent?.trim() || 'LAST 12 HRS';
+
+  const setSunPopupVisible = (available) => {
+    const next = Boolean(available);
+    if (!cellEl) return;
+    const wasHidden = cellEl.classList.contains('is-hidden');
+    if (next) {
+      cellEl.classList.remove('is-hidden');
+      cellEl.setAttribute('aria-hidden', 'false');
+      if (wasHidden) {
+        void cellEl.offsetWidth;
+      }
+      cellEl.classList.add('is-visible');
+    } else {
+      cellEl.classList.remove('is-visible');
+      cellEl.classList.add('is-hidden');
+      cellEl.setAttribute('aria-hidden', 'true');
+      cellEl.style.removeProperty('grid-column');
+      cellEl.style.removeProperty('grid-row');
+    }
+    if (isSunAvailable !== next || wasHidden === next) {
+      isSunAvailable = next;
+      if (typeof onAvailabilityChange === 'function') {
+        onAvailabilityChange(next);
+      }
+    }
+  };
 
   // Active solar frame state & crossfade state
   let currentDrawImg = null;
@@ -440,10 +470,19 @@ export function initSunSizzleModule(config = {}) {
     }
 
     let loaded = 0;
+    let succeeded = 0;
+    let failed = 0;
     const newImages = selectedUrls.map(() => {
       const imgObj = new Image();
-      imgObj.onload = () => { loaded++; };
-      imgObj.onerror = () => { loaded++; };
+      imgObj.onload = () => {
+        loaded++;
+        if (imgObj.naturalWidth > 0) succeeded++;
+        else failed++;
+      };
+      imgObj.onerror = () => {
+        loaded++;
+        failed++;
+      };
       return imgObj;
     });
 
@@ -463,9 +502,10 @@ export function initSunSizzleModule(config = {}) {
 
     const minReady = Math.min(3, selectedUrls.length);
     const swapWhenReady = () => {
-      if (loaded >= minReady) {
+      if (succeeded >= minReady) {
         const wasEmpty = preloadedImages.length === 0;
         preloadedImages = newImages;
+        setSunPopupVisible(true);
         if (wasEmpty) {
           sizzleIndex = 0;
           sizzleDirection = 1;
@@ -478,6 +518,12 @@ export function initSunSizzleModule(config = {}) {
         } else {
           sizzleIndex = Math.max(0, Math.min(preloadedImages.length - 1, sizzleIndex));
         }
+      } else if (loaded >= selectedUrls.length && succeeded < 2) {
+        // Every frame URL failed to load (e.g. NOAA CDN outage) — hide popup until GOES returns
+        preloadedImages = [];
+        currentDrawImg = null;
+        prevDrawImg = null;
+        setSunPopupVisible(false);
       } else {
         setTimeout(swapWhenReady, 200);
       }
@@ -501,6 +547,7 @@ export function initSunSizzleModule(config = {}) {
       );
       const matches = [...html.matchAll(regex)];
       if (matches.length >= 2) {
+        consecutiveFetchFailures = 0;
         const timestamps = Array.from(new Set(matches.map((m) => m[1]))).sort();
         const rawUrls = timestamps.map(
           (ts) => `${NOAA_SUVI_BASE_URL}/${band}/${ts}_GOES19-SUVI-${band}-${resolution}.jpg`
@@ -509,9 +556,18 @@ export function initSunSizzleModule(config = {}) {
           `☀️ MSD Sun Sizzle (${band} @ ${resolution}): ${rawUrls.length} live NOAA frames -> ${formatSunSpanTitle(rawUrls)}`
         );
         applyNewFrameUrls(rawUrls);
+      } else {
+        throw new Error('NOAA SUVI returned empty or <2 frames');
       }
     } catch (err) {
-      console.warn('☀️ MSD Sun Sizzle refresh skipped (keeping active sun):', err);
+      consecutiveFetchFailures++;
+      if (preloadedImages.length === 0 || consecutiveFetchFailures >= 2) {
+        preloadedImages = [];
+        currentDrawImg = null;
+        prevDrawImg = null;
+        setSunPopupVisible(false);
+      }
+      console.warn('☀️ MSD Sun Sizzle unavailable (hiding popup until GOES returns):', err);
     } finally {
       isFetching = false;
     }

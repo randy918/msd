@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '33d';
+const VERSION_NUMBER = '33e';
 const VERSION_DATE   = '2026-12-16';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -4263,6 +4263,7 @@ function initMsdDashboard() {
     playbackMode: MSD_SUN_SIZZLE_PLAYBACK_MODE,
     pauseEndMs: MSD_SUN_SIZZLE_PAUSE_END_MS,
     autoRefreshMs: MSD_SUN_SIZZLE_AUTO_REFRESH_MIN * 60 * 1000,
+    onAvailabilityChange: () => requestAnimationFrame(packMsdDesktopGrid),
     zoomStepPercent: MSD_SUN_ZOOM_STEP_PERCENT,
     zoomMaxSteps: MSD_SUN_ZOOM_MAX_STEPS,
     blendMode: MSD_SUN_BLEND_MODE,
