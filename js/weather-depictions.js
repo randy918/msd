@@ -41,6 +41,45 @@ function formatConditionTitle(desc) {
   return desc.replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+function getFreezingRainState(desc, weatherId) {
+  const d = String(desc || '').toLowerCase().trim();
+  const id = typeof weatherId === 'number' ? weatherId : Number(weatherId) || null;
+  const isFreezingId = id === 511;
+  const isFreezingDesc =
+    d.includes('freezing rain') ||
+    d.includes('freezing drizzle') ||
+    d.includes('freezing') ||
+    d.includes('ice storm') ||
+    d.includes('glaze');
+  if (!isFreezingId && !isFreezingDesc) return null;
+
+  let intensity = 'medium';
+  if (d.includes('light') || d.includes('drizzle')) {
+    intensity = 'light';
+  } else if (d.includes('heavy') || d.includes('extreme') || d.includes('ice storm')) {
+    intensity = 'heavy';
+  }
+  return { intensity, key: `freezing:${intensity}` };
+}
+
+function getRainAndSnowState(desc, weatherId) {
+  const d = String(desc || '').toLowerCase().trim();
+  const id = typeof weatherId === 'number' ? weatherId : Number(weatherId) || null;
+  const isMixId = id === 615 || id === 616;
+  const hasRain = d.includes('rain') || d.includes('drizzle') || d.includes('sprinkle');
+  const hasSnow = d.includes('snow') || d.includes('sleet') || d.includes('flurr');
+  const isMixDesc = (hasRain && hasSnow) || d.includes('wintry mix');
+  if (!isMixId && !isMixDesc) return null;
+
+  let intensity = 'medium';
+  if (id === 615 || d.includes('light') || d.includes('drizzle') || d.includes('flurr')) {
+    intensity = 'light';
+  } else if (d.includes('heavy') || d.includes('extreme')) {
+    intensity = 'heavy';
+  }
+  return { intensity, key: `mix:${intensity}` };
+}
+
 function getSnowState(desc, weatherId) {
   const d = String(desc || '').toLowerCase().trim();
   const id = typeof weatherId === 'number' ? weatherId : Number(weatherId) || null;
@@ -96,9 +135,19 @@ function groupAdjacentEntries(list) {
   list.forEach((entry, index) => {
     const desc = entry?.weather?.[0]?.description || '';
     const weatherId = entry?.weather?.[0]?.id;
-    const snowState = getSnowState(desc, weatherId);
-    const rainState = snowState ? null : getRainState(desc, weatherId);
-    const imgUrl = snowState ? snowState.key : (rainState ? rainState.key : getConditionImageUrl(entry));
+    const freezingState = getFreezingRainState(desc, weatherId);
+    const mixState = freezingState ? null : getRainAndSnowState(desc, weatherId);
+    const snowState = (freezingState || mixState) ? null : getSnowState(desc, weatherId);
+    const rainState = (freezingState || mixState || snowState) ? null : getRainState(desc, weatherId);
+    const imgUrl = freezingState
+      ? freezingState.key
+      : mixState
+        ? mixState.key
+        : snowState
+          ? snowState.key
+          : rainState
+            ? rainState.key
+            : getConditionImageUrl(entry);
     const prev = groups[groups.length - 1];
     if (prev && prev.key === imgUrl) {
       prev.span += 1;
@@ -109,6 +158,8 @@ function groupAdjacentEntries(list) {
         key: imgUrl,
         imgUrl,
         description: desc,
+        freezingState,
+        mixState,
         snowState,
         rainState
       });
@@ -167,7 +218,7 @@ function _ensurePrecipLoop() {
 }
 
 export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, isHourly = false } = {}) {
-  if (!el || (kind !== 'snow' && kind !== 'rain')) return;
+  if (!el || (kind !== 'snow' && kind !== 'rain' && kind !== 'mix' && kind !== 'freezing')) return;
   const key = `${kind}:${intensity}:${span}:${isHourly ? 'h' : 'd'}`;
   const existing = el.querySelector(':scope > .msd-depict-precip-canvas');
   if (existing && existing.dataset.precipKey === key) {
@@ -188,8 +239,12 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
   let width = 0;
   let height = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let particles = [];
+  let snowParticles = [];
+  let rainParticles = [];
   let splashes = [];
+  let crackBranches = [];
+  let crackCycleElapsed = 0;
+  const CRACK_CYCLE_SEC = 6.5;
 
   // 3 distinct rain levels for instant at-a-glance recognition:
   //   light  -> 0°  straight down, gentle pace, sparse
@@ -199,24 +254,20 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
   const rainTiltDeg = level === 'heavy' ? 24 : level === 'medium' ? 12 : 0;
   const rainSlope   = Math.tan((rainTiltDeg * Math.PI) / 180);
 
-  const countBase = kind === 'snow'
-    ? (level === 'heavy' ? 28 : level === 'medium' ? 18 : 11)
-    : (level === 'heavy' ? 20 : level === 'medium' ? 11 : 6);
-  const count = Math.max(4, Math.round(countBase * span * (isHourly ? 0.55 : 1)));
+  function makeSnowParticle(randomY) {
+    return {
+      x: Math.random(),
+      y: randomY ? Math.random() : -0.05 - Math.random() * 0.15,
+      r: (isHourly ? 0.85 : 1.1) + Math.random() * (isHourly ? 0.9 : 1.8),
+      vy: 0.11 + Math.random() * 0.14,
+      vx: (Math.random() - 0.5) * 0.04,
+      phase: Math.random() * Math.PI * 2,
+      wobble: 0.012 + Math.random() * 0.02,
+      alpha: 0.55 + Math.random() * 0.42
+    };
+  }
 
-  function makeParticle(randomY) {
-    if (kind === 'snow') {
-      return {
-        x: Math.random(),
-        y: randomY ? Math.random() : -0.05 - Math.random() * 0.15,
-        r: (isHourly ? 0.85 : 1.1) + Math.random() * (isHourly ? 0.9 : 1.8),
-        vy: 0.11 + Math.random() * 0.14,
-        vx: (Math.random() - 0.5) * 0.04,
-        phase: Math.random() * Math.PI * 2,
-        wobble: 0.012 + Math.random() * 0.02,
-        alpha: 0.55 + Math.random() * 0.42
-      };
-    }
+  function makeRainParticle(randomY) {
     const speedScale = level === 'heavy' ? 1.42 : level === 'medium' ? 1.05 : 0.78;
     const lenBase    = level === 'heavy' ? (isHourly ? 0.22 : 0.125) : level === 'medium' ? (isHourly ? 0.17 : 0.095) : (isHourly ? 0.13 : 0.072);
     const alphaBase  = level === 'heavy' ? 0.73 : level === 'medium' ? 0.68 : 0.62;
@@ -229,8 +280,79 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
     };
   }
 
-  for (let i = 0; i < count; i++) {
-    particles.push(makeParticle(true));
+  function buildCrackNetwork() {
+    crackBranches = [];
+    const centerCountBase = level === 'heavy' ? 4 : level === 'medium' ? 3 : 2;
+    const centerCount = Math.max(2, Math.round(centerCountBase * Math.max(1, span * 0.75)));
+    for (let c = 0; c < centerCount; c++) {
+      const cx = 0.12 + Math.random() * 0.76;
+      const cy = 0.14 + Math.random() * 0.72;
+      const centerStart = (c / centerCount) * 0.45 + Math.random() * 0.08;
+      const armCount = (level === 'heavy' ? 5 : level === 'medium' ? 4 : 3);
+      const baseRot = Math.random() * Math.PI * 2;
+      for (let a = 0; a < armCount; a++) {
+        let angle = baseRot + (a / armCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+        let px = cx;
+        let py = cy;
+        const segCount = isHourly ? 4 : 6;
+        const pts = [{ x: px, y: py }];
+        for (let s = 0; s < segCount; s++) {
+          angle += (Math.random() - 0.5) * 0.75;
+          const step = (isHourly ? 0.11 : 0.085) * (0.7 + Math.random() * 0.6);
+          px = Math.max(-0.05, Math.min(1.05, px + Math.cos(angle) * step));
+          py = Math.max(-0.05, Math.min(1.05, py + Math.sin(angle) * step));
+          pts.push({ x: px, y: py });
+
+          // Fork a secondary hairline crack mid-arm
+          if (s >= 1 && s < segCount - 1 && Math.random() < (level === 'heavy' ? 0.65 : 0.45)) {
+            let bAngle = angle + (Math.random() < 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.55);
+            let bx = px;
+            let by = py;
+            const bPts = [{ x: bx, y: by }];
+            const bSegs = isHourly ? 2 : 3;
+            for (let bs = 0; bs < bSegs; bs++) {
+              bAngle += (Math.random() - 0.5) * 0.6;
+              const bStep = (isHourly ? 0.075 : 0.06) * (0.7 + Math.random() * 0.5);
+              bx = Math.max(-0.05, Math.min(1.05, bx + Math.cos(bAngle) * bStep));
+              by = Math.max(-0.05, Math.min(1.05, by + Math.sin(bAngle) * bStep));
+              bPts.push({ x: bx, y: by });
+            }
+            crackBranches.push({
+              pts: bPts,
+              revealAt: Math.min(0.76, centerStart + (s / segCount) * 0.25 + 0.05),
+              width: isHourly ? 0.75 : 0.95,
+              alpha: 0.62 + Math.random() * 0.25
+            });
+          }
+        }
+        crackBranches.push({
+          pts,
+          revealAt: Math.min(0.72, centerStart + Math.random() * 0.12),
+          width: isHourly ? 1.15 : 1.45,
+          alpha: 0.84 + Math.random() * 0.16
+        });
+      }
+    }
+  }
+
+  if (kind === 'snow' || kind === 'mix') {
+    const snowBase = level === 'heavy' ? 28 : level === 'medium' ? 18 : 11;
+    const snowScale = kind === 'mix' ? 0.65 : 1;
+    const snowCount = Math.max(4, Math.round(snowBase * snowScale * span * (isHourly ? 0.55 : 1)));
+    for (let i = 0; i < snowCount; i++) {
+      snowParticles.push(makeSnowParticle(true));
+    }
+  }
+  if (kind === 'rain' || kind === 'mix') {
+    const rainBase = level === 'heavy' ? 20 : level === 'medium' ? 11 : 6;
+    const rainScale = kind === 'mix' ? 0.65 : 1;
+    const rainCount = Math.max(3, Math.round(rainBase * rainScale * span * (isHourly ? 0.55 : 1)));
+    for (let i = 0; i < rainCount; i++) {
+      rainParticles.push(makeRainParticle(true));
+    }
+  }
+  if (kind === 'freezing') {
+    buildCrackNetwork();
   }
 
   function resize() {
@@ -268,6 +390,124 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
     ctx.restore();
   }
 
+  function stepAndDrawSnow(dt) {
+    for (const p of snowParticles) {
+      p.phase += dt * 1.8;
+      p.y += p.vy * dt;
+      p.x += (p.vx + Math.sin(p.phase) * p.wobble) * dt;
+      if (p.x < -0.04) p.x = 1.04;
+      if (p.x > 1.04) p.x = -0.04;
+      if (p.y > 1.02) {
+        Object.assign(p, makeSnowParticle(false));
+      }
+      const px = p.x * width;
+      const py = p.y * height;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha.toFixed(2)})`;
+      ctx.fill();
+    }
+    drawSnowBank();
+  }
+
+  function stepAndDrawRain(dt) {
+    ctx.lineWidth = level === 'heavy'
+      ? (isHourly ? 1.30 : 1.82)
+      : level === 'medium'
+        ? (isHourly ? 1.20 : 1.62)
+        : (isHourly ? 1.0 : 1.35);
+    ctx.lineCap = 'round';
+    const aspect = height / Math.max(1, width);
+    for (const p of rainParticles) {
+      const dyFrac = p.vy * dt;
+      p.y += dyFrac;
+      p.x += rainSlope * dyFrac * aspect;
+      if (p.y > 1.05 || p.x > 1.15) {
+        if (p.y > 1.05 && p.x >= 0 && p.x <= 1) {
+          splashes.push({ x: p.x, life: 0, maxLife: 0.28 + Math.random() * 0.16 });
+        }
+        Object.assign(p, makeRainParticle(false));
+      }
+      const x1 = p.x * width;
+      const y1 = p.y * height;
+      const dyPx = p.len * height;
+      const x2 = x1 - dyPx * rainSlope;
+      const y2 = y1 - dyPx;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x1, y1);
+      ctx.strokeStyle = `rgba(0, 152, 255, ${p.alpha.toFixed(2)})`;
+      ctx.stroke();
+    }
+
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const s = splashes[i];
+      s.life += dt;
+      if (s.life >= s.maxLife) {
+        splashes.splice(i, 1);
+        continue;
+      }
+      const t = s.life / s.maxLife;
+      const rx = (2 + t * 5.5) * (isHourly ? 0.5 : 1);
+      const ry = rx * 0.32;
+      ctx.beginPath();
+      ctx.ellipse(s.x * width, height - 1.5, rx, ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(40, 175, 255, ${((intensity === 'light' ? 0.55 : 0.42) * (1 - t)).toFixed(2)})`;
+      ctx.stroke();
+    }
+  }
+
+  function stepAndDrawFreezingCracks(dt) {
+    crackCycleElapsed += dt;
+    if (crackCycleElapsed >= CRACK_CYCLE_SEC) {
+      crackCycleElapsed = 0;
+      buildCrackNetwork();
+    }
+    const cycle = crackCycleElapsed / CRACK_CYCLE_SEC;
+    // Hold peak cracked state 0.80..0.90, then fade cleanly 0.90..1.00
+    const fadeOut = cycle > 0.90 ? Math.max(0, 1 - (cycle - 0.90) / 0.10) : 1;
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const branch of crackBranches) {
+      const localProgress = Math.max(0, Math.min(1, (cycle - branch.revealAt) / 0.18));
+      if (localProgress <= 0) continue;
+
+      const totalSegs = branch.pts.length - 1;
+      const drawnSegs = localProgress * totalSegs;
+      const fullSegs = Math.floor(drawnSegs);
+      const partial = drawnSegs - fullSegs;
+
+      ctx.beginPath();
+      ctx.moveTo(branch.pts[0].x * width, branch.pts[0].y * height);
+      for (let i = 1; i <= fullSegs; i++) {
+        ctx.lineTo(branch.pts[i].x * width, branch.pts[i].y * height);
+      }
+      let tipX = branch.pts[fullSegs].x * width;
+      let tipY = branch.pts[fullSegs].y * height;
+      if (fullSegs < totalSegs && partial > 0) {
+        const a = branch.pts[fullSegs];
+        const b = branch.pts[fullSegs + 1];
+        tipX = (a.x + (b.x - a.x) * partial) * width;
+        tipY = (a.y + (b.y - a.y) * partial) * height;
+        ctx.lineTo(tipX, tipY);
+      }
+
+      const alpha = branch.alpha * fadeOut;
+      ctx.lineWidth = branch.width;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      ctx.stroke();
+
+      // Subtle bright fracture tip while actively growing
+      if (localProgress < 0.98 && fadeOut > 0.2) {
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, branch.width * 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 220, 255, ${(0.75 * fadeOut).toFixed(2)})`;
+        ctx.fill();
+      }
+    }
+  }
+
   function stepAndDraw(dt) {
     if (width <= 0 || height <= 0) resize();
     if (width <= 0 || height <= 0) return;
@@ -276,69 +516,14 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
     ctx.clearRect(0, 0, width, height);
 
     if (kind === 'snow') {
-      for (const p of particles) {
-        p.phase += dt * 1.8;
-        p.y += p.vy * dt;
-        p.x += (p.vx + Math.sin(p.phase) * p.wobble) * dt;
-        if (p.x < -0.04) p.x = 1.04;
-        if (p.x > 1.04) p.x = -0.04;
-        if (p.y > 1.02) {
-          Object.assign(p, makeParticle(false));
-        }
-        const px = p.x * width;
-        const py = p.y * height;
-        ctx.beginPath();
-        ctx.arc(px, py, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha.toFixed(2)})`;
-        ctx.fill();
-      }
-      drawSnowBank();
-    } else {
-      ctx.lineWidth = level === 'heavy'
-        ? (isHourly ? 1.30 : 1.82)
-        : level === 'medium'
-          ? (isHourly ? 1.20 : 1.62)
-          : (isHourly ? 1.0 : 1.35);
-      ctx.lineCap = 'round';
-      const aspect = height / Math.max(1, width);
-      for (const p of particles) {
-        const dyFrac = p.vy * dt;
-        p.y += dyFrac;
-        p.x += rainSlope * dyFrac * aspect;
-        if (p.y > 1.05 || p.x > 1.15) {
-          if (p.y > 1.05 && p.x >= 0 && p.x <= 1) {
-            splashes.push({ x: p.x, life: 0, maxLife: 0.28 + Math.random() * 0.16 });
-          }
-          Object.assign(p, makeParticle(false));
-        }
-        const x1 = p.x * width;
-        const y1 = p.y * height;
-        const dyPx = p.len * height;
-        const x2 = x1 - dyPx * rainSlope;
-        const y2 = y1 - dyPx;
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x1, y1);
-        ctx.strokeStyle = `rgba(0, 152, 255, ${p.alpha.toFixed(2)})`;
-        ctx.stroke();
-      }
-
-      // Subtle bottom splash ripples
-      for (let i = splashes.length - 1; i >= 0; i--) {
-        const s = splashes[i];
-        s.life += dt;
-        if (s.life >= s.maxLife) {
-          splashes.splice(i, 1);
-          continue;
-        }
-        const t = s.life / s.maxLife;
-        const rx = (2 + t * 5.5) * (isHourly ? 0.5 : 1);
-        const ry = rx * 0.32;
-        ctx.beginPath();
-        ctx.ellipse(s.x * width, height - 1.5, rx, ry, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(40, 175, 255, ${((intensity === 'light' ? 0.55 : 0.42) * (1 - t)).toFixed(2)})`;
-        ctx.stroke();
-      }
+      stepAndDrawSnow(dt);
+    } else if (kind === 'rain') {
+      stepAndDrawRain(dt);
+    } else if (kind === 'mix') {
+      stepAndDrawRain(dt);
+      stepAndDrawSnow(dt);
+    } else if (kind === 'freezing') {
+      stepAndDrawFreezingCracks(dt);
     }
   }
 
@@ -351,11 +536,18 @@ export function mountPrecipCanvas(el, kind, intensity = 'medium', { span = 1, is
 }
 
 function applyPrecipitationOverlay(el, kind, intensity, span, isHourly) {
-  // Match Weather App: NO scrolling photo behind animated snow/rain cells
+  // Match Weather App: NO scrolling photo behind animated snow/rain/mix/freezing cells
   el.style.backgroundImage = 'none';
   el.style.animation = 'none';
   el.style.removeProperty('animation-delay');
-  el.classList.add(kind === 'snow' ? 'is-snow-cell' : 'is-rain-cell');
+  const cls = kind === 'snow'
+    ? 'is-snow-cell'
+    : kind === 'mix'
+      ? 'is-mix-cell'
+      : kind === 'freezing'
+        ? 'is-freezing-cell'
+        : 'is-rain-cell';
+  el.classList.add(cls);
   el.classList.add(`is-intensity-${intensity}`);
   mountPrecipCanvas(el, kind, intensity, { span, isHourly });
 }
@@ -545,6 +737,11 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
 
   // Build skeleton structure once
   rootEl.innerHTML = `
+    <div class="msd-depict-demo-toggle" id="msdDepictDemoToggle" role="group" aria-label="Precipitation animation preview">
+      <button type="button" class="msd-depict-demo-btn is-active" data-demo-mode="live">LIVE</button>
+      <button type="button" class="msd-depict-demo-btn" data-demo-mode="mix">RAIN &amp; SNOW</button>
+      <button type="button" class="msd-depict-demo-btn" data-demo-mode="freezing">FREEZING RAIN</button>
+    </div>
     <div class="msd-depict-daily-block" aria-label="8-Day Weather Depictions">
       <div class="msd-depict-daily-wrapper">
         <div class="msd-depict-daily-images" id="msdDepictDailyImages"></div>
@@ -569,6 +766,64 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
   const hourlyGradientsEl = rootEl.querySelector('#msdDepictHourlyGradients');
   const hourlyLabelsEl     = rootEl.querySelector('#msdDepictHourlyLabels');
   const hourlyTempLabelsEl = rootEl.querySelector('#msdDepictHourlyTempLabels');
+  const demoToggleEl       = rootEl.querySelector('#msdDepictDemoToggle');
+  let activeDemoMode       = 'live'; // 'live' | 'mix' | 'freezing'
+
+  function applyGroupVisual(cell, group, isHourly) {
+    if (group.freezingState) {
+      applyPrecipitationOverlay(cell, 'freezing', group.freezingState.intensity, group.span, isHourly);
+    } else if (group.mixState) {
+      applyPrecipitationOverlay(cell, 'mix', group.mixState.intensity, group.span, isHourly);
+    } else if (group.snowState) {
+      applyPrecipitationOverlay(cell, 'snow', group.snowState.intensity, group.span, isHourly);
+    } else if (group.rainState) {
+      applyPrecipitationOverlay(cell, 'rain', group.rainState.intensity, group.span, isHourly);
+    } else {
+      applyScrollingImage(cell, group.imgUrl);
+    }
+  }
+
+  function buildDemoEntries(entries, mode, perLevelCount = 1) {
+    if (mode !== 'mix' && mode !== 'freezing') return entries;
+    const specs = mode === 'mix'
+      ? [
+          { id: 615, description: 'light rain and snow' },
+          { id: 616, description: 'rain and snow' },
+          { id: 616, description: 'heavy rain and snow' }
+        ]
+      : [
+          { id: 511, description: 'light freezing rain' },
+          { id: 511, description: 'freezing rain' },
+          { id: 511, description: 'heavy freezing rain' }
+        ];
+    return entries.map((entry, idx) => {
+      const tier = Math.floor(idx / perLevelCount);
+      if (tier >= specs.length) return entry;
+      return { ...entry, weather: [specs[tier]] };
+    });
+  }
+
+  function setDemoMode(mode) {
+    activeDemoMode = (mode === 'mix' || mode === 'freezing') ? mode : 'live';
+    if (demoToggleEl) {
+      demoToggleEl.querySelectorAll('.msd-depict-demo-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.demoMode === activeDemoMode);
+      });
+    }
+    if (lastData) {
+      renderDaily(lastData.daily);
+      renderHourly(lastData);
+    }
+  }
+
+  if (demoToggleEl) {
+    demoToggleEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.msd-depict-demo-btn');
+      if (!btn) return;
+      const mode = btn.dataset.demoMode || 'live';
+      setDemoMode(mode === activeDemoMode && mode !== 'live' ? 'live' : mode);
+    });
+  }
 
   function getOffCameraScrollTop() {
     if (rootEl.hidden || rootEl.offsetHeight <= 0) return 0;
@@ -736,8 +991,9 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
     dailyGradientsEl.innerHTML = '';
     dailyLabelsEl.innerHTML = '';
 
-    const days = (Array.isArray(dailyList) ? dailyList : []).slice(0, 8);
-    if (days.length === 0) return;
+    const rawDays = (Array.isArray(dailyList) ? dailyList : []).slice(0, 8);
+    if (rawDays.length === 0) return;
+    const days = buildDemoEntries(rawDays, activeDemoMode, 1);
 
     const groups = groupAdjacentEntries(days);
 
@@ -748,13 +1004,7 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       const descTitle = formatConditionTitle(group.description);
       if (descTitle) attachConditionTooltipEvents(cell, descTitle);
 
-      if (group.snowState) {
-        applyPrecipitationOverlay(cell, 'snow', group.snowState.intensity, group.span, false);
-      } else if (group.rainState) {
-        applyPrecipitationOverlay(cell, 'rain', group.rainState.intensity, group.span, false);
-      } else {
-        applyScrollingImage(cell, group.imgUrl);
-      }
+      applyGroupVisual(cell, group, false);
       dailyImagesEl.appendChild(cell);
 
       // Low-temp reflection gradient overlay (matching Weather App)
@@ -791,8 +1041,9 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       hourlyTempLabelsEl.hidden = true;
     }
 
-    const hours = getUpcomingHourly(oneCallData);
-    if (hours.length === 0) return;
+    const rawHours = getUpcomingHourly(oneCallData);
+    if (rawHours.length === 0) return;
+    const hours = buildDemoEntries(rawHours, activeDemoMode, 2);
 
     const groups = groupAdjacentEntries(hours);
 
@@ -803,13 +1054,7 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
       const descTitle = formatConditionTitle(group.description);
       if (descTitle) attachConditionTooltipEvents(cell, descTitle);
 
-      if (group.snowState) {
-        applyPrecipitationOverlay(cell, 'snow', group.snowState.intensity, group.span, true);
-      } else if (group.rainState) {
-        applyPrecipitationOverlay(cell, 'rain', group.rainState.intensity, group.span, true);
-      } else {
-        applyScrollingImage(cell, group.imgUrl);
-      }
+      applyGroupVisual(cell, group, true);
       hourlyImagesEl.appendChild(cell);
 
       // Hourly-temp reflection gradient overlay (matching Weather App)
@@ -911,6 +1156,9 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
   };
   window.msdScrollPastDepictions = () => {
     applyDefaultScrollPosition({ force: true });
+  };
+  window.msdDepictPrecipDemo = (mode = 'mix') => {
+    setDemoMode(mode);
   };
 
   return {

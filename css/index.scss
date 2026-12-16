@@ -4857,6 +4857,7 @@
   --msd-depict-daily-label-size: 3.1vw;
   --msd-depict-hourly-label-size: 2.25vw;
 
+  position: relative;
   width: 100%;
   max-width: 100vw;
   margin: 0;
@@ -5146,14 +5147,69 @@
   color: var(--msd-depict-night-blue);
 }
 
-/* ── Rain / Snow Canvas Overlays (Exact Dark Weather App Look, Immune to Reduced Motion) ── */
+/* ── Rain / Snow / Mix / Freezing Rain Canvas Overlays (Exact Dark Weather App Look, Immune to Reduced Motion) ── */
 .msd-depict-daily-cell.is-snow-cell,
 .msd-depict-daily-cell.is-rain-cell,
+.msd-depict-daily-cell.is-mix-cell,
+.msd-depict-daily-cell.is-freezing-cell,
 .msd-depict-hourly-cell.is-snow-cell,
-.msd-depict-hourly-cell.is-rain-cell {
+.msd-depict-hourly-cell.is-rain-cell,
+.msd-depict-hourly-cell.is-mix-cell,
+.msd-depict-hourly-cell.is-freezing-cell {
   background: rgba(0, 0, 0, 0.38);
   background-image: none !important;
   animation: none !important;
+}
+
+.msd-depict-daily-cell.is-freezing-cell,
+.msd-depict-hourly-cell.is-freezing-cell {
+  background: rgba(8, 4, 12, 0.56);
+}
+
+.msd-depict-demo-toggle {
+  position: absolute;
+  top: 0.45vw;
+  right: 0.55vw;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25vw;
+  padding: 0.2vw 0.3vw;
+  border-radius: 999px;
+  background: rgba(10, 10, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+
+.msd-depict-demo-toggle:hover {
+  opacity: 1;
+}
+
+.msd-depict-demo-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: 'FiraSans-Medium', 'Fira Sans', sans-serif;
+  font-size: 0.78vw;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.18vw 0.55vw;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.msd-depict-demo-btn:hover {
+  color: #ffffff;
+}
+
+.msd-depict-demo-btn.is-active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 .msd-depict-precip-canvas {
