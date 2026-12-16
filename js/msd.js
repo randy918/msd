@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '33b';
+const VERSION_NUMBER = '33d';
 const VERSION_DATE   = '2026-12-16';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -1589,23 +1589,25 @@ function formatVersionUpdateAge(versionDateStr) {
 }
 
 function updateVersionTitle() {
-  const titleEl = document.getElementById('msdVersionTitle');
-  if (!titleEl) return;
   const { text, isToday } = formatVersionUpdateAge(VERSION_DATE);
-  titleEl.textContent = text;
-  titleEl.classList.toggle('is-today', isToday);
+  ['msdVersionTitle', 'msdFillerVersionTitle'].forEach((id) => {
+    const titleEl = document.getElementById(id);
+    if (!titleEl) return;
+    titleEl.textContent = text;
+    titleEl.classList.toggle('is-today', isToday);
+  });
 }
 
 function updateVersionModule() {
-  const labelEl = document.getElementById('msdVersionLabel');
-  const valEl   = document.getElementById('msdVersionValue');
   const hasRollover = String(VERSION_NUMBER).includes('-');
   const displayVersion = String(VERSION_NUMBER).replace(/-/g, '·');
-  if (labelEl) labelEl.textContent = MSD_VERSION_LABEL_TEXT;
-  if (valEl) {
-    valEl.textContent = displayVersion;
-    valEl.classList.toggle('has-hyphen', hasRollover);
-  }
+  ['msdVersionValue', 'msdFillerVersionValue'].forEach((id) => {
+    const valEl = document.getElementById(id);
+    if (valEl) {
+      valEl.textContent = displayVersion;
+      valEl.classList.toggle('has-hyphen', hasRollover);
+    }
+  });
   updateVersionTitle();
   if (typeof document !== 'undefined') {
     document.title = `${displayVersion} MSD`;
@@ -1884,6 +1886,7 @@ const MSD_ASSOCIATED_CELL_GROUPS = {
   space:        ['msdCellSun', 'msdCellMars', 'msdCellApod'],
   skycam:       ['msdCellSkycamA', 'msdCellSkycamB'],
   tc:           ['msdCellTcCam', 'msdCellTcWeather', 'msdCellTcFreezingRain'],
+  version:      ['msdCellVersion', 'msdCellFillerVersion'],
   sunMoon:      ['msdCellFillerSunrise', 'msdCellFillerSunset', 'msdCellFillerMoonrise', 'msdCellFillerMoonset']
 };
 
@@ -2553,17 +2556,19 @@ function initMsdDashboard() {
     });
   });
 
-  const versionValEl = document.getElementById('msdVersionValue');
-  if (versionValEl) {
-    versionValEl.addEventListener('dblclick', (e) => {
-      if (nudgeQueue.length === 0) return;
-      e.stopPropagation();
-      nudgeQueue = [];
-      saveNudgeQueue();
-      setArmedNudgeDir(null);
-      packMsdDesktopGrid();
-    });
-  }
+  ['msdVersionValue', 'msdFillerVersionValue'].forEach((id) => {
+    const vEl = document.getElementById(id);
+    if (vEl) {
+      vEl.addEventListener('dblclick', (e) => {
+        if (nudgeQueue.length === 0) return;
+        e.stopPropagation();
+        nudgeQueue = [];
+        saveNudgeQueue();
+        setArmedNudgeDir(null);
+        packMsdDesktopGrid();
+      });
+    }
+  });
 
   if (gridEl) {
     gridEl.addEventListener(
@@ -2572,7 +2577,12 @@ function initMsdDashboard() {
         if (!armedNudgeDir) return;
         if (e.target.closest('.msd-version-tri')) return;
         const targetCell = e.target.closest('.msd-cell');
-        if (!targetCell || targetCell.id === 'msdCellVersion' || !targetCell.id) {
+        if (
+          !targetCell ||
+          targetCell.id === 'msdCellVersion' ||
+          targetCell.id === 'msdCellFillerVersion' ||
+          !targetCell.id
+        ) {
           setArmedNudgeDir(null);
           return;
         }
@@ -2606,7 +2616,8 @@ function initMsdDashboard() {
     isPackingGrid = true;
     try {
       const allGridCells = Array.from(gridEl.children).filter((el) => el.classList.contains('msd-cell'));
-      const fillerCells = [
+      const versionFillerEl = document.getElementById('msdCellFillerVersion');
+      const sunMoonFillerCells = [
         document.getElementById('msdCellFillerSunrise'),
         document.getElementById('msdCellFillerSunset'),
         document.getElementById('msdCellFillerMoonrise'),
@@ -2614,6 +2625,8 @@ function initMsdDashboard() {
       ].filter(Boolean)
         // Nearest upcoming event first (rank stamped by sun-moon-fillers.js); default order until ranked
         .sort((x, y) => Number(x.dataset.fillRank ?? 99) - Number(y.dataset.fillRank ?? 99));
+      // 1st-place filler preference: duplicate Version cell (with 4-way nudge triangles), then Sun/Moon fillers
+      const fillerCells = [versionFillerEl, ...sunMoonFillerCells].filter(Boolean);
       const cells = allGridCells.filter((el) => !el.classList.contains('msd-cell-gap-filler'));
       const isVisible = (el) =>
         el && !el.classList.contains('is-hidden') && el.style.display !== 'none';
@@ -4168,14 +4181,33 @@ function initMsdDashboard() {
         }
       }
       const neededFillers = Math.min(fillerCells.length, openGapSlots.length);
-      for (let i = 0; i < fillerCells.length; i++) {
-        const fEl = fillerCells[i];
-        if (i < neededFillers) {
-          const slot = openGapSlots[i];
-          setGapFillerVisible(fEl, true);
-          placeCell(fEl, slot.r, slot.c, 1, 1);
-        } else {
-          setGapFillerVisible(fEl, false);
+      if (versionFillerEl && neededFillers > 0 && fillerCells[0] === versionFillerEl) {
+        // Place the 1st-place duplicate Version filler in the bottom-most open slot (bottom row whenever possible)
+        const bottomSlot = openGapSlots[openGapSlots.length - 1];
+        setGapFillerVisible(versionFillerEl, true);
+        placeCell(versionFillerEl, bottomSlot.r, bottomSlot.c, 1, 1);
+
+        const remainingSlots = openGapSlots.slice(0, openGapSlots.length - 1);
+        for (let i = 1; i < fillerCells.length; i++) {
+          const fEl = fillerCells[i];
+          if (i - 1 < remainingSlots.length && i < neededFillers) {
+            const slot = remainingSlots[i - 1];
+            setGapFillerVisible(fEl, true);
+            placeCell(fEl, slot.r, slot.c, 1, 1);
+          } else {
+            setGapFillerVisible(fEl, false);
+          }
+        }
+      } else {
+        for (let i = 0; i < fillerCells.length; i++) {
+          const fEl = fillerCells[i];
+          if (i < neededFillers) {
+            const slot = openGapSlots[i];
+            setGapFillerVisible(fEl, true);
+            placeCell(fEl, slot.r, slot.c, 1, 1);
+          } else {
+            setGapFillerVisible(fEl, false);
+          }
         }
       }
     } finally {
@@ -6248,13 +6280,19 @@ function initMsdDashboard() {
         }
 
         if (best.effectiveLines > 1) {
-          // Level 3: Extreme Level (Closer kerning + u/lc) — choose ONLY IF it yields fewer lines than best so far
+          // Level 3: Extreme Level (Closer kerning + u/lc) — choose if it yields fewer lines,
+          // OR if the title still overflows maxLines (u/lc fits more text before truncation)
           applyDisplayLevel(3, text);
           const m3 = measureLineMetrics();
-          if (
+          const reducesLines =
             m3.effectiveLines < best.effectiveLines ||
-            (m3.rawLines < best.rawLines && m3.overflowPx <= best.overflowPx)
-          ) {
+            (m3.rawLines < best.rawLines && m3.overflowPx <= best.overflowPx);
+          const helpsOverflow =
+            best.effectiveLines > maxLines &&
+            m3.effectiveLines <= best.effectiveLines &&
+            m3.rawLines <= best.rawLines &&
+            m3.overflowPx <= best.overflowPx + 0.5;
+          if (reducesLines || helpsOverflow) {
             bestLevel = 3;
             best = m3;
           }
