@@ -5121,8 +5121,9 @@
 .msd-depict-hourly-temp-label.is-midnight-day {
   font-family: "medium", 'FiraSans-Medium', 'Fira Sans', sans-serif;
   font-weight: 500;
+  font-size: calc(var(--msd-depict-hourly-label-size) * 0.738);
   color: #ffffff;
-  letter-spacing: 0;
+  letter-spacing: -0.05em;
 }
 
 .msd-depict-deg-ghost {

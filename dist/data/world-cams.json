@@ -58,5 +58,5 @@
   { "ch": 57, "id": "OVRLbDAPbtc", "title": "VEGAS SPHERE", "fullTitle": "THE SPHERE, LAS VEGAS", "tz": "America/Los_Angeles", "lat": 36.121, "lon": -115.162, "weight": 6, "enabled": false },
   { "ch": 58, "id": "rbMK4p6zUwI", "title": "SLOPPY JOE'S", "fullTitle": "SLOPPY JOE'S, KEY WEST", "tz": "America/New_York", "lat": 24.559, "lon": -81.805, "weight": 2 },
   { "ch": 59, "id": "Ajo0iFkX3EY", "title": "GREEN MANGO", "fullTitle": "SOI GREEN MANGO, SAMUI", "tz": "Asia/Bangkok", "lat": 9.532, "lon": 100.063, "weight": 2 },
-  { "ch": 60, "id": "YTxRAVKxFIM", "title": "BONDI BAR", "fullTitle": "BONDI BAR, KOH SAMUI", "tz": "Asia/Bangkok", "lat": 9.463, "lon": 100.043, "weight": 2, "blueScreenCheck": true }
+  { "ch": 60, "id": "YTxRAVKxFIM", "title": "BONDI BAR", "fullTitle": "BONDI BAR, KOH SAMUI", "tz": "Asia/Bangkok", "lat": 9.463, "lon": 100.043, "weight": 2, "blueScreenCheck": true, "enabled": false }
 ]
