@@ -827,15 +827,19 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
     });
 
     const hasCurrentTemp = typeof oneCallData?.current?.temp === 'number' && !Number.isNaN(oneCallData.current.temp);
-    let prevBucket = hasCurrentTemp ? Math.floor(Math.round(oneCallData.current.temp) / 10) * 10 : null;
+    const currentTempRounded = hasCurrentTemp ? Math.round(oneCallData.current.temp) : null;
+    let prevBucket5 = currentTempRounded !== null ? Math.floor(currentTempRounded / 5) * 5 : null;
+    let lastDisplayedTemp = null;
     let anyMilestone = false;
+    const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     hours.forEach((h, idx) => {
       const lbl = document.createElement('div');
       const isNight = Boolean(h?.weather?.[0]?.icon && String(h.weather[0].icon).includes('n'));
       lbl.className = 'msd-depict-hourly-label' + (isNight ? ' is-night' : '');
       const dt = new Date((Number(h?.dt) || Date.now() / 1000) * 1000);
-      const hr12 = (dt.getHours() % 12) || 12;
+      const hr24 = dt.getHours();
+      const hr12 = (hr24 % 12) || 12;
       lbl.textContent = String(hr12);
       hourlyLabelsEl.appendChild(lbl);
 
@@ -843,16 +847,35 @@ export function initWeatherDepictionsModule({ rootEl } = {}) {
         const tLbl = document.createElement('div');
         tLbl.className = 'msd-depict-hourly-temp-label';
         const tempF = typeof h?.temp === 'number' && !Number.isNaN(h.temp) ? Math.round(h.temp) : null;
+        let hasDegreeLabel = false;
+
         if (tempF !== null) {
-          const bucket = Math.floor(tempF / 10) * 10;
-          if (idx === 0 || (prevBucket !== null && bucket !== prevBucket)) {
-            const color = tempToColor(bucket) || '#ffffff';
+          const bucket10 = Math.floor(tempF / 10) * 10;
+          const bucket5 = Math.floor(tempF / 5) * 5;
+          if (idx === 0) {
+            const color = tempToColor(bucket10) || '#ffffff';
             tLbl.style.color = color;
-            tLbl.innerHTML = `<span class="msd-depict-deg-ghost" aria-hidden="true">°</span>${bucket}°`;
+            tLbl.innerHTML = `<span class="msd-depict-deg-ghost" aria-hidden="true">°</span>${bucket10}°`;
+            lastDisplayedTemp = bucket10;
             anyMilestone = true;
+            hasDegreeLabel = true;
+          } else if (prevBucket5 !== null && bucket5 !== prevBucket5 && bucket5 !== lastDisplayedTemp) {
+            const color = tempToColor(bucket5) || '#ffffff';
+            tLbl.style.color = color;
+            tLbl.innerHTML = `<span class="msd-depict-deg-ghost" aria-hidden="true">°</span>${bucket5}°`;
+            lastDisplayedTemp = bucket5;
+            anyMilestone = true;
+            hasDegreeLabel = true;
           }
-          prevBucket = bucket;
+          prevBucket5 = bucket5;
         }
+
+        if (!hasDegreeLabel && hr24 === 0) {
+          tLbl.classList.add('is-midnight-day');
+          tLbl.textContent = SHORT_DAYS[dt.getDay()] || '';
+          anyMilestone = true;
+        }
+
         hourlyTempLabelsEl.appendChild(tLbl);
       }
     });

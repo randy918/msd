@@ -5118,6 +5118,13 @@
   letter-spacing: -0.04em;
 }
 
+.msd-depict-hourly-temp-label.is-midnight-day {
+  font-family: "medium", 'FiraSans-Medium', 'Fira Sans', sans-serif;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: 0;
+}
+
 .msd-depict-deg-ghost {
   opacity: 0;
   pointer-events: none;
