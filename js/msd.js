@@ -38,7 +38,7 @@ import {
 //>  ████████████████████████████████████  PASSIVE VERSIONING (AUTO-INCREMENTED BY VITE)
 
 // Passive Version Number (Incremented automatically on dist build & localhost session start; 1z -> 2-a same-day rollover)
-const VERSION_NUMBER = '33a';
+const VERSION_NUMBER = '33b';
 const VERSION_DATE   = '2026-12-16';
 
 //>  ████████████████████████████████████  JCV CONFIGURATION (100% VW RESILIENT LAYOUT)
@@ -218,15 +218,19 @@ const DESKTOP_VERSION_LABEL_SIZE         = '1.15vw';                         // 
 const DESKTOP_VERSION_NUM_SIZE           = '8.50vw';                         // EDITABLE (d): Version number size on desktop
 const DESKTOP_VERSION_NUM_KERNING        = '-.25vw';                         // EDITABLE (d): Kerning between version # characters on desktop
 const DESKTOP_VERSION_NUM_KERNING_HYPHEN = '-.8vw';                        // EDITABLE (d): Kerning when version # contains '-' (e.g. 3-a) on desktop
-const DESKTOP_VERSION_SP_BETWEEN         = '1vw';                            // EDITABLE (d): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const DESKTOP_VERSION_SP_BETWEEN         = '0vw';                            // EDITABLE (d): True ink-to-ink Y gap (0 = centered without MSD VERSION label)
 const DESKTOP_VERSION_STACK_OFFSET_Y     = '0vw';                            // EDITABLE (d): Optional fine-tune Y nudge (0vw = mathematically centered)
+const DESKTOP_VERSION_TRI_SIZE           = '1.35vw';                         // EDITABLE (d): N/E/S/W directional triangle width/height on desktop
+const DESKTOP_VERSION_TRI_INSET          = '0.70vw';                         // EDITABLE (d): N/E/S/W triangle inset from cell edges on desktop
 
 const MOBILE_VERSION_LABEL_SIZE          = '2.40vw';                         // EDITABLE (m): Version label size on mobile
 const MOBILE_VERSION_NUM_SIZE            = '18.00vw';                        // EDITABLE (m): Version number size on mobile
 const MOBILE_VERSION_NUM_KERNING         = '-.5vw';                          // EDITABLE (m): Kerning between version # characters on mobile
 const MOBILE_VERSION_NUM_KERNING_HYPHEN  = '-1.88vw';                        // EDITABLE (m): Kerning when version # contains '-' (e.g. 3-a) on mobile
-const MOBILE_VERSION_SP_BETWEEN          = '2vw';                            // EDITABLE (m): True ink-to-ink Y gap between label & version # (auto-centers in cell)
+const MOBILE_VERSION_SP_BETWEEN          = '0vw';                            // EDITABLE (m): True ink-to-ink Y gap (0 = centered without MSD VERSION label)
 const MOBILE_VERSION_STACK_OFFSET_Y      = '0vw';                            // EDITABLE (m): Optional fine-tune Y nudge (0vw = mathematically centered)
+const MOBILE_VERSION_TRI_SIZE            = '2.50vw';                         // EDITABLE (m): N/E/S/W directional triangle width/height on mobile
+const MOBILE_VERSION_TRI_INSET           = '1.30vw';                         // EDITABLE (m): N/E/S/W triangle inset from cell edges on mobile
 
 // 5. Module #2: Date Module — Weather App Doppler Date Style ("Nov 21 Sat") (JCV)
 const MSD_DATE_MONTH_FONT_STYLE      = 'light';                          // EDITABLE: Font style for 3-letter Month ('light')
@@ -1107,12 +1111,16 @@ function applyMsdJcvVariables() {
   root.setProperty('--desktop-version-num-kerning-hyphen', DESKTOP_VERSION_NUM_KERNING_HYPHEN);
   root.setProperty('--desktop-version-sp-between',         DESKTOP_VERSION_SP_BETWEEN);
   root.setProperty('--desktop-version-stack-offset-y',     DESKTOP_VERSION_STACK_OFFSET_Y);
+  root.setProperty('--desktop-version-tri-size',           DESKTOP_VERSION_TRI_SIZE);
+  root.setProperty('--desktop-version-tri-inset',          DESKTOP_VERSION_TRI_INSET);
   root.setProperty('--mobile-version-label-size',          MOBILE_VERSION_LABEL_SIZE);
   root.setProperty('--mobile-version-num-size',            MOBILE_VERSION_NUM_SIZE);
   root.setProperty('--mobile-version-num-kerning',         MOBILE_VERSION_NUM_KERNING);
   root.setProperty('--mobile-version-num-kerning-hyphen',  MOBILE_VERSION_NUM_KERNING_HYPHEN);
   root.setProperty('--mobile-version-sp-between',          MOBILE_VERSION_SP_BETWEEN);
   root.setProperty('--mobile-version-stack-offset-y',      MOBILE_VERSION_STACK_OFFSET_Y);
+  root.setProperty('--mobile-version-tri-size',            MOBILE_VERSION_TRI_SIZE);
+  root.setProperty('--mobile-version-tri-inset',           MOBILE_VERSION_TRI_INSET);
 
   // Module 2: Doppler-Style Date
   root.setProperty('--msd-date-month-font-style',   MSD_DATE_MONTH_FONT_STYLE);
@@ -2503,6 +2511,95 @@ function initMsdDashboard() {
       fillerEl.style.removeProperty('grid-row');
     }
   };
+
+  // ── 4-Way Cell Motion Controls (N / E / S / W Triangles in VERSION Cell) ───
+  const NUDGE_QUEUE_KEY = 'msd_cell_nudge_queue_v1';
+  let nudgeQueue = [];
+  try {
+    const rawQueue = localStorage.getItem(NUDGE_QUEUE_KEY);
+    if (rawQueue) {
+      const parsed = JSON.parse(rawQueue);
+      if (Array.isArray(parsed)) {
+        nudgeQueue = parsed.filter(
+          (item) => item && typeof item.cellId === 'string' && ['N', 'E', 'S', 'W'].includes(item.dir)
+        );
+      }
+    }
+  } catch (_) {}
+
+  const saveNudgeQueue = () => {
+    try {
+      localStorage.setItem(NUDGE_QUEUE_KEY, JSON.stringify(nudgeQueue));
+    } catch (_) {}
+  };
+
+  let armedNudgeDir = null;
+  const setArmedNudgeDir = (dir) => {
+    armedNudgeDir = dir && ['N', 'E', 'S', 'W'].includes(dir) ? dir : null;
+    if (gridEl) {
+      gridEl.classList.toggle('is-nudge-armed', Boolean(armedNudgeDir));
+    }
+    document.querySelectorAll('.msd-version-tri').forEach((btn) => {
+      btn.classList.toggle('is-armed', btn.dataset.nudgeDir === armedNudgeDir);
+    });
+  };
+
+  document.querySelectorAll('.msd-version-tri').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const dir = btn.dataset.nudgeDir;
+      setArmedNudgeDir(armedNudgeDir === dir ? null : dir);
+    });
+  });
+
+  const versionValEl = document.getElementById('msdVersionValue');
+  if (versionValEl) {
+    versionValEl.addEventListener('dblclick', (e) => {
+      if (nudgeQueue.length === 0) return;
+      e.stopPropagation();
+      nudgeQueue = [];
+      saveNudgeQueue();
+      setArmedNudgeDir(null);
+      packMsdDesktopGrid();
+    });
+  }
+
+  if (gridEl) {
+    gridEl.addEventListener(
+      'click',
+      (e) => {
+        if (!armedNudgeDir) return;
+        if (e.target.closest('.msd-version-tri')) return;
+        const targetCell = e.target.closest('.msd-cell');
+        if (!targetCell || targetCell.id === 'msdCellVersion' || !targetCell.id) {
+          setArmedNudgeDir(null);
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        const dir = armedNudgeDir;
+        setArmedNudgeDir(null);
+        nudgeQueue.push({ cellId: targetCell.id, dir });
+        saveNudgeQueue();
+        packMsdDesktopGrid();
+      },
+      true
+    );
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && armedNudgeDir) {
+      setArmedNudgeDir(null);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!armedNudgeDir) return;
+    if (!e.target.closest('#msdGrid')) {
+      setArmedNudgeDir(null);
+    }
+  });
 
   const packMsdDesktopGrid = () => {
     if (!gridEl || isPackingGrid) return;
@@ -3939,6 +4036,119 @@ function initMsdDashboard() {
           }
         }
       }
+      // 5e. Pending 4-Way Nudge Queue (N / E / S / W 1-cell motion requests from VERSION cell):
+      //     Applies every possible request in order; impossible requests are merely ignored
+      //     (staying in nudgeQueue so a later valid request or layout shift can still unlock them).
+      if (nudgeQueue.length > 0) {
+        const parseSpan = (val) => {
+          const s = String(val || '').trim();
+          const parts = s.split('/');
+          const start = parseInt(parts[0], 10) || 1;
+          const m = parts[1] ? parts[1].match(/span\s+(\d+)/i) : null;
+          const span = m ? parseInt(m[1], 10) || 1 : 1;
+          return { start, span };
+        };
+        const cellAt = new Map();
+        const posMap = new Map();
+        for (const el of cells) {
+          if (!isVisible(el)) continue;
+          const { start: r, span: h } = parseSpan(el.style.gridRow);
+          const { start: c, span: w } = parseSpan(el.style.gridColumn);
+          posMap.set(el, { r, c, w, h });
+          for (let dr = 0; dr < h; dr++) {
+            for (let dc = 0; dc < w; dc++) {
+              cellAt.set(`${r + dr},${c + dc}`, el);
+            }
+          }
+        }
+
+        for (const req of nudgeQueue) {
+          const el = document.getElementById(req.cellId);
+          if (!el || !isVisible(el) || el === versionEl) continue;
+          const cur = posMap.get(el);
+          if (!cur) continue;
+
+          const dr = req.dir === 'N' ? -1 : req.dir === 'S' ? 1 : 0;
+          const dc = req.dir === 'W' ? -1 : req.dir === 'E' ? 1 : 0;
+          const tr = cur.r + dr;
+          const tc = cur.c + dc;
+          if (tr < 1 || tc < 1 || tc + cur.w - 1 > COLS) continue;
+
+          const oldSet = new Set();
+          for (let ir = 0; ir < cur.h; ir++) {
+            for (let ic = 0; ic < cur.w; ic++) {
+              oldSet.add(`${cur.r + ir},${cur.c + ic}`);
+            }
+          }
+          const newSet = new Set();
+          for (let ir = 0; ir < cur.h; ir++) {
+            for (let ic = 0; ic < cur.w; ic++) {
+              newSet.add(`${tr + ir},${tc + ic}`);
+            }
+          }
+
+          let blocked = false;
+          const displacedSet = new Set();
+          for (const key of newSet) {
+            if (oldSet.has(key)) continue;
+            const occupant = cellAt.get(key);
+            if (!occupant) continue;
+            if (occupant === versionEl) {
+              blocked = true;
+              break;
+            }
+            const occPos = posMap.get(occupant);
+            if (!occPos || occPos.w > 1 || occPos.h > 1) {
+              blocked = true;
+              break;
+            }
+            displacedSet.add(occupant);
+          }
+          if (blocked) continue;
+
+          const vacatedCoords = [];
+          for (const key of oldSet) {
+            if (newSet.has(key)) continue;
+            const [vr, vc] = key.split(',').map(Number);
+            vacatedCoords.push({ r: vr, c: vc });
+          }
+          const displaced = Array.from(displacedSet);
+          if (displaced.length > vacatedCoords.length) continue;
+
+          // Clear old positions from cellAt
+          for (const key of oldSet) cellAt.delete(key);
+          for (const dEl of displaced) {
+            const dPos = posMap.get(dEl);
+            if (dPos) cellAt.delete(`${dPos.r},${dPos.c}`);
+          }
+
+          // Commit moved cell + displaced 1x1 neighbors
+          posMap.set(el, { r: tr, c: tc, w: cur.w, h: cur.h });
+          for (const key of newSet) cellAt.set(key, el);
+          el.style.gridColumn = cur.w > 1 ? `${tc} / span ${cur.w}` : `${tc}`;
+          el.style.gridRow = cur.h > 1 ? `${tr} / span ${cur.h}` : `${tr}`;
+          if (cur.w === 1 && cur.h === 1) {
+            el.dataset.baseRow = String(tr);
+            el.dataset.baseCol = String(tc);
+          }
+
+          displaced.forEach((dEl, idx) => {
+            const spot = vacatedCoords[idx];
+            posMap.set(dEl, { r: spot.r, c: spot.c, w: 1, h: 1 });
+            cellAt.set(`${spot.r},${spot.c}`, dEl);
+            dEl.style.gridColumn = `${spot.c}`;
+            dEl.style.gridRow = `${spot.r}`;
+            dEl.dataset.baseRow = String(spot.r);
+            dEl.dataset.baseCol = String(spot.c);
+          });
+        }
+
+        occ.clear();
+        for (const key of cellAt.keys()) {
+          occ.set(key, true);
+        }
+      }
+
       // 6. Temporary 1x1 Gap-Filler Pass (Next Sunrise -> Next Sunset -> Next Moonrise -> Next Moonset):
       //    Plug any remaining open 1x1 coordinate(s) inside 1..maxOccupiedRow so the grid forms a
       //    complete 4xN rectangle (e.g. 4x10, 4x11, 4x12) with zero leftover 1x1 gaps; hide unused fillers.

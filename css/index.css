@@ -35,8 +35,10 @@
   --msd-version-num-size: var(--mobile-version-num-size, 19vw);
   --msd-version-num-kerning: var(--mobile-version-num-kerning, -0.5vw);
   --msd-version-num-kerning-hyphen: var(--mobile-version-num-kerning-hyphen, -1.38vw);
-  --msd-version-sp-between: var(--mobile-version-sp-between, 1.8vw);
+  --msd-version-sp-between: var(--mobile-version-sp-between, 0vw);
   --msd-version-stack-offset-y: var(--mobile-version-stack-offset-y, 0vw);
+  --msd-version-tri-size: var(--mobile-version-tri-size, 2.5vw);
+  --msd-version-tri-inset: var(--mobile-version-tri-inset, 1.3vw);
 
   /* Module 2: Doppler-Style Date Display (m) */
   --msd-date-font-size: var(--mobile-date-font-size, 6.4vw);
@@ -214,8 +216,10 @@
     --msd-version-num-size: var(--desktop-version-num-size, 9.6vw);
     --msd-version-num-kerning: var(--desktop-version-num-kerning, -0.25vw);
     --msd-version-num-kerning-hyphen: var(--desktop-version-num-kerning-hyphen, -0.65vw);
-    --msd-version-sp-between: var(--desktop-version-sp-between, 0.9vw);
+    --msd-version-sp-between: var(--desktop-version-sp-between, 0vw);
     --msd-version-stack-offset-y: var(--desktop-version-stack-offset-y, 0vw);
+    --msd-version-tri-size: var(--desktop-version-tri-size, 1.35vw);
+    --msd-version-tri-inset: var(--desktop-version-tri-inset, 0.7vw);
 
     /* Module 2: Doppler-Style Date Display (d) */
     --msd-date-font-size: var(--desktop-date-font-size, 3.3vw);
@@ -607,6 +611,99 @@
   border-color: var(--msd-version-stroke-color, var(--msd-module-stroke-color, rgba(255, 255, 255, 0.22)));
 }
 
+.msd-version-tri {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45vw;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--msd-version-num-color, var(--msd-highlight-color, #0f62fe));
+  opacity: 0.88;
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.16s ease, color 0.16s ease, filter 0.16s ease;
+}
+
+.msd-version-tri svg {
+  display: block;
+  fill: currentColor;
+}
+
+.msd-version-tri-n,
+.msd-version-tri-s {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.msd-version-tri-n {
+  top: var(--msd-version-tri-inset, 0.7vw);
+}
+
+.msd-version-tri-s {
+  bottom: var(--msd-version-tri-inset, 0.7vw);
+}
+
+.msd-version-tri-w,
+.msd-version-tri-e {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.msd-version-tri-w {
+  left: var(--msd-version-tri-inset, 0.7vw);
+}
+
+.msd-version-tri-e {
+  right: var(--msd-version-tri-inset, 0.7vw);
+}
+
+.msd-version-tri-n svg,
+.msd-version-tri-s svg {
+  width: var(--msd-version-tri-size, 1.35vw);
+  height: calc(var(--msd-version-tri-size, 1.35vw) * 0.667);
+}
+
+.msd-version-tri-e svg,
+.msd-version-tri-w svg {
+  width: calc(var(--msd-version-tri-size, 1.35vw) * 0.667);
+  height: var(--msd-version-tri-size, 1.35vw);
+}
+
+.msd-version-tri:hover {
+  opacity: 1;
+}
+
+.msd-version-tri-n:hover,
+.msd-version-tri-s:hover,
+.msd-version-tri-n.is-armed,
+.msd-version-tri-s.is-armed {
+  transform: translateX(-50%) scale(1.22);
+}
+
+.msd-version-tri-w:hover,
+.msd-version-tri-e:hover,
+.msd-version-tri-w.is-armed,
+.msd-version-tri-e.is-armed {
+  transform: translateY(-50%) scale(1.22);
+}
+
+.msd-version-tri.is-armed {
+  opacity: 1;
+  color: #ffffff;
+  filter: drop-shadow(0 0 0.45vw var(--msd-highlight-color, #0f62fe));
+}
+
+.msd-grid.is-nudge-armed .msd-cell:not(#msdCellVersion):hover {
+  cursor: crosshair;
+}
+
+.msd-grid.is-nudge-armed .msd-cell:not(#msdCellVersion):hover .msd-module {
+  box-shadow: 0 0 0 0.16vw var(--msd-highlight-color, #0f62fe);
+}
+
 .msd-version-stack {
   display: flex;
   flex-direction: column;
@@ -629,7 +726,7 @@
 }
 
 .msd-version-value {
-  margin-top: var(--msd-version-sp-between, 0vw);
+  margin-top: 0;
   font-family: var(--msd-version-num-font-style, "light"), sans-serif;
   font-size: var(--msd-version-num-size);
   color: var(--msd-version-num-color, #ffffff);
